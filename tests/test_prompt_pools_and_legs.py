@@ -346,7 +346,7 @@ class PromptPoolJsonTests(unittest.TestCase):
         self.assertTrue(expected_ids <= GROUP_COMPOSITIONS_BY_ID.keys())
         for item_id in expected_ids:
             item = GROUP_COMPOSITIONS_BY_ID[item_id]
-            self.assertIn("2-n", item["prompt"])
+            self.assertIn("合影", item["prompt"])
             self.assertIn(item["orientation"], {"side", "back", "mixed"})
 
         with patch(
@@ -356,7 +356,7 @@ class PromptPoolJsonTests(unittest.TestCase):
             action = build_group_selfie_action("多人合影")
 
         self.assertIn("【shot:rooftop_side_support】", action)
-        self.assertIn("双手同时搭扶在同一段栏杆顶面", action)
+        self.assertIn("可自然扶栏、轻倚栏边或侧身交谈", action)
         self.assertIn("旧城区楼群", action)
         self.assertIn("略低机位仰拍", action)
         self.assertIn("不强求正脸", action)

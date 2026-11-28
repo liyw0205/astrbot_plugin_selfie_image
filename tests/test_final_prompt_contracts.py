@@ -86,12 +86,13 @@ def test_group_companion_conversion_survives_final_prompt_building(tmp_path, eng
 
     assert [ref.data for ref in refs] == ([b"identity"] if with_identity else []) + [b"non-human-companion"]
     assert "合影对象转换：" in prompt
-    assert "自动拟人为独立的成年女性" in prompt
-    assert "仅用户本次文字明确指定其他性别时覆盖" in prompt
-    assert "真人同伴保留各自身份、性别" in prompt
-    assert "不改变 AI 主角身份" in prompt
-    assert "用户明确指定为背景、服装或道具的参考按该用途使用" in prompt
-    assert "先执行合影对象转换规则" in prompt or "apply companion conversion first" in prompt
+    assert "各拟人为独立成年女性" in prompt
+    assert "性别仅由用户本次明确要求覆盖" in prompt
+    assert "真人同伴沿用本人身份、性别" in prompt
+    assert "不改变 AI 主角" in prompt
+    assert "背景、服装或道具参考按指定用途使用" in prompt
+    assert "拟人或指定性别转换先执行" in prompt
+    assert prompt.count("合影对象转换：") == 1
     for old_rule in ("有明确性别线索则按对应性别", "参考图或文字已明确性别则按该性别", "无明确性别时默认成年女性"):
         assert old_rule not in prompt
 
@@ -104,13 +105,13 @@ def test_group_builtin_restores_conversion_when_translated_contract_omits_it(lan
         action_content="Follow the selected group scene with an independent companion.",
     )
     if language == "en":
-        assert "must become independent adult women" in prompt
-        assert "Only an explicit gender request in the user's current instruction" in prompt
-        assert "never to the main subject" in prompt
-        assert "apply companion conversion first" in prompt
+        assert "each become an independent adult woman" in prompt
+        assert "only an explicit gender request in the user's current instruction" in prompt
+        assert "keep the main subject" in prompt
+        assert "Apply companion humanization or requested gender conversion first" in prompt
     else:
-        assert "自动拟人为独立的成年女性" in prompt
-        assert "仅用户本次文字明确指定其他性别时覆盖" in prompt
+        assert "各拟人为独立成年女性" in prompt
+        assert "性别仅由用户本次明确要求覆盖" in prompt
 
 
 def test_group_reference_description_keeps_nonhuman_design_cues_and_conversion_priority():
@@ -125,8 +126,12 @@ def test_group_reference_description_keeps_nonhuman_design_cues_and_conversion_p
     ))
 
     instruction = plugin._call_text_llm.call_args.args[1]
-    assert "标明是待拟人的对象原型，不能因不是人物而略过" in instruction
-    assert "不能覆盖合同中默认拟为成年女性" in instruction
+    assert "待拟人对象须逐一标明" in instruction
+    assert "不因非人而略过" in instruction
+    assert "不覆盖合同中的成年女性默认" in instruction
+    assert "按图号逐人记录" in instruction
+    assert "不混用人物特征" in instruction
+    assert "未展示或被遮挡的部分保持未知" in instruction
     assert "各图特征标明归属" in instruction
     assert "蓝色玩偶" in description
     assert meta["scope"] == "contract_identity"
@@ -488,8 +493,8 @@ def test_cos_and_group_contracts_receive_dedicated_anatomy_constraints(tmp_path)
 
     assert "姿势重心稳定、可自然维持；髋、膝、踝沿同侧腿部连续" in cos_prompt
     assert "可见手臂沿肩、肘、腕连续连接" in cos_prompt
-    assert "每个人的姿势重心稳定、可自然维持" in group_prompt
-    assert "各人物的手脚各自独立完整" in group_prompt
+    assert "各人姿势稳定、比例自然" in group_prompt
+    assert "四肢与关节连续，手脚归属清楚" in group_prompt
 
 
 @pytest.mark.parametrize("english,translation_applied", [(False, False), (True, False), (True, True)])
@@ -1591,10 +1596,10 @@ def test_back_three_quarter_group_alias_uses_the_matching_composition():
 
 @pytest.mark.parametrize("item_id,anchor", [
     ("studio_topdown_cluster_group", "光轴垂直向下拍摄"),
-    ("living_rug_layered_recline_group", "一只手在自己髋后撑住同一地毯"),
-    ("window_seated_standing_group", "略高于坐姿者视线并轻微俯拍"),
+    ("living_rug_layered_recline_group", "可在地毯或沙发边随意坐靠"),
+    ("window_seated_standing_group", "相机从窗侧前方轻俯拍"),
     ("lantern_corridor_staggered_group", "纸灯笼提供柔和暖光"),
-    ("petal_hot_spring_waterline_group", "每个人的双手只在自己身前交叠"),
+    ("petal_hot_spring_waterline_group", "水纹、反光和薄雾细腻"),
 ])
 @pytest.mark.parametrize("english", [False, True])
 def test_group_compound_survives_final_prompt_with_headshot_identity(tmp_path, item_id, anchor, english):
@@ -1613,8 +1618,8 @@ def test_group_compound_survives_final_prompt_with_headshot_identity(tmp_path, i
     assert anchor in prompt
     assert "窗光或暖灯" not in prompt
     assert "竖屏手机近景半身" not in prompt
-    assert "未展示或无法确认的身体特征视为未知" in prompt
-    assert "不在人物间平均、互换或混用" in prompt
+    assert "头像、遮挡或非人原型未能确认的部分视为未知" in prompt
+    assert "各人体型不混用、互换或平均" in prompt
     assert plugin.persona.analyze_selfie_intent(action).is_group_photo
 
 
@@ -2234,7 +2239,10 @@ def test_batch_rebuild_preserves_prompt_fixes(tmp_path, source, query):
     for call in plugin._run_image_generation.call_args_list:
         prompt = call.args[0]
         assert prompt.count("身材保持：") == 1
-        assert "未展示或无法确认的身体特征视为未知" in prompt
+        assert (
+            "头像、遮挡或非人原型未能确认的部分视为未知"
+            if source == "command-group-selfie" else "未展示或无法确认的身体特征视为未知"
+        ) in prompt
         if source == "command-selfie":
             assert "穿红色连衣裙" in prompt
             assert "今日穿搭" not in prompt
@@ -2314,21 +2322,42 @@ def test_body_continuity_reaches_final_prompts_without_fixing_a_build(
     ))
     use_english = english and translated
     assert prompt.count("Body continuity:" if use_english else "身材保持：") == 1
-    assert ("unseen or uncertain body traits unknown" if use_english else "未展示或无法确认的身体特征视为未知") in prompt
-    assert ("invent measurements or a fixed body template" if use_english else "不编造尺寸或套用固定身材模板") in prompt
-    assert ("without copying the reference pose" if use_english else "不复制原图姿势") in prompt
-    assert ("Only an explicit user request" if use_english else "只有用户明确要求时") in prompt
-    assert ("costume character designs do not supply a replacement build" if use_english else "不迁移服装参考人物或角色原设的体型") in prompt
-    if has_identity:
-        assert refs[0].data == b"identity-headshot"
-        assert ("selected main identity reference only for reliably visible" if use_english else "本次选定的主角身份参考中可靠可见") in prompt
-    else:
-        assert ("body traits explicitly established" if use_english else "仅沿用当前人设中明确设定的身体特征") in prompt
     if mode == "group":
+        rules = (
+            (
+                "Headshots, occlusion and non-human sources leave unseen traits unknown",
+                "without guessing build from faces, names or clothing, inventing measurements or a fixed template",
+                "without copying the reference pose",
+                "only an explicit user request changes named traits or stylized proportions",
+                "Fit outfits to the person",
+                "averaging or swapping bodies",
+            ) if use_english else (
+                "头像、遮挡或非人原型未能确认的部分视为未知",
+                "不从脸型、名字或衣服推定身材、尺寸或固定模板",
+                "不复制参考姿势",
+                "仅用户明确要求可调整指定特征或风格化比例",
+                "衣装适配本人",
+                "各人体型不混用、互换或平均",
+            )
+        )
+        for rule in rules:
+            assert rule in prompt
         assert [ref.data for ref in refs] == ([b"identity-headshot"] if has_identity else []) + [b"companion-headshot"]
-        assert ("never average or swap bodies" if use_english else "不在人物间平均、互换或混用") in prompt
-        if not has_identity:
-            assert ("all supplied companion references belong to companions" if use_english else "所有输入的同伴参考只属于同伴") in prompt
+        if has_identity:
+            assert ("reference image 1 belongs only to the main subject" if use_english else "参考图一仅对应主角") in prompt
+        else:
+            assert ("all supplied companion references belong only to companions" if use_english else "所有同伴参考仅对应同伴，不借作主角身份") in prompt
+    else:
+        assert ("unseen or uncertain body traits unknown" if use_english else "未展示或无法确认的身体特征视为未知") in prompt
+        assert ("invent measurements or a fixed body template" if use_english else "不编造尺寸或套用固定身材模板") in prompt
+        assert ("without copying the reference pose" if use_english else "不复制原图姿势") in prompt
+        assert ("Only an explicit user request" if use_english else "只有用户明确要求时") in prompt
+        assert ("costume character designs do not supply a replacement build" if use_english else "不迁移服装参考人物或角色原设的体型") in prompt
+        if has_identity:
+            assert refs[0].data == b"identity-headshot"
+            assert ("selected main identity reference only for reliably visible" if use_english else "本次选定的主角身份参考中可靠可见") in prompt
+        else:
+            assert ("body traits explicitly established" if use_english else "仅沿用当前人设中明确设定的身体特征") in prompt
     if mode == "legs":
         assert ("confirmed leg shape, thickness, and thigh-to-calf relationships" if use_english else "能确认的腿型、粗细与大腿小腿关系") in prompt
     assert prompt.count(extract_generated_action_contract(action)) == 1
@@ -2340,9 +2369,9 @@ def test_body_continuity_also_covers_direct_builtin_prompts(language, mode):
     action = realism_action(mode, "anime")
     prompt = build_selfie_builtin_prompt(action, language=language, has_reference_image=True)
     assert prompt.count("Body continuity:" if language == "en" else "身材保持：") == 1
-    assert ("headshot" if language == "en" else "只有头像") in prompt
+    assert ("headshot" if language == "en" else "头像") in prompt.lower()
     if mode == "group":
-        assert ("never average or swap bodies" if language == "en" else "不在人物间平均、互换或混用") in prompt
+        assert ("averaging or swapping bodies" if language == "en" else "各人体型不混用、互换或平均") in prompt
 
 
 @pytest.mark.parametrize("english", [False, True])
@@ -2365,8 +2394,11 @@ def test_explicit_body_change_does_not_get_dropped(tmp_path, mode):
     action = realism_action(mode, "anime", query)
     prompt, _, _ = asyncio.run(plugin._build_selfie_prompt_and_refs_for_event(None, action, []))
     assert query in prompt
-    assert "只有用户明确要求时才改变指定的身体特征或风格化比例" in prompt
-    assert "包括明确要求的 Q 版变换" in prompt
+    if mode == "group":
+        assert "仅用户明确要求可调整指定特征或风格化比例" in prompt
+    else:
+        assert "只有用户明确要求时才改变指定的身体特征或风格化比例" in prompt
+        assert "包括明确要求的 Q 版变换" in prompt
 
 
 def test_cos_body_templates_are_removed_without_changing_clothing():
@@ -2402,14 +2434,18 @@ def test_selfie_retry_keeps_visible_body_without_fixed_proportions(tmp_path, mod
     call = plugin._run_llm_image_request.call_args
     prompt = call.args[1]
     assert prompt.count("身材保持：") == 1
-    assert "未展示或无法确认的身体特征视为未知" in prompt
-    assert "不预设尺寸或头身数" in prompt
+    if mode == "group":
+        assert "头像、遮挡或非人原型未能确认的部分视为未知" in prompt
+        assert "不从脸型、名字或衣服推定身材、尺寸或固定模板" in prompt
+    else:
+        assert "未展示或无法确认的身体特征视为未知" in prompt
+        assert "不预设尺寸或头身数" in prompt
     assert "7至7.5头身" not in prompt
     assert "身材比例不对，保留Q版风格" in prompt
     assert call.kwargs["reference_images"] == [current, previous]
     if mode == "group":
-        assert "上一张合影可能包含多人" in prompt
-        assert "不在人物间平均、互换或混用" in prompt
+        assert "重绘时按身份逐人对应参考，上一张多人图不作为某一人的单独身体参考" in prompt
+        assert "各人体型不混用、互换或平均" in prompt
         assert "合影中参考图一只锚定主角" not in prompt
     if mode == "legs":
         assert "未知腿部不预设" in prompt

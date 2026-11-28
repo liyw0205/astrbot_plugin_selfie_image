@@ -12,6 +12,8 @@ from astrbot_plugin_selfie_image.prompts import group_prompt_pool
 from astrbot_plugin_selfie_image.prompts.group_prompt_pool import (
     GROUP_COMPOSITIONS,
     GROUP_COMPOSITIONS_BY_ID,
+    GROUP_EXPLICIT_COMPOSITIONS,
+    has_group_composition_contract,
 )
 from astrbot_plugin_selfie_image.prompts.selfie_actions import build_group_selfie_action
 
@@ -22,6 +24,14 @@ COMPOUND_IDS = {
     "window_seated_standing_group",
     "lantern_corridor_staggered_group",
     "petal_hot_spring_waterline_group",
+    "shoulder_close_waist_fabric_group",
+    "night_window_seated_toast_group",
+    "neon_club_dance_pause_group",
+    "ktv_dual_mic_chorus_group",
+    "glowing_pool_edge_seated_group",
+    "illuminated_pool_deck_staggered_group",
+    "sunset_beach_shoreline_walk_group",
+    "blue_hour_beach_picnic_group",
 }
 
 
@@ -48,7 +58,9 @@ def test_unspecified_group_staging_can_draw_each_compound(query):
         assert "竖屏手机近景半身" not in action
         assert "不使用远景" not in action
         assert "同框人物的正面、侧面或背侧朝向自然错开" not in action
-        assert "本构图中的身份、性别、衣装与体型沿用均以已完成合影对象转换为前提" in action
+        assert action.count("合影对象转换：") == 1
+        assert "身份、衣装与体态沿用均以转换后为准" in action
+        assert not {item["id"] for item in GROUP_EXPLICIT_COMPOSITIONS} & set(population)
 
 
 @pytest.mark.parametrize("query", [
@@ -117,10 +129,57 @@ def test_group_batch_redraws_compounds_without_copying_generated_staging():
         assert sum(GROUP_COMPOSITIONS_BY_ID[key]["prompt"] in action for key in COMPOUND_IDS) == 1
 
 
-def test_group_loader_preserves_legacy_defaults():
-    assert len(GROUP_COMPOSITIONS) == 14
+def test_group_loader_keeps_explicit_fallbacks_outside_the_random_pool():
+    assert len(GROUP_COMPOSITIONS) == 18
     assert {item["id"] for item in GROUP_COMPOSITIONS if item["compound"]} == COMPOUND_IDS
+    assert not {item["id"] for item in GROUP_EXPLICIT_COMPOSITIONS} & {
+        item["id"] for item in GROUP_COMPOSITIONS
+    }
     assert not GROUP_COMPOSITIONS_BY_ID["group_portrait"]["compound"]
+
+
+@pytest.mark.parametrize("item", GROUP_COMPOSITIONS, ids=lambda item: item["id"])
+def test_group_scene_prompts_leave_cast_and_individual_actions_to_the_request(item):
+    prompt = item["prompt"]
+    assert not re.search(r"(?:\d+\s*[-–]\s*(?:\d+|n)|[一二三四五六七八九十两\d]+)\s*[人位名]", prompt)
+    for fixed_role in ("主角", "同伴", "其余人", "画面左端", "画面右端"):
+        assert fixed_role not in prompt
+    assert "可" in prompt
+
+
+@pytest.mark.parametrize("query, item_id", [
+    ("背面合影", "back_view"),
+    ("侧面合影", "side_profile"),
+    ("背后三分之四合影", "rear_three_quarter_group"),
+])
+def test_explicit_group_orientation_survives_simple_composition_removal(query, item_id):
+    action = build_group_selfie_action(query)
+
+    assert f"【shot:{item_id}】" in action
+    assert GROUP_COMPOSITIONS_BY_ID[item_id]["prompt"] in action
+    assert has_group_composition_contract(action)
+
+
+@pytest.mark.parametrize("item_id", sorted(COMPOUND_IDS))
+@pytest.mark.parametrize("appearance", ["auto", "real", "anime"])
+def test_compound_final_prompt_preserves_its_staging_and_one_conversion_rule(tmp_path, item_id, appearance):
+    from astrbot_plugin_selfie_image.features.persona import PersonaManager
+
+    persona = PersonaManager(tmp_path)
+    persona.set_appearance_type(appearance)
+    with patch(
+        "astrbot_plugin_selfie_image.prompts.selfie_actions.random.choices",
+        return_value=[item_id],
+    ):
+        action = build_group_selfie_action("5人合影", has_refs=True, appearance_type=appearance)
+    prompt = persona.build_selfie_prompt(
+        action, bot_name="AI", personality="", has_reference_image=True, extra_reference_count=2,
+    )
+
+    assert GROUP_COMPOSITIONS_BY_ID[item_id]["prompt"] in prompt
+    assert prompt.count("合影对象转换：") == 1
+    assert prompt.count("身材保持：") == 1
+    assert "用户补充要求：5人合影" in prompt
 
 
 def test_group_loader_rejects_a_text_boolean_for_compound_flag():

@@ -54,8 +54,35 @@ def _load_group_compositions() -> List[Dict[str, Any]]:
     return compositions
 
 
+# Explicit requests need neutral staging without drawing a conflicting scene.
+# These fallbacks are deliberately excluded from the JSON random pool.
+GROUP_EXPLICIT_COMPOSITIONS = (
+    {
+        "id": "group_portrait", "weight": 5, "orientation": "front",
+        "framing": "near", "compound": False,
+        "prompt": "本次采用自然竖屏近景合影构图，保持所有同框对象数量与身份不变。",
+    },
+    {
+        "id": "group_environment", "weight": 3, "orientation": "front",
+        "framing": "environment", "compound": False,
+        "prompt": "本次采用竖屏中远景环境合影构图，所有同框对象和周围场景都清楚，保持对象数量与身份不变。",
+    },
+    {
+        "id": "back_view", "weight": 1, "orientation": "back",
+        "framing": "medium", "compound": False,
+        "prompt": "本次合影采用背面构图：主角背对镜头，头部与肩胯朝向一致，不回头、不回眸、不扭颈；采用竖屏中景，保证所有同框对象自然入镜；双手放松垂在身侧，不凭空增加支撑物；其他同框对象按用户提供的实际人数和站位自然安排，不增删人物。",
+    },
+    {
+        "id": "side_profile", "weight": 2, "orientation": "side",
+        "framing": "medium", "compound": False,
+        "prompt": "本次主角采用自然侧身构图：身体、肩线和头部朝向一致，不回头硬露正脸；采用竖屏中景，保证所有同框对象自然入镜；其他同框对象按用户提供的实际人数和站位自然安排，不增删人物。",
+    },
+)
+
 GROUP_COMPOSITIONS = _load_group_compositions()
-GROUP_COMPOSITIONS_BY_ID = {str(item["id"]): item for item in GROUP_COMPOSITIONS}
+GROUP_COMPOSITIONS_BY_ID = {
+    str(item["id"]): item for item in (*GROUP_EXPLICIT_COMPOSITIONS, *GROUP_COMPOSITIONS)
+}
 
 
 def has_group_composition_contract(text: str) -> bool:

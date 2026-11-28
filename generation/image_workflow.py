@@ -540,9 +540,8 @@ async def run_image_generation_workflow(
                 )
             elif locked_mode == "group":
                 description_line = (
-                    "参考图原型线索（真人同伴保留各自身份；非人、二次元、卡通、玩偶和景物仅供拟人设计，"
-                    "优先执行合影对象转换及其性别规则，不按下述原型观察恢复原物种、玩偶结构或原型性别；"
-                    "机位、姿势、视线、场景和构图服从本次合同）："
+                    "参考图原型线索（逐人对应；真人保留身份，待拟人对象按合影转换规则处理；"
+                    "机位、动作、视线、场景和构图以本次要求为准）："
                     f"{reference_description}"
                 )
             elif locked_mode or has_body_identity:

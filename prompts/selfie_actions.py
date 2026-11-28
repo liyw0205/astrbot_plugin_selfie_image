@@ -21,7 +21,7 @@ from ..features.action_intent import (
     classify_action_camera_intent,
     is_positive_request_match,
 )
-from .group_prompt_pool import GROUP_COMPOSITIONS, GROUP_COMPOSITIONS_BY_ID
+from .group_prompt_pool import GROUP_COMPOSITIONS, GROUP_COMPOSITIONS_BY_ID, GROUP_EXPLICIT_COMPOSITIONS
 from .prompt_templates import explicit_selfie_action_mode, has_explicit_gaze_request, resolve_appearance_type
 
 
@@ -935,7 +935,7 @@ def build_group_selfie_action(
             "", str(extra_request or ""),
         )
         if re.search(r"[\w\u4e00-\u9fff]", remaining):
-            shot_options = [item for item in shot_options if item["id"] in {"group_portrait", "group_environment"}]
+            shot_options = [item for item in GROUP_EXPLICIT_COMPOSITIONS if item["orientation"] == "front"]
         available_options = [item for item in shot_options if str(item["id"]) != avoid_shot]
         if not available_options:
             available_options = shot_options
@@ -951,24 +951,23 @@ def build_group_selfie_action(
     explicit_light = _has_explicit_staging_light(extra_request)
     style_blob = " ".join(group_style_lines(appearance_type))
     identity_expression_line = (
-        "表情与眼神按本次合影氛围自然重画，不要原样复制形象参考图的固定表情。"
+        "表情与眼神随合影氛围自然变化，不照搬参考表情。"
         if has_identity_reference
-        else "表情与眼神按本次合影氛围自然重画，不凭空复制外部参考对象的固定表情。"
+        else "主角表情与眼神按合影氛围自然生成。"
     )
     reference_population_line = (
-        "如果同一张参考图里有多个可见人物 / 角色，按实际可见人数全部保留为独立同框对象。"
+        "人数包含 AI 主角；参考图中的可见人物 / 角色各自独立保留，不增删或复制。"
         if has_refs
-        else "同框对象按用户文字要求或当前场景自然安排，不凭空增加人物。"
+        else "人数包含 AI 主角，其余同伴按用户要求或当前场景安排，不凭空增加人物。"
     )
     base = (
-        "合影 / 合照 / 同框。AI 自己必须作为画面主角之一，与用户指定或提供的对象自然同框合影。"
-        "AI 保持当前身份：性别、脸型五官、发型发色、体态一致；"
-        + identity_expression_line
+        "合影 / 合照 / 同框。AI 是主角之一，与指定同伴自然合影。"
         + (
-            "形象参考图是女性则 AI 必须是女性，是男性则必须是男性；禁止无故改成异性。"
+            "主角身份、性别、脸型五官、发型发色与自然体态沿用当前形象参考。"
             if has_identity_reference
-            else "按当前角色设定保持主角身份和性别稳定；未说明性别时默认成年女性，禁止无故改成男性。"
+            else "主角身份按当前角色设定，未指定性别时默认成年女性。"
         )
+        + identity_expression_line
         + reference_population_line
     )
     base += {"real": "形象类型：真人。", "anime": "形象类型：动漫。", "auto": "形象类型：自动。"}[appearance_type]
@@ -997,13 +996,11 @@ def build_group_selfie_action(
         # A compound entry owns its camera, crop, gaze and lighting together.
         orientation_prompt = lighting_prompt = framing_prompt = ""
     base += (
-        "所有同框对象处在同一场景中，站位或坐位自然，视线、距离、遮挡、互动统一。"
+        "全组处于同一场景，自然互动，透视、受光与遮挡一致。"
         + orientation_prompt
         + lighting_prompt
         + framing_prompt
         + group_staging
-        + "本构图中的身份、性别、衣装与体型沿用均以已完成合影对象转换为前提；"
-        "真人同伴保持自身身份，待拟人的对象不得因沿用参考而恢复原型性别、原物种、玩具结构或夸张比例。"
     )
     if not has_refs:
         base += " 没有合影对象参考图时，按文字要求生成自然同框完整人物；未指定性别时默认成年女性。"

@@ -11,6 +11,32 @@ def build_body_identity_prompt(
     is_legs: bool = False,
     is_retry: bool = False,
 ) -> str:
+    if is_group and not is_legs:
+        if language == "en":
+            lines = [
+                "Body continuity: reference image 1 belongs only to the main subject; each companion uses their own reference or explicit settings."
+                if has_identity_reference else
+                "Body continuity: the main subject uses explicit character settings; all supplied companion references belong only to companions.",
+                "Preserve each person's confirmed natural build and proportions independently. Headshots, occlusion and non-human sources leave unseen traits unknown; "
+                "complete only what the crop needs using explicit settings and natural anatomy, without guessing build from faces, names or clothing, inventing measurements or a fixed template.",
+                "Fit outfits to the person. Outfit, pose and style alone do not change build; only an explicit user request changes named traits or stylized proportions. "
+                "Keep the selected pose, camera, crop, natural perspective and occlusion without copying the reference pose, stretching limbs, averaging or swapping bodies.",
+                "Apply companion humanization or requested gender conversion first, then preserve compatible confirmed traits.",
+            ]
+            if is_retry:
+                lines.append("For redraws, match references person by person; a previous group image is not one person's body reference.")
+        else:
+            lines = [
+                "身材保持：参考图一仅对应主角，同伴各用自身参考或明确设定。"
+                if has_identity_reference else
+                "身材保持：主角按明确人设生成，所有同伴参考仅对应同伴，不借作主角身份。",
+                "各人仅保留可确认的自然体态与比例；头像、遮挡或非人原型未能确认的部分视为未知，按明确设定与自然人体结构补全取景所需部分，不从脸型、名字或衣服推定身材、尺寸或固定模板。",
+                "衣装适配本人，姿势与画风本身不改变体态，仅用户明确要求可调整指定特征或风格化比例。按本次机位、动作、自然透视与遮挡呈现，不复制参考姿势、不拉伸肢体、不为补全改裁切，各人体型不混用、互换或平均。",
+                "拟人或指定性别转换先执行，再保持转换后可确认的特征。",
+            ]
+            if is_retry:
+                lines.append("重绘时按身份逐人对应参考，上一张多人图不作为某一人的单独身体参考。")
+        return "\n".join(lines)
     if language == "en":
         lines = [
             "Body continuity: use the selected main identity reference only for reliably visible build, "

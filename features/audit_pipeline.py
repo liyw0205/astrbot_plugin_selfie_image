@@ -229,7 +229,11 @@ class AuditMixin:
         """
         if not images:
             return "", {"enabled": True, "applied": False, "reason": "no_images"}
+        is_group_contract = any(marker in prompt_contract for marker in ("合影对象转换：", "Companion conversion:"))
         body_observation = (
+            "按图号逐人记录可确认的身份外观与自然体态，不混用人物特征；"
+            "未展示或被遮挡的部分保持未知，不从脸型、名字、衣装或透视推定身材、尺寸，非人原型只记录可迁移线索。"
+            if is_group_contract else
             "按图片编号及图中人物分别记录可靠可见的体型、肩胸腰胯关系、四肢粗细和躯干四肢比例，不把不同人物的特征混在一起。"
             "只有头像、局部入镜、宽松衣物或遮挡时，明确未展示或无法确认的身体特征未知；"
             "不从脸型、角色名、衣服版型或拍摄透视推测身材，不估算具体身高、体重或围度。"
@@ -255,11 +259,10 @@ class AuditMixin:
                 "只输出可见事实的中文正文，不要解释、不要 Markdown，看不清的内容不要编造。\n"
                 f"本次生成合同（仅用于判断哪些特征已经锁定）：\n{prompt_contract}"
             )
-            if any(marker in prompt_contract for marker in ("合影对象转换：", "Companion conversion:")):
+            if is_group_contract:
                 instruct += (
-                    "\n合影对象包含非人、二次元、卡通、玩偶或景物时，分别记录其可迁移的配色、纹样、发型、饰品和气质线索；"
-                    "标明是待拟人的对象原型，不能因不是人物而略过。原型的性别、物种、玩具结构或夸张比例仅是来源事实，"
-                    "不能覆盖合同中默认拟为成年女性及自然人体的要求，不建议原样保留原型。"
+                    "\n待拟人对象须逐一标明，保留配色、纹样、发型、饰品与气质线索，不因非人而略过；"
+                    "原型事实不覆盖合同中的成年女性默认、自然人类造型及用户指定性别。"
                 )
         configured = str(getattr(self.config, "image_ocr_model", "") or "").strip()
         target = self._find_audit_target(configured) if configured else None

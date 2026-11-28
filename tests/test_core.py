@@ -6610,9 +6610,11 @@ class SessionModelAndTaskTests(unittest.TestCase):
                 group_prompt, "9:16", "1K", [reference], targets=targets, event=object(),
             ))
         self.assertEqual(captured[0][2], 0)
-        self.assertIn("自动拟人为独立的成年女性", captured[0][1])
+        self.assertIn("各拟人为独立成年女性", captured[0][1])
         self.assertIn("参考图原型线索", captured[0][1])
-        self.assertIn("不按下述原型观察恢复原物种、玩偶结构或原型性别", captured[0][1])
+        self.assertIn("待拟人对象按合影转换规则处理", captured[0][1])
+        self.assertIn("性别仅由用户本次明确要求覆盖", captured[0][1])
+        self.assertIn("不沿用原物种结构、玩具材质", captured[0][1])
         self.assertIn("蓝色男性玩偶", captured[0][1])
         self.assertEqual(captured[1], ("plain-edit", group_prompt, 1))
 
@@ -7995,7 +7997,7 @@ class AstrBotSmokeContractTests(unittest.TestCase):
             self.assertNotIn("碰脚", legs)
             self.assertNotIn("脚趾自然清晰", legs)
             group = manager.build_selfie_prompt("合影", "小助", "温柔", True, 1)
-            self.assertIn("手与胳膊连续连接", group)
+            self.assertIn("四肢与关节连续，手脚归属清楚", group)
 
         if "astrbot" not in sys.modules:
             astrbot = types.ModuleType("astrbot")
@@ -8374,8 +8376,8 @@ class AstrBotSmokeContractTests(unittest.TestCase):
         stub.persona = type("P", (), {"get_appearance_type": staticmethod(lambda: "anime")})()
         text = plugin_main.SelfieImagePlugin._build_group_selfie_action(stub, extra_request="", has_refs=True)
         self.assertIn("形象类型：动漫", text)
-        self.assertIn("整张合影统一为柔光京阿尼风格动漫", text)
-        self.assertIn("是女性则 AI 必须是女性", text)
+        self.assertIn("整张合影统一为柔光京阿尼动漫", text)
+        self.assertIn("主角身份、性别、脸型五官、发型发色与自然体态沿用当前形象参考", text)
         self.assertNotIn("写实真人照片风格", text)
         self.assertNotIn("仅当用户明确要求二次元/动漫合影时，才允许整体二次元画风", text)
 
@@ -8407,7 +8409,7 @@ class AstrBotSmokeContractTests(unittest.TestCase):
             self.assertIn("粘连融合", group)
             # 默认自动：由模型判断画风，不再强制写实真人
             self.assertNotIn("默认一律写实真人合影", group)
-            self.assertIn("默认成年女性", group)
+            self.assertIn("各拟人为独立成年女性", group)
             self.assertTrue(("表情" in group and "重画" in group) or ("表情眼神按本次合影" in group) or ("不要僵住参考图" in group) or ("自然重画" in group))
             # clothes mode: expression not locked to identity ref
             clothes = manager.build_selfie_prompt(

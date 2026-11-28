@@ -384,8 +384,8 @@ def test_auto_group_media_policy_never_lets_extra_reference_choose_the_main_medi
     assert "参考图一" in instruction
     assert "不得改变主角媒介" in instruction
     assert all("由模型根据主角形象与参考图自行判断" not in line for line in style_lines)
-    assert any("主形象参考图" in line for line in style_lines)
-    assert any("额外参考图" in line and "媒介" in line for line in style_lines)
+    assert any("统一沿用主形象参考的媒介" in line for line in style_lines)
+    assert any("额外参考" in line and "不改变主角媒介" in line for line in style_lines)
 
 
 def test_auto_english_group_prompt_uses_primary_reference_as_media_authority():
@@ -1781,7 +1781,8 @@ def test_group_without_identity_reference_does_not_invent_reference_image_one():
         "和我合影", has_refs=False, has_identity_reference=False
     )
     assert "参考图一" not in action
-    assert "当前角色设定保持主角身份和性别稳定" in action
+    assert "主角身份按当前角色设定" in action
+    assert "未指定性别时默认成年女性" in action
 
 
 def test_cos_match_index_refreshes_when_catalog_changes_and_keeps_copy_isolation():
