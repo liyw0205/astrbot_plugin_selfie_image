@@ -21,7 +21,10 @@ from ..features.action_intent import (
     classify_action_camera_intent,
     is_positive_request_match,
 )
-from .group_prompt_pool import GROUP_COMPOSITIONS, GROUP_COMPOSITIONS_BY_ID, GROUP_EXPLICIT_COMPOSITIONS
+from .group_prompt_pool import (
+    GROUP_COMPOSITIONS, GROUP_COMPOSITIONS_BY_ID, GROUP_EXPLICIT_COMPOSITIONS,
+    group_outfit_prompt,
+)
 from .prompt_templates import explicit_selfie_action_mode, has_explicit_gaze_request, resolve_appearance_type
 
 
@@ -910,6 +913,58 @@ def build_third_person_look_action(
     return base + f" 【shot:{shot}】"
 
 
+def _select_group_outfit(composition: dict, extra_request: str) -> dict[str, str]:
+    """Choose one scene-compatible theme while leaving explicit outfits alone."""
+    text = str(extra_request or "")
+    theme_names = {
+        theme for item in GROUP_COMPOSITIONS for theme in item.get("outfit_themes", [])
+    } | set(composition.get("outfit_themes", []))
+    theme_patterns = {theme: re.escape(theme) for theme in theme_names}
+    theme_patterns["泳装"] = r"泳装|泳衣|比基尼|swimwear|swimsuits?|bikinis?"
+    theme_patterns["jk"] = r"jk|水手服|学院风制服"
+    excluded = {
+        theme for theme, pattern in theme_patterns.items()
+        if any(not is_positive_request_match(text, match) for match in re.finditer(pattern, text, re.I))
+    }
+    candidates = [
+        theme for theme in composition.get("outfit_themes", [])
+        if not any(term.casefold() in theme.casefold() for term in excluded)
+    ]
+    clothing_terms = (
+        r"衣服|服装|服饰|穿搭|原衣|换装|衬衫|西装|卫衣|背心|上衣|外套|"
+        r"裙|裤|袍|泳衣|比基尼|制服|水手服|袜|靴|鞋|[tT]恤|"
+        r"(?:穿|换)[^，,。；;]{0,16}(?:衣|裙|裤|袍|衫|袜|靴|鞋|服|装)|"
+        r"\b(?:outfit|clothing|clothes|dress|wear|pajamas)\b"
+    )
+    if theme_names:
+        clothing_terms += "|" + "|".join(re.escape(theme) for theme in sorted(theme_names, key=len, reverse=True))
+    clothing = re.compile(clothing_terms, re.I)
+    keep_clothes = re.compile(
+        r"(?:不(?:用|要|需要|想)?(?:更换|改变|换|改)|别(?:换|改))[^，,。；;]{0,12}(?:衣服|服装|服饰|穿搭)",
+    )
+    outfit_clauses = [
+        clause for clause in re.split(r"[，,。；;\n]+", text)
+        if any(is_positive_request_match(clause, match) for match in clothing.finditer(clause))
+        or any(is_positive_request_match(clause, match) for match in keep_clothes.finditer(clause))
+    ]
+    scoped = re.compile(
+        r"主角|同伴|其他人|其余人|某人|仅|只给|图[一二三四五六七八九十\d]+|"
+        r"第[一二三四五六七八九十\d]+(?:个人|位)|@\S+|(?:我|你|她|他)(?:穿|换|保留|沿用|保持)",
+    )
+    whole_group = re.compile(r"全员|全组|所有人|大家|每个人|都(?:穿|换|保留|沿用|保持)")
+    explicit = bool(outfit_clauses)
+    partial = explicit and all(scoped.search(clause) and not whole_group.search(clause) for clause in outfit_clauses)
+    if explicit and not partial:
+        return {"group_outfit_source": "user"}
+    if not candidates:
+        return {"group_outfit_source": "user" if explicit or excluded else "reference"}
+    return {
+        "group_outfit_source": "scene_pool",
+        "group_outfit_theme": random.choice(candidates),
+        "group_outfit_scope": "remaining" if partial else "all",
+    }
+
+
 def build_group_selfie_action(
     extra_request: str = "",
     has_refs: bool = False,
@@ -945,6 +1000,9 @@ def build_group_selfie_action(
             k=1,
         )[0]
     composition = GROUP_COMPOSITIONS_BY_ID[group_shot]
+    outfit_selection = _select_group_outfit(composition, extra_request)
+    selection_tags = "".join(f"【{key}:{value}】" for key, value in outfit_selection.items())
+    selection_tags += f"【shot:{group_shot}】"
     group_orientation = str(composition.get("orientation") or "front")
     group_framing = str(composition.get("framing") or "near")
     appearance_type = resolve_appearance_type(appearance_type, extra_request)
@@ -956,7 +1014,7 @@ def build_group_selfie_action(
         else "主角表情与眼神按合影氛围自然生成。"
     )
     reference_population_line = (
-        "人数包含 AI 主角；参考图中的可见人物 / 角色各自独立保留，不增删或复制。"
+        "人数包含 AI 主角；指定同伴各自独立保留，服装或背景参考不增作人物，不增删或复制同伴。"
         if has_refs
         else "人数包含 AI 主角，其余同伴按用户要求或当前场景安排，不凭空增加人物。"
     )
@@ -1007,10 +1065,11 @@ def build_group_selfie_action(
     final_style_instruction = appearance_type_output_instruction(appearance_type)
     if final_style_instruction:
         base += final_style_instruction
+    base += "\n" + group_outfit_prompt(selection_tags) + "\n"
     extra = re.sub(r"\s+", " ", str(extra_request or "")).strip(" 。")
     if extra:
         base += f" 用户补充要求：{extra}。"
-    return base + f" 【shot:{group_shot}】"
+    return base + " " + selection_tags
 
 
 def looks_like_group_selfie_intent(text: str) -> bool:

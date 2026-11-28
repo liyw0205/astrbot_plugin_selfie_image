@@ -49,6 +49,13 @@ def _load_group_compositions() -> List[Dict[str, Any]]:
         item["orientation"] = orientation
         item["framing"] = framing
         item["compound"] = compound
+        themes = item.get("outfit_themes", [])
+        if not isinstance(themes, list) or any(
+            not isinstance(theme, str) or not theme.strip() or re.search(r"[\r\n【】]", theme)
+            for theme in themes
+        ):
+            raise PromptDataError(f"合影服饰主题必须是非空名称数组: {item_id}")
+        item["outfit_themes"] = list(dict.fromkeys(theme.strip() for theme in themes))
         seen.add(item_id)
         compositions.append(item)
     return compositions
@@ -88,3 +95,77 @@ GROUP_COMPOSITIONS_BY_ID = {
 def has_group_composition_contract(text: str) -> bool:
     match = re.search(r"【shot:([a-z0-9_]+)】", str(text or ""), re.I)
     return bool(match and match.group(1) in GROUP_COMPOSITIONS_BY_ID)
+
+
+def group_outfit_record_context(action: str) -> Dict[str, str]:
+    """Read an already selected outfit; rendering and retries never draw again."""
+    text = str(action or "")
+    if not re.search(r"【group_outfit_source:(?:scene_pool|user|reference)】", text):
+        return {}
+    shot = re.search(r"【shot:([a-z0-9_]+)】", text, re.I)
+    if not shot or shot.group(1) not in GROUP_COMPOSITIONS_BY_ID:
+        return {}
+    context = {"group_scene_id": shot.group(1)}
+    for field in ("theme", "source", "scope"):
+        match = re.search(rf"【group_outfit_{field}:([^】\r\n]+)】", text)
+        if match:
+            context[f"group_outfit_{field}"] = match.group(1)
+    return context
+
+
+def strip_group_outfit_contract(text: str, *, strip_rule: bool = True) -> str:
+    """Keep the outfit decision out of translation and free-form user text."""
+    value = str(text or "")
+    if strip_rule:
+        value = re.sub(r"(?m)^(?:合影服饰规则：|Group outfit rule:)[^\r\n]*(?:\r?\n|$)", "", value)
+    return re.sub(r"【group_outfit_(?:theme|source|scope):[^】\r\n]+】", "", value).strip()
+
+
+_OUTFIT_THEME_EN = {
+    "jk": "JK-inspired collegiate uniforms, adapted to each person's gender without changing age",
+    "泳装": "swimwear", "连体泳装": "one-piece swimwear", "运动泳装": "sport swimwear",
+    "睡衣": "pajamas", "家居服": "loungewear", "旗袍": "qipao", "现代旗袍": "modern qipao",
+    "休闲装": "casual wear", "时尚休闲装": "fashionable casual wear", "连衣裙": "dresses",
+    "运动装": "sportswear", "针织穿搭": "knitwear", "礼服": "formalwear", "汉服": "hanfu",
+    "浴衣": "yukata", "派对装": "party outfits", "度假装": "resort wear",
+}
+
+
+def group_outfit_prompt(action: str, language: str = "zh") -> str:
+    context = group_outfit_record_context(action)
+    source = context.get("group_outfit_source")
+    theme = context.get("group_outfit_theme", "")
+    partial = context.get("group_outfit_scope") == "remaining"
+    if language == "en":
+        if source == "scene_pool" and theme:
+            name = _OUTFIT_THEME_EN.get(theme.casefold(), theme)
+            scope = (
+                "Honor explicitly assigned outfits; the remaining people share this theme. For people using the theme: "
+                if partial else "Everyone shares this theme. "
+            )
+            return (
+                f"Group outfit rule: selected theme: {name}. " + scope
+                + "Cuts and colors may differ; references preserve each person's identity and natural build, not their old clothing."
+            )
+        if source == "user":
+            return (
+                "Group outfit rule: follow the user's assigned, preserved or excluded clothing; explicit text details take priority over clothing references. "
+                "Keep reference outfits only for people without a clothing request, and never restore excluded garments."
+            )
+        if source == "reference":
+            return "Group outfit rule: keep each person's reference outfit; when none is available, dress naturally for the scene."
+    else:
+        if source == "scene_pool" and theme:
+            name = "jk 学院风制服，按各自性别适配且不改变年龄" if theme.casefold() == "jk" else theme
+            scope = "用户明确锁定服饰的人物按要求，其余人物采用此主题" if partial else "同框人物按此主题自然搭配"
+            return (
+                f"合影服饰规则：本次主题为{name}；{scope}，款式与配色可不同，参考图保持各自身份与自然体态，服饰以本次选择为准。"
+            )
+        if source == "user":
+            return (
+                "合影服饰规则：服饰按用户本次指定、保留或排除要求执行，文字细节优先于服装参考；"
+                "未指定服饰的人物沿用各自参考，不恢复被排除的衣物。"
+            )
+        if source == "reference":
+            return "合影服饰规则：服饰沿用各自参考；无衣装参考时按场景自然搭配。"
+    return ""

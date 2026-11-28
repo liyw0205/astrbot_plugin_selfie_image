@@ -18,6 +18,7 @@ from ..core.models import ImageModelTarget
 from ..core.constants import GENERATION_TIMING_STAGES, PROVIDER_TYPES
 from ..core.error_classify import classify_generation_error
 from ..core.providers import ImageGenerateRequest, ImageReference
+from ..prompts.group_prompt_pool import group_outfit_record_context
 from ..core.utils import (
     detect_mime_by_bytes,
     image_geometry_error,
@@ -267,6 +268,7 @@ async def run_image_generation_workflow(
         plain_request_prompt = request_prompt
     audit_prompt_text = request_prompt if is_leg_focus_request else (original_prompt or request_prompt)
     source_meta = self._source_context(event, source, audit_user_id)
+    source_meta.update(group_outfit_record_context(original_prompt))
     trace_id = str(record_context.get("trace_id") or "").strip() if isinstance(record_context, Mapping) else ""
     if not trace_id and isinstance(record_context, Mapping):
         task_id_hint = str(record_context.get("task_id") or "").strip()
@@ -386,6 +388,10 @@ async def run_image_generation_workflow(
     )
 
     def add_selection_metadata(request: Dict[str, Any]) -> Dict[str, Any]:
+        request.update({
+            key: value for key, value in source_meta.items()
+            if key == "group_scene_id" or key.startswith("group_outfit_")
+        })
         if not selection_metadata or not isinstance(reference_selection, Mapping):
             return request
         request.update(selection_metadata)
@@ -431,6 +437,10 @@ async def run_image_generation_workflow(
             "strength",
             "reference_fidelity",
             "negative_prompt",
+            "group_scene_id",
+            "group_outfit_theme",
+            "group_outfit_source",
+            "group_outfit_scope",
         ):
             value = record_context.get(key)
             if isinstance(value, (str, int, float, bool)):
@@ -665,6 +675,10 @@ async def run_image_generation_workflow(
             "strength",
             "reference_fidelity",
             "negative_prompt",
+            "group_scene_id",
+            "group_outfit_theme",
+            "group_outfit_source",
+            "group_outfit_scope",
         ):
             value = record_context.get(key)
             if isinstance(value, (str, int, float, bool)):

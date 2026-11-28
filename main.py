@@ -215,7 +215,7 @@ from .prompts.selfie_actions import (
     looks_like_selfie_intent,
     period_scene_light_pools,
 )
-from .prompts.group_prompt_pool import has_group_composition_contract
+from .prompts.group_prompt_pool import group_outfit_record_context, has_group_composition_contract
 from .core.proxy import (
     LOCAL_IMAGE_WAIT_SECONDS,
     ClientSessionRegistry,
@@ -5200,6 +5200,9 @@ class SelfieImagePlugin(
             or (source_record.get("request_prompt") if isinstance(source_record, Mapping) else "")
             or ""
         ).strip()
+        resolved_group_action = str((source_record or {}).get("original_prompt") or "")
+        if kind == "selfie" and group_outfit_record_context(resolved_group_action).get("group_outfit_source"):
+            original_prompt = resolved_group_action
 
         refs: List[ImageReference] = []
         current_ref_count = 0

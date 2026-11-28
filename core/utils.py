@@ -1163,6 +1163,10 @@ def compact_generation_record(record: Dict[str, Any]) -> Dict[str, Any]:
             "strength",
             "reference_fidelity",
             "negative_prompt",
+            "group_scene_id",
+            "group_outfit_theme",
+            "group_outfit_source",
+            "group_outfit_scope",
         ):
             value = rd.get(key)
             if isinstance(value, (str, int, float, bool)):

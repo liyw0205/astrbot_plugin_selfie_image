@@ -80,7 +80,9 @@ from ..prompts.prompt_templates import (
     photographic_realism_prompt,
     resolve_appearance_type,
 )
-from ..prompts.group_prompt_pool import has_group_composition_contract
+from ..prompts.group_prompt_pool import (
+    group_outfit_prompt, has_group_composition_contract, strip_group_outfit_contract,
+)
 from ..prompts.group_identity import build_group_companion_identity_prompt
 
 
@@ -170,7 +172,7 @@ def group_style_lines(appearance_type: str) -> list[str]:
         ]
     if kind == "real":
         return [
-            "整张合影统一为写实摄影，光线、色调和景深一致；真人同伴保留本人外观、穿搭及相对关系，拟人同伴采用自然真人造型，不混入动漫、玩偶或夸张Q版。",
+            "整张合影统一为写实摄影，光线、色调和景深一致；真人同伴保留本人外观及相对关系，拟人同伴采用自然真人造型，不混入动漫、玩偶或夸张Q版。",
             build_group_companion_identity_prompt(),
         ]
     return [
@@ -2141,6 +2143,10 @@ class PersonaManager(IdentityPoolMixin):
         shot_match = re.search(r"【shot:([a-z_]+)】", act, re.I)
         shot_id = str(shot_match.group(1) if shot_match else "")
         group_contract = bool(intent.is_group_photo and has_group_composition_contract(act))
+        if group_contract:
+            outfit_rule = group_outfit_prompt(act)
+            if outfit_rule:
+                act = strip_group_outfit_contract(act) + "\n" + outfit_rule
         cos_pose_match = re.search(r"【cos_pose:([a-z_]+)】", act, re.I)
         cos_pose_id = str(cos_pose_match.group(1) if cos_pose_match else "")
         cos_pose = COS_JSON_POSES.get(cos_pose_id, {})

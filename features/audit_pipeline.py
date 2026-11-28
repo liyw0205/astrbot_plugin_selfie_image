@@ -263,6 +263,8 @@ class AuditMixin:
                 instruct += (
                     "\n待拟人对象须逐一标明，保留配色、纹样、发型、饰品与气质线索，不因非人而略过；"
                     "原型事实不覆盖合同中的成年女性默认、自然人类造型及用户指定性别。"
+                    "服饰以合同中的本次选择为准；原型衣装的配色、纹样线索只在兼容该选择时提取，"
+                    "不还原已被替换或排除的旧衣装。"
                 )
         configured = str(getattr(self.config, "image_ocr_model", "") or "").strip()
         target = self._find_audit_target(configured) if configured else None

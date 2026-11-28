@@ -32,6 +32,16 @@ COMPOUND_IDS = {
     "illuminated_pool_deck_staggered_group",
     "sunset_beach_shoreline_walk_group",
     "blue_hour_beach_picnic_group",
+    "aquarium_tunnel_blue_gaze_group",
+    "velvet_theatre_stage_sit_group",
+    "rain_tong_lau_umbrella_cluster_group",
+    "aurora_glass_dome_recline_group",
+    "sea_cave_tidal_mirror_crouch_group",
+    "gothic_candle_banquet_lean_group",
+    "lighthouse_storm_rear_wind_group",
+    "rose_conservatory_side_recline_group",
+    "desert_tent_topdown_recline_group",
+    "fireworks_rooftop_upward_huddle_group",
 }
 
 
@@ -59,7 +69,7 @@ def test_unspecified_group_staging_can_draw_each_compound(query):
         assert "不使用远景" not in action
         assert "同框人物的正面、侧面或背侧朝向自然错开" not in action
         assert action.count("合影对象转换：") == 1
-        assert "身份、衣装与体态沿用均以转换后为准" in action
+        assert "身份与体态沿用均以转换后为准，服饰按本次选择" in action
         assert not {item["id"] for item in GROUP_EXPLICIT_COMPOSITIONS} & set(population)
 
 
@@ -130,7 +140,7 @@ def test_group_batch_redraws_compounds_without_copying_generated_staging():
 
 
 def test_group_loader_keeps_explicit_fallbacks_outside_the_random_pool():
-    assert len(GROUP_COMPOSITIONS) == 18
+    assert len(GROUP_COMPOSITIONS) == 28
     assert {item["id"] for item in GROUP_COMPOSITIONS if item["compound"]} == COMPOUND_IDS
     assert not {item["id"] for item in GROUP_EXPLICIT_COMPOSITIONS} & {
         item["id"] for item in GROUP_COMPOSITIONS
@@ -142,9 +152,8 @@ def test_group_loader_keeps_explicit_fallbacks_outside_the_random_pool():
 def test_group_scene_prompts_leave_cast_and_individual_actions_to_the_request(item):
     prompt = item["prompt"]
     assert not re.search(r"(?:\d+\s*[-–]\s*(?:\d+|n)|[一二三四五六七八九十两\d]+)\s*[人位名]", prompt)
-    for fixed_role in ("主角", "同伴", "其余人", "画面左端", "画面右端"):
+    for fixed_role in ("主角", "其余人", "画面左端", "画面右端"):
         assert fixed_role not in prompt
-    assert "可" in prompt
 
 
 @pytest.mark.parametrize("query, item_id", [

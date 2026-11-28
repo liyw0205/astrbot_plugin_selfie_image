@@ -93,6 +93,30 @@ def test_successful_workflow_keeps_stage_and_generation_durations_separate(workf
     }
 
 
+@pytest.mark.parametrize("outcome", ["success", "no_targets", "description_failure"])
+@pytest.mark.parametrize("metadata_location", ["original", "context"])
+def test_group_outfit_selection_is_persisted_on_success_and_early_failure(workflow, outcome, metadata_location):
+    from astrbot_plugin_selfie_image.prompts.group_prompt_pool import group_outfit_record_context
+    from astrbot_plugin_selfie_image.prompts.selfie_actions import build_group_selfie_action
+
+    action = build_group_selfie_action("背后三分之四合影")
+    selected = group_outfit_record_context(action)
+    options = {"original_prompt": action, "source": "command-group-selfie"}
+    if metadata_location == "context":
+        options.update(original_prompt="三人合影", record_context=selected)
+    if outcome == "no_targets":
+        options["targets"] = []
+    elif outcome == "description_failure":
+        workflow.plugin._describe_reference_images_for_generation.side_effect = RuntimeError("description failed")
+    workflow.run(**options)
+
+    record = workflow.records[-1]
+    assert record["success"] == (outcome == "success")
+    for key, value in selected.items():
+        assert record[key] == value
+        assert record["request_data"][key] == value
+
+
 def test_workflow_emits_bounded_stage_and_channel_attempt_events(workflow, monkeypatch):
     events = []
     monkeypatch.setattr(image_workflow.logger, "info", lambda message: events.append(message))

@@ -15,7 +15,9 @@ from ..cos.leg_focus import (
     is_leg_calf_crop_action,
     leg_focus_appearance_prompt,
 )
-from .group_prompt_pool import has_group_composition_contract
+from .group_prompt_pool import (
+    group_outfit_prompt, has_group_composition_contract, strip_group_outfit_contract,
+)
 from .group_identity import build_group_companion_identity_prompt
 from .body_identity import build_body_identity_prompt
 
@@ -303,10 +305,11 @@ def extract_user_prompt(action: str) -> str:
             for output in APPEARANCE_OUTPUT_PROMPTS_ZH.values():
                 if output not in text[:match.start()] and value.rstrip().endswith(output):
                     value = value.rstrip()[:-len(output)]
+        value = strip_group_outfit_contract(value, strip_rule=False)
         return re.sub(r"\s+", " ", value).strip(" 。")
     if explicit_selfie_action_mode(text) or any(marker in text for marker in ("【自拍 / 看看模式】", "【他拍 / 看看你模式】", "【自拍 / 看看COS模式】", "【他拍 / 看看COS模式】", "【第一视角 / 看看COS模式】", "【合影 / 合照模式】", "看看腿。", "【legs:outfit】", "成年人物日常下半身穿搭展示", "【唯一姿势·不可混用】")):
         return ""
-    return text
+    return strip_group_outfit_contract(text, strip_rule=False)
 
 
 def extract_generated_action_contract(action: str) -> str:
@@ -315,7 +318,7 @@ def extract_generated_action_contract(action: str) -> str:
     match = re.search(r"\s*(?:用户补充要求优先|用户补充要求|用户指定内容)[:：]", text)
     if match:
         text = text[: match.start()].rstrip(" 。")
-    return text
+    return strip_group_outfit_contract(text)
 
 
 def explicit_selfie_action_mode(action: str) -> str:
@@ -387,6 +390,9 @@ def build_selfie_builtin_prompt(
 
     def finish(*parts: str, final_style: str = "") -> str:
         prompt = _join(*parts)
+        outfit_rule = group_outfit_prompt(raw_action, language) if raw_is_group else ""
+        if outfit_rule:
+            prompt = _join(strip_group_outfit_contract(prompt), outfit_rule)
         body_identity = build_body_identity_prompt(
             language=language,
             has_identity_reference=has_reference_image,
