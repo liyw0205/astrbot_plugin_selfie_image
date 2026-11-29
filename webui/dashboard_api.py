@@ -484,6 +484,9 @@ class SelfieImageDashboardAPI:
             return error
         return await self._proxy_result(lambda: self._proxy_controller.quality(payload))
 
+    async def page_framework_models(self) -> Any:
+        return await self._threaded_result(lambda: self._config_controller.framework_models())
+
     async def page_config_get(self) -> Any:
         return await self._threaded_result(lambda: self._config_controller.get())
 

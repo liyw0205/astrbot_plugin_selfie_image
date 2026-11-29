@@ -117,7 +117,6 @@ def test_group_builtin_restores_conversion_when_translated_contract_omits_it(lan
 def test_group_reference_description_keeps_nonhuman_design_cues_and_conversion_priority():
     plugin = object.__new__(SelfieImagePlugin)
     plugin.config = SimpleNamespace(image_ocr_model="")
-    plugin._find_audit_target = lambda _model: None
     plugin._call_text_llm = AsyncMock(return_value="参考图二：蓝色玩偶，银色纹样；人体身材未知")
     prompt = build_selfie_builtin_prompt("合影", has_reference_image=True, extra_reference_count=1)
 

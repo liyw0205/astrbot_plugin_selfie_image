@@ -373,6 +373,7 @@
         markConfigLoaded();
         ensureConfig();
         $('configText').value = JSON.stringify(CONFIG, null, 2);
+        updateScheduleInjectionStatus();
         if (renderAfterSave) fillForms();
         else if (!quiet) {
           // Manual save may refresh lists.
@@ -412,7 +413,7 @@
           // Quiet autosave for form and channel-list changes
           quiet: reason === 'form' || reason === 'channel-list',
           patchDomains: reason === 'form'
-            ? ['permission', 'image', 'enabled_image_model_priority', 'image_model_call_mode']
+            ? ['permission', 'image', 'schedule', 'enabled_image_model_priority', 'image_model_call_mode']
             : null,
         });
       }, options.delay != null ? options.delay : (reason === 'form' ? 900 : 650));
@@ -580,7 +581,7 @@
     }
     function proxyUsage(proxyId) {
       const rows = [];
-      for (const [kind, channels] of [['生图', CONFIG.image_channels], ['辅助', CONFIG.audit_channels]]) {
+      for (const [kind, channels] of [['生图', CONFIG.image_channels]]) {
         for (const channel of channels || []) {
           if (!channel) continue;
           const usesChannel = channel.proxy_id === proxyId;
@@ -722,7 +723,7 @@
           const removed = CONFIG.proxies.splice(idx, 1)[0];
           const rid = removed && removed.id;
           if (rid) {
-            for (const list of [CONFIG.image_channels, CONFIG.audit_channels]) {
+            for (const list of [CONFIG.image_channels]) {
               for (const ch of list || []) {
                 if (ch && ch.proxy_id === rid) ch.proxy_id = '';
                 if (ch?.model_download_proxy_ids) for (const [model, id] of Object.entries(ch.model_download_proxy_ids)) {
@@ -736,7 +737,7 @@
           await persistConfig(false, '代理已删除', {
             quiet: true,
             toast: true,
-            patchDomains: ['proxies', 'image_channels', 'audit_channels'],
+            patchDomains: ['proxies', 'image_channels'],
           });
         };
         card.querySelector('[data-act="test"]').onclick = () => testProxyRow(idx, 'connect');
@@ -797,14 +798,12 @@
     function channelListSaveSnapshot() {
       ensureConfig();
       normalizeChannels();
-      normalizeAuditChannels();
-      for (const ch of [...(CONFIG.image_channels || []), ...(CONFIG.audit_channels || [])]) {
+      for (const ch of CONFIG.image_channels || []) {
         softDisableChannelIfNoModels(ch);
       }
       const copy = value => JSON.parse(JSON.stringify(value || []));
       return {
         image_channels: copy(CONFIG.image_channels),
-        audit_channels: copy(CONFIG.audit_channels),
         enabled_image_model_priority: $('priorityList') ? textList('priorityList') : copy(CONFIG.enabled_image_model_priority),
         image_model_call_mode: ($('imageModelCallMode') && $('imageModelCallMode').value) || CONFIG.image_model_call_mode || 'sequence',
       };

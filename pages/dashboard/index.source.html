@@ -131,15 +131,9 @@
         <h2>模型渠道</h2>
         <div class="floating-actions" aria-label="添加渠道">
           <button class="secondary has-label" type="button" data-channel-add="image" onclick="addChannel()" data-tooltip="添加生图渠道" aria-label="添加生图渠道" title="添加生图渠道"><span class="floating-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span><span class="floating-label">图</span></button>
-          <button class="secondary has-label" type="button" data-channel-add="audit" onclick="addAuditChannel()" data-tooltip="添加辅助渠道" aria-label="添加辅助渠道" title="添加辅助渠道"><span class="floating-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span><span class="floating-label">辅</span></button>
         </div>
       </div>
-      <div class="tabs-inline" role="tablist" aria-label="渠道分类">
-        <button id="channelTabImage" class="secondary active" type="button" role="tab" aria-controls="channelPaneImage" aria-selected="true" onclick="switchChannelPane('image')">生图渠道</button>
-        <button id="channelTabAudit" class="secondary" type="button" role="tab" aria-controls="channelPaneAudit" aria-selected="false" tabindex="-1" onclick="switchChannelPane('audit')">辅助渠道</button>
-      </div>
       <div id="channelPaneImage" class="channel-pane active"><div id="channelList"></div></div>
-      <div id="channelPaneAudit" class="channel-pane"><div id="auditChannelList"></div></div>
       <div class="priority-block" data-priority-kind="image">
         <h3>生图模型优先级</h3>
         <p class="muted">候选范围：有优先级时只用优先级模型，未设置时使用全部启用模型。顺序会依次重试，随机只选一个，固定只用候选模型 1。</p>
@@ -611,6 +605,7 @@
       </div>
       <div id="selfieViewSchedule" class="selfie-view-panel" role="tabpanel" aria-labelledby="selfieViewTabSchedule" hidden>
         <div class="between selfie-pool-heading"><h3>今日日程</h3><button class="secondary" type="button" onclick="refreshDailySelfieLocal()">重新生成</button></div>
+        <label class="checkline"><input id="scheduleInjectIntoChat" type="checkbox" checked disabled aria-busy="true">日程接入对话 <span id="scheduleInjectionStatus" class="muted" aria-live="polite">正在读取…</span></label>
         <div id="selfieDailySchedule" class="daily-schedule" hidden></div>
       </div>
       <div id="selfieViewWardrobe" class="selfie-view-panel" role="tabpanel" aria-labelledby="selfieViewTabWardrobe" hidden>
@@ -633,7 +628,8 @@
     </section>
 
     <section id="audit" role="tabpanel" aria-labelledby="configurationAudit">
-      <h2>辅助功能</h2>
+      <div class="between"><h2>辅助功能</h2><button class="icon-button secondary" id="refreshFrameworkModels" type="button" aria-label="刷新框架模型" title="刷新框架模型">↻</button></div>
+      <div id="frameworkModelsStatus" class="muted" role="status"></div>
       <div id="auditViewTabs" class="tabs-inline" role="tablist" aria-label="辅助功能分类">
         <button id="auditViewTabReview" class="secondary active" type="button" role="tab" aria-selected="true" aria-controls="auditViewReview" data-audit-view="review">审核</button>
         <button id="auditViewTabRecognition" class="secondary" type="button" role="tab" aria-selected="false" aria-controls="auditViewRecognition" data-audit-view="recognition" tabindex="-1">识图</button>
@@ -660,7 +656,7 @@
         </div>
       </div>
       <div id="auditViewTranslation" class="selfie-view-panel" role="tabpanel" aria-labelledby="auditViewTabTranslation" hidden>
-        <p class="muted">部分模型对中文不友好。开启后，在真正请求渠道前把提示词译成英文；原文仍记入记录。走辅助渠道对话模型，失败则保留原文。</p>
+        <p class="muted">开启后使用所选框架模型将提示词译成英文；原文仍记入记录，翻译失败时保留原文。</p>
         <div class="grid">
           <label class="checkline"><input id="enableImagePromptEn" type="checkbox"> 生图提示词转英文</label>
           <div><label for="promptEnMode">翻译模式</label>
@@ -673,7 +669,7 @@
         </div>
         <label for="imagePromptEnTemplate">生图翻译说明</label><textarea id="imagePromptEnTemplate" rows="8" placeholder="将填入默认翻译说明"></textarea>
       </div>
-      <div id="auditStatus" class="status">屏蔽词、文字审核、成品审核会在指令、对话工具和试画里一起生效。识图和翻译模型均可独立选择；未选择时使用当前聊天 LLM 或辅助模型优先级。</div>
+      <div id="auditStatus" class="status">审核、识图、翻译分别选择框架已启用的模型，留空跟随当前聊天模型。识图和成品审核请选择支持图片输入的模型。</div>
     </section>
 
     <section id="backup" class="floating-action-section" role="tabpanel" aria-labelledby="configurationBackup">

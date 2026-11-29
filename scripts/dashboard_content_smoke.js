@@ -79,6 +79,13 @@ async function main() {
   const groupWrites=[];
   let groupPermission={},groupRevision=30;
   let failConfigWrite=false;
+  let scheduleCalls=0;
+  const dailyFixture=()=>({schedule:{date:'2026-11-29',source:'local',theme:'阅读与休息',outfits:{main:'白衬衫',sleep:'睡衣'},events:[
+    {id:'reading',start:'08:00',end:'09:00',title:'晨间阅读',activity:'安静读书',location:'家中书桌旁',outfit_ref:'main'},
+    {id:'walk',start:'09:10',end:'10:00',title:'出门散步',activity:'到附近散步',location:'社区花园',outfit_ref:'main'},
+    {id:'bed',start:'23:00',end:'24:00',title:'睡前整理',activity:'收好书本准备休息',outfit_ref:'sleep'},
+    {id:'sleep',start:'00:00',end:'05:00',day_offset:1,title:'夜间休息',activity:'在住处睡觉',location:'家中卧室',outfit_ref:'sleep'},
+  ]},now:'2026-11-29T08:59:59+08:00',minute:539,business_date:'2026-11-29',business_day_start:'05:00',current_outfit:'白衬衫'});
   let recordRows=[];
   const recordFields={original_prompt:'Original fixture '.repeat(1200),request_prompt:'Request fixture',final_prompt:'Final fixture',request_prompt_en:'',request_data:{model:modelName},response_data:{result:'ok'}};
   const recordFixture=(id,overrides={})=>({id,image_code:id,time:'2026-11-26 12:00:00',source:'web-test',success:true,elapsed_seconds:12.5,model:modelName,request_data:{model:modelName},generated_image_paths:[],...overrides});
@@ -92,6 +99,16 @@ async function main() {
     }
     if(url.pathname==='/logo.png') {
       response.setHeader('Content-Type','image/png');response.end(fs.readFileSync(path.join(ROOT,'logo.png')));return;
+    }
+    if(url.pathname==='/api/framework-models') {
+      response.setHeader('Content-Type','application/json');response.end(JSON.stringify({success:true,data:[
+        {id:'chat/deepseek-v4.1-flash-1017',model:'deepseek-v4.1-flash-1017'},
+        {id:'WorkBuddy/hy4flash-free',model:'hy4flash-free'},
+      ]}));return;
+    }
+    if(url.pathname==='/api/selfie-profile/ensure-today') {
+      scheduleCalls++;
+      response.setHeader('Content-Type','application/json');response.end(JSON.stringify({success:true,data:{daily_schedule:dailyFixture()}}));return;
     }
     if(url.pathname==='/api/qq-groups') {
       response.setHeader('Content-Type','application/json');
@@ -305,6 +322,7 @@ async function main() {
         await check(label+' embedded login stays hidden',`document.documentElement.classList.contains('embedded-dashboard')&&getComputedStyle($('loginPage')).display==='none'`);
         await evaluate("document.documentElement.classList.add('embedded-dashboard-ready');");
       }
+      await check(label+' schedule toggle stays disabled before config loads',"$('scheduleInjectIntoChat').disabled&&$('scheduleInjectIntoChat').checked");
       await evaluate('CONFIG={};fillForms();');
       await check(label+' sidebar includes independent model channels',`JSON.stringify([...document.querySelectorAll('#pageNav [data-tab]')].map(button=>button.dataset.tab))===JSON.stringify(['base','test','monitor','assets','studio','presets','channels','configuration'])&&!document.querySelector('#configurationNav [data-config-tab="channels"]')`);
       await evaluate("navigateToTab('configuration');");
@@ -358,23 +376,66 @@ async function main() {
       await cdp.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:width-2,y:2,button:'left',clickCount:1});
       await check(label+' clicking outside closes configuration overlay',"$('configurationNav').hidden");
       await evaluate("navigateToTab('channels');");
-      for(const kind of ['image','audit']) {
-        await click(kind==='image'?'#channelTabImage':'#channelTabAudit');
-        await check(label+' channel tabs show one blue selection '+kind,tabsMatch('#channels > .tabs-inline'));
-      }
+      await check(label+' auxiliary channels are removed',"!$('channelTabAudit')&&!$('auditChannelList')&&!document.querySelector('[data-channel-add=\"audit\"]')");
       await check(label+' auxiliary priority is removed',"!$('auditPriorityList')&&!document.querySelector('[data-priority-kind=\"audit\"]')");
-      await evaluate("switchChannelPane('image');");
       await evaluate("navigateToTab('selfie');");
       for(const view of ['Appearance','Schedule','Wardrobe']) {
         await click('#selfieViewTab'+view);
         await check(label+' identity tabs show one blue selection '+view,tabsMatch('#selfieViewTabs'));
       }
+      await evaluate("switchSelfieView('schedule');");
+      await until("SELFIE_DAILY_DATA?.schedule?.schedule?.events?.length===4");
+      await check(label+' schedule injection defaults on',"$('scheduleInjectIntoChat').checked&&!$('scheduleInjectIntoChat').disabled&&$('scheduleInjectionStatus').textContent==='已接入'");
+      const scheduleWrites=configWrites.length;
+      await evaluate("collectForms();rememberConfigServerSnapshot(CONFIG);setupAutoSave($('selfieViewSchedule'));$('scheduleInjectIntoChat').checked=false;$('scheduleInjectIntoChat').dispatchEvent(new Event('change'));");
+      await check(label+' schedule toggle queues autosave',"$('scheduleInjectionStatus').textContent==='待保存…'&&!!AUTO_SAVE_TIMER");
+      await until("CONFIG.schedule?.inject_into_chat===false&&$('scheduleInjectionStatus').textContent==='未接入'");
+      assert.equal(configWrites.length,scheduleWrites+1);
+      assert.deepEqual(configWrites.at(-1),{schedule:{inject_into_chat:false}});
+      await check(label+' schedule switch saves disabled value',"CONFIG.schedule.inject_into_chat===false&&$('scheduleInjectionStatus').textContent==='未接入'");
+      failConfigWrite=true;
+      await evaluate("(async()=>{$('scheduleInjectIntoChat').checked=true;$('scheduleInjectIntoChat').dispatchEvent(new Event('change'));clearTimeout(AUTO_SAVE_TIMER);await persistConfig(false,'',{quiet:true,patchDomains:['schedule']});})()");
+      failConfigWrite=false;
+      await check(label+' schedule switch rolls back failed save',"!$('scheduleInjectIntoChat').checked&&CONFIG.schedule.inject_into_chat===false&&$('scheduleInjectionStatus').textContent==='未接入'");
+      await evaluate("$('selfieDailySchedule').querySelector('details').open=true;SELFIE_DAILY_CLOCK_AT-=61000;tickSelfieDailyClock();");
+      await check(label+' schedule moves to gap and keeps details expanded',"!$('selfieDailySchedule').querySelector('.daily-event.current')&&$('selfieDailySchedule').querySelector('.daily-current-event').textContent.includes('自由时间 / 转场')&&$('selfieDailySchedule').querySelector('.daily-current-event').textContent.includes('上一段安排')&&$('selfieDailySchedule').querySelector('details').open");
+      await evaluate("SELFIE_DAILY_CLOCK_AT-=10*60000;tickSelfieDailyClock();");
+      await check(label+' schedule advances to next activity locally',"$('selfieDailySchedule').querySelector('.daily-event.current .daily-event-title')?.textContent==='出门散步'");
+      await evaluate("applySelfieDailyData({...SELFIE_DAILY_DATA.schedule,now:'2026-11-30T00:00:00+08:00',minute:1440},null);");
+      await check(label+' schedule handles next-day midnight and sleepwear',"$('selfieDailySchedule').querySelector('.daily-event.current .daily-event-title')?.textContent==='夜间休息'&&$('selfieDailySchedule').querySelector('.daily-current-event').textContent.includes('睡衣')&&$('selfieDailySchedule').querySelector('.daily-current-event').textContent.includes('次日 00:00')");
+      await check(label+' schedule text fits narrow screens',"document.documentElement.scrollWidth<=innerWidth+1&&[...$('selfieDailySchedule').querySelectorAll('.daily-event-field-value,.daily-current-event-title')].every(el=>el.scrollWidth<=el.clientWidth+1)");
+      await evaluate("document.querySelector('.toast-wrap')?.replaceChildren();");
+      await screenshot(label+'-schedule');
+      const beforeRollover=scheduleCalls;
+      await evaluate("applySelfieDailyData({...SELFIE_DAILY_DATA.schedule,now:'2026-11-30T05:00:00+08:00',minute:1740},null);tickSelfieDailyClock();");
+      await until("!SELFIE_DAILY_ENSURE_REQUEST");
+      assert.equal(scheduleCalls,beforeRollover+1,'business-day boundary refreshes once');
+      await evaluate("Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));");
+      await check(label+' schedule timer pauses when document hides',"SELFIE_DAILY_TIMER===null");
+      const beforeVisible=scheduleCalls;
+      await evaluate("delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));");
+      await until("!SELFIE_DAILY_ENSURE_REQUEST");
+      assert.equal(scheduleCalls,beforeVisible+1,'visible schedule recalibrates server time');
+      await evaluate("switchSelfieView('wardrobe');");
+      await check(label+' schedule timer stops outside schedule view',"SELFIE_DAILY_TIMER===null");
       await evaluate("switchSelfieView('appearance');");
       await evaluate("navigateToTab('audit');");
+      await until("FRAMEWORK_MODELS_LOADED&&$('ocrModel').options.length===3");
+      await check(label+' auxiliary pickers offer framework models and current model',"['promptAuditModel','outputAuditModel','ocrModel','reversePromptModel','promptEnModel'].every(id=>$(id).options.length===3&&$(id).options[0].value===''&&$(id).options[1].value==='chat/deepseek-v4.1-flash-1017')");
+      await evaluate("$('ocrModel').value='WorkBuddy/hy4flash-free';refreshFrameworkModels();");
+      await until("!FRAMEWORK_MODELS_REQUEST");
+      await check(label+' refreshing framework models keeps unsaved selection',"$('ocrModel').value==='WorkBuddy/hy4flash-free'");
+      await evaluate("$('ocrModel').add(new Option('legacy/provider','legacy/provider',true,true));refreshFrameworkModelSelectors();");
+      await check(label+' unavailable saved model is preserved and labeled',"$('ocrModel').value==='legacy/provider'&&$('ocrModel').selectedOptions[0].textContent.includes('不可用')");
+      await evaluate("$('ocrModel').value='';refreshFrameworkModelSelectors();");
       for(const view of ['Review','Recognition','Translation']) {
         await click('#auditViewTab'+view);
         await check(label+' auxiliary tabs show one blue selection '+view,tabsMatch('#auditViewTabs'));
       }
+      await evaluate("switchAuditView('review');");
+      await screenshot(label+'-framework-audit');
+      await evaluate("switchAuditView('recognition');");
+      await screenshot(label+'-framework-recognition');
       await evaluate("switchAuditView('review');");
       await evaluate("navigateToTab('presets');");
       for(const kind of ['Image','Cos','Nai']) {
@@ -799,15 +860,10 @@ async function main() {
       }
       for(const key of ['template_values','template_randomize','variation_enabled','variation_fields'])assert(!(key in testWrites.at(-1)),'quick test must not add '+key);
       await evaluate("navigateToTab('channels');");
-      await evaluate("switchChannelPane('image');");
-      await check(label+' channel add actions follow selected pane',"getComputedStyle(document.querySelector('[data-channel-add=\"image\"]')).display!=='none'&&getComputedStyle(document.querySelector('[data-channel-add=\"audit\"]')).display==='none'");
+      await check(label+' only image channel add action remains',"getComputedStyle(document.querySelector('[data-channel-add=\"image\"]')).display!=='none'&&!document.querySelector('[data-channel-add=\"audit\"]')");
       await check(label+' channel titles',`[...document.querySelectorAll('.channel-row b')].every(el=>{const range=document.createRange();range.selectNodeContents(el);const box=el.parentElement.getBoundingClientRect();return [...range.getClientRects()].every(r=>r.left>=box.left-1&&r.right<=box.right+1);})`);
       await check(label+' add actions',`[...document.querySelectorAll('[data-channel-add]')].every(button=>{const b=button.getBoundingClientRect();return [...document.querySelectorAll('.channel-row b')].every(el=>{const range=document.createRange();range.selectNodeContents(el);return [...range.getClientRects()].every(r=>r.right<=b.left||r.left>=b.right||r.bottom<=b.top||r.top>=b.bottom);});})`);
-      for(const kind of ['image','audit']) {
-        await evaluate(`switchChannelPane(${JSON.stringify(kind)});`);
-        assert.equal(await evaluate(
-          `getComputedStyle(document.querySelector('[data-channel-add="${kind}"]')).display!=='none'&&document.querySelector('[data-channel-add="${kind==='image'?'audit':'image'}"]').hidden`),
-        true,`${kind} add action visibility`);
+      for(const kind of ['image']) {
         await evaluate(`document.querySelector('[data-channel-add="${kind}"]').click();`);
         await until("$('channelModal').classList.contains('show')");
         assert.equal(await evaluate(`JSON.stringify({isNew:EDITING_CHANNEL_IS_NEW,kind:EDITING_CHANNEL_KIND,modal:$('channelModal').classList.contains('show')})`),
@@ -816,7 +872,7 @@ async function main() {
         assert.equal(await evaluate('CONFIG.image_channels.length'),2);
         assert.equal(await evaluate('CONFIG.audit_channels.length'),0);
       }
-      await evaluate("document.querySelector('#channelTabImage').click();document.querySelector('#channelList [data-act=\"edit\"]').click();");
+      await evaluate("document.querySelector('#channelList [data-act=\"edit\"]').click();");
       await until("$('channelModal').classList.contains('show')");
       await evaluate("$('enabledModels').scrollIntoView({block:'center'});");
       await screenshot(label+'-models');
@@ -904,7 +960,7 @@ async function main() {
       await evaluate("$('modalProvider').value='openai';$('modalProvider').dispatchEvent(new Event('change'));");
       assert.equal(await evaluate("$('manualFillNai').style.display === 'none'"),true,'non-NovelAI fill button should be hidden');
       await evaluate("document.querySelector('#channelModalCloseButton').click();");await until("!$('channelModal').classList.contains('show')");
-      for(const kind of ['image','audit']) {
+      for(const kind of ['image']) {
         await evaluate(`openChannelModal(-1,${JSON.stringify(kind)},{isNew:true});$('modalChannelName').value='new-${kind}';addEnabledModel('new-model');openModelSettings(0);`);
         await check(label+' '+kind+' new model settings fit',modalFits('modelSettingsModal'));
         await check(label+' '+kind+' model toggles match channel kind',`!!$('modelSettingsBody').querySelector('.model-image-to-text')===${kind==='image'}`);

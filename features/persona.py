@@ -10,6 +10,7 @@ import random
 import re
 import threading
 import time
+from zoneinfo import ZoneInfo
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
@@ -173,7 +174,7 @@ def group_style_lines(appearance_type: str) -> list[str]:
     if kind == "real":
         return [
             "整张合影统一为写实摄影，光线、色调和景深一致；真人同伴保留本人外观及相对关系，拟人同伴采用自然真人造型，不混入动漫、玩偶或夸张Q版。",
-            build_group_companion_identity_prompt(),
+            build_group_companion_identity_prompt(appearance_type=kind),
         ]
     return [
         "自动媒介策略：人物与场景统一沿用主形象参考的媒介；额外参考只提供同伴原型或指定细节，不改变主角媒介，不自动把真人改成动漫。",
@@ -587,6 +588,7 @@ def make_random_seed() -> str:
 
 def _select_daily_schedule_route(
     *,
+    date: str = "",
     avoid_scenes: Optional[set[str]] = None,
     avoid_actions: Optional[set[str]] = None,
     avoid_statuses: Optional[set[str]] = None,
@@ -597,6 +599,14 @@ def _select_daily_schedule_route(
     blocked_actions = {str(item).strip() for item in (avoid_actions or set()) if str(item).strip()}
     blocked_statuses = {str(item).strip() for item in (avoid_statuses or set()) if str(item).strip()}
     blocked_routes = {str(item).strip() for item in (avoid_route_ids or set()) if str(item).strip()}
+    try:
+        target = datetime.date.fromisoformat(date)
+    except ValueError:
+        target = datetime.date.today()
+    eligible = [route for route in DAILY_SCHEDULE_ROUTES
+                if (not route.get("months") or target.month in route["months"])
+                and (not route.get("weekdays") or target.weekday() in route["weekdays"])]
+    eligible = eligible or list(DAILY_SCHEDULE_ROUTES)
 
     def score(route: Dict[str, Any]) -> int:
         events = route.get("events") or {}
@@ -611,9 +621,9 @@ def _select_daily_schedule_route(
             score += 100
         return score
 
-    best_score = min(score(route) for route in DAILY_SCHEDULE_ROUTES)
-    candidates = [route for route in DAILY_SCHEDULE_ROUTES if score(route) == best_score]
-    return random.choice(candidates) if candidates else DAILY_SCHEDULE_ROUTES[0]
+    best_score = min(score(route) for route in eligible)
+    candidates = [route for route in eligible if score(route) == best_score]
+    return random.choice(candidates)
 
 
 def _route_context_maps(route: Dict[str, Any]) -> tuple[Dict[str, str], Dict[str, str], Dict[str, str]]:
@@ -1059,6 +1069,7 @@ def fallback_daily_profile(
         [*outfit_by_period.values(), *pool_candidates],
     )
     route = _select_daily_schedule_route(
+        date=date,
         avoid_scenes=avoid_scenes,
         avoid_actions=avoid_actions,
         avoid_statuses=avoid_statuses,
@@ -1126,6 +1137,7 @@ class PersonaManager(IdentityPoolMixin):
         )
         self.wardrobe = WardrobeStore(data_dir)
         self.business_day_start = DEFAULT_BUSINESS_DAY_START
+        self._schedule_timezone = None
         self._storage_status: Dict[str, Any] = {"ok": True, "status": "missing", "source": self.file_path}
         self._storage_blocked = False
         # Local profile updates never suspend; archive imports also run in workers.
@@ -1134,6 +1146,33 @@ class PersonaManager(IdentityPoolMixin):
         # with profile mutations within one process.
         self._identity_lock = self._daily_profile_lock
         self.load()
+
+    def configure_schedule_timezone(self, name: str) -> bool:
+        try:
+            self._schedule_timezone = ZoneInfo(str(name).strip()) if name else None
+        except (ValueError, KeyError):
+            self._schedule_timezone = None
+            return False
+        return True
+
+    def schedule_now(self) -> datetime.datetime:
+        if self._schedule_timezone is not None:
+            return datetime.datetime.now(self._schedule_timezone)
+        return datetime.datetime.now().astimezone()
+
+    def schedule_date_key(self) -> str:
+        if self._schedule_timezone is None:
+            return daily_schedule_date_key(self.business_day_start)
+        return resolve_business_date(self.schedule_now(), self.business_day_start)
+
+    def schedule_period(self) -> str:
+        if self._schedule_timezone is None:
+            return current_period()
+        hour = self.schedule_now().hour
+        if hour == 0:
+            return "night"
+        return next(key for key, (start, end) in PERIOD_TIME_RANGES.items()
+                    if int(start[:2]) <= hour < int(end[:2]))
 
     def load(self) -> None:
         result = load_json_file_result(self.file_path)
@@ -1557,7 +1596,7 @@ class PersonaManager(IdentityPoolMixin):
             raise ValueError("请选择随机或按顺序轮换")
         current = self.current_wardrobe_item()
         if current and not self.wardrobe.selection_date:
-            self.wardrobe.mark_used(current.id, daily_schedule_date_key(self.business_day_start))
+            self.wardrobe.mark_used(current.id, self.schedule_date_key())
         self.wardrobe.set_selection_mode(mode)
 
     def reconcile_wardrobe_schedule(
@@ -1575,7 +1614,7 @@ class PersonaManager(IdentityPoolMixin):
         broken image reference.
         """
         del reason  # Kept for call-site diagnostics without changing storage.
-        target_date = str(date or daily_schedule_date_key(self.business_day_start))
+        target_date = str(date or self.schedule_date_key())
         with self._daily_profile_lock:
             schedule = self.get_daily_schedule(target_date)
             if schedule is None:
@@ -1597,7 +1636,7 @@ class PersonaManager(IdentityPoolMixin):
 
     async def select_wardrobe_today(self, item_id: str) -> DailySelfieProfile:
         async with self._daily_profile_update():
-            today = daily_schedule_date_key(self.business_day_start)
+            today = self.schedule_date_key()
             item = self.wardrobe.select_today(item_id, today)
             profile = self._ensure_daily_selfie_profile_unlocked("指定今日服装")
             if profile.timeline is not None:
@@ -1607,7 +1646,7 @@ class PersonaManager(IdentityPoolMixin):
             return profile
 
     def current_wardrobe_item(self) -> Optional[WardrobeItem]:
-        schedule = self.get_daily_schedule(daily_schedule_date_key(self.business_day_start))
+        schedule = self.get_daily_schedule(self.schedule_date_key())
         if schedule is None or not schedule.wardrobe_item_id:
             return None
         item = self.wardrobe.get(schedule.wardrobe_item_id)
@@ -1702,14 +1741,15 @@ class PersonaManager(IdentityPoolMixin):
             DAILY_PERIOD_KEYS,
             PERIOD_TIME_RANGES,
         )
-        event = schedule.current_event()
+        state = schedule.state_at(self.schedule_now())
+        event = state["visual_event"]
         outfit_pool = _complete_outfit_pool(
             outfits,
             list(schedule.outfits.values()) + list((legacy or {}).get("outfit_pool") or []),
         )
         return DailySelfieProfile(
             date=schedule.date,
-            outfit=schedule.outfit_for_event(event),
+            outfit=state["current_outfit"],
             status=(event.status if event else "") or str((legacy or {}).get("status") or ""),
             mood=schedule.mood or str((legacy or {}).get("mood") or ""),
             seed=schedule.seed,
@@ -1738,13 +1778,15 @@ class PersonaManager(IdentityPoolMixin):
         self,
         action: str = "",
     ) -> DailySelfieProfile:
-        today = daily_schedule_date_key(self.business_day_start)
+        today = self.schedule_date_key()
         existed = self.data.get("daily_selfie_profile")
         canonical = self.get_daily_schedule(today)
         if canonical is not None:
             wardrobe_changed = self._schedule_needs_wardrobe(canonical)
             if wardrobe_changed:
+                before = canonical.to_dict()
                 canonical = self._select_wardrobe_for_schedule(canonical)
+                wardrobe_changed = canonical.to_dict() != before
             profile = self._profile_from_timeline(
                 canonical,
                 legacy=existed if isinstance(existed, dict) else None,
@@ -1816,8 +1858,8 @@ class PersonaManager(IdentityPoolMixin):
             if complete:
                 profile = DailySelfieProfile(
                     date=today,
-                    outfit=clean_outfits.get(current_period()) or str(existed.get("outfit") or ""),
-                    status=clean_status.get(current_period()) or str(existed.get("status") or ""),
+                    outfit=clean_outfits.get(self.schedule_period()) or str(existed.get("outfit") or ""),
+                    status=clean_status.get(self.schedule_period()) or str(existed.get("status") or ""),
                     mood=str(existed.get("mood") or ""),
                     seed=str(existed.get("seed") or ""),
                     updated_at=str(existed.get("updated_at") or ""),
@@ -1940,7 +1982,7 @@ class PersonaManager(IdentityPoolMixin):
             avoid_scenes = set(previous.scene_by_period.values()) if previous else set()
             avoid_actions = set(previous.action_by_period.values()) if previous else set()
             profile = fallback_daily_profile(
-                daily_schedule_date_key(self.business_day_start),
+                self.schedule_date_key(),
                 make_random_seed(),
                 llm_attempted=False,
                 avoid_outfits=avoid_outfits,
@@ -1970,31 +2012,38 @@ class PersonaManager(IdentityPoolMixin):
         return schedule
 
     def get_current_daily_event(self) -> Optional[Any]:
-        schedule = self.get_daily_schedule(daily_schedule_date_key(self.business_day_start))
-        return schedule.current_event() if schedule else None
+        schedule = self.get_daily_schedule(self.schedule_date_key())
+        return schedule.state_at(self.schedule_now())["visual_event"] if schedule else None
 
     def get_current_daily_outfit(self) -> str:
-        schedule = self.get_daily_schedule(daily_schedule_date_key(self.business_day_start))
-        return schedule.outfit_for_event(schedule.current_event()) if schedule else ""
+        schedule = self.get_daily_schedule(self.schedule_date_key())
+        return schedule.state_at(self.schedule_now())["current_outfit"] if schedule else ""
 
     def daily_schedule_payload(self) -> Dict[str, Any]:
-        schedule = self.get_daily_schedule(daily_schedule_date_key(self.business_day_start))
-        if schedule is None:
-            return {"schedule": None, "current_event": None, "next_event": None}
-        current = schedule.current_event()
-        current_index = schedule.events.index(current) if current in schedule.events else -1
-        next_event = schedule.events[current_index + 1] if current_index >= 0 and current_index + 1 < len(schedule.events) else None
-        return {
-            "schedule": schedule.to_dict(),
-            "current_event": current.to_dict() if current else None,
-            "next_event": next_event.to_dict() if next_event else None,
+        now = self.schedule_now()
+        date = resolve_business_date(now, self.business_day_start)
+        schedule = self.get_daily_schedule(date)
+        state = schedule.state_at(now) if schedule else {}
+        payload = {
+            "schedule": schedule.to_dict() if schedule else None,
+            "now": now.isoformat(),
+            "timezone": str(self._schedule_timezone or now.tzinfo),
+            "business_date": date,
+            "business_day_start": self.business_day_start,
+            "phase": state.get("phase", "gap"),
+            "minute": state.get("minute"),
+            "current_outfit": state.get("current_outfit", ""),
         }
+        for key in ("current_event", "previous_event", "next_event"):
+            event = state.get(key)
+            payload[key] = event.to_dict() if event else None
+        return payload
 
     def daily_schedule_text(self) -> str:
-        schedule = self.get_daily_schedule(daily_schedule_date_key(self.business_day_start))
+        schedule = self.get_daily_schedule(self.schedule_date_key())
         if schedule is None:
             return "今天还没有可用的本地日程。"
-        current = schedule.current_event()
+        current = schedule.state_at(self.schedule_now())["current_event"]
         lines = [
             f"日期：{schedule.date}",
             f"主题：{schedule.theme}" if schedule.theme else "",
@@ -2007,8 +2056,8 @@ class PersonaManager(IdentityPoolMixin):
                 else "穿搭来源：今日日程内置穿搭"
             ),
             "当前事件：" + (
-                f"{current.start}-{current.end} {current.title}｜{current.scene}｜{current.action}"
-                if current else "暂无"
+                f"{current.start}-{current.end} {current.title}｜{current.activity or current.status}｜{current.location}"
+                if current else "自由时间 / 转场"
             ),
             "日程安排：",
         ]
@@ -2016,7 +2065,7 @@ class PersonaManager(IdentityPoolMixin):
             outfit = schedule.outfit_for_event(event)
             suffix = f"｜穿搭变化：{event.outfit_change}" if event.outfit_change else ""
             lines.append(
-                f"{event.start}-{event.end} {event.title}：{event.scene}；{event.action}；穿搭：{outfit}{suffix}"
+                f"{'次日 ' if event.day_offset else ''}{event.start}-{event.end} {event.title}：{event.activity or event.status}；{event.location}；穿搭：{outfit}{suffix}"
             )
         return "\n".join(line for line in lines if line)
 
@@ -2070,8 +2119,8 @@ class PersonaManager(IdentityPoolMixin):
         timeline = self.get_daily_schedule(str(raw.get("date") or ""))
         return DailySelfieProfile(
             date=str(raw.get("date") or ""),
-            outfit=str(clean_outfits.get(current_period()) or raw.get("outfit") or ""),
-            status=str(status_by_period.get(current_period()) or raw.get("status") or ""),
+            outfit=str(clean_outfits.get(self.schedule_period()) or raw.get("outfit") or ""),
+            status=str(status_by_period.get(self.schedule_period()) or raw.get("status") or ""),
             mood=str(raw.get("mood") or ""),
             seed=str(raw.get("seed") or ""),
             updated_at=str(raw.get("updated_at") or ""),
@@ -2629,11 +2678,11 @@ class PersonaManager(IdentityPoolMixin):
         use_daily_now = has_daily_context and not intent.is_legs_only
         today_lines: list[str] = []
         if use_daily_now and daily and not skip_period:
-            period = current_period()
+            period = self.schedule_period()
             label = period_label(period)
             today_lines.append(f"当前时间段：{label}")
-            timeline = self.get_daily_schedule(daily_schedule_date_key(self.business_day_start))
-            timeline_event = timeline.current_event() if timeline else None
+            timeline = self.get_daily_schedule(self.schedule_date_key())
+            timeline_event = timeline.state_at(self.schedule_now())["visual_event"] if timeline else None
             current_event = (
                 {
                     "title": timeline_event.title,
@@ -2680,7 +2729,7 @@ class PersonaManager(IdentityPoolMixin):
                     today_lines.append("当前日程事件：" + "；".join(item for item in event_items if item))
             selected_outfit = (
                 timeline.outfit_for_event(timeline_event)
-                if timeline and timeline_event
+                if timeline
                 else str(daily.outfit_by_period.get(period) or daily.outfit or "").strip()
             )
             if intent.use_today_outfit and not intent.is_legs_only and selected_outfit and not skip_outfit:
@@ -2842,12 +2891,12 @@ class PersonaManager(IdentityPoolMixin):
             lines.append("形象人设编号：" + "、".join(f"{item['slot']}·{item['name']}" + ("（当前）" if item["active"] else "") for item in personas))
         lines.append(f"形象类型：{self.appearance_type_label()}（自动=不追加类型说明；真人/动漫会补对应说明）")
         if daily:
-            period = current_period()
+            period = self.schedule_period()
             lines.extend(
                 [
                     f"今日自拍设定：{daily.date}",
                     f"来源：{'本地随机兜底' if daily.source == 'fallback' else daily.source}",
-                    f"当前状态({period_label(current_period())})：{daily.status}",
+                    f"当前状态({period_label(self.schedule_period())})：{daily.status}",
                     f"当前心情：{daily.mood}",
                     f"可选穿搭池：{len(daily.outfit_pool)}套",
                 ]
@@ -2856,8 +2905,8 @@ class PersonaManager(IdentityPoolMixin):
                 lines.append(f"今日衣橱：{daily.wardrobe_item_name}（{daily.wardrobe_item_id}）")
             if daily.day_theme:
                 lines.append(f"今日日程基调：{daily.day_theme}")
-            timeline = self.get_daily_schedule(daily_schedule_date_key(self.business_day_start))
-            timeline_event = timeline.current_event() if timeline else None
+            timeline = self.get_daily_schedule(self.schedule_date_key())
+            timeline_event = timeline.state_at(self.schedule_now())["visual_event"] if timeline else None
             if timeline_event:
                 lines.append(
                     f"当前日程事件：{timeline_event.start}-{timeline_event.end} {timeline_event.title}；"

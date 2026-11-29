@@ -1522,11 +1522,15 @@ def test_ensure_today_schedule_route_creates_missing_schedule_and_is_idempotent(
     assert second["daily_schedule"]["schedule"] == expected
 
 
-def test_selfie_reference_round_trip_reaches_real_persona(http, tmp_path):
+def test_selfie_reference_round_trip_reaches_real_persona(http, tmp_path, monkeypatch):
     from astrbot_plugin_selfie_image.features.persona import PersonaManager
     from astrbot_plugin_selfie_image.main import SelfieImagePlugin
     from astrbot_plugin_selfie_image.tests.test_wardrobe import PNG_1X1
     import base64
+    import datetime
+
+    now = datetime.datetime.now().astimezone()
+    monkeypatch.setattr(PersonaManager, "schedule_now", lambda self: now)
 
     plugin = object.__new__(SelfieImagePlugin)
     plugin.persona = PersonaManager(str(tmp_path))
@@ -2323,6 +2327,24 @@ def test_shared_config_route_contract_matches_both_live_registries(tmp_path):
         if path in expected_paths
     }
     assert actual_dashboard == expected_dashboard
+
+
+def test_framework_model_metadata_is_shared_by_both_web_adapters(http):
+    rows = [{"id": "chat/vision", "model": "vision-model"}]
+    http.plugin.list_framework_models_for_web = lambda: rows
+    assert assert_success(http.call("/api/framework-models")) == rows
+    if http.adapter == "flask":
+        assert_failure(http.call("/api/framework-models", headers={}), 401)
+
+
+def test_framework_model_list_failure_is_reported_without_provider_details(http):
+    def fail():
+        raise RuntimeError("private framework configuration")
+
+    http.plugin.list_framework_models_for_web = fail
+    result = http.call("/api/framework-models")
+    assert_failure(result, 500, "框架模型列表读取失败")
+    assert "private framework" not in json.dumps(result.payload)
 
 
 def test_shared_proxy_route_contract_matches_both_live_registries(tmp_path):

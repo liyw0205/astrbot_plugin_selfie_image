@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import datetime
 from io import BytesIO
 from pathlib import Path
 
@@ -26,7 +27,9 @@ def _payload(data, field="image"):
 
 
 @pytest.fixture
-def plugin(tmp_path):
+def plugin(tmp_path, monkeypatch):
+    now = datetime.datetime.now().astimezone()
+    monkeypatch.setattr(PersonaManager, "schedule_now", lambda self: now)
     instance = object.__new__(SelfieImagePlugin)
     instance.persona = PersonaManager(str(tmp_path))
     instance.config = AICatConfig.from_dict({"web": {"enable": False}})

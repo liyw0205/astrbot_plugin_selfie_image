@@ -563,7 +563,8 @@ class ConfigModelTests(unittest.TestCase):
             self.assertIn("图转文模型", doc)
             self.assertIn("留空时使用当前 LLM", doc)
             self.assertIn("辅助功能", doc)
-            self.assertIn("加辅助渠道", doc)
+            self.assertTrue("/api/framework-models" in doc)
+            self.assertTrue('id="channelTabAudit"' not in doc)
 
     def test_dashboard_keeps_batch_and_concurrency_limits_separate(self) -> None:
         html = (Path(__file__).resolve().parents[1] / "pages/dashboard/index.html").read_text(encoding="utf-8")
@@ -6365,7 +6366,7 @@ class SessionModelAndTaskTests(unittest.TestCase):
         quota = friendly_user_error_message("relay/gpt-image-2: 渠道额度不足或已用尽，请检查余额和用量")
         self.assertIn("额度不足", quota)
 
-    def test_image_to_text_uses_configured_auxiliary_model(self) -> None:
+    def test_image_to_text_uses_selected_framework_model(self) -> None:
         plugin = self._plugin_stub()
         plugin.config = AICatConfig.from_dict(
             {
@@ -6383,11 +6384,11 @@ class SessionModelAndTaskTests(unittest.TestCase):
         )
         calls = []
 
-        async def via_target(target, prompt, images=None):
-            calls.append((target.label, images))
+        async def via_framework(provider_id, prompt, images=None):
+            calls.append((provider_id, images))
             return "```\n红色外套人物，室内自然光\n```"
 
-        plugin._audit_chat_via_target = via_target
+        plugin._chat_via_framework_provider = via_framework
         plugin._call_text_llm = lambda *_args, **_kwargs: self.fail("unexpected current LLM call")
 
         description, meta = asyncio.run(
@@ -6409,7 +6410,7 @@ class SessionModelAndTaskTests(unittest.TestCase):
             return "人物侧身站立，暖光背景"
 
         plugin._call_text_llm = current_llm
-        plugin._audit_chat_via_target = lambda *_args, **_kwargs: self.fail("unexpected auxiliary model call")
+        plugin._chat_via_framework_provider = lambda *_args, **_kwargs: self.fail("unexpected selected model call")
 
         description, meta = asyncio.run(
             plugin._describe_reference_images_for_generation(event, [PNG_BYTES])

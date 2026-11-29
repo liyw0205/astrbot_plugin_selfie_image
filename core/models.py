@@ -47,6 +47,7 @@ def usable_api_keys(value: Any) -> List[str]:
 
 DEFAULT_CONFIG: Dict[str, Any] = {
     "schema_version": 2,
+    "schedule": {"inject_into_chat": True},
     "web": {
         "enable": True,
         "host": "127.0.0.1",
@@ -96,7 +97,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         "output_audit_template": "你是图像安全审核员。请评估以下图片不适合普通用户的风险。type 是主要风险类型，只能填写 sex、violence、drugs、illegal 或 other；percentage 是违规风险百分比（0=无风险，100=确定违规）；根据阈值 {threshold}% 填写 allow（percentage 大于等于阈值时为 false，否则为 true）。仅输出 JSON：{\"allow\":true/false,\"type\":\"sex\",\"percentage\":0-100,\"reason\":\"原因\"}",
         # 无形象参考图时：true=回退 logo 图；false=仅用人设文案生成（不注图）
         "use_logo_when_no_persona": True,
-        # Prompt EN for models weak on Chinese (uses audit-channel chat).
+        # Prompt EN for models weak on Chinese (uses framework chat providers).
         "enable_image_prompt_en": False,
         "prompt_en_mode": "if_cjk",  # if_cjk | always
         "prompt_en_model": "",
@@ -350,6 +351,7 @@ class AICatConfig:
     audit_channels: List[ImageChannelConfig]
     enabled_image_model_priority: List[str]
     image_model_call_mode: str
+    schedule_inject_into_chat: bool = True
     # Every normalized config object gets a fresh revision.  Exclude it from
     # dataclass equality so callers comparing normalized config values retain
     # the historical value-based behavior.
@@ -401,6 +403,8 @@ class AICatConfig:
         raw = strip_channel_timeouts(raw)
 
         web = ensure_dict(raw, "web")
+        schedule = ensure_dict(raw, "schedule")
+        schedule["inject_into_chat"] = to_bool(schedule.get("inject_into_chat"), True)
         image = ensure_dict(raw, "image")
         # Retired media settings are ignored during legacy config migration and
         # are never copied into the normalized image-only config.
@@ -519,6 +523,7 @@ class AICatConfig:
         permission["usable_users_enabled"] = usable_users_enabled
         return cls(
             raw=raw,
+            schedule_inject_into_chat=schedule["inject_into_chat"],
             web_enable=to_bool(web.get("enable"), True),
             web_host=str(web.get("host") or "127.0.0.1").strip() or "127.0.0.1",
             web_port=to_int(web.get("port"), 14514, minimum=1, maximum=65535),
@@ -1241,18 +1246,17 @@ def sanitize_channels_for_save(raw: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def preflight_config_channels(raw: Dict[str, Any]) -> Dict[str, Any]:
-    """Preflight all image and audit channels in a config dict."""
+    """Preflight generation channels; retired auxiliary data is inert."""
     data = sanitize_channels_for_save(copy.deepcopy(raw if isinstance(raw, dict) else {}))
     image_results = [preflight_image_channel(item, kind="image") for item in template_list_items(data.get("image_channels"))]
-    audit_results = [preflight_image_channel(item, kind="audit") for item in template_list_items(data.get("audit_channels"))]
     errors: List[Dict[str, str]] = []
-    for result in image_results + audit_results:
+    for result in image_results:
         errors.extend(result.get("errors") or [])
     return {
         "ok": not errors,
         "errors": errors,
         "image_channels": image_results,
-        "audit_channels": audit_results,
+        "audit_channels": [],
         "message": "；".join(item["message"] for item in errors),
         "config": data,
     }

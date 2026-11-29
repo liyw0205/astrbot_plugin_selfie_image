@@ -32,7 +32,6 @@
     function normalizeBaseUrlCompare(url) {
       return String(url || '').trim().replace(/\/+$/, '').toLowerCase();
     }
-    const AUDIT_PROVIDERS = ['openai','gemini','gemini_openai'];
     const MONITOR_PAGE_SIZE = 20;
     const ASSET_PAGE_SIZE = 24;
     // AstrBot plugin iframe is sandboxed without allow-same-origin.
@@ -625,7 +624,6 @@
     let TASK_LOAD_TIMER = null;
     let TASK_FILTER_TIMER = null;
     let TASK_PAGE = 1;
-    let ACTIVE_CHANNEL_PANE = 'image';
     let EDITING_CHANNEL_INDEX = -1;
     let EDITING_CHANNEL_KIND = 'image';
     let EDITING_CHANNEL_IS_NEW = false;
@@ -986,28 +984,6 @@
       if (proceed) proceed.focus();
       return new Promise(resolve => { CONFIRM_RESOLVER = resolve; });
     }
-    function switchChannelPane(kind = 'image') {
-      ACTIVE_CHANNEL_PANE = kind === 'audit' ? 'audit' : 'image';
-      const map = { image: 'channelTabImage', audit: 'channelTabAudit' };
-      const panes = { image: 'channelPaneImage', audit: 'channelPaneAudit' };
-      for (const key of Object.keys(map)) {
-        const tab = $(map[key]);
-        const pane = $(panes[key]);
-        if (tab) {
-          const active = ACTIVE_CHANNEL_PANE === key;
-          tab.classList.toggle('active', active);
-          tab.setAttribute('aria-selected', String(active));
-          tab.tabIndex = active ? 0 : -1;
-        }
-        if (pane) pane.classList.toggle('active', ACTIVE_CHANNEL_PANE === key);
-      }
-      document.querySelectorAll('[data-priority-kind]').forEach(block => {
-        block.style.display = block.getAttribute('data-priority-kind') === ACTIVE_CHANNEL_PANE ? '' : 'none';
-      });
-      document.querySelectorAll('[data-channel-add]').forEach(button => {
-        button.hidden = button.getAttribute('data-channel-add') !== ACTIVE_CHANNEL_PANE;
-      });
-    }
     const DEFAULT_IMAGE_PROMPT_EN_TEMPLATE = `Translate the image-generation prompt into natural English.
 Goal: faithful language conversion only. Do not rewrite creative intent.
 
@@ -1034,10 +1010,11 @@ Source prompt:
       delete CONFIG.botName;
       delete CONFIG.personality;
       CONFIG.permission ??= {};
+      CONFIG.schedule ??= {};
+      CONFIG.schedule.inject_into_chat ??= true;
       CONFIG.image ??= {};
       CONFIG.proxies ??= [];
       CONFIG.image_channels ??= [];
-      CONFIG.audit_channels ??= [];
       CONFIG.enabled_image_model_priority ??= [];
       delete CONFIG.enabled_audit_model_priority;
       delete CONFIG.enabledAuditModelPriority;
@@ -1104,8 +1081,14 @@ Source prompt:
       try {
         ensureConfig();
         normalizeChannels();
-        normalizeAuditChannels();
         const p = CONFIG.permission, img = CONFIG.image;
+        const scheduleToggle = $('scheduleInjectIntoChat');
+        if (scheduleToggle) {
+          scheduleToggle.checked = CONFIG.schedule.inject_into_chat !== false;
+          scheduleToggle.disabled = false;
+          scheduleToggle.setAttribute('aria-busy', 'false');
+          updateScheduleInjectionStatus();
+        }
         syncMetricAlertForm(true);
         setTextList('groupUsableUsers', p.usable_users);
         $('groupUsableEnabled').checked = !!p.usable_users_enabled;
@@ -1164,7 +1147,6 @@ Source prompt:
         renderAllChannelLists();
         refreshModelSelectors();
         renderAllPriorityRows();
-        switchChannelPane(ACTIVE_CHANNEL_PANE);
         $('configText').value = JSON.stringify(CONFIG, null, 2);
       } finally {
         IS_FILLING = false;
@@ -1173,6 +1155,8 @@ Source prompt:
 
     function collectForms() {
       ensureConfig();
+      const scheduleToggle = $('scheduleInjectIntoChat');
+      if (scheduleToggle && !scheduleToggle.disabled) CONFIG.schedule.inject_into_chat = scheduleToggle.checked;
       CONFIG.permission = {...(CONFIG.permission || {})};
       CONFIG.image.default_aspect_ratio = $('defaultAspect').value || $('selfieAspect').value || '9:16';
       CONFIG.image.default_resolution = $('defaultResolution').value || '1K';

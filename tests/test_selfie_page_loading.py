@@ -171,7 +171,9 @@ const modeButtons = ['persona', 'image'].map(mode => ({
 function el(id) {
   if (!elements.has(id)) elements.set(id, {
     checked:false, disabled:false, hidden:true, value:'', textContent:'', innerHTML:'', style:{},
-    setAttribute() {}, removeAttribute() {}, querySelectorAll:() => [], querySelector:() => null,
+    setAttribute() {}, removeAttribute() {}, querySelectorAll:() => [],
+    querySelector:selector => selector === 'details' ? {open:false} : null,
+    classList:{contains:() => false},
     closest:selector => selector === '.media-zoom-shell' ? previewShell : null,
   });
   return elements.get(id);
@@ -179,10 +181,10 @@ function el(id) {
 const requests = [];
 let now = 1000, scope = 'initial-account', hydrationCalls = 0;
 const context = vm.createContext({
-  $, window:{}, document:{body:{classList:{add(){},remove(){}}},querySelector:() => null,
+  $, window:{}, document:{body:{classList:{add(){},remove(){},contains:() => true}},querySelector:() => null,addEventListener(){},
     querySelectorAll:selector => selector === '[data-identity-mode]' ? modeButtons : []},
-  get now() { return now; }, Date:{now:() => now},
-  console, setTimeout:callback => setTimeout(callback, 0),
+  get now() { return now; }, Date:{now:() => now},performance:{now:() => now},
+  console, clearTimeout, setTimeout:callback => setTimeout(callback, 0),
   protectedMediaScope:() => scope, ensureProtectedMediaScope:() => {},
   SELFIE_REFERENCE_VERSION:0, SELFIE_REFERENCE_DATA_URL:'', SELFIE_REFERENCE_REQUEST:null,
   AUTH_TOKEN:'', CONFIG:{}, CONFIG_REVISION:0, DASHBOARD_VISITED_TABS:new Set(),

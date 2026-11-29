@@ -1433,15 +1433,9 @@
         <h2>模型渠道</h2>
         <div class="floating-actions" aria-label="添加渠道">
           <button class="secondary has-label" type="button" data-channel-add="image" onclick="addChannel()" data-tooltip="添加生图渠道" aria-label="添加生图渠道" title="添加生图渠道"><span class="floating-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span><span class="floating-label">图</span></button>
-          <button class="secondary has-label" type="button" data-channel-add="audit" onclick="addAuditChannel()" data-tooltip="添加辅助渠道" aria-label="添加辅助渠道" title="添加辅助渠道"><span class="floating-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span><span class="floating-label">辅</span></button>
         </div>
       </div>
-      <div class="tabs-inline" role="tablist" aria-label="渠道分类">
-        <button id="channelTabImage" class="secondary active" type="button" role="tab" aria-controls="channelPaneImage" aria-selected="true" onclick="switchChannelPane('image')">生图渠道</button>
-        <button id="channelTabAudit" class="secondary" type="button" role="tab" aria-controls="channelPaneAudit" aria-selected="false" tabindex="-1" onclick="switchChannelPane('audit')">辅助渠道</button>
-      </div>
       <div id="channelPaneImage" class="channel-pane active"><div id="channelList"></div></div>
-      <div id="channelPaneAudit" class="channel-pane"><div id="auditChannelList"></div></div>
       <div class="priority-block" data-priority-kind="image">
         <h3>生图模型优先级</h3>
         <p class="muted">候选范围：有优先级时只用优先级模型，未设置时使用全部启用模型。顺序会依次重试，随机只选一个，固定只用候选模型 1。</p>
@@ -1913,6 +1907,7 @@
       </div>
       <div id="selfieViewSchedule" class="selfie-view-panel" role="tabpanel" aria-labelledby="selfieViewTabSchedule" hidden>
         <div class="between selfie-pool-heading"><h3>今日日程</h3><button class="secondary" type="button" onclick="refreshDailySelfieLocal()">重新生成</button></div>
+        <label class="checkline"><input id="scheduleInjectIntoChat" type="checkbox" checked disabled aria-busy="true">日程接入对话 <span id="scheduleInjectionStatus" class="muted" aria-live="polite">正在读取…</span></label>
         <div id="selfieDailySchedule" class="daily-schedule" hidden></div>
       </div>
       <div id="selfieViewWardrobe" class="selfie-view-panel" role="tabpanel" aria-labelledby="selfieViewTabWardrobe" hidden>
@@ -1935,7 +1930,8 @@
     </section>
 
     <section id="audit" role="tabpanel" aria-labelledby="configurationAudit">
-      <h2>辅助功能</h2>
+      <div class="between"><h2>辅助功能</h2><button class="icon-button secondary" id="refreshFrameworkModels" type="button" aria-label="刷新框架模型" title="刷新框架模型">↻</button></div>
+      <div id="frameworkModelsStatus" class="muted" role="status"></div>
       <div id="auditViewTabs" class="tabs-inline" role="tablist" aria-label="辅助功能分类">
         <button id="auditViewTabReview" class="secondary active" type="button" role="tab" aria-selected="true" aria-controls="auditViewReview" data-audit-view="review">审核</button>
         <button id="auditViewTabRecognition" class="secondary" type="button" role="tab" aria-selected="false" aria-controls="auditViewRecognition" data-audit-view="recognition" tabindex="-1">识图</button>
@@ -1962,7 +1958,7 @@
         </div>
       </div>
       <div id="auditViewTranslation" class="selfie-view-panel" role="tabpanel" aria-labelledby="auditViewTabTranslation" hidden>
-        <p class="muted">部分模型对中文不友好。开启后，在真正请求渠道前把提示词译成英文；原文仍记入记录。走辅助渠道对话模型，失败则保留原文。</p>
+        <p class="muted">开启后使用所选框架模型将提示词译成英文；原文仍记入记录，翻译失败时保留原文。</p>
         <div class="grid">
           <label class="checkline"><input id="enableImagePromptEn" type="checkbox"> 生图提示词转英文</label>
           <div><label for="promptEnMode">翻译模式</label>
@@ -1975,7 +1971,7 @@
         </div>
         <label for="imagePromptEnTemplate">生图翻译说明</label><textarea id="imagePromptEnTemplate" rows="8" placeholder="将填入默认翻译说明"></textarea>
       </div>
-      <div id="auditStatus" class="status">屏蔽词、文字审核、成品审核会在指令、对话工具和试画里一起生效。识图和翻译模型均可独立选择；未选择时使用当前聊天 LLM 或辅助模型优先级。</div>
+      <div id="auditStatus" class="status">审核、识图、翻译分别选择框架已启用的模型，留空跟随当前聊天模型。识图和成品审核请选择支持图片输入的模型。</div>
     </section>
 
     <section id="backup" class="floating-action-section" role="tabpanel" aria-labelledby="configurationBackup">
@@ -2414,7 +2410,6 @@
     function normalizeBaseUrlCompare(url) {
       return String(url || '').trim().replace(/\/+$/, '').toLowerCase();
     }
-    const AUDIT_PROVIDERS = ['openai','gemini','gemini_openai'];
     const MONITOR_PAGE_SIZE = 20;
     const ASSET_PAGE_SIZE = 24;
     // AstrBot plugin iframe is sandboxed without allow-same-origin.
@@ -3007,7 +3002,6 @@
     let TASK_LOAD_TIMER = null;
     let TASK_FILTER_TIMER = null;
     let TASK_PAGE = 1;
-    let ACTIVE_CHANNEL_PANE = 'image';
     let EDITING_CHANNEL_INDEX = -1;
     let EDITING_CHANNEL_KIND = 'image';
     let EDITING_CHANNEL_IS_NEW = false;
@@ -3368,28 +3362,6 @@
       if (proceed) proceed.focus();
       return new Promise(resolve => { CONFIRM_RESOLVER = resolve; });
     }
-    function switchChannelPane(kind = 'image') {
-      ACTIVE_CHANNEL_PANE = kind === 'audit' ? 'audit' : 'image';
-      const map = { image: 'channelTabImage', audit: 'channelTabAudit' };
-      const panes = { image: 'channelPaneImage', audit: 'channelPaneAudit' };
-      for (const key of Object.keys(map)) {
-        const tab = $(map[key]);
-        const pane = $(panes[key]);
-        if (tab) {
-          const active = ACTIVE_CHANNEL_PANE === key;
-          tab.classList.toggle('active', active);
-          tab.setAttribute('aria-selected', String(active));
-          tab.tabIndex = active ? 0 : -1;
-        }
-        if (pane) pane.classList.toggle('active', ACTIVE_CHANNEL_PANE === key);
-      }
-      document.querySelectorAll('[data-priority-kind]').forEach(block => {
-        block.style.display = block.getAttribute('data-priority-kind') === ACTIVE_CHANNEL_PANE ? '' : 'none';
-      });
-      document.querySelectorAll('[data-channel-add]').forEach(button => {
-        button.hidden = button.getAttribute('data-channel-add') !== ACTIVE_CHANNEL_PANE;
-      });
-    }
     const DEFAULT_IMAGE_PROMPT_EN_TEMPLATE = `Translate the image-generation prompt into natural English.
 Goal: faithful language conversion only. Do not rewrite creative intent.
 
@@ -3416,10 +3388,11 @@ Source prompt:
       delete CONFIG.botName;
       delete CONFIG.personality;
       CONFIG.permission ??= {};
+      CONFIG.schedule ??= {};
+      CONFIG.schedule.inject_into_chat ??= true;
       CONFIG.image ??= {};
       CONFIG.proxies ??= [];
       CONFIG.image_channels ??= [];
-      CONFIG.audit_channels ??= [];
       CONFIG.enabled_image_model_priority ??= [];
       delete CONFIG.enabled_audit_model_priority;
       delete CONFIG.enabledAuditModelPriority;
@@ -3486,8 +3459,14 @@ Source prompt:
       try {
         ensureConfig();
         normalizeChannels();
-        normalizeAuditChannels();
         const p = CONFIG.permission, img = CONFIG.image;
+        const scheduleToggle = $('scheduleInjectIntoChat');
+        if (scheduleToggle) {
+          scheduleToggle.checked = CONFIG.schedule.inject_into_chat !== false;
+          scheduleToggle.disabled = false;
+          scheduleToggle.setAttribute('aria-busy', 'false');
+          updateScheduleInjectionStatus();
+        }
         syncMetricAlertForm(true);
         setTextList('groupUsableUsers', p.usable_users);
         $('groupUsableEnabled').checked = !!p.usable_users_enabled;
@@ -3546,7 +3525,6 @@ Source prompt:
         renderAllChannelLists();
         refreshModelSelectors();
         renderAllPriorityRows();
-        switchChannelPane(ACTIVE_CHANNEL_PANE);
         $('configText').value = JSON.stringify(CONFIG, null, 2);
       } finally {
         IS_FILLING = false;
@@ -3555,6 +3533,8 @@ Source prompt:
 
     function collectForms() {
       ensureConfig();
+      const scheduleToggle = $('scheduleInjectIntoChat');
+      if (scheduleToggle && !scheduleToggle.disabled) CONFIG.schedule.inject_into_chat = scheduleToggle.checked;
       CONFIG.permission = {...(CONFIG.permission || {})};
       CONFIG.image.default_aspect_ratio = $('defaultAspect').value || $('selfieAspect').value || '9:16';
       CONFIG.image.default_resolution = $('defaultResolution').value || '1K';
@@ -3823,20 +3803,11 @@ Source prompt:
     function normalizeChannels() {
       CONFIG.image_channels = (CONFIG.image_channels || []).map(normalizeChannel);
     }
-    function normalizeAuditChannels() {
-      CONFIG.audit_channels = (CONFIG.audit_channels || []).map(ch => {
-        ch = normalizeChannel(ch);
-        if (!AUDIT_PROVIDERS.includes(ch.provider_type)) ch.provider_type = 'openai';
-        return ch;
-      });
-    }
     function channelListFor(kind) {
-      if (kind === 'audit') return CONFIG.audit_channels;
       return CONFIG.image_channels;
     }
     function setChannelListFor(kind, list) {
-      if (kind === 'audit') CONFIG.audit_channels = list;
-      else CONFIG.image_channels = list;
+      CONFIG.image_channels = list;
     }
     function setChannelEnabledModels(ch, list) {
       ch.enabled_models = uniq(list);
@@ -3861,7 +3832,6 @@ Source prompt:
       );
     }
     function channelFactory(kind = 'image') {
-      if (kind === 'audit') return newAuditChannel;
       return newChannel;
     }
     function newChannelId() {
@@ -3869,9 +3839,6 @@ Source prompt:
     }
     function newChannel() {
       return normalizeChannel({id:newChannelId(), name:'new-channel', provider_type:'openai', base_url:'https://api.openai.com', api_key:'', model:'', enabled_models:[], enabled:false, models_cache:[]});
-    }
-    function newAuditChannel() {
-      return normalizeChannel({id:newChannelId(), name:'audit-channel', provider_type:'openai', base_url:'https://api.openai.com', api_key:'', model:'', enabled_models:[], enabled:false, models_cache:[]});
     }
     function applyProviderDefaults(ch, force = false, kind = 'image') {
       ch = ch && typeof ch === 'object' ? ch : {};
@@ -3895,14 +3862,7 @@ Source prompt:
     function addChannel() {
       ensureConfig();
       normalizeChannels();
-      switchChannelPane('image');
       openChannelModal(-1, 'image', { isNew: true });
-    }
-    function addAuditChannel() {
-      ensureConfig();
-      normalizeAuditChannels();
-      switchChannelPane('audit');
-      openChannelModal(-1, 'audit', { isNew: true });
     }
     function removeChannel(index, kind = 'image') {
       // AstrBot iframe may block native confirmation dialogs; use two-click page button instead.
@@ -3932,7 +3892,7 @@ Source prompt:
     }
     function duplicateChannel(index, kind = 'image') {
       const list = channelListFor(kind);
-      const factory = kind === 'audit' ? newAuditChannel : newChannel;
+      const factory = newChannel;
       const copy = JSON.parse(JSON.stringify(list[index] || factory()));
       copy.name = (copy.name || 'channel') + '-copy';
       list.splice(index + 1, 0, normalizeChannel(copy));
@@ -3942,7 +3902,6 @@ Source prompt:
     }
     function renderAllChannelLists() {
       renderChannels();
-      renderAuditChannels();
     }
     function renderChannelCards(boxId, list, kind, emptyText) {
       const box = $(boxId);
@@ -4013,14 +3972,9 @@ Source prompt:
       normalizeChannels();
       renderChannelCards('channelList', CONFIG.image_channels || [], 'image', '还没有生图渠道。');
     }
-    function renderAuditChannels() {
-      normalizeAuditChannels();
-      renderChannelCards('auditChannelList', CONFIG.audit_channels || [], 'audit', '还没有辅助渠道。');
-    }
     function collectChannels() {
       normalizeChannels();
-      normalizeAuditChannels();
-      for (const ch of [...(CONFIG.image_channels || []), ...(CONFIG.audit_channels || [])]) {
+      for (const ch of CONFIG.image_channels || []) {
         softDisableChannelIfNoModels(ch);
       }
     }
@@ -4094,10 +4048,9 @@ Source prompt:
       closeModelSettings();
       CHANNEL_MODAL_SEQ += 1;
       normalizeChannels();
-      normalizeAuditChannels();
       const isNew = !!options.isNew || index < 0;
       EDITING_CHANNEL_IS_NEW = isNew;
-      EDITING_CHANNEL_KIND = kind === 'audit' ? 'audit' : 'image';
+      EDITING_CHANNEL_KIND = 'image';
       EDITING_CHANNEL_INDEX = isNew ? -1 : index;
       CHANNEL_MODAL_DIRTY = false;
       const factory = channelFactory(EDITING_CHANNEL_KIND);
@@ -4115,10 +4068,9 @@ Source prompt:
       }
       const titles = {
         image: isNew ? '新建生图渠道' : '编辑生图渠道',
-        audit: isNew ? '新建辅助渠道' : '编辑辅助渠道',
       };
       $('channelModalTitle').textContent = titles[EDITING_CHANNEL_KIND] || (isNew ? '新建渠道' : '编辑渠道');
-      const providerChoices = EDITING_CHANNEL_KIND === 'audit' ? AUDIT_PROVIDERS : PROVIDERS;
+      const providerChoices = PROVIDERS;
       const defaultProvider = ch.provider_type || 'openai';
       setSelectOptions('modalProvider', providerChoices, defaultProvider);
       const sel = $('modalProvider');
@@ -4349,7 +4301,7 @@ Source prompt:
     }
     function modelProviderSelectHtml(ch, model, index) {
       const manual = normalizeProviderType((ch.model_provider_types || {})[model] || '');
-      const choices = EDITING_CHANNEL_KIND === 'audit' ? AUDIT_PROVIDERS.slice() : PROVIDERS.slice();
+      const choices = PROVIDERS.slice();
       if (manual && !choices.includes(manual)) choices.unshift(manual);
       const auto = resolveModelProviderType(model, ch.provider_type, '');
       const autoLabel = IMAGE_PROVIDER_LABELS[auto] || auto;
@@ -4495,7 +4447,7 @@ Source prompt:
       const ok = await persistConfig(false, isNew ? '渠道已添加' : '渠道已保存', {
         toast: true,
         patchDomains: [
-          kind === 'audit' ? 'audit_channels' : 'image_channels',
+          'image_channels',
           'enabled_image_model_priority',
           'image_model_call_mode',
         ],
@@ -4513,7 +4465,7 @@ Source prompt:
         EDITING_CHANNEL_IS_NEW = false;
         CHANNEL_DRAFT = null;
         CHANNEL_MODAL_DIRTY = false;
-        $('channelModalTitle').textContent = kind === 'audit' ? '编辑辅助渠道' : '编辑生图渠道';
+        $('channelModalTitle').textContent = '编辑生图渠道';
         $('modalEnabled').checked = ch.enabled !== false;
         renderModalModels();
       } else {
@@ -4554,31 +4506,63 @@ Source prompt:
       }
       return uniq(keys);
     }
-    function auditModelLabels(channels = null) {
-      if (!channels) {
-        collectChannels();
-        channels = CONFIG.audit_channels;
+    let FRAMEWORK_MODELS = [];
+    let FRAMEWORK_MODELS_LOADED = false;
+    let FRAMEWORK_MODELS_REQUEST = null;
+    function refreshFrameworkModelSelectors() {
+      for (const [id, key] of [
+        ['promptAuditModel', 'prompt_audit_model'], ['outputAuditModel', 'output_audit_model'],
+        ['ocrModel', 'ocr_model'], ['reversePromptModel', 'reverse_prompt_model'],
+        ['promptEnModel', 'prompt_en_model'],
+      ]) {
+        const el = $(id);
+        if (!el) continue;
+        const selected = IS_FILLING || !el.options.length
+          ? String(CONFIG.image?.[key] || '') : el.value;
+        const values = [''].concat(FRAMEWORK_MODELS.map(row => row.id));
+        if (selected && !values.includes(selected)) values.push(selected);
+        setSelectOptions(id, values, selected);
+        el.options[0].textContent = '留空（跟随当前聊天模型）';
+        for (const option of el.options) {
+          if (option.value && !FRAMEWORK_MODELS.some(row => row.id === option.value)) {
+            option.textContent = option.value + (FRAMEWORK_MODELS_LOADED ? '（不可用，请重新选择）' : '（已保存）');
+          }
+        }
       }
-      return modelLabelsFromChannels(channels);
+    }
+    async function refreshFrameworkModels() {
+      if (FRAMEWORK_MODELS_REQUEST) return FRAMEWORK_MODELS_REQUEST;
+      const button = $('refreshFrameworkModels');
+      const status = $('frameworkModelsStatus');
+      if (button) button.disabled = true;
+      if (status) status.textContent = '正在读取框架模型…';
+      const request = (async () => {
+        try {
+          const res = await api('/api/framework-models');
+          if (!res.success || !Array.isArray(res.data)) throw new Error(res.message || '框架模型列表读取失败');
+          FRAMEWORK_MODELS = res.data.filter(row => row && typeof row.id === 'string' && row.id);
+          FRAMEWORK_MODELS_LOADED = true;
+          refreshFrameworkModelSelectors();
+          if (status) status.textContent = FRAMEWORK_MODELS.length ? `已读取 ${FRAMEWORK_MODELS.length} 个框架模型` : '框架中暂无已启用的聊天模型';
+        } catch (error) {
+          if (status) status.textContent = error.message || '框架模型列表读取失败';
+        } finally {
+          if (button) button.disabled = false;
+        }
+      })().finally(() => { FRAMEWORK_MODELS_REQUEST = null; });
+      FRAMEWORK_MODELS_REQUEST = request;
+      return request;
     }
     function refreshModelSelectors() {
-      // Normalize once. The previous implementation recalculated every list
-      // through allModelLabels/auditModelLabels while rebuilding each picker.
       collectChannels();
       const labels = allModelLabels(CONFIG.image_channels);
-      const audits = auditModelLabels(CONFIG.audit_channels);
       const preserveSelection = (id, values, fallback = '') => {
         const el = $(id);
         const previous = String(el?.value || '');
         setSelectOptions(id, values, values.includes(previous) ? previous : fallback);
       };
       prunePriorityList('image', labels);
-      const auditLabels = [''].concat(audits);
-      preserveSelection('promptAuditModel', auditLabels, CONFIG.image?.prompt_audit_model || '');
-      preserveSelection('outputAuditModel', auditLabels, CONFIG.image?.output_audit_model || '');
-      preserveSelection('ocrModel', auditLabels, CONFIG.image?.ocr_model || '');
-      preserveSelection('reversePromptModel', auditLabels, CONFIG.image?.reverse_prompt_model || '');
-      preserveSelection('promptEnModel', auditLabels, CONFIG.image?.prompt_en_model || '');
+      refreshFrameworkModelSelectors();
       const testChannels = (CONFIG.image_channels || []).filter(c => c.enabled !== false && c.name);
       const currentTestChannel = $('testChannel').value;
       const selectedTestChannel = testChannels.some(c => c.name === currentTestChannel) ? currentTestChannel : (testChannels[0]?.name || '');
@@ -5086,6 +5070,7 @@ Source prompt:
         markConfigLoaded();
         ensureConfig();
         $('configText').value = JSON.stringify(CONFIG, null, 2);
+        updateScheduleInjectionStatus();
         if (renderAfterSave) fillForms();
         else if (!quiet) {
           // Manual save may refresh lists.
@@ -5125,7 +5110,7 @@ Source prompt:
           // Quiet autosave for form and channel-list changes
           quiet: reason === 'form' || reason === 'channel-list',
           patchDomains: reason === 'form'
-            ? ['permission', 'image', 'enabled_image_model_priority', 'image_model_call_mode']
+            ? ['permission', 'image', 'schedule', 'enabled_image_model_priority', 'image_model_call_mode']
             : null,
         });
       }, options.delay != null ? options.delay : (reason === 'form' ? 900 : 650));
@@ -5293,7 +5278,7 @@ Source prompt:
     }
     function proxyUsage(proxyId) {
       const rows = [];
-      for (const [kind, channels] of [['生图', CONFIG.image_channels], ['辅助', CONFIG.audit_channels]]) {
+      for (const [kind, channels] of [['生图', CONFIG.image_channels]]) {
         for (const channel of channels || []) {
           if (!channel) continue;
           const usesChannel = channel.proxy_id === proxyId;
@@ -5435,7 +5420,7 @@ Source prompt:
           const removed = CONFIG.proxies.splice(idx, 1)[0];
           const rid = removed && removed.id;
           if (rid) {
-            for (const list of [CONFIG.image_channels, CONFIG.audit_channels]) {
+            for (const list of [CONFIG.image_channels]) {
               for (const ch of list || []) {
                 if (ch && ch.proxy_id === rid) ch.proxy_id = '';
                 if (ch?.model_download_proxy_ids) for (const [model, id] of Object.entries(ch.model_download_proxy_ids)) {
@@ -5449,7 +5434,7 @@ Source prompt:
           await persistConfig(false, '代理已删除', {
             quiet: true,
             toast: true,
-            patchDomains: ['proxies', 'image_channels', 'audit_channels'],
+            patchDomains: ['proxies', 'image_channels'],
           });
         };
         card.querySelector('[data-act="test"]').onclick = () => testProxyRow(idx, 'connect');
@@ -5510,14 +5495,12 @@ Source prompt:
     function channelListSaveSnapshot() {
       ensureConfig();
       normalizeChannels();
-      normalizeAuditChannels();
-      for (const ch of [...(CONFIG.image_channels || []), ...(CONFIG.audit_channels || [])]) {
+      for (const ch of CONFIG.image_channels || []) {
         softDisableChannelIfNoModels(ch);
       }
       const copy = value => JSON.parse(JSON.stringify(value || []));
       return {
         image_channels: copy(CONFIG.image_channels),
-        audit_channels: copy(CONFIG.audit_channels),
         enabled_image_model_priority: $('priorityList') ? textList('priorityList') : copy(CONFIG.enabled_image_model_priority),
         image_model_call_mode: ($('imageModelCallMode') && $('imageModelCallMode').value) || CONFIG.image_model_call_mode || 'sequence',
       };
@@ -9236,6 +9219,7 @@ Source prompt:
     function renderSelfieDailySchedule(payload, stateMessage = '') {
       const root = $('selfieDailySchedule');
       if (!root) return;
+      const expanded = root.querySelector('details')?.open || false;
       const schedule = payload && payload.schedule;
       if (!schedule || !Array.isArray(schedule.events) || !schedule.events.length) {
         root.innerHTML = `<div class="daily-schedule-head"><div class="daily-schedule-title"><strong>今日穿搭与日程</strong><span class="muted">今日日程暂不可用</span></div></div><div class="daily-current-event"><span class="daily-event-status">${escapeHtml(stateMessage || '暂无今日日程，正在等待恢复。')}</span><button type="button" class="secondary" id="ensureSelfieDailySchedule">重新加载今日日程</button></div>`;
@@ -9247,15 +9231,19 @@ Source prompt:
       const renderField = (label, value) => value
         ? `<div class="daily-event-field"><span class="daily-event-field-label">${escapeHtml(label)}</span><span class="daily-event-field-value">${escapeHtml(String(value))}</span></div>`
         : '';
-      const outfitFor = event => schedule.outfits && schedule.outfits[event.outfit_ref]
-        ? schedule.outfits[event.outfit_ref] : '';
+      const outfitFor = event => schedule.outfits?.[event.outfit_ref]
+        || (['main', 'same', ''].includes(event.outfit_ref || '') ? schedule.outfits?.main : event.outfit_ref) || '';
+      const timeFor = event => `${event.day_offset ? '次日 ' : ''}${event.start || ''} - ${event.end || ''}`;
       const events = schedule.events.map(event => {
         const outfit = outfitFor(event);
+        const ended = Number.isFinite(payload.minute) && scheduleEventMinute(event, 'end') <= payload.minute;
         return `<div class="daily-event${String(event.id || '') === currentId ? ' current' : ''}">
-          <div class="daily-event-time"><strong>${escapeHtml(event.start || '')} - ${escapeHtml(event.end || '')}</strong>${String(event.id || '') === currentId ? '<span class="daily-schedule-current">当前</span>' : ''}</div>
+          <div class="daily-event-time"><strong>${escapeHtml(timeFor(event))}</strong><span class="daily-schedule-current">${String(event.id || '') === currentId ? '当前' : ended ? '已过时段' : '后续计划'}</span></div>
           <div class="daily-event-body">
             <div class="daily-event-heading"><div class="daily-event-title">${escapeHtml(event.title || '日程事件')}</div>${event.status ? `<div class="daily-event-status">${escapeHtml(event.status)}</div>` : ''}</div>
             <div class="daily-event-fields">
+              ${renderField('活动', event.activity)}
+              ${renderField('地点', event.location)}
               ${renderField('场景', event.scene)}
               ${renderField('动作', event.action)}
               ${renderField('穿搭', outfit)}
@@ -9273,19 +9261,72 @@ Source prompt:
       ].filter(([, value]) => String(value || '').trim());
       const factMarkup = facts.map(([label, value]) => `<div class="daily-schedule-fact"><span class="daily-schedule-fact-label">${escapeHtml(label)}</span><span class="daily-schedule-fact-value">${escapeHtml(value)}</span></div>`).join('');
       const currentMarkup = currentEvent
-        ? `<div class="daily-current-event"><div class="daily-current-event-head"><strong class="daily-current-event-title">${escapeHtml(currentEvent.title || '当前安排')}</strong><span class="daily-current-event-time">${escapeHtml(currentEvent.start || '')} - ${escapeHtml(currentEvent.end || '')}</span></div><div class="daily-event-fields">${renderField('场景', currentEvent.scene)}${renderField('动作', currentEvent.action)}${renderField('穿搭', outfitFor(currentEvent))}${renderField('变化', currentEvent.outfit_change)}</div></div>`
-        : '<div class="daily-current-event"><span class="daily-event-status">当前没有匹配的日程事件</span></div>';
+        ? `<div class="daily-current-event"><div class="daily-current-event-head"><strong class="daily-current-event-title">${escapeHtml(currentEvent.title || '当前安排')}</strong><span class="daily-current-event-time">${escapeHtml(timeFor(currentEvent))}</span></div><div class="daily-event-fields">${renderField('活动', currentEvent.activity || currentEvent.status)}${renderField('地点', currentEvent.location)}${renderField('穿搭', payload.current_outfit || outfitFor(currentEvent))}</div></div>`
+        : `<div class="daily-current-event"><strong>自由时间 / 转场</strong><div class="daily-event-fields">${renderField('穿搭', payload.current_outfit)}</div></div>`;
       root.innerHTML = `<div class="daily-schedule-head"><div class="daily-schedule-title"><strong>今日穿搭与日程</strong><span class="muted">${escapeHtml(schedule.date || '今日')} · ${escapeHtml(sourceLabel)}</span></div><span class="daily-schedule-current">${schedule.events.length} 个安排</span></div>${factMarkup ? `<div class="daily-schedule-facts">${factMarkup}</div>` : ''}${currentMarkup}<details class="daily-schedule-details"><summary><span>全天安排</span><span>${schedule.events.length} 个时段</span></summary><div class="daily-schedule-list">${events}</div></details>`;
+      const adjacent = [['上一段安排', payload.previous_event], ['接下来计划', payload.next_event]]
+        .filter(([, event]) => event).map(([label, event]) => renderField(label, `${timeFor(event)} ${event.title || ''}`)).join('');
+      root.querySelector('.daily-current-event')?.insertAdjacentHTML('beforeend', adjacent);
+      root.querySelector('details').open = expanded;
       root.hidden = false;
+    }
+
+    function updateScheduleInjectionStatus(pending = false) {
+      const label = $('scheduleInjectionStatus');
+      if (label) label.textContent = pending ? '待保存…' : CONFIG.schedule?.inject_into_chat === false ? '未接入' : '已接入';
     }
 
     let SELFIE_DAILY_ENSURE_REQUEST = null;
     let SELFIE_DAILY_LOAD_SEQ = 0;
     let SELFIE_DAILY_DATA = null;
     let SELFIE_DAILY_LOADED_AT = 0;
+    let SELFIE_DAILY_CLOCK_AT = 0;
+    let SELFIE_DAILY_TIMER = null;
+    let SELFIE_DAILY_ROLLOVER = '';
+    function scheduleEventMinute(event, field) {
+      const [hour, minute] = String(event[field] || '00:00').split(':').map(Number);
+      return Number(event.day_offset || 0) * 1440 + hour * 60 + minute;
+    }
+    function stopSelfieDailyClock() {
+      clearTimeout(SELFIE_DAILY_TIMER);
+      SELFIE_DAILY_TIMER = null;
+    }
+    function tickSelfieDailyClock() {
+      stopSelfieDailyClock();
+      if (document.hidden || !document.body.classList.contains('authed') || !$('selfie')?.classList.contains('active') || $('selfieViewSchedule')?.hidden) return;
+      const payload = SELFIE_DAILY_DATA?.schedule;
+      if (!payload?.schedule || !Number.isFinite(payload.minute) || !payload.now) return;
+      const seconds = Number(payload.now.slice(17, 19)) || 0;
+      const elapsed = Math.max(0, performance.now() - SELFIE_DAILY_CLOCK_AT);
+      const minute = payload.minute + seconds / 60 + elapsed / 60000;
+      const [h, m] = String(payload.business_day_start || '05:00').split(':').map(Number);
+      if (minute >= 1440 + h * 60 + m) {
+        if (SELFIE_DAILY_ROLLOVER !== payload.schedule.date) {
+          SELFIE_DAILY_ROLLOVER = payload.schedule.date;
+          void refreshSelfieDailySchedule(true);
+        }
+        return;
+      }
+      const events = payload.schedule.events;
+      const current = events.find(event => scheduleEventMinute(event, 'start') <= minute && minute < scheduleEventMinute(event, 'end')) || null;
+      const previous = [...events].reverse().find(event => scheduleEventMinute(event, 'end') <= minute) || null;
+      const next = events.find(event => scheduleEventMinute(event, 'start') > minute) || null;
+      const outfitEvent = current || previous;
+      const outfitRef = outfitEvent?.outfit_ref || 'main';
+      renderSelfieDailySchedule({...payload, minute, current_event: current, previous_event: previous, next_event: next,
+        current_outfit: payload.schedule.outfits?.[outfitRef] || (outfitRef === 'main' || outfitRef === 'same' ? payload.schedule.outfits?.main : outfitRef)});
+      SELFIE_DAILY_TIMER = setTimeout(tickSelfieDailyClock, Math.max(250, 60000 - (seconds * 1000 + elapsed) % 60000));
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopSelfieDailyClock();
+      else if (document.body.classList.contains('authed') && $('selfie')?.classList.contains('active') && !$('selfieViewSchedule')?.hidden) {
+        void refreshSelfieDailySchedule(true);
+      }
+    });
     const SELFIE_READ_CACHE_TTL_MS = 15000;
     let SELFIE_MUTATION_SEQ = 0;
     function invalidateSelfieDailySchedule() {
+      stopSelfieDailyClock();
       SELFIE_DAILY_LOAD_SEQ += 1;
       SELFIE_DAILY_LOADED_AT = 0;
       // A mutation must not reuse an ensure request that started against the
@@ -9304,9 +9345,11 @@ Source prompt:
     }
     function applySelfieDailyData(schedule, wardrobe, error = '') {
       SELFIE_DAILY_DATA = {schedule, wardrobe, error};
+      SELFIE_DAILY_CLOCK_AT = performance.now();
       SELFIE_DAILY_LOADED_AT = schedule?.schedule?.events?.length ? Date.now() : 0;
       if (wardrobe) renderWardrobe(wardrobe);
       renderSelfieDailySchedule(schedule, error);
+      tickSelfieDailyClock();
     }
     async function loadSelfieDailySchedule(force = false) {
       if (!force && SELFIE_DAILY_LOADED_AT && Date.now() - SELFIE_DAILY_LOADED_AT < SELFIE_READ_CACHE_TTL_MS) {
@@ -9405,6 +9448,7 @@ Source prompt:
         const panel = $(tab.getAttribute('aria-controls'));
         if (panel) panel.hidden = !active;
       }
+      tickSelfieDailyClock();
     }
     function switchAuditView(view) {
       const availableViews = ['review', 'recognition', 'translation'];
@@ -9426,6 +9470,9 @@ Source prompt:
         SELFIE_IDENTITY_LOAD_REQUEST = null;
         SELFIE_IDENTITY_DATA = null;
         SELFIE_DAILY_DATA = null;
+        stopSelfieDailyClock();
+        const scheduleToggle = $('scheduleInjectIntoChat');
+        if (scheduleToggle) { scheduleToggle.disabled = true; scheduleToggle.setAttribute('aria-busy', 'true'); }
         invalidateSelfieIdentityThumbnails();
         for (const id of ['selfieImagePoolPanel', 'selfiePersonaPoolPanel', 'selfieDailySchedule']) {
           if ($(id)) $(id).hidden = true;
@@ -9865,8 +9912,7 @@ Source prompt:
       try {
         const res = await api('/api/selfie-wardrobe/select', {method:'POST', body: JSON.stringify({id})});
         if (mutationSeq !== SELFIE_MUTATION_SEQ) return;
-        renderSelfieDailySchedule(res.data?.daily_schedule);
-        renderWardrobe(res.data?.wardrobe);
+        applySelfieDailyData(res.data?.daily_schedule, res.data?.wardrobe);
         showToast('今日服装已指定，明天继续自动轮换', 'ok');
       } catch (e) { if (mutationSeq === SELFIE_MUTATION_SEQ) showToast(e.message || '今日服装设置失败', 'bad'); }
       finally { button.disabled = false; }
@@ -10094,6 +10140,7 @@ Source prompt:
         return;
       }
       AUTH_TOKEN = '';
+      stopSelfieDailyClock();
       ensureSelfieStateScope();
       clearProtectedMediaCache();
       clearGalleryPickerCache();
@@ -10110,11 +10157,11 @@ Source prompt:
       document.body.classList.remove('authed');
       if ($('loginStatus')) $('loginStatus').textContent = '已退出登录';
     }
-    function setupAutoSave() {
+    function setupAutoSave(scope = document) {
       // 仅配置型页面字段自动保存；渠道弹窗/试画/记录/高级 JSON 排除。
       // 渠道新增/编辑：点「保存渠道」；列表启停/删/复制/优先级：scheduleChannelListAutoSave。
       const allowSections = new Set(['base', 'image', 'selfie', 'audit']);
-      document.querySelectorAll('main.app-shell input, main.app-shell select, main.app-shell textarea').forEach(el => {
+      scope.querySelectorAll('main.app-shell input, main.app-shell select, main.app-shell textarea').forEach(el => {
         if (el.type === 'file' || el.id === 'configText') return;
         if (el.closest('#channelModal') || el.closest('#recordModal')) return;
         if (el.closest('#test') || el.closest('#monitor') || el.closest('#assets') || el.closest('#raw')) return;
@@ -10122,7 +10169,7 @@ Source prompt:
         if (el.closest('#channels') && el.id !== 'priorityList') return;
         const section = el.closest('section');
         if (section && section.id && !allowSections.has(section.id) && section.id !== 'channels') return;
-        if (section?.id === 'selfie' && !['selfieAspect', 'useLogoWhenNoPersona'].includes(el.id)) return;
+        if (section?.id === 'selfie' && !['selfieAspect', 'useLogoWhenNoPersona', 'scheduleInjectIntoChat'].includes(el.id)) return;
         const eventName = el.tagName === 'SELECT' || el.type === 'checkbox' || el.type === 'number' ? 'change' : 'input';
         el.addEventListener(eventName, () => {
           // A pending autosave is still local state. Invalidate config reads
@@ -10130,6 +10177,7 @@ Source prompt:
           CONFIG_MUTATION_SEQ += 1;
           CONFIG_LOADED_MUTATION_SEQ = -1;
           CONFIG_LOADED_AT = 0;
+          if (el.id === 'scheduleInjectIntoChat') updateScheduleInjectionStatus(true);
           scheduleFormAutoSave();
         });
       });
@@ -13046,6 +13094,7 @@ Source prompt:
         item.tabIndex = active ? 0 : -1;
       });
       document.querySelectorAll('main.app-shell > section').forEach(item => item.classList.toggle('active', item === section));
+      tickSelfieDailyClock();
       scrollTabIntoView(configButton);
       if (configButton && currentNav !== navTarget) window.scrollTo(0, 0);
       if (target === 'monitor') { loadRecords(false); loadMetrics(); loadTasks(); }
@@ -13056,6 +13105,7 @@ Source prompt:
       if (target === 'backup') loadBackupManager();
       if (target === 'proxies') { loadConfig().then(() => renderProxyList()).catch(() => renderProxyList()); }
       if (target === 'groups') { loadQQGroups(); }
+      if (target === 'audit') refreshFrameworkModels();
       if (options.focus === true) (configButton || button).focus({preventScroll: true});
       return true;
     }
@@ -13087,6 +13137,7 @@ Source prompt:
     document.querySelectorAll('[data-nav-target]').forEach(card => {
       card.addEventListener('click', () => navigateToTab(card.dataset.navTarget));
     });
+    $('refreshFrameworkModels').onclick = refreshFrameworkModels;
     $('loginBtn').onclick = enterApp;
     $('channelModalCloseButton')?.addEventListener('click', closeChannelModal);
     $('embeddedBootRetry')?.addEventListener('click', () => void initializeEmbeddedDashboard());

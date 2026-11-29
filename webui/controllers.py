@@ -128,6 +128,14 @@ class ConfigController:
         extra = {"revision": int(revision)} if revision is not None else {}
         return ConfigControllerResult(data, extra)
 
+    def framework_models(self) -> ConfigControllerResult:
+        try:
+            getter = getattr(self.plugin, "list_framework_models_for_web", None)
+            data = getter() if callable(getter) else []
+        except Exception as exc:
+            raise WebContractError("框架模型列表读取失败", 500) from exc
+        return ConfigControllerResult(data)
+
     @staticmethod
     def _revision(payload: Any) -> int | None:
         if not isinstance(payload, dict) or payload.get("revision") is None:

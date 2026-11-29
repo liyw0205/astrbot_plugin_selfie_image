@@ -402,7 +402,9 @@ def build_selfie_builtin_prompt(
         if body_identity not in prompt:
             prompt = _join(prompt, body_identity)
         if raw_is_group and not any(marker in prompt for marker in ("合影对象转换：", "Companion conversion:")):
-            prompt = _join(prompt, build_group_companion_identity_prompt(language))
+            prompt = _join(prompt, build_group_companion_identity_prompt(
+                language, appearance_type=effective_appearance_type,
+            ))
         realism = photographic_realism_prompt(
             effective_appearance_type,
             language=language,

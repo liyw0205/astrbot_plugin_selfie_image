@@ -42,6 +42,10 @@ def _install_astrbot_stub() -> None:
             return lambda fn: fn
 
         @staticmethod
+        def on_llm_request(*args, **kwargs):
+            return lambda fn: fn
+
+        @staticmethod
         def permission_type(*args, **kwargs):
             return lambda fn: fn
 

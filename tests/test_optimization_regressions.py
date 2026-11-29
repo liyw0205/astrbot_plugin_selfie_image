@@ -1044,25 +1044,24 @@ def test_channel_health_history_cache_reloads_when_file_changes(monkeypatch) -> 
         assert len(calls) == 2
 
 
-def test_auxiliary_target_health_event_is_scoped_and_sanitized() -> None:
+def test_framework_auxiliary_health_event_is_scoped_and_sanitized() -> None:
     class Plugin(AuditMixin):
         def __init__(self):
             self.events = []
 
-        async def _audit_chat_via_target(self, target, text, images=None):
+        async def _chat_via_framework_provider(self, provider_id, text, images=None):
             return "允许"
 
         def _record_channel_health(self, attempts, *, media_type="image"):
             self.events.append((attempts, media_type))
 
     plugin = Plugin()
-    target = SimpleNamespace(channel_name="audit-channel", label="audit-channel/moderator")
     result = asyncio.run(
-        plugin._call_audit_target_with_health(target, "审核", media_type="audit")
+        plugin._call_auxiliary_model("framework/moderator", "审核", media_type="audit")
     )
     assert result == "允许"
     assert plugin.events[0][1] == "audit"
-    assert plugin.events[0][0][0]["channel"] == "audit-channel"
+    assert plugin.events[0][0][0]["channel"] == "framework/moderator"
     assert plugin.events[0][0][0]["success"] is True
 
 

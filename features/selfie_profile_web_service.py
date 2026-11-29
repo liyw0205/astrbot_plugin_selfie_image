@@ -12,7 +12,6 @@ from ..core.utils import (
     image_validation_limits,
     normalize_image_mime,
 )
-from .persona import daily_schedule_date_key
 
 
 class SelfieProfileWebService:
@@ -133,7 +132,7 @@ class SelfieProfileWebService:
         current = persona.current_wardrobe_item()
         return persona.wardrobe.summary(
             current_id=current.id if current else "",
-            date=daily_schedule_date_key(persona.business_day_start),
+            date=persona.schedule_date_key(),
         )
 
     def wardrobe_settings(self, payload: dict[str, Any]) -> dict[str, Any]:

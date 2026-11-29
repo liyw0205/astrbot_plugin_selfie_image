@@ -18,7 +18,8 @@ def test_dashboard_tracks_server_config_baseline_for_domain_patches():
     assert "patchDomains: ['proxies']" in SOURCE
     channel_source = (ROOT / "pages" / "dashboard" / "source" / "channel_editor.js").read_text(encoding="utf-8")
     assert "patchDomains:" in channel_source
-    assert "kind === 'audit' ? 'audit_channels' : 'image_channels'" in channel_source
+    assert "'image_channels'," in channel_source
+    assert "audit_channels" not in channel_source
     assert "patch: monitoringPatch" in (ROOT / "pages" / "dashboard" / "source" / "monitoring.js").read_text(encoding="utf-8")
     assert SOURCE.count("rememberConfigServerSnapshot(res.data)") >= 3
     assert "const requestPayload = {...payload};" in SOURCE
@@ -149,7 +150,9 @@ def test_auxiliary_settings_are_tabbed_and_save_reverse_prompt_model():
     assert 'id="reversePromptModel"' in template
     assert "CONFIG.image.reverse_prompt_model = $('reversePromptModel').value || '';" in runtime
     assert "img.reverse_prompt_model ??= '';" in runtime
-    assert "preserveSelection('reversePromptModel', auditLabels, CONFIG.image?.reverse_prompt_model || '');" in channel_source
+    assert "['reversePromptModel', 'reverse_prompt_model']" in channel_source
+    assert "refreshFrameworkModelSelectors();" in channel_source
+    assert "api('/api/framework-models')" in channel_source
     assert "function switchAuditView(view)" in switcher
     assert "[data-audit-view]" in bootstrap
 

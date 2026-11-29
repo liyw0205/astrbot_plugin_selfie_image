@@ -3,6 +3,7 @@
 import asyncio
 import base64
 import copy
+import datetime
 import threading
 import zlib
 from types import SimpleNamespace
@@ -21,7 +22,7 @@ from astrbot_plugin_selfie_image.tests.test_wardrobe import PNG_1X1, PNG_1X1_ALT
 @pytest.fixture
 def archive_state(tmp_path, monkeypatch):
     monkeypatch.setattr("astrbot_plugin_selfie_image.features.persona.daily_schedule_date_key", lambda *_: "2026-11-17")
-    monkeypatch.setattr("astrbot_plugin_selfie_image.features.selfie_profile_web_service.daily_schedule_date_key", lambda *_: "2026-11-17")
+    monkeypatch.setattr(PersonaManager, "schedule_now", lambda self: datetime.datetime.fromisoformat(self.schedule_date_key()).replace(hour=12, tzinfo=datetime.timezone.utc))
     source = PersonaManager(tmp_path / "source")
     plugin = runtime_plugin(tmp_path)
     plugin.persona = PersonaManager(tmp_path / "target")

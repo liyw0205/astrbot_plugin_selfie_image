@@ -84,14 +84,14 @@ def test_refresh_avoids_current_outfit_missing_from_legacy_period_projection(tmp
     from astrbot_plugin_selfie_image.features import persona
 
     monkeypatch.setattr(persona, "random", random.Random(19))
-    monkeypatch.setattr(DailySchedule, "current_event", lambda self, now=None: self.events[-1])
+    monkeypatch.setattr(persona.PersonaManager, "schedule_now", lambda self: datetime.datetime.fromisoformat(self.schedule_date_key()).replace(hour=23, minute=59))
 
     async def refresh_twice():
         manager = persona.PersonaManager(str(tmp_path))
         first = await manager.refresh_daily_selfie_profile_local()
         second = await manager.refresh_daily_selfie_profile_local()
         assert first.timeline is not None
-        assert first.outfit == first.timeline.outfit_for_event(first.timeline.current_event())
+        assert first.outfit == first.timeline.state_at(manager.schedule_now())["current_outfit"]
         assert first.outfit != second.outfit
 
     asyncio.run(refresh_twice())

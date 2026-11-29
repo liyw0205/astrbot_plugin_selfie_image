@@ -56,6 +56,7 @@
         item.tabIndex = active ? 0 : -1;
       });
       document.querySelectorAll('main.app-shell > section').forEach(item => item.classList.toggle('active', item === section));
+      tickSelfieDailyClock();
       scrollTabIntoView(configButton);
       if (configButton && currentNav !== navTarget) window.scrollTo(0, 0);
       if (target === 'monitor') { loadRecords(false); loadMetrics(); loadTasks(); }
@@ -66,6 +67,7 @@
       if (target === 'backup') loadBackupManager();
       if (target === 'proxies') { loadConfig().then(() => renderProxyList()).catch(() => renderProxyList()); }
       if (target === 'groups') { loadQQGroups(); }
+      if (target === 'audit') refreshFrameworkModels();
       if (options.focus === true) (configButton || button).focus({preventScroll: true});
       return true;
     }
@@ -97,6 +99,7 @@
     document.querySelectorAll('[data-nav-target]').forEach(card => {
       card.addEventListener('click', () => navigateToTab(card.dataset.navTarget));
     });
+    $('refreshFrameworkModels').onclick = refreshFrameworkModels;
     $('loginBtn').onclick = enterApp;
     $('channelModalCloseButton')?.addEventListener('click', closeChannelModal);
     $('embeddedBootRetry')?.addEventListener('click', () => void initializeEmbeddedDashboard());

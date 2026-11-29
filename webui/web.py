@@ -531,6 +531,11 @@ class FlaskWebServer:
                 return error_response
             return task_result(lambda: task_controller.retry(payload), include_message=True)
 
+        def framework_models() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            return config_result(lambda: config_controller.framework_models())
+
         def config_get() -> Any:
             if not check_auth():
                 return fail("Unauthorized: Token 不正确", 401)
@@ -1056,6 +1061,7 @@ class FlaskWebServer:
             )
 
         config_handlers = {
+            "framework_models": framework_models,
             "config_get": config_get,
             "config_update": config_update,
             "config_export": config_export,

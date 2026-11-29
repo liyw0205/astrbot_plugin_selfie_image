@@ -216,20 +216,11 @@
     function normalizeChannels() {
       CONFIG.image_channels = (CONFIG.image_channels || []).map(normalizeChannel);
     }
-    function normalizeAuditChannels() {
-      CONFIG.audit_channels = (CONFIG.audit_channels || []).map(ch => {
-        ch = normalizeChannel(ch);
-        if (!AUDIT_PROVIDERS.includes(ch.provider_type)) ch.provider_type = 'openai';
-        return ch;
-      });
-    }
     function channelListFor(kind) {
-      if (kind === 'audit') return CONFIG.audit_channels;
       return CONFIG.image_channels;
     }
     function setChannelListFor(kind, list) {
-      if (kind === 'audit') CONFIG.audit_channels = list;
-      else CONFIG.image_channels = list;
+      CONFIG.image_channels = list;
     }
     function setChannelEnabledModels(ch, list) {
       ch.enabled_models = uniq(list);
@@ -254,7 +245,6 @@
       );
     }
     function channelFactory(kind = 'image') {
-      if (kind === 'audit') return newAuditChannel;
       return newChannel;
     }
     function newChannelId() {
@@ -262,9 +252,6 @@
     }
     function newChannel() {
       return normalizeChannel({id:newChannelId(), name:'new-channel', provider_type:'openai', base_url:'https://api.openai.com', api_key:'', model:'', enabled_models:[], enabled:false, models_cache:[]});
-    }
-    function newAuditChannel() {
-      return normalizeChannel({id:newChannelId(), name:'audit-channel', provider_type:'openai', base_url:'https://api.openai.com', api_key:'', model:'', enabled_models:[], enabled:false, models_cache:[]});
     }
     function applyProviderDefaults(ch, force = false, kind = 'image') {
       ch = ch && typeof ch === 'object' ? ch : {};
@@ -288,14 +275,7 @@
     function addChannel() {
       ensureConfig();
       normalizeChannels();
-      switchChannelPane('image');
       openChannelModal(-1, 'image', { isNew: true });
-    }
-    function addAuditChannel() {
-      ensureConfig();
-      normalizeAuditChannels();
-      switchChannelPane('audit');
-      openChannelModal(-1, 'audit', { isNew: true });
     }
     function removeChannel(index, kind = 'image') {
       // AstrBot iframe may block native confirmation dialogs; use two-click page button instead.
@@ -325,7 +305,7 @@
     }
     function duplicateChannel(index, kind = 'image') {
       const list = channelListFor(kind);
-      const factory = kind === 'audit' ? newAuditChannel : newChannel;
+      const factory = newChannel;
       const copy = JSON.parse(JSON.stringify(list[index] || factory()));
       copy.name = (copy.name || 'channel') + '-copy';
       list.splice(index + 1, 0, normalizeChannel(copy));
@@ -335,7 +315,6 @@
     }
     function renderAllChannelLists() {
       renderChannels();
-      renderAuditChannels();
     }
     function renderChannelCards(boxId, list, kind, emptyText) {
       const box = $(boxId);
@@ -406,14 +385,9 @@
       normalizeChannels();
       renderChannelCards('channelList', CONFIG.image_channels || [], 'image', '还没有生图渠道。');
     }
-    function renderAuditChannels() {
-      normalizeAuditChannels();
-      renderChannelCards('auditChannelList', CONFIG.audit_channels || [], 'audit', '还没有辅助渠道。');
-    }
     function collectChannels() {
       normalizeChannels();
-      normalizeAuditChannels();
-      for (const ch of [...(CONFIG.image_channels || []), ...(CONFIG.audit_channels || [])]) {
+      for (const ch of CONFIG.image_channels || []) {
         softDisableChannelIfNoModels(ch);
       }
     }
@@ -487,10 +461,9 @@
       closeModelSettings();
       CHANNEL_MODAL_SEQ += 1;
       normalizeChannels();
-      normalizeAuditChannels();
       const isNew = !!options.isNew || index < 0;
       EDITING_CHANNEL_IS_NEW = isNew;
-      EDITING_CHANNEL_KIND = kind === 'audit' ? 'audit' : 'image';
+      EDITING_CHANNEL_KIND = 'image';
       EDITING_CHANNEL_INDEX = isNew ? -1 : index;
       CHANNEL_MODAL_DIRTY = false;
       const factory = channelFactory(EDITING_CHANNEL_KIND);
@@ -508,10 +481,9 @@
       }
       const titles = {
         image: isNew ? '新建生图渠道' : '编辑生图渠道',
-        audit: isNew ? '新建辅助渠道' : '编辑辅助渠道',
       };
       $('channelModalTitle').textContent = titles[EDITING_CHANNEL_KIND] || (isNew ? '新建渠道' : '编辑渠道');
-      const providerChoices = EDITING_CHANNEL_KIND === 'audit' ? AUDIT_PROVIDERS : PROVIDERS;
+      const providerChoices = PROVIDERS;
       const defaultProvider = ch.provider_type || 'openai';
       setSelectOptions('modalProvider', providerChoices, defaultProvider);
       const sel = $('modalProvider');
@@ -742,7 +714,7 @@
     }
     function modelProviderSelectHtml(ch, model, index) {
       const manual = normalizeProviderType((ch.model_provider_types || {})[model] || '');
-      const choices = EDITING_CHANNEL_KIND === 'audit' ? AUDIT_PROVIDERS.slice() : PROVIDERS.slice();
+      const choices = PROVIDERS.slice();
       if (manual && !choices.includes(manual)) choices.unshift(manual);
       const auto = resolveModelProviderType(model, ch.provider_type, '');
       const autoLabel = IMAGE_PROVIDER_LABELS[auto] || auto;
@@ -888,7 +860,7 @@
       const ok = await persistConfig(false, isNew ? '渠道已添加' : '渠道已保存', {
         toast: true,
         patchDomains: [
-          kind === 'audit' ? 'audit_channels' : 'image_channels',
+          'image_channels',
           'enabled_image_model_priority',
           'image_model_call_mode',
         ],
@@ -906,7 +878,7 @@
         EDITING_CHANNEL_IS_NEW = false;
         CHANNEL_DRAFT = null;
         CHANNEL_MODAL_DIRTY = false;
-        $('channelModalTitle').textContent = kind === 'audit' ? '编辑辅助渠道' : '编辑生图渠道';
+        $('channelModalTitle').textContent = '编辑生图渠道';
         $('modalEnabled').checked = ch.enabled !== false;
         renderModalModels();
       } else {
@@ -947,31 +919,63 @@
       }
       return uniq(keys);
     }
-    function auditModelLabels(channels = null) {
-      if (!channels) {
-        collectChannels();
-        channels = CONFIG.audit_channels;
+    let FRAMEWORK_MODELS = [];
+    let FRAMEWORK_MODELS_LOADED = false;
+    let FRAMEWORK_MODELS_REQUEST = null;
+    function refreshFrameworkModelSelectors() {
+      for (const [id, key] of [
+        ['promptAuditModel', 'prompt_audit_model'], ['outputAuditModel', 'output_audit_model'],
+        ['ocrModel', 'ocr_model'], ['reversePromptModel', 'reverse_prompt_model'],
+        ['promptEnModel', 'prompt_en_model'],
+      ]) {
+        const el = $(id);
+        if (!el) continue;
+        const selected = IS_FILLING || !el.options.length
+          ? String(CONFIG.image?.[key] || '') : el.value;
+        const values = [''].concat(FRAMEWORK_MODELS.map(row => row.id));
+        if (selected && !values.includes(selected)) values.push(selected);
+        setSelectOptions(id, values, selected);
+        el.options[0].textContent = '留空（跟随当前聊天模型）';
+        for (const option of el.options) {
+          if (option.value && !FRAMEWORK_MODELS.some(row => row.id === option.value)) {
+            option.textContent = option.value + (FRAMEWORK_MODELS_LOADED ? '（不可用，请重新选择）' : '（已保存）');
+          }
+        }
       }
-      return modelLabelsFromChannels(channels);
+    }
+    async function refreshFrameworkModels() {
+      if (FRAMEWORK_MODELS_REQUEST) return FRAMEWORK_MODELS_REQUEST;
+      const button = $('refreshFrameworkModels');
+      const status = $('frameworkModelsStatus');
+      if (button) button.disabled = true;
+      if (status) status.textContent = '正在读取框架模型…';
+      const request = (async () => {
+        try {
+          const res = await api('/api/framework-models');
+          if (!res.success || !Array.isArray(res.data)) throw new Error(res.message || '框架模型列表读取失败');
+          FRAMEWORK_MODELS = res.data.filter(row => row && typeof row.id === 'string' && row.id);
+          FRAMEWORK_MODELS_LOADED = true;
+          refreshFrameworkModelSelectors();
+          if (status) status.textContent = FRAMEWORK_MODELS.length ? `已读取 ${FRAMEWORK_MODELS.length} 个框架模型` : '框架中暂无已启用的聊天模型';
+        } catch (error) {
+          if (status) status.textContent = error.message || '框架模型列表读取失败';
+        } finally {
+          if (button) button.disabled = false;
+        }
+      })().finally(() => { FRAMEWORK_MODELS_REQUEST = null; });
+      FRAMEWORK_MODELS_REQUEST = request;
+      return request;
     }
     function refreshModelSelectors() {
-      // Normalize once. The previous implementation recalculated every list
-      // through allModelLabels/auditModelLabels while rebuilding each picker.
       collectChannels();
       const labels = allModelLabels(CONFIG.image_channels);
-      const audits = auditModelLabels(CONFIG.audit_channels);
       const preserveSelection = (id, values, fallback = '') => {
         const el = $(id);
         const previous = String(el?.value || '');
         setSelectOptions(id, values, values.includes(previous) ? previous : fallback);
       };
       prunePriorityList('image', labels);
-      const auditLabels = [''].concat(audits);
-      preserveSelection('promptAuditModel', auditLabels, CONFIG.image?.prompt_audit_model || '');
-      preserveSelection('outputAuditModel', auditLabels, CONFIG.image?.output_audit_model || '');
-      preserveSelection('ocrModel', auditLabels, CONFIG.image?.ocr_model || '');
-      preserveSelection('reversePromptModel', auditLabels, CONFIG.image?.reverse_prompt_model || '');
-      preserveSelection('promptEnModel', auditLabels, CONFIG.image?.prompt_en_model || '');
+      refreshFrameworkModelSelectors();
       const testChannels = (CONFIG.image_channels || []).filter(c => c.enabled !== false && c.name);
       const currentTestChannel = $('testChannel').value;
       const selectedTestChannel = testChannels.some(c => c.name === currentTestChannel) ? currentTestChannel : (testChannels[0]?.name || '');

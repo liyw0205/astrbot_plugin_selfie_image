@@ -62,6 +62,7 @@ from .features.qq_group_cache import QQGroupCache
 from .features.backup_manager import BackupManager
 from .features.backup_web_service import BackupWebService
 from .features.selfie_profile_web_service import SelfieProfileWebService
+from .features.daily_schedule_context import build_schedule_context, replace_schedule_context
 from .features.archive_transfer import CHUNK_SIZE, MAX_JSON_ARCHIVE_BYTES
 from .features.context_routing import (
     compact_followup_text,
@@ -429,6 +430,12 @@ class SelfieImagePlugin(
 
         self.qq_group_cache = QQGroupCache(self)
         self.persona = PersonaManager(self.data_dir)
+        try:
+            timezone = str(context.get_config().get("timezone") or "").strip()
+        except Exception:
+            timezone = ""
+        if not self.persona.configure_schedule_timezone(timezone):
+            logger.warning("[日程] 框架时区无效，沿用进程本地时区")
         _wardrobe_dimension, _wardrobe_pixels, _wardrobe_frames = image_validation_limits(self.config)
         self.persona.configure_wardrobe_limits(
             max_bytes=self.config.image_max_image_size_mb * 1024 * 1024,
@@ -766,6 +773,22 @@ class SelfieImagePlugin(
 
         task.add_done_callback(commit_finished)
         await asyncio.shield(task)
+
+    @filter.on_llm_request()
+    async def inject_daily_schedule(self, event: AstrMessageEvent, req: Any) -> None:
+        try:
+            replace_schedule_context(req, "")
+            if not getattr(self.config, "schedule_inject_into_chat", True):
+                return
+            await self.persona.ensure_daily_selfie_profile("聊天读取日程")
+            summary = build_schedule_context(self.persona.daily_schedule_payload())
+            try:
+                from astrbot.core.agent.message import TextPart
+            except ImportError:
+                TextPart = None
+            replace_schedule_context(req, summary, text_part_type=TextPart)
+        except Exception:
+            logger.warning("[日程] 本轮生活背景暂不可用，继续处理聊天请求")
 
     def _access_status(self, event: AstrMessageEvent) -> Dict[str, Any]:
         user_id = event_user_id(event)
@@ -1245,9 +1268,13 @@ class SelfieImagePlugin(
             system_prompt = framework_persona.prompt if framework_persona else ""
             provider_id = None
             try:
-                getter = getattr(self.context, "get_using_provider", None)
+                getter = getattr(self.context, "get_using_provider_async", None)
+                if not callable(getter):
+                    getter = getattr(self.context, "get_using_provider", None)
                 if callable(getter):
                     provider = getter(umo=origin) if origin else getter()
+                    if asyncio.iscoroutine(provider):
+                        provider = await provider
                     requester = getattr(provider, "text_chat", None) or getattr(provider, "request", None)
                     if callable(requester):
                         kwargs: Dict[str, Any] = {"prompt": prompt, "system_prompt": system_prompt}
@@ -1572,7 +1599,7 @@ class SelfieImagePlugin(
             if not has_refs
             else None
         )
-        period = current_period()
+        period = getattr(getattr(self, "persona", None), "schedule_period", current_period)()
         return build_selfie_look_action(
             extra_request,
             has_refs,
@@ -1620,7 +1647,7 @@ class SelfieImagePlugin(
             if not has_refs
             else None
         )
-        period = current_period()
+        period = getattr(getattr(self, "persona", None), "schedule_period", current_period)()
         return build_third_person_look_action(
             extra_request,
             has_refs,

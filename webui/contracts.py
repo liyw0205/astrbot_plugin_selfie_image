@@ -334,6 +334,10 @@ IMAGE_CHANNEL_ROUTE_CONTRACTS = (
 
 CONFIG_ROUTE_CONTRACTS = (
     ConfigRouteContract(
+        "framework_models", "/api/framework-models", "framework-models", ("GET",),
+        "framework_models", "page_framework_models", "Selfie Image enabled framework models",
+    ),
+    ConfigRouteContract(
         "config_get", "/api/config", "config", ("GET",), "config_get",
         "page_config_get", "Selfie Image get config",
     ),

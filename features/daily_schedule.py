@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, Iterable, Optional
 
 
-SCHEDULE_SCHEMA_VERSION = 1
+SCHEDULE_SCHEMA_VERSION = 2
 DEFAULT_BUSINESS_DAY_START = "05:00"
 MAX_HISTORY_DAYS = 30
 
@@ -105,6 +105,9 @@ class ScheduleEvent:
     forbidden_pose: list[str] = field(default_factory=list)
     outfit_source: str = ""
     wardrobe_item_id: str = ""
+    activity: str = ""
+    location: str = ""
+    day_offset: int = 0
 
     @classmethod
     def from_dict(cls, value: Any, *, fallback_id: str = "event") -> Optional["ScheduleEvent"]:
@@ -117,7 +120,10 @@ class ScheduleEvent:
             return None
         start_minutes = clock_minutes(start, -1)
         end_minutes = clock_minutes(end, -1)
-        if start_minutes < 0 or end_minutes < 0:
+        offset = value.get("day_offset", 0)
+        if isinstance(offset, bool) or not isinstance(offset, int) or offset not in (0, 1):
+            return None
+        if start_minutes < 0 or start_minutes >= 1440 or end_minutes < 0:
             return None
         if end_minutes <= start_minutes:
             # Events are daytime records. A cross-midnight event should be
@@ -126,7 +132,7 @@ class ScheduleEvent:
         return cls(
             id=event_id,
             start=format_clock(start_minutes),
-            end="23:59" if end_minutes == 24 * 60 else format_clock(end_minutes),
+            end="24:00" if end_minutes == 24 * 60 else format_clock(end_minutes),
             title=_clean_text(value.get("title") or value.get("name") or event_id, limit=120),
             status=_clean_text(value.get("status") or value.get("state")),
             scene=_clean_text(value.get("scene") or value.get("setting") or value.get("location")),
@@ -139,13 +145,16 @@ class ScheduleEvent:
             forbidden_pose=_clean_list(value.get("forbidden_pose")),
             outfit_source=_clean_text(value.get("outfit_source"), limit=40),
             wardrobe_item_id=_clean_text(value.get("wardrobe_item_id"), limit=80),
+            activity=_clean_text(value.get("activity"), limit=180),
+            location=_clean_text(value.get("location"), limit=120),
+            day_offset=offset,
         )
 
     def start_minute(self) -> int:
-        return clock_minutes(self.start)
+        return self.day_offset * 1440 + clock_minutes(self.start)
 
     def end_minute(self) -> int:
-        return clock_minutes(self.end)
+        return self.day_offset * 1440 + clock_minutes(self.end)
 
     def contains(self, minute: int) -> bool:
         return self.start_minute() <= minute < self.end_minute()
@@ -204,7 +213,12 @@ class DailySchedule:
                     events.append(event)
         events.sort(key=lambda item: (item.start_minute(), item.end_minute(), item.id))
         events = _dedupe_and_validate_events(events)
-        if not date or not events:
+        try:
+            _datetime.date.fromisoformat(date)
+            schema_version = int(value.get("schema_version") or 1)
+        except (TypeError, ValueError):
+            return None
+        if not events:
             return None
         raw_outfits = value.get("outfits")
         outfits = {}
@@ -224,7 +238,7 @@ class DailySchedule:
             outfits=outfits,
             occasion=_clean_text(value.get("occasion")),
             source=_clean_text(value.get("source") or "local", limit=40) or "local",
-            schema_version=int(value.get("schema_version") or SCHEDULE_SCHEMA_VERSION),
+            schema_version=max(SCHEDULE_SCHEMA_VERSION, schema_version),
             updated_at=_clean_text(value.get("updated_at"), limit=40),
             outfit_source=_clean_text(value.get("outfit_source"), limit=40),
             wardrobe_item_id=_clean_text(value.get("wardrobe_item_id"), limit=80),
@@ -236,7 +250,27 @@ class DailySchedule:
     def current_event(self, now: _datetime.datetime | None = None) -> Optional[ScheduleEvent]:
         current = now or _datetime.datetime.now()
         minute = current.hour * 60 + current.minute
+        if any(event.day_offset for event in self.events):
+            minute += (current.date() - _datetime.date.fromisoformat(self.date)).days * 1440
         return select_current_event(self.events, minute, wrap_previous_day=True)
+
+    def state_at(self, now: _datetime.datetime) -> dict[str, Any]:
+        """Project actual activity separately from persistent outfit/visual cues."""
+        minute = (now.date() - _datetime.date.fromisoformat(self.date)).days * 1440 + now.hour * 60 + now.minute
+        current = next((event for event in self.events if event.contains(minute)), None)
+        previous = next((event for event in reversed(self.events) if event.end_minute() <= minute), None)
+        upcoming = next((event for event in self.events if event.start_minute() > minute), None)
+        outfit_event = current or previous
+        return {
+            "current_event": current,
+            "previous_event": previous,
+            "next_event": upcoming,
+            "visual_event": current or previous,
+            "outfit_event": outfit_event,
+            "current_outfit": self.outfit_for_event(outfit_event),
+            "phase": "active" if current else "gap",
+            "minute": minute,
+        }
 
     def event_for_id(self, event_id: str) -> Optional[ScheduleEvent]:
         wanted = str(event_id or "").strip()
@@ -254,7 +288,7 @@ def _dedupe_and_validate_events(events: list[ScheduleEvent]) -> list[ScheduleEve
     seen: set[str] = set()
     last_end = -1
     for event in events:
-        if event.id in seen or event.start_minute() < last_end:
+        if event.id in seen or event.start_minute() < last_end or event.end_minute() <= event.start_minute():
             return []
         if not event.title or not event.scene or not event.action:
             return []
@@ -290,7 +324,7 @@ def schedule_signature(schedule: DailySchedule) -> str:
             schedule.theme,
             schedule.outfit_source,
             schedule.wardrobe_item_id,
-            *[f"{event.scene}:{event.action}" for event in schedule.events],
+            *[f"{event.day_offset}:{event.activity}:{event.scene}:{event.action}" for event in schedule.events],
             *schedule.outfits.values(),
         ]
     )
@@ -365,7 +399,8 @@ def timeline_from_period_route(
     if len(keys) < 4:
         keys = list(period_keys)
     optional = [key for key in ("noon", "afternoon", "evening") if key in keys]
-    if len(keys) > 4 and rng.random() < 0.72:
+    life_content = any(route.get("events", {}).get(key, {}).get("activity") for key in keys)
+    if not life_content and len(keys) > 4 and rng.random() < 0.72:
         keys.remove(rng.choice(optional))
     keys = sorted(keys, key=lambda item: (0 if item == "morning" else 1 if item == "noon" else 2 if item == "afternoon" else 3 if item == "evening" else 4 if item == "night" else 5))
 
@@ -419,8 +454,12 @@ def timeline_from_period_route(
                 outfit_ref=ref,
                 outfit_change=outfit_change,
                 tags=_infer_event_tags(scene, action),
+                activity=_clean_text(source.get("activity"), limit=180),
+                location=_clean_text(source.get("location"), limit=120),
             )
         )
+    if life_content and events:
+        _add_life_routines(events, route, rng)
     events = _dedupe_and_validate_events(events)
     if not events:
         raise ValueError("route produced no valid schedule events")
@@ -442,6 +481,50 @@ def timeline_from_period_route(
         # recently used. Returning the valid candidate keeps this helper pure.
         schedule.seed = f"{seed}:alternate"
     return schedule
+
+
+def _add_life_routines(events: list[ScheduleEvent], route: dict[str, Any], rng: Any) -> None:
+    """Connect scenic activities with meals and actual overnight rest."""
+    first, last = events[0], events[-1]
+    stay = str(route.get("stay_location") or "住处")
+    rest_ref = last.outfit_ref
+    breakfast_end = first.start_minute() - 10
+    breakfast_start = breakfast_end - rng.choice((25, 30, 35))
+    evening = next((event for event in events if event.id.rsplit("_", 1)[0] == f"{route['id']}_evening"), None)
+    night = next((event for event in events if event.id.rsplit("_", 1)[0] == f"{route['id']}_night"), None)
+    dinner_start = max(19 * 60 + 10, evening.end_minute() + 15 if evening else 0)
+    dinner_end = min(dinner_start + 45, night.start_minute() - 10 if night else 21 * 60)
+    dinner_location = str(route.get("dinner_location") or "附近餐厅")
+    routines = [
+        ScheduleEvent(
+            id=f"{route['id']}_early_rest", start="05:00", end=format_clock(breakfast_start - 10),
+            title="清晨休息", activity="在住处休息，起床前保持安静", location=stay,
+            status="安静休息", scene=f"{stay}安静的卧室，窗帘旁透入微弱晨光。", action="安静躺卧休息，姿态自然放松。",
+            outfit_ref=rest_ref, tags=["indoor", "resting"],
+        ),
+        ScheduleEvent(
+            id=f"{route['id']}_breakfast", start=format_clock(breakfast_start), end=format_clock(breakfast_end),
+            title="早餐与整理", activity="吃点早餐，整理今天要带的东西", location=stay,
+            status="慢慢清醒", scene=f"{stay}的早餐桌旁，窗外自然光照亮桌面与随手放下的杯子。",
+            action="坐在桌旁用早餐，顺手整理随身物品。", outfit_ref="main", tags=["indoor", "seated"],
+        ),
+        ScheduleEvent(
+            id=f"{route['id']}_dinner", start=format_clock(dinner_start), end=format_clock(dinner_end),
+            title="晚餐小歇", activity="简单吃晚餐，稍作休息", location=dinner_location,
+            status="放松下来", scene=f"{dinner_location}，桌面餐具与柔和灯光构成自然生活背景。",
+            action="坐在餐桌旁自然用餐，手边放着一杯饮品。",
+            outfit_ref=evening.outfit_ref if evening else "main",
+            tags=["indoor", "seated"],
+        ),
+        ScheduleEvent(
+            id=f"{route['id']}_overnight", start="00:00", end="05:00", day_offset=1,
+            title="夜间休息", activity="在住处睡觉休息", location=stay, status="休息中",
+            scene=last.scene, action="安静躺卧休息，姿态自然放松。", outfit_ref=rest_ref, tags=["indoor", "resting"],
+        ),
+    ]
+    last.end = "24:00"
+    events.extend(routines)
+    events.sort(key=lambda event: event.start_minute())
 
 
 def period_label_fallback(period: str) -> str:
@@ -471,6 +554,8 @@ def project_schedule_to_period_maps(
         midpoint = (clock_minutes(start, 0) + clock_minutes(end, 24 * 60)) // 2
         if midpoint >= 24 * 60:
             midpoint %= 24 * 60
+        if period == "late_night" and any(event.day_offset for event in schedule.events):
+            midpoint += 1440
         event = select_current_event(schedule.events, midpoint)
         if event is None:
             continue
@@ -536,6 +621,7 @@ def legacy_profile_to_schedule(
                 action=action,
                 outfit_ref=ref,
                 outfit_change="" if ref == "main" else "兼容旧版时段穿搭",
+                day_offset=1 if period == "late_night" else 0,
             )
         )
     events = _dedupe_and_validate_events(sorted(events, key=lambda item: item.start_minute()))

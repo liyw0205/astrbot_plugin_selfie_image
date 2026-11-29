@@ -257,7 +257,6 @@ def test_retry_preserves_the_chosen_theme_and_original_contract(plugin, cached_c
 def test_image_description_obeys_selected_clothing_and_reference_roles(plugin):
     action = build_group_selfie_action("背后三分之四合影，图二只参考衣服", has_refs=True)
     plugin.config.image_ocr_model = ""
-    plugin._find_audit_target = lambda _model: None
     plugin._call_text_llm = AsyncMock(return_value="参考图一：人物身份特征")
     asyncio.run(plugin._describe_reference_images_for_generation(object(), [b"identity", b"clothes"], prompt_contract=action))
     instruction = plugin._call_text_llm.call_args.args[1]

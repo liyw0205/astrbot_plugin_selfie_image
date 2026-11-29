@@ -1,6 +1,7 @@
     function renderSelfieDailySchedule(payload, stateMessage = '') {
       const root = $('selfieDailySchedule');
       if (!root) return;
+      const expanded = root.querySelector('details')?.open || false;
       const schedule = payload && payload.schedule;
       if (!schedule || !Array.isArray(schedule.events) || !schedule.events.length) {
         root.innerHTML = `<div class="daily-schedule-head"><div class="daily-schedule-title"><strong>今日穿搭与日程</strong><span class="muted">今日日程暂不可用</span></div></div><div class="daily-current-event"><span class="daily-event-status">${escapeHtml(stateMessage || '暂无今日日程，正在等待恢复。')}</span><button type="button" class="secondary" id="ensureSelfieDailySchedule">重新加载今日日程</button></div>`;
@@ -12,15 +13,19 @@
       const renderField = (label, value) => value
         ? `<div class="daily-event-field"><span class="daily-event-field-label">${escapeHtml(label)}</span><span class="daily-event-field-value">${escapeHtml(String(value))}</span></div>`
         : '';
-      const outfitFor = event => schedule.outfits && schedule.outfits[event.outfit_ref]
-        ? schedule.outfits[event.outfit_ref] : '';
+      const outfitFor = event => schedule.outfits?.[event.outfit_ref]
+        || (['main', 'same', ''].includes(event.outfit_ref || '') ? schedule.outfits?.main : event.outfit_ref) || '';
+      const timeFor = event => `${event.day_offset ? '次日 ' : ''}${event.start || ''} - ${event.end || ''}`;
       const events = schedule.events.map(event => {
         const outfit = outfitFor(event);
+        const ended = Number.isFinite(payload.minute) && scheduleEventMinute(event, 'end') <= payload.minute;
         return `<div class="daily-event${String(event.id || '') === currentId ? ' current' : ''}">
-          <div class="daily-event-time"><strong>${escapeHtml(event.start || '')} - ${escapeHtml(event.end || '')}</strong>${String(event.id || '') === currentId ? '<span class="daily-schedule-current">当前</span>' : ''}</div>
+          <div class="daily-event-time"><strong>${escapeHtml(timeFor(event))}</strong><span class="daily-schedule-current">${String(event.id || '') === currentId ? '当前' : ended ? '已过时段' : '后续计划'}</span></div>
           <div class="daily-event-body">
             <div class="daily-event-heading"><div class="daily-event-title">${escapeHtml(event.title || '日程事件')}</div>${event.status ? `<div class="daily-event-status">${escapeHtml(event.status)}</div>` : ''}</div>
             <div class="daily-event-fields">
+              ${renderField('活动', event.activity)}
+              ${renderField('地点', event.location)}
               ${renderField('场景', event.scene)}
               ${renderField('动作', event.action)}
               ${renderField('穿搭', outfit)}
@@ -38,19 +43,72 @@
       ].filter(([, value]) => String(value || '').trim());
       const factMarkup = facts.map(([label, value]) => `<div class="daily-schedule-fact"><span class="daily-schedule-fact-label">${escapeHtml(label)}</span><span class="daily-schedule-fact-value">${escapeHtml(value)}</span></div>`).join('');
       const currentMarkup = currentEvent
-        ? `<div class="daily-current-event"><div class="daily-current-event-head"><strong class="daily-current-event-title">${escapeHtml(currentEvent.title || '当前安排')}</strong><span class="daily-current-event-time">${escapeHtml(currentEvent.start || '')} - ${escapeHtml(currentEvent.end || '')}</span></div><div class="daily-event-fields">${renderField('场景', currentEvent.scene)}${renderField('动作', currentEvent.action)}${renderField('穿搭', outfitFor(currentEvent))}${renderField('变化', currentEvent.outfit_change)}</div></div>`
-        : '<div class="daily-current-event"><span class="daily-event-status">当前没有匹配的日程事件</span></div>';
+        ? `<div class="daily-current-event"><div class="daily-current-event-head"><strong class="daily-current-event-title">${escapeHtml(currentEvent.title || '当前安排')}</strong><span class="daily-current-event-time">${escapeHtml(timeFor(currentEvent))}</span></div><div class="daily-event-fields">${renderField('活动', currentEvent.activity || currentEvent.status)}${renderField('地点', currentEvent.location)}${renderField('穿搭', payload.current_outfit || outfitFor(currentEvent))}</div></div>`
+        : `<div class="daily-current-event"><strong>自由时间 / 转场</strong><div class="daily-event-fields">${renderField('穿搭', payload.current_outfit)}</div></div>`;
       root.innerHTML = `<div class="daily-schedule-head"><div class="daily-schedule-title"><strong>今日穿搭与日程</strong><span class="muted">${escapeHtml(schedule.date || '今日')} · ${escapeHtml(sourceLabel)}</span></div><span class="daily-schedule-current">${schedule.events.length} 个安排</span></div>${factMarkup ? `<div class="daily-schedule-facts">${factMarkup}</div>` : ''}${currentMarkup}<details class="daily-schedule-details"><summary><span>全天安排</span><span>${schedule.events.length} 个时段</span></summary><div class="daily-schedule-list">${events}</div></details>`;
+      const adjacent = [['上一段安排', payload.previous_event], ['接下来计划', payload.next_event]]
+        .filter(([, event]) => event).map(([label, event]) => renderField(label, `${timeFor(event)} ${event.title || ''}`)).join('');
+      root.querySelector('.daily-current-event')?.insertAdjacentHTML('beforeend', adjacent);
+      root.querySelector('details').open = expanded;
       root.hidden = false;
+    }
+
+    function updateScheduleInjectionStatus(pending = false) {
+      const label = $('scheduleInjectionStatus');
+      if (label) label.textContent = pending ? '待保存…' : CONFIG.schedule?.inject_into_chat === false ? '未接入' : '已接入';
     }
 
     let SELFIE_DAILY_ENSURE_REQUEST = null;
     let SELFIE_DAILY_LOAD_SEQ = 0;
     let SELFIE_DAILY_DATA = null;
     let SELFIE_DAILY_LOADED_AT = 0;
+    let SELFIE_DAILY_CLOCK_AT = 0;
+    let SELFIE_DAILY_TIMER = null;
+    let SELFIE_DAILY_ROLLOVER = '';
+    function scheduleEventMinute(event, field) {
+      const [hour, minute] = String(event[field] || '00:00').split(':').map(Number);
+      return Number(event.day_offset || 0) * 1440 + hour * 60 + minute;
+    }
+    function stopSelfieDailyClock() {
+      clearTimeout(SELFIE_DAILY_TIMER);
+      SELFIE_DAILY_TIMER = null;
+    }
+    function tickSelfieDailyClock() {
+      stopSelfieDailyClock();
+      if (document.hidden || !document.body.classList.contains('authed') || !$('selfie')?.classList.contains('active') || $('selfieViewSchedule')?.hidden) return;
+      const payload = SELFIE_DAILY_DATA?.schedule;
+      if (!payload?.schedule || !Number.isFinite(payload.minute) || !payload.now) return;
+      const seconds = Number(payload.now.slice(17, 19)) || 0;
+      const elapsed = Math.max(0, performance.now() - SELFIE_DAILY_CLOCK_AT);
+      const minute = payload.minute + seconds / 60 + elapsed / 60000;
+      const [h, m] = String(payload.business_day_start || '05:00').split(':').map(Number);
+      if (minute >= 1440 + h * 60 + m) {
+        if (SELFIE_DAILY_ROLLOVER !== payload.schedule.date) {
+          SELFIE_DAILY_ROLLOVER = payload.schedule.date;
+          void refreshSelfieDailySchedule(true);
+        }
+        return;
+      }
+      const events = payload.schedule.events;
+      const current = events.find(event => scheduleEventMinute(event, 'start') <= minute && minute < scheduleEventMinute(event, 'end')) || null;
+      const previous = [...events].reverse().find(event => scheduleEventMinute(event, 'end') <= minute) || null;
+      const next = events.find(event => scheduleEventMinute(event, 'start') > minute) || null;
+      const outfitEvent = current || previous;
+      const outfitRef = outfitEvent?.outfit_ref || 'main';
+      renderSelfieDailySchedule({...payload, minute, current_event: current, previous_event: previous, next_event: next,
+        current_outfit: payload.schedule.outfits?.[outfitRef] || (outfitRef === 'main' || outfitRef === 'same' ? payload.schedule.outfits?.main : outfitRef)});
+      SELFIE_DAILY_TIMER = setTimeout(tickSelfieDailyClock, Math.max(250, 60000 - (seconds * 1000 + elapsed) % 60000));
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopSelfieDailyClock();
+      else if (document.body.classList.contains('authed') && $('selfie')?.classList.contains('active') && !$('selfieViewSchedule')?.hidden) {
+        void refreshSelfieDailySchedule(true);
+      }
+    });
     const SELFIE_READ_CACHE_TTL_MS = 15000;
     let SELFIE_MUTATION_SEQ = 0;
     function invalidateSelfieDailySchedule() {
+      stopSelfieDailyClock();
       SELFIE_DAILY_LOAD_SEQ += 1;
       SELFIE_DAILY_LOADED_AT = 0;
       // A mutation must not reuse an ensure request that started against the
@@ -69,9 +127,11 @@
     }
     function applySelfieDailyData(schedule, wardrobe, error = '') {
       SELFIE_DAILY_DATA = {schedule, wardrobe, error};
+      SELFIE_DAILY_CLOCK_AT = performance.now();
       SELFIE_DAILY_LOADED_AT = schedule?.schedule?.events?.length ? Date.now() : 0;
       if (wardrobe) renderWardrobe(wardrobe);
       renderSelfieDailySchedule(schedule, error);
+      tickSelfieDailyClock();
     }
     async function loadSelfieDailySchedule(force = false) {
       if (!force && SELFIE_DAILY_LOADED_AT && Date.now() - SELFIE_DAILY_LOADED_AT < SELFIE_READ_CACHE_TTL_MS) {
@@ -170,6 +230,7 @@
         const panel = $(tab.getAttribute('aria-controls'));
         if (panel) panel.hidden = !active;
       }
+      tickSelfieDailyClock();
     }
     function switchAuditView(view) {
       const availableViews = ['review', 'recognition', 'translation'];
@@ -191,6 +252,9 @@
         SELFIE_IDENTITY_LOAD_REQUEST = null;
         SELFIE_IDENTITY_DATA = null;
         SELFIE_DAILY_DATA = null;
+        stopSelfieDailyClock();
+        const scheduleToggle = $('scheduleInjectIntoChat');
+        if (scheduleToggle) { scheduleToggle.disabled = true; scheduleToggle.setAttribute('aria-busy', 'true'); }
         invalidateSelfieIdentityThumbnails();
         for (const id of ['selfieImagePoolPanel', 'selfiePersonaPoolPanel', 'selfieDailySchedule']) {
           if ($(id)) $(id).hidden = true;
@@ -630,8 +694,7 @@
       try {
         const res = await api('/api/selfie-wardrobe/select', {method:'POST', body: JSON.stringify({id})});
         if (mutationSeq !== SELFIE_MUTATION_SEQ) return;
-        renderSelfieDailySchedule(res.data?.daily_schedule);
-        renderWardrobe(res.data?.wardrobe);
+        applySelfieDailyData(res.data?.daily_schedule, res.data?.wardrobe);
         showToast('今日服装已指定，明天继续自动轮换', 'ok');
       } catch (e) { if (mutationSeq === SELFIE_MUTATION_SEQ) showToast(e.message || '今日服装设置失败', 'bad'); }
       finally { button.disabled = false; }
@@ -859,6 +922,7 @@
         return;
       }
       AUTH_TOKEN = '';
+      stopSelfieDailyClock();
       ensureSelfieStateScope();
       clearProtectedMediaCache();
       clearGalleryPickerCache();
@@ -875,11 +939,11 @@
       document.body.classList.remove('authed');
       if ($('loginStatus')) $('loginStatus').textContent = '已退出登录';
     }
-    function setupAutoSave() {
+    function setupAutoSave(scope = document) {
       // 仅配置型页面字段自动保存；渠道弹窗/试画/记录/高级 JSON 排除。
       // 渠道新增/编辑：点「保存渠道」；列表启停/删/复制/优先级：scheduleChannelListAutoSave。
       const allowSections = new Set(['base', 'image', 'selfie', 'audit']);
-      document.querySelectorAll('main.app-shell input, main.app-shell select, main.app-shell textarea').forEach(el => {
+      scope.querySelectorAll('main.app-shell input, main.app-shell select, main.app-shell textarea').forEach(el => {
         if (el.type === 'file' || el.id === 'configText') return;
         if (el.closest('#channelModal') || el.closest('#recordModal')) return;
         if (el.closest('#test') || el.closest('#monitor') || el.closest('#assets') || el.closest('#raw')) return;
@@ -887,7 +951,7 @@
         if (el.closest('#channels') && el.id !== 'priorityList') return;
         const section = el.closest('section');
         if (section && section.id && !allowSections.has(section.id) && section.id !== 'channels') return;
-        if (section?.id === 'selfie' && !['selfieAspect', 'useLogoWhenNoPersona'].includes(el.id)) return;
+        if (section?.id === 'selfie' && !['selfieAspect', 'useLogoWhenNoPersona', 'scheduleInjectIntoChat'].includes(el.id)) return;
         const eventName = el.tagName === 'SELECT' || el.type === 'checkbox' || el.type === 'number' ? 'change' : 'input';
         el.addEventListener(eventName, () => {
           // A pending autosave is still local state. Invalidate config reads
@@ -895,6 +959,7 @@
           CONFIG_MUTATION_SEQ += 1;
           CONFIG_LOADED_MUTATION_SEQ = -1;
           CONFIG_LOADED_AT = 0;
+          if (el.id === 'scheduleInjectIntoChat') updateScheduleInjectionStatus(true);
           scheduleFormAutoSave();
         });
       });

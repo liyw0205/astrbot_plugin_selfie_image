@@ -9,8 +9,6 @@ import re
 import time
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
-import aiohttp
-
 try:
     from astrbot.api.event import AstrMessageEvent
 except ImportError:
@@ -19,7 +17,6 @@ except ImportError:
 from ..core.models import DEFAULT_CONFIG, ImageModelTarget
 from ..core.error_classify import classify_generation_error
 from ..prompts.prompt_translation import parse_prompt_en_response
-from ..core.providers import normalize_image_base_url
 from ..core.utils import (
     bytes_to_data_url,
     detect_mime_by_bytes,
@@ -29,25 +26,38 @@ from ..core.utils import (
 
 
 class AuditMixin:
-    async def _call_audit_target_with_health(
+    async def _call_auxiliary_model(
         self,
-        target: ImageModelTarget,
+        provider_id: str,
         text: str,
         *,
+        event: Optional[AstrMessageEvent] = None,
         images: Optional[List[bytes]] = None,
         media_type: str = "auxiliary",
     ) -> str:
-        """Call an auxiliary target and feed a sanitized event to health history."""
+        """Use a selected framework provider or the current conversation model."""
+        provider_id = str(provider_id or "").strip()
         started = time.monotonic()
         try:
-            result = await self._audit_chat_via_target(target, text, images=images)
+            if provider_id:
+                try:
+                    result = await asyncio.wait_for(
+                        self._chat_via_framework_provider(provider_id, text, images=images),
+                        timeout=30,
+                    )
+                except asyncio.TimeoutError as exc:
+                    raise RuntimeError("框架模型调用超时（30s）") from exc
+            else:
+                result = await self._audit_prompt_via_astrbot(event, text, images=images)
+            if not str(result or "").strip():
+                raise RuntimeError("框架模型没有返回有效内容")
             elapsed = time.monotonic() - started
             attempt = {
-                "channel": str(getattr(target, "channel_name", "") or getattr(target, "label", "")),
-                "success": bool(str(result or "").strip()),
+                "channel": provider_id or "astrbot",
+                "success": True,
                 "elapsed_seconds": elapsed,
-                "error_category": "empty_response" if not str(result or "").strip() else "",
-                "error": "辅助模型没有返回有效内容" if not str(result or "").strip() else "",
+                "error_category": "",
+                "error": "",
             }
             await self._record_auxiliary_health(attempt, media_type=media_type)
             return str(result or "")
@@ -56,7 +66,7 @@ class AuditMixin:
             info = classify_generation_error(str(exc))
             await self._record_auxiliary_health(
                 {
-                    "channel": str(getattr(target, "channel_name", "") or getattr(target, "label", "")),
+                    "channel": provider_id or "astrbot",
                     "success": False,
                     "elapsed_seconds": elapsed,
                     "error_category": str(info.get("category") or "unknown"),
@@ -86,23 +96,25 @@ class AuditMixin:
     def _parse_audit_response(self, text: str, rejection_threshold: int = 60) -> Tuple[bool, str]:
         return parse_audit_response_text(text, rejection_threshold)
 
-    def _find_audit_target(self, label: str) -> Optional[ImageModelTarget]:
-        value = str(label or "").strip()
-        if not value:
-            return None
-        targets = self.config.get_audit_targets()
-        if "/" in value:
-            channel_name, model = value.split("/", 1)
-            channel_name = channel_name.strip()
-            model = model.strip()
-            for target in targets:
-                if target.channel_name == channel_name and target.model == model:
-                    return target
-            return None
-        for target in targets:
-            if target.model == value:
-                return target
-        return None
+    def list_framework_models_for_web(self) -> List[Dict[str, str]]:
+        """Expose enabled chat provider metadata without framework credentials."""
+        getter = getattr(getattr(self, "context", None), "get_all_providers", None)
+        if not callable(getter):
+            return []
+        rows = {}
+        for provider in getter() or []:
+            config = getattr(provider, "provider_config", None)
+            if isinstance(config, dict) and config.get("enable") is False:
+                continue
+            try:
+                meta = provider.meta()
+                provider_id = str(getattr(meta, "id", "") or "").strip()
+                model = str(getattr(meta, "model", "") or "").strip()
+            except Exception:
+                continue
+            if provider_id:
+                rows[provider_id] = {"id": provider_id, "model": model}
+        return list(rows.values())
 
     def _record_image_md5(self, record: Mapping[str, Any]) -> str:
         """Return the MD5 of cached image bytes, with legacy metadata fallback."""
@@ -190,7 +202,7 @@ class AuditMixin:
         event: Optional[AstrMessageEvent],
         image: bytes,
     ) -> str:
-        """Use the configured auxiliary vision model or current chat LLM."""
+        """Use the selected framework vision model or current chat LLM."""
         if event is None:
             raise RuntimeError("当前会话不可用，无法调用 LLM 反推提示词。")
         instruct = (
@@ -200,13 +212,9 @@ class AuditMixin:
             "看不清或无法确定的内容不要编造。"
         )
         configured = str(getattr(self.config, "image_reverse_prompt_model", "") or "").strip()
-        target = self._find_audit_target(configured) if configured else None
-        if target is not None:
-            result = await self._call_audit_target_with_health(
-                target, instruct, images=[image], media_type="auxiliary"
-            )
-        else:
-            result = await self._call_text_llm(event, instruct, timeout=30, images=[image])
+        result = await self._call_auxiliary_model(
+            configured, instruct, event=event, images=[image],
+        )
         cleaned = str(result or "").strip()
         fenced = re.match(r"^```(?:\w+)?\s*([\s\S]*?)\s*```$", cleaned)
         if fenced:
@@ -222,7 +230,7 @@ class AuditMixin:
     ) -> Tuple[str, Dict[str, Any]]:
         """Describe reference images for a text-only generation request.
 
-        A configured auxiliary target is preferred.  When it is left empty,
+        A selected framework provider is preferred. When it is left empty,
         use the current AstrBot LLM, which is the same fallback used by the
         other text features.  Requests without an event still use AstrBot's
         currently selected provider when the runtime context exposes one.
@@ -263,23 +271,16 @@ class AuditMixin:
                 instruct += (
                     "\n待拟人对象须逐一标明，保留配色、纹样、发型、饰品与气质线索，不因非人而略过；"
                     "原型事实不覆盖合同中的成年女性默认、自然人类造型及用户指定性别。"
+                    "目标为写实摄影时，非真人同伴只提取可迁移的辨识线索，不把夸张眼睛、平面脸型或绘画质感写成需要保持的身份特征；"
+                    "五官比例、面部结构与肤质按合同的真人重建规则执行。"
                     "服饰以合同中的本次选择为准；原型衣装的配色、纹样线索只在兼容该选择时提取，"
                     "不还原已被替换或排除的旧衣装。"
                 )
         configured = str(getattr(self.config, "image_ocr_model", "") or "").strip()
-        target = self._find_audit_target(configured) if configured else None
-        model = ""
-        text = ""
-        if target is not None:
-            text = await self._call_audit_target_with_health(
-                target, instruct, images=images, media_type="auxiliary"
-            )
-            model = target.label
-        elif event is not None or getattr(self, "context", None) is not None:
-            text = await self._call_text_llm(event, instruct, timeout=30, images=images)
-            model = "astrbot"
-        else:
-            raise RuntimeError("已启用图转文，但未配置图转文模型；当前请求没有可用的 LLM 会话。")
+        text = await self._call_auxiliary_model(
+            configured, instruct, event=event, images=images,
+        )
+        model = configured or "astrbot"
         cleaned = str(text or "").strip()
         fenced = re.match(r"^```(?:\w+)?\s*([\s\S]*?)\s*```$", cleaned)
         if fenced:
@@ -296,61 +297,31 @@ class AuditMixin:
             "scope": "contract_identity" if prompt_contract else "full_image",
         }
 
-    async def _audit_chat_via_target(self, target: ImageModelTarget, text: str, images: Optional[List[bytes]] = None) -> str:
-        images = images or []
-        provider_type = str(target.provider_type or "").lower()
-        timeout = aiohttp.ClientTimeout(total=max(10, int(target.timeout or self.config.image_global_timeout or 180)))
-        proxy = str(target.proxy or "").strip() or None
-        async with aiohttp.ClientSession(trust_env=False) as session:
-            if provider_type == "gemini":
-                base = normalize_image_base_url(target.base_url) or "https://generativelanguage.googleapis.com"
-                base = re.sub(r"/v1beta(?:/.*)?$", "", base.rstrip("/"), flags=re.I)
-                model_path = target.model if target.model.startswith("models/") else f"models/{target.model}"
-                url = f"{base}/v1beta/{model_path}:generateContent"
-                parts: List[Dict[str, Any]] = [{"text": text}]
-                for image in images:
-                    parts.append({"inline_data": {"mime_type": detect_mime_by_bytes(image), "data": bytes_to_data_url(image, detect_mime_by_bytes(image)).split(",", 1)[-1]}})
-                headers = {"Content-Type": "application/json", "Accept": "application/json"}
-                if target.api_key:
-                    headers["x-goog-api-key"] = target.api_key
-                async with session.post(url, json={"contents": [{"parts": parts}]}, headers=headers, timeout=timeout, proxy=proxy) as response:
-                    if response.status >= 400:
-                        raise RuntimeError(f"审核接口失败: HTTP {response.status} {redact_sensitive_text(await response.text())[:200]}")
-                    data = await response.json(content_type=None)
-                texts: List[str] = []
-                for candidate in data.get("candidates", []) if isinstance(data, dict) else []:
-                    content = candidate.get("content") if isinstance(candidate, dict) else {}
-                    for part in content.get("parts", []) if isinstance(content, dict) else []:
-                        if isinstance(part, dict) and isinstance(part.get("text"), str):
-                            texts.append(part["text"])
-                return "\n".join(texts).strip()
-
-            base = normalize_image_base_url(target.base_url) or "https://api.openai.com"
-            url = f"{base}/v1/chat/completions"
-            headers = {"Content-Type": "application/json", "Accept": "application/json"}
-            if target.api_key:
-                headers["Authorization"] = f"Bearer {target.api_key}"
-            content: Any = [{"type": "text", "text": text}] if images else text
-            if images:
-                for image in images:
-                    content.append({"type": "image_url", "image_url": {"url": bytes_to_data_url(image, detect_mime_by_bytes(image))}})
-            payload = {"model": target.model, "messages": [{"role": "user", "content": content}], "stream": False}
-            async with session.post(url, json=payload, headers=headers, timeout=timeout, proxy=proxy) as response:
-                if response.status >= 400:
-                    raise RuntimeError(f"审核接口失败: HTTP {response.status} {redact_sensitive_text(await response.text())[:200]}")
-                data = await response.json(content_type=None)
-            if isinstance(data, dict):
-                choices = data.get("choices")
-                if isinstance(choices, list) and choices:
-                    message = choices[0].get("message") if isinstance(choices[0], dict) else {}
-                    if isinstance(message, dict):
-                        content = message.get("content")
-                        if isinstance(content, str):
-                            return content.strip()
-                        if isinstance(content, list):
-                            parts = [str(item.get("text") or "") for item in content if isinstance(item, dict)]
-                            return "\n".join(part for part in parts if part).strip()
-            return ""
+    async def _chat_via_framework_provider(
+        self, provider_id: str, text: str, *, images: Optional[List[bytes]] = None
+    ) -> str:
+        context = getattr(self, "context", None)
+        getter = getattr(context, "get_provider_by_id", None)
+        provider = getter(provider_id) if callable(getter) else None
+        if callable(getter) and provider is None:
+            raise RuntimeError(f"所选框架模型不可用：{provider_id}，请在辅助功能中重新选择")
+        config = getattr(provider, "provider_config", None)
+        if isinstance(config, dict) and config.get("enable") is False:
+            raise RuntimeError(f"所选框架模型已停用：{provider_id}")
+        kwargs: Dict[str, Any] = {"prompt": text, "system_prompt": ""}
+        if images:
+            kwargs["image_urls"] = [
+                bytes_to_data_url(image, detect_mime_by_bytes(image)) for image in images if image
+            ]
+        generator = getattr(context, "llm_generate", None)
+        if callable(generator):
+            response = await generator(chat_provider_id=provider_id, **kwargs)
+        else:
+            requester = getattr(provider, "text_chat", None)
+            if not callable(requester):
+                raise RuntimeError("当前框架无法调用所选模型")
+            response = await requester(**kwargs)
+        return str(getattr(response, "completion_text", response) or "").strip()
 
     async def _audit_prompt_via_astrbot(
         self,
@@ -378,13 +349,10 @@ class AuditMixin:
         audit_prompt = self.config.image_prompt_audit_template.replace("{prompt}", str(prompt or ""))
         audit_prompt = audit_prompt.replace("{threshold}", str(self.config.image_prompt_audit_threshold))
         try:
-            target = self._find_audit_target(self.config.image_prompt_audit_model)
-            if target:
-                text = await self._call_audit_target_with_health(target, audit_prompt, media_type="audit")
-            else:
-                if event is None and not callable(getattr(self, "_call_text_llm", None)):
-                    return False, "审核已开启，但未配置可用审核模型"
-                text = await self._audit_prompt_via_astrbot(event, audit_prompt)
+            text = await self._call_auxiliary_model(
+                self.config.image_prompt_audit_model, audit_prompt,
+                event=event, media_type="audit",
+            )
         except Exception as exc:
             return False, f"审核调用失败：{redact_sensitive_text(str(exc))[:240]}"
         return self._parse_audit_response(text, self.config.image_prompt_audit_threshold)
@@ -397,7 +365,6 @@ class AuditMixin:
         if not files:
             return False, "没有待审核图片"
 
-        target = self._find_audit_target(self.config.image_output_audit_model)
         images: List[bytes] = []
         for file_path in files:
             try:
@@ -411,14 +378,10 @@ class AuditMixin:
         audit_prompt = self.config.image_output_audit_template.replace("{prompt}", str(prompt or ""))
         audit_prompt = audit_prompt.replace("{threshold}", str(self.config.image_output_audit_threshold))
         try:
-            if target is not None:
-                text = await self._call_audit_target_with_health(
-                    target, audit_prompt, images=images, media_type="audit"
-                )
-            else:
-                if event is None and not callable(getattr(self, "_call_text_llm", None)):
-                    return False, "审核已开启，但未配置可用审核模型"
-                text = await self._audit_prompt_via_astrbot(event, audit_prompt, images=images)
+            text = await self._call_auxiliary_model(
+                self.config.image_output_audit_model, audit_prompt,
+                event=event, images=images, media_type="audit",
+            )
         except Exception as exc:
             return False, f"审核调用失败：{redact_sensitive_text(str(exc))[:240]}"
         return self._parse_audit_response(text, self.config.image_output_audit_threshold)
@@ -455,7 +418,7 @@ class AuditMixin:
         event: Optional[AstrMessageEvent] = None,
         target: Optional[ImageModelTarget] = None,
     ) -> Tuple[str, Dict[str, Any]]:
-        """Translate generation prompt to English via audit-channel chat model.
+        """Translate generation prompt to English via a framework chat model.
 
         Returns (translated_or_original, meta). Fail-open: on error keep original.
         """
@@ -475,25 +438,9 @@ class AuditMixin:
             )
         instruct = template.replace("{prompt}", raw)
         model_label = str(getattr(self.config, "image_prompt_en_model", "") or "").strip()
-        # Prefer dedicated EN model, else prompt-audit model, else first audit target.
         try:
-            target = self._find_audit_target(model_label) if model_label else None
-            if target is None and self.config.image_prompt_audit_model:
-                target = self._find_audit_target(self.config.image_prompt_audit_model)
-            if target is None:
-                targets = self.config.get_audit_targets()
-                target = targets[0] if targets else None
-            text = ""
-            if target:
-                text = await self._call_audit_target_with_health(target, instruct, media_type="auxiliary")
-                meta["model"] = target.label
-            else:
-                if event is None and not callable(getattr(self, "_call_text_llm", None)):
-                    meta["skipped"] = "no_model"
-                    meta["error"] = "no_auxiliary_model"
-                    return raw, meta
-                text = await self._audit_prompt_via_astrbot(event, instruct)
-                meta["model"] = "astrbot"
+            meta["model"] = model_label or "astrbot"
+            text = await self._call_auxiliary_model(model_label, instruct, event=event)
             cleaned = parse_prompt_en_response(text)
             if not cleaned:
                 meta["error"] = "translate_parse_failed"

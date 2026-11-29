@@ -704,9 +704,9 @@ const compactModelProviderTypes = x => x;
 const applyProviderDefaults = x => x;
 """ + (extra.group(0) if extra else "") + "\nfunction normalizeChannel(ch) {" + normalizer + "\nfunction newChannel() {" + factories + """
 assert.equal(normalizeChannel({id: 'stable', name: 'renamed'}).id, 'stable');
-const one = newChannel(), two = newChannel(), audit = newAuditChannel();
-assert.ok(one.id && two.id && audit.id);
-assert.equal(new Set([one.id, two.id, audit.id]).size, 3);
+const one = newChannel(), two = newChannel(), three = newChannel();
+assert.ok(one.id && two.id && three.id);
+assert.equal(new Set([one.id, two.id, three.id]).size, 3);
 """
     subprocess.run([node, "-e", script], check=True, text=True, capture_output=True)
 
