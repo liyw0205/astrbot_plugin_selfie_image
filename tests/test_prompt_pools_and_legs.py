@@ -541,6 +541,23 @@ class PromptPoolJsonTests(unittest.TestCase):
         self.assertIn("接触阴影", prompt)
         self.assertIn("不悬浮、不像贴片", prompt)
 
+    def test_leg_accessory_prompt_keeps_a_closed_band_and_natural_occlusion(self) -> None:
+        from astrbot_plugin_selfie_image.cos import leg_focus
+
+        item = leg_focus.LEGFOCUS_ACCESSORY_BY_ID["thigh_cat_bat_paw"]
+        prompt = leg_focus._leg_accessory_prompt(item, "光腿", {})
+
+        for phrase in (
+            "连续环绕同侧大腿一周", "单带或双带数量按该款描述保留",
+            "从正面装饰连接处向两侧连续延伸", "绕向腿侧与背面",
+            "被大腿、衣物或支撑面遮住的带身保持自然遮挡",
+            "不为展示整圈而改变姿势或衣摆", "连接或固定在实体环带上",
+            "先保证带身连续完整，再呈现装饰", "不只画孤立挂饰",
+        ):
+            self.assertIn(phrase, prompt)
+        self.assertNotIn("只围绕一侧大腿当前可见的区域", prompt)
+        self.assertTrue(prompt.endswith(item["prompt"]))
+
     def test_distinctive_thigh_ring_names_and_aliases_select_the_requested_variant(self) -> None:
         from astrbot_plugin_selfie_image.cos import leg_focus
 
@@ -564,6 +581,7 @@ class PromptPoolJsonTests(unittest.TestCase):
         cases = (
             ("standing_weight_shift", "bare_legs", "皮肤", "buckle_wrap_mini"),
             ("standing_weight_shift", "sheer", "袜料", "lace_blouse_skirt"),
+            ("seated_knees_offset", "opaque", "袜料", "jk_blouse_pleats"),
             ("sofa_side_sit_knees_together", "thigh_high", "皮肤", "resort_open_shirt_shorts"),
             ("supine_parallel_extended", "bare_legs", "皮肤", "resort_open_shirt_shorts"),
         )
@@ -580,6 +598,11 @@ class PromptPoolJsonTests(unittest.TestCase):
                     prompt = build_selfie_builtin_prompt(action)
                     self.assertIn(item["prompt"], prompt)
                     self.assertIn(f"紧贴{surface}", prompt)
+                    self.assertIn("连续环绕同侧大腿一周", prompt)
+                    self.assertIn("单带或双带数量按该款描述保留", prompt)
+                    self.assertIn("从正面装饰连接处向两侧连续延伸", prompt)
+                    self.assertIn("带身保持自然遮挡", prompt)
+                    self.assertIn("先保证带身连续完整，再呈现装饰", prompt)
                     self.assertIn("保留该款指定的环带配色、金属色和材质", prompt)
                     self.assertIn("随当前姿势受重力", prompt)
                     self.assertIn("不跨接双腿", prompt)
@@ -588,6 +611,45 @@ class PromptPoolJsonTests(unittest.TestCase):
                     self.assertNotIn("不增加腿环", prompt)
                     if category == "thigh_high":
                         self.assertIn("不与袜口合并", prompt)
+
+    def test_reported_thigh_ring_combinations_keep_band_rules_in_bilingual_templates(self) -> None:
+        from astrbot_plugin_selfie_image.cos import leg_focus
+        from astrbot_plugin_selfie_image.prompts.prompt_templates import build_selfie_builtin_prompt
+
+        cases = (
+            ("thigh_cat_bat_paw", "edge_knees_together_dangle", "black_white_short_maid", "ankle_sock", "full"),
+            ("thigh_cat_bat_paw", "seated_knees_offset", "jk_blouse_pleats", "opaque", "none"),
+            ("thigh_white_cat_bow_cross", "bed_supine_knees_together", "resort_open_shirt_shorts", "bare_legs", "half"),
+        )
+        for accessory_id, pose_id, outfit_id, category, face_mode in cases:
+            item = leg_focus.LEGFOCUS_ACCESSORY_BY_ID[accessory_id]
+            hosiery = next((
+                style for style in leg_focus.LEGFOCUS_HOSIERY_STYLES
+                if style["category"] == category and style["wear"] == "白丝"
+            ), {})
+            action = leg_focus.build_leg_focus_action(
+                f"加{item['title']} {hosiery.get('title', '光腿')}",
+                has_refs=True, force_pose=pose_id,
+                force_camera="third", force_outfit=outfit_id,
+                force_legwear="光腿" if category == "bare_legs" else "白丝",
+                force_legwear_category=category, force_face_mode=face_mode,
+            )
+            for language in ("zh", "en"):
+                for appearance in ("auto", "real", "anime"):
+                    with self.subTest(accessory=accessory_id, pose=pose_id, language=language, appearance=appearance):
+                        prompt = build_selfie_builtin_prompt(
+                            action, language=language, appearance_type=appearance,
+                            has_reference_image=True,
+                        )
+                        self.assertEqual(prompt.count("连续环绕同侧大腿一周"), 1)
+                        self.assertIn("连接或固定在实体环带上", prompt)
+                        self.assertIn("带身保持自然遮挡", prompt)
+                        self.assertIn(item["prompt"], prompt)
+                        self.assertIn(f"【leg_accessory:{accessory_id}|thin|贴合】", prompt)
+                        self.assertIn(f"【legwear_category:{category}】", prompt)
+                        self.assertIn(f"【face_mode:{face_mode}】", prompt)
+                        surface = "袜料" if category == "opaque" else "皮肤"
+                        self.assertIn(f"紧贴{surface}", prompt)
 
     def test_leg_camera_contracts_keep_self_view_separate_from_external_crop(self) -> None:
         from astrbot_plugin_selfie_image.cos.leg_focus import (
