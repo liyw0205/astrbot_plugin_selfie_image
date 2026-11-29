@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
 
 from astrbot_plugin_selfie_image.core.utils import (  # noqa: E402
     QUOTE_TEXT_MAX_CHARS,
+    QUOTE_PROMPT_PREFIXES,
     extract_command_message,
     extract_quote_text,
 )
@@ -121,6 +122,93 @@ class QuoteTextExtractionTest(unittest.TestCase):
 
 
 class QuoteTextAsCommandArgumentTest(unittest.TestCase):
+    def test_generation_quotes_strip_only_the_leading_command_token(self) -> None:
+        for prefix in QUOTE_PROMPT_PREFIXES:
+            for marker in ("", "/", "!", "！", "."):
+                with self.subTest(prefix=prefix, marker=marker):
+                    event = _event("/文生图", quote=_Reply([], message_str=f"{marker}{prefix.upper()} 海边黄昏"))
+                    self.assertEqual(
+                        extract_command_message(event, "文生图", include_quote_text=True), "海边黄昏",
+                    )
+                    self.assertTrue(extract_quote_text(event).endswith(" 海边黄昏"))
+
+    def test_generation_quote_keeps_unseparated_text_and_long_unknown_heads(self) -> None:
+        for text in ("自拍感照片", "看看窗外的雨", "奈良的夜景", "nailpolish portrait", "nai5style portrait", "文生图：海边", "自定义绘图 海边", "自定义绘图器 海边", "abcde 海边", "abcdef 海边", "abc", "abcd"):
+            with self.subTest(text=text):
+                event = _event("/画", quote=_Reply([], message_str=text))
+                self.assertEqual(extract_command_message(event, "画", include_quote_text=True), text)
+
+    def test_short_prefixes_are_automatically_removed_without_configuration(self) -> None:
+        for prefix in ("绘", "绘图", "来张图", "帮我画图", "a", "sd", "abc", "abcd", "12", "ABC"):
+            for marker in ("", "/", "!", "！", "."):
+                for space in (" ", "  ", "\t", "\n", "\u3000"):
+                    with self.subTest(prefix=prefix, marker=marker, space=space):
+                        event = _event("/文生图 -c 3", quote=_Reply([], message_str=f"{marker}{prefix}{space}海边黄昏"))
+                        self.assertEqual(
+                            extract_command_message(event, "文生图", include_quote_text=True), "海边黄昏 -c 3",
+                        )
+
+    def test_prefix_cleanup_runs_once_and_leaves_the_remaining_words(self) -> None:
+        for text, expected in (("海边 自拍 合影", "自拍 合影"), ("a girl by the window", "girl by the window"), ("看看COS 海边 黄昏", "海边 黄昏")):
+            with self.subTest(text=text):
+                event = _event("/画", quote=_Reply([], message_str=text))
+                self.assertEqual(extract_command_message(event, "画", include_quote_text=True), expected)
+                self.assertEqual(extract_quote_text(event), text)
+
+    def test_controls_only_inline_uses_quote_and_current_options_win(self) -> None:
+        from astrbot_plugin_selfie_image.prompts.command_parser import extract_command_count, parse_prompt_options
+
+        for controls in ("-c 3", "-c3", "-c=3", "3", "3张"):
+            with self.subTest(controls=controls):
+                event = _event(f"/文生图 {controls} --ar 2:3 --res 2K", quote=_Reply([], message_str="奈 海边黄昏 -c 2 --ratio 1:1 --quality 4K"))
+                merged = extract_command_message(event, "文生图", include_quote_text=True)
+                prompt, count = extract_command_count(merged, 100, allow_trailing=True)
+                prompt, aspect, resolution = parse_prompt_options(prompt)
+                self.assertEqual((prompt, count, aspect, resolution), ("海边黄昏", 3, "2:3", "2K"))
+
+    def test_controls_can_override_legacy_quoted_count_and_size_alias(self) -> None:
+        from astrbot_plugin_selfie_image.prompts.command_parser import extract_command_count, parse_prompt_options
+
+        event = _event("/看看COS -c 3 --size 2K", quote=_Reply([], message_str="看看COS 2旗袍 --resolution 4K"))
+        merged = extract_command_message(event, "看看COS", include_quote_text=True)
+        prompt, count = extract_command_count(merged, 100, allow_attached=True)
+        prompt, _, resolution = parse_prompt_options(prompt)
+        self.assertEqual((prompt, count, resolution), ("旗袍", 3, "2K"))
+
+    def test_quote_options_survive_unrelated_current_controls(self) -> None:
+        from astrbot_plugin_selfie_image.prompts.command_parser import extract_command_count, parse_prompt_options
+
+        event = _event("/文生图 --ar 2:3", quote=_Reply([], message_str="/nai5 海边 -c 2 --res 4K"))
+        merged = extract_command_message(event, "文生图", include_quote_text=True)
+        prompt, count = extract_command_count(merged, 100, allow_trailing=True)
+        self.assertEqual((parse_prompt_options(prompt), count), (("海边", "2:3", "4K"), 2))
+
+    def test_template_controls_can_accompany_a_quoted_prompt(self) -> None:
+        from astrbot_plugin_selfie_image.prompts.command_parser import extract_template_options
+
+        event = _event("/画 --场景 海边", quote=_Reply([], message_str="生图 {角色}在{场景} --场景 夜店"))
+        merged = extract_command_message(event, "画", include_quote_text=True)
+        self.assertEqual(extract_template_options(merged), ("{角色}在{场景}", {"scene": "海边"}, False))
+
+    def test_weighted_prompt_text_is_not_rewritten(self) -> None:
+        text = "2girls, 1.5::profile::, {white dress}, -2::shadows::"
+        event = _event("/文生图 -c 3", quote=_Reply([], message_str=f"奈 {text}"))
+        self.assertEqual(extract_command_message(event, "文生图", include_quote_text=True), f"{text} -c 3")
+
+    def test_inline_prompt_and_unknown_options_still_override_quote(self) -> None:
+        for inline in ("夜景 -c 3", "--unknown value", "nai5 街景"):
+            event = _event(f"/画 {inline}", quote=_Reply([], message_str="奈 海边"))
+            self.assertEqual(extract_command_message(event, "画", include_quote_text=True), inline)
+
+    def test_non_generation_quote_keeps_original_command_head(self) -> None:
+        event = _event("/衣橱添加", quote=_Reply([], message_str="奈 海边"))
+        self.assertEqual(extract_command_message(event, "衣橱添加", include_quote_text=True), "奈 海边")
+
+    def test_parameter_only_request_without_usable_quote_keeps_parameters(self) -> None:
+        for quote in (None, _Reply([_Image()]), _Reply([], message_str="文生图")):
+            event = _event("/文生图 -c 3", quote=quote)
+            self.assertEqual(extract_command_message(event, "文生图", include_quote_text=True), "-c 3")
+
     def test_bare_generation_command_uses_quoted_text(self) -> None:
         event = _event("/画", quote=_Reply([_Plain("海边黄昏的白色长裙")]))
         self.assertEqual(

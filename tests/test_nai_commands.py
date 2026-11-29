@@ -213,6 +213,33 @@ def test_nai_commands_are_restricted_to_whitelisted_users(tmp_path):
     assert "runner" not in captured
 
 
+@pytest.mark.parametrize("v5", [False, True])
+@pytest.mark.parametrize("prefix", ["奈", "绘", "绘图", "来张图", "abc", "帮我画图", "abcd"])
+def test_nai_quote_supplies_prompt_and_current_controls_win(tmp_path, v5, prefix):
+    plugin, captured = plugin_for_nai(tmp_path, models=("nai5",))
+
+    class Reply:
+        message_str = f"{prefix} 1girl, cherry blossoms -c 2 --ratio 1:1 --quality 4K"
+
+    command = "nai5" if v5 else "nai"
+    event = Event(f"/{command} -c 3 --ar 2:3 --res 2K")
+    event.message_obj = SimpleNamespace(quote=Reply(), message=[])
+
+    async def run():
+        messages = [item async for item in (plugin.cmd_nai5 if v5 else plugin.cmd_nai)(event)]
+        assert "正在生成" in messages[0]
+        await captured["runner"]("cmd-test")
+
+    asyncio.run(run())
+    assert captured["shots"] == 3
+    prompt, aspect, resolution, _ = plugin._run_image_generation.call_args.args
+    assert "1girl, cherry blossoms" in prompt
+    assert prefix not in prompt
+    assert "-c" not in prompt and "--" not in prompt
+    assert (aspect, resolution) == ("2:3", "2K")
+    plugin._call_text_llm.assert_not_awaited()
+
+
 def test_reference_images_are_reversed_without_persona_or_second_rewrite(tmp_path):
     ref = ImageReference(data=b"image", mime_type="image/png")
     plugin, captured = plugin_for_nai(tmp_path, refs=[ref])

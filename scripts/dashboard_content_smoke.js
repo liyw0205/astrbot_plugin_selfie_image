@@ -77,7 +77,7 @@ async function main() {
   let fixtureCanvas=null;
   const testWrites=[];
   const groupWrites=[];
-  let groupPermission={},groupRevision=30;
+  let groupPermission={},groupConfig={},groupRevision=30;
   let failConfigWrite=false;
   let scheduleCalls=0;
   const dailyFixture=()=>({schedule:{date:'2026-11-29',source:'local',theme:'阅读与休息',outfits:{main:'白衬衫',sleep:'睡衣'},events:[
@@ -112,7 +112,7 @@ async function main() {
     }
     if(url.pathname==='/api/qq-groups') {
       response.setHeader('Content-Type','application/json');
-      response.end(JSON.stringify({success:true,data:{groups:[{group_id:'10000',group_name:'群聊名单验证',config:{}}],available:true,models:[],bot_ids:['99999'],permission:groupPermission,revision:groupRevision}}));return;
+      response.end(JSON.stringify({success:true,data:{groups:[{group_id:'10000',group_name:'群聊名单验证',config:groupConfig}],available:true,models:[],bot_ids:['99999'],permission:groupPermission,revision:groupRevision}}));return;
     }
     if(url.pathname==='/api/qq-groups/config'&&request.method==='POST') {
       const chunks=[];for await(const chunk of request)chunks.push(chunk);
@@ -122,6 +122,7 @@ async function main() {
         response.writeHead(409,{'Content-Type':'application/json'}).end(JSON.stringify({success:false,message:'stale group revision'}));return;
       }
       groupPermission={...groupPermission,...payload.permission};groupRevision++;
+      groupConfig=payload.groups.find(row=>row.group_id==='10000')?.config||{};
       response.setHeader('Content-Type','application/json');
       response.end(JSON.stringify({success:true,data:{group_chat_configs:Object.fromEntries(payload.groups.map(row=>[row.group_id,row.config])),permission:groupPermission,revision:groupRevision}}));return;
     }
@@ -536,7 +537,7 @@ async function main() {
         window.dispatchEvent(new PointerEvent('pointercancel'));
         return expanded&&!button.classList.contains('nav-expanded');
       })()`);
-      groupPermission={usable_users:[],usable_users_enabled:false,blocked_users:['11111'],blocked_user_reasons:{'11111':'command black'},whitelist_users:[],whitelist_user_reasons:{}};groupRevision=30;
+      groupPermission={usable_users:[],usable_users_enabled:false,blocked_users:['11111'],blocked_user_reasons:{'11111':'command black'},whitelist_users:[],whitelist_user_reasons:{}};groupConfig={};groupRevision=30;
       await evaluate("navigateToTab('groups');");
       await until("$('groupBlockedUsers').value==='11111'");
       await check(label+' group refresh reads shared access lists',"CONFIG.permission.blocked_users[0]==='11111'&&CONFIG_REVISION===30&&$('groupAccessSummary').textContent.includes('command black')");
@@ -556,10 +557,24 @@ async function main() {
       groupPermission={...groupPermission,blocked_users:['22222','44444']};groupRevision++;
       await evaluate('loadQQGroups(true);');
       await check(label+' refresh preserves local and command additions',"textList('groupBlockedUsers').join(',')==='22222,44444,33333'&&CONFIG.permission.blocked_users.join(',')==='22222,44444'");
+      await evaluate("CONFIG.image.enable_prompt_audit=true;CONFIG.image.enable_output_audit=false;renderQQGroups();");
+      await check(label+' unset group audits follow global defaults without pinning them',"document.querySelector('[data-group-audit=enable_prompt_audit]').checked&&!document.querySelector('[data-group-audit=enable_output_audit]').checked&&!('enable_prompt_audit' in QQ_GROUP_ROWS[0].config)");
+      await click('[data-group-audit="enable_prompt_audit"]');
+      await click('[data-group-audit="enable_output_audit"]');
+      await check(label+' group audit controls sit below type and stay within their row',`(()=>{
+        const row=document.querySelector('.group-config-row'),type=row.querySelector('[data-config-field=chat_type]').getBoundingClientRect(),audit=row.querySelector('.group-config-audit').getBoundingClientRect(),bounds=row.getBoundingClientRect();
+        return audit.top>=type.bottom&&Math.abs(audit.left-type.left)<1&&audit.right<=bounds.right&&row.scrollWidth<=row.clientWidth
+          &&QQ_GROUP_ROWS[0].config.enable_prompt_audit===false&&QQ_GROUP_ROWS[0].config.enable_output_audit===true;
+      })()`);
       const groupWritesBefore=groupWrites.length;
       await click('#saveGroupsBtn');await until('CONFIG_REVISION===34');
       assert.equal(groupWrites.length,groupWritesBefore+1,'group save submits once');
       assert.deepEqual(groupWrites.at(-1).permission.blocked_users,['22222','44444','33333']);
+      assert.equal(groupWrites.at(-1).groups[0].config.enable_prompt_audit,false);
+      assert.equal(groupWrites.at(-1).groups[0].config.enable_output_audit,true);
+      await evaluate('loadQQGroups(true);');
+      await check(label+' group audits survive save and refresh independently of global defaults',"!document.querySelector('[data-group-audit=enable_prompt_audit]').checked&&document.querySelector('[data-group-audit=enable_output_audit]').checked");
+      await evaluate("$('groupConfigTable').scrollIntoView({block:'center'});document.activeElement?.blur();");await screenshot(label+'-group-audit');
       await evaluate("document.querySelector('.toast-wrap')?.replaceChildren();document.activeElement?.blur();window.scrollTo(0,0);");await screenshot(label+'-group-access');
       await evaluate("navigateToTab('image');window.scrollTo(0,0);");
       await check(label+' preview hiding defaults off', "!$('enablePreviewHidden').checked");

@@ -16,6 +16,7 @@ except ImportError:
 
 from ..core.models import DEFAULT_CONFIG, ImageModelTarget
 from ..core.error_classify import classify_generation_error
+from .access_policy import audit_enabled_for_event
 from ..prompts.prompt_translation import parse_prompt_en_response
 from ..core.utils import (
     bytes_to_data_url,
@@ -343,7 +344,7 @@ class AuditMixin:
             return False, error
         if self._is_audit_exempt(event, user_id):
             return True, ""
-        if not self.config.image_enable_prompt_audit:
+        if not audit_enabled_for_event(self.config, "prompt", event):
             return True, ""
 
         audit_prompt = self.config.image_prompt_audit_template.replace("{prompt}", str(prompt or ""))
@@ -360,7 +361,7 @@ class AuditMixin:
     async def _audit_output_images(self, files: List[str], user_id: str = "", prompt: str = "", event: Optional[AstrMessageEvent] = None) -> Tuple[bool, str]:
         if self._is_audit_exempt(event, user_id):
             return True, ""
-        if not self.config.image_enable_output_audit:
+        if not audit_enabled_for_event(self.config, "output", event):
             return True, ""
         if not files:
             return False, "没有待审核图片"

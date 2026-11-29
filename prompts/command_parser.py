@@ -363,6 +363,45 @@ def extract_command_count(
     return " ".join(tokens).strip(), 1
 
 
+_PROMPT_OPTION_RE = re.compile(r"--([a-zA-Z0-9_\-]+)(?:[=\s]+([^\s]+))?")
+_ASPECT_OPTIONS = {"ar", "aspect", "aspect_ratio", "ratio"}
+_RESOLUTION_OPTIONS = {"resolution", "res", "quality", "size"}
+
+
+def merge_quoted_prompt(inline: str, quoted: str, *, allow_attached_count: bool = False) -> str:
+    """Fill a controls-only request from its quote; current controls win."""
+    inline = str(inline or "").strip()
+    quoted = str(quoted or "").strip()
+    if not inline:
+        return quoted
+    if not quoted:
+        return inline
+    without_count, _ = extract_command_count(inline, 100, allow_attached=allow_attached_count, allow_trailing=True)
+    has_count = without_count != " ".join(command_tokens_for_count(inline))
+    without_options, _, _ = parse_prompt_options(without_count)
+    body, _, _ = extract_template_options(without_options)
+    if body:
+        return inline
+
+    if has_count:
+        quoted, _ = extract_command_count(quoted, 100, allow_attached=allow_attached_count, allow_trailing=True)
+    overridden = set()
+    for match in _PROMPT_OPTION_RE.finditer(inline):
+        key = match.group(1).lower().replace("-", "_")
+        if match.group(2):
+            if key in _ASPECT_OPTIONS:
+                overridden.update(_ASPECT_OPTIONS)
+            elif key in _RESOLUTION_OPTIONS:
+                overridden.update(_RESOLUTION_OPTIONS)
+
+    def keep_unless_overridden(match: re.Match[str]) -> str:
+        key = match.group(1).lower().replace("-", "_")
+        return " " if key in overridden and match.group(2) else match.group(0)
+
+    quoted = _PROMPT_OPTION_RE.sub(keep_unless_overridden, quoted)
+    return " ".join(f"{quoted} {inline}".split())
+
+
 def parse_prompt_options(
     text: str,
     aspect_ratio: str = "",
@@ -375,11 +414,11 @@ def parse_prompt_options(
     aspect = str(aspect_ratio or default_aspect_ratio or "9:16").strip() or "9:16"
     resol = str(resolution or default_resolution or "1K").strip() or "1K"
     option_aspect = ""
-    matches = list(re.finditer(r"--([a-zA-Z0-9_\-]+)(?:[=\s]+([^\s]+))?", prompt))
+    matches = list(_PROMPT_OPTION_RE.finditer(prompt))
     for match in reversed(matches):
         key = match.group(1).lower().replace("-", "_")
         value = str(match.group(2) or "").strip()
-        if key in {"ar", "aspect", "aspect_ratio", "ratio"} and value:
+        if key in _ASPECT_OPTIONS and value:
             value = value.rstrip("。；;，,.")
             option_aspect = normalize_aspect_ratio_value(value) or value
             aspect = option_aspect

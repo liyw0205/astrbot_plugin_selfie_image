@@ -11208,6 +11208,87 @@ class StudioStoreTests(unittest.TestCase):
                     message,
                 )
 
+    def test_generation_commands_use_quoted_prompt_with_current_controls(self) -> None:
+        from astrbot_plugin_selfie_image import main as plugin_main
+        from astrbot_plugin_selfie_image.prompts.preset import ImagePresetManager
+
+        class Reply:
+            def __init__(self, text):
+                self.message_str = text
+
+        class Event:
+            def __init__(self, command, prefix, controls):
+                self.message_str = f"@心酱 {command} {controls}"
+                self.message_obj = types.SimpleNamespace(
+                    message_str=self.message_str,
+                    message=[],
+                    quote=Reply(f"{prefix} 雨夜霓虹 -c 2 --ratio 1:1 --quality 4K"),
+                )
+
+            def plain_result(self, text):
+                return text
+
+        cases = (
+            ("cmd_draw", "画", False),
+            ("cmd_draw", "生图", True),
+            ("cmd_raw_text_to_image", "文生图", False),
+            ("cmd_raw_text_to_image", "文生图", True),
+            ("cmd_raw_image_to_image", "图生图", True),
+            ("cmd_selfie", "自拍", True),
+            ("cmd_selfie", "看看", True),
+            ("cmd_look_legs", "看看腿", True),
+            ("cmd_look_you", "看看你", True),
+            ("cmd_look_cos", "看看COS", True),
+            ("cmd_group_selfie", "合影", True),
+            ("cmd_group_selfie", "合照", True),
+        )
+        for method, command, with_refs in cases:
+            for prefix in ("/奈", "绘", "绘图", "来张图", "abc", "帮我画图", "abcd"):
+                with self.subTest(command=command, with_refs=with_refs, prefix=prefix), tempfile.TemporaryDirectory() as directory:
+                    plugin = SessionModelAndTaskTests()._plugin_stub()
+                    plugin.presets = ImagePresetManager(directory)
+                    plugin._quota_error_message = lambda *_args, **_kwargs: ""
+                    plugin._rate_limit_error_message = lambda *_args, **_kwargs: ""
+                    captured = {}
+                    refs = [object()] if with_refs else []
+
+                    async def progress(*_args, **_kwargs):
+                        return "progress"
+
+                    async def references(*_args, **_kwargs):
+                        return refs, len(refs), 0
+
+                    async def handle(**kwargs):
+                        captured.update(kwargs)
+                        if False:
+                            yield None
+
+                    plugin._build_contextual_progress_text = progress
+                    plugin._event_reference_images_with_stats = references
+                    plugin._handle_selfie_command = handle
+                    plugin.start_command_image_task = lambda *_args, **kwargs: captured.update(kwargs)
+                    event = Event(command, prefix, "-c 3 --ar 2:3 --res 2K")
+
+                    async def invoke():
+                        return [item async for item in getattr(plugin, method)(event)]
+
+                    output = asyncio.run(invoke())
+                    if "summary" in captured:
+                        summary = captured["summary"]
+                        self.assertEqual(output, ["progress"])
+                        self.assertEqual(summary["requested_count"], 3)
+                        self.assertEqual(summary["original_prompt"], "雨夜霓虹")
+                        self.assertEqual((summary["aspect_ratio"], summary["resolution"]), ("2:3", "2K"))
+                        self.assertNotIn(prefix, summary["raw_original_prompt"])
+                        self.assertEqual(captured.get("reference_images", []), [] if command == "文生图" else refs)
+                    else:
+                        self.assertEqual(output, [])
+                        self.assertEqual(captured["requested_count_override"], 3)
+                        self.assertIn("雨夜霓虹", captured["rebuild_extra_request"])
+                        self.assertNotIn(prefix, captured["rebuild_extra_request"])
+                        self.assertNotIn("-c", captured["rebuild_extra_request"])
+                        self.assertEqual((captured["preset_aspect"], captured["preset_resolution"]), ("2:3", "2K"))
+
     def test_draw_special_preset_is_expanded_for_each_shot(self) -> None:
         import tempfile
 

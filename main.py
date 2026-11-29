@@ -850,6 +850,9 @@ class SelfieImagePlugin(
                 "fixed_model": str(config.get("fixed_model") or "").strip(),
                 "preview_hidden_mode": str(config.get("preview_hidden_mode") or "default"),
             }
+            for field in ("enable_prompt_audit", "enable_output_audit"):
+                if config.get(field) is not None:
+                    configs[group_id][field] = config[field]
         patch: Dict[str, Any] = {}
         if configs:
             patch["group_chat_configs"] = configs

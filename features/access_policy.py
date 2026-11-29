@@ -5,6 +5,18 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from typing import Any, Dict
 
+from ..core.utils import event_group_id
+
+
+def audit_enabled_for_event(config: Any, kind: str, event: Any = None) -> bool:
+    """An explicit group choice overrides the global audit default."""
+    field = f"enable_{kind}_audit"
+    enabled = bool(getattr(config, f"image_{field}", False))
+    group_id = event_group_id(event) if event is not None else ""
+    group_config = (getattr(config, "group_chat_configs", {}) or {}).get(group_id, {}) if group_id else {}
+    choice = group_config.get(field)
+    return choice if isinstance(choice, bool) else enabled
+
 
 def access_status(
     *,

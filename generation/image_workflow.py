@@ -18,6 +18,7 @@ from ..core.models import ImageModelTarget
 from ..core.constants import GENERATION_TIMING_STAGES, PROVIDER_TYPES
 from ..core.error_classify import classify_generation_error
 from ..core.providers import ImageGenerateRequest, ImageReference
+from ..features.access_policy import audit_enabled_for_event
 from ..prompts.group_prompt_pool import group_outfit_record_context
 from ..core.utils import (
     detect_mime_by_bytes,
@@ -699,7 +700,7 @@ async def run_image_generation_workflow(
     if request_cleanup.get("deleted"):
         request_data["cache_cleanup_before_generation"] = request_cleanup
 
-    prompt_audit_enabled = bool(getattr(self.config, "image_enable_prompt_audit", False))
+    prompt_audit_enabled = audit_enabled_for_event(self.config, "prompt", event)
     prompt_audit_started = (
         time.monotonic() if prompt_audit_enabled and not self._is_audit_exempt(event, audit_user_id) else None
     )
@@ -1058,7 +1059,7 @@ async def run_image_generation_workflow(
         "output_audit",
         "检查画布结果" if is_studio_run else "检查图片结果",
     )
-    output_audit_enabled = bool(getattr(self.config, "image_enable_output_audit", False))
+    output_audit_enabled = audit_enabled_for_event(self.config, "output", event)
     output_audit_started = (
         time.monotonic() if output_audit_enabled and not self._is_audit_exempt(event, audit_user_id) else None
     )

@@ -82,6 +82,11 @@
       closeGroupConfigModal();
       renderQQGroups();
     }
+    function setGroupAuditEnabled(index, field, enabled) {
+      const config = QQ_GROUP_ROWS[index]?.config;
+      if (!config || !['enable_prompt_audit', 'enable_output_audit'].includes(field)) return;
+      config[field] = !!enabled;
+    }
     function renderQQGroups() {
       const body = $('groupConfigRows');
       if (!body) return;
@@ -93,12 +98,17 @@
         const config = row.config || {};
         const mode = config.model_priority_mode || 'default';
         const previewMode = config.preview_hidden_mode || 'default';
+        const auditOptions = [['enable_prompt_audit', '提示词'], ['enable_output_audit', '成品图']].map(([field, label]) => {
+          const enabled = config[field] ?? CONFIG.image?.[field] ?? false;
+          return `<label><input type="checkbox" data-group-audit="${field}" aria-label="${escapeHtml(row.group_id)} ${label}审核" ${enabled ? 'checked' : ''} onchange="setGroupAuditEnabled(${index}, '${field}', this.checked)">${label}</label>`;
+        }).join('');
         const fixedPanel = mode === 'fixed' ? `<div class="group-config-fixed-panel"><strong>固定模型</strong><button class="group-config-trigger" type="button" onclick="openGroupConfigModal(${index}, 'fixed_model')"><span>${escapeHtml(config.fixed_model || '请选择模型')}</span></button></div>` : '';
         return `<div class="group-config-row" data-group-index="${index}" role="row">
           <div class="group-config-identity"><strong>${escapeHtml(row.group_id)}</strong><span title="${escapeHtml(row.group_name || '')}">${escapeHtml(row.group_name || '未命名群')}</span></div>
           <button class="group-config-trigger${globalUsableGateActive() ? ' policy-overridden' : ''}" data-config-field="chat_type" type="button" ${globalUsableGateActive() ? 'disabled title="由全局可用名单覆盖"' : `onclick="openGroupConfigModal(${index}, 'chat_type')"`}><span>${escapeHtml(groupConfigLabel('chat_type', config.chat_type || 'none'))}</span></button>
           <button class="group-config-trigger" type="button" onclick="openGroupConfigModal(${index}, 'model_priority_mode')"><span>${escapeHtml(groupConfigLabel('model_priority_mode', mode))}</span></button>
           <button class="group-config-trigger" type="button" onclick="openGroupConfigModal(${index}, 'preview_hidden_mode')"><span>${escapeHtml(groupConfigLabel('preview_hidden_mode', previewMode))}</span></button>
+          <div class="group-config-audit"><span>审核：</span>${auditOptions}</div>
         </div>${fixedPanel}`;
       }).join('');
     }
@@ -129,6 +139,7 @@
         QQ_GROUP_MODELS = Array.isArray(data.models) ? uniq(data.models) : [];
         QQ_BOT_IDS = Array.isArray(data.bot_ids) ? uniq(data.bot_ids.map(String)) : [];
         QQ_GROUP_ROWS = (Array.isArray(data.groups) ? data.groups : []).map(row => ({...row, config: {
+          ...row.config,
           chat_type: row.config?.chat_type || 'none',
           model_priority_mode: row.config?.model_priority_mode || 'default',
           fixed_model: row.config?.fixed_model || '',

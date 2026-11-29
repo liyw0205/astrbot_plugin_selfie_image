@@ -446,6 +446,20 @@ def test_disabled_or_exempt_audit_does_not_add_zero_samples(workflow, exempt):
     assert "image_validation" in workflow.records[0]["stage_timings"]
 
 
+@pytest.mark.parametrize("global_enabled", [False, True])
+@pytest.mark.parametrize("prompt_enabled,output_enabled", [(False, False), (True, False), (False, True), (True, True)])
+def test_group_audit_timings_follow_each_effective_group_switch(workflow, global_enabled, prompt_enabled, output_enabled):
+    workflow.plugin.config.image_enable_prompt_audit = global_enabled
+    workflow.plugin.config.image_enable_output_audit = global_enabled
+    workflow.plugin.config.group_chat_configs = {"100": {
+        "enable_prompt_audit": prompt_enabled, "enable_output_audit": output_enabled,
+    }}
+    assert workflow.run(refs=[], reference_selection=None, event=SimpleNamespace(group_id="100"))["success"] is True
+    timings = workflow.records[0]["stage_timings"]
+    assert ("prompt_audit" in timings) is prompt_enabled
+    assert ("output_audit" in timings) is output_enabled
+
+
 def test_explicit_reference_roles_receive_collection_latency_once(workflow):
     workflow.plugin._consume_reference_selection = Mock(side_effect=[
         {"download_elapsed_seconds": 1.5, "roles": {"message": 1}}, {},

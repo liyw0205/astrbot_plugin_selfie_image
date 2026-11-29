@@ -1709,17 +1709,28 @@ def extract_command_message(
     ``include_quote_text`` lets a quoted *text* message supply the argument,
     mirroring how a quoted image already acts as a reference: quoting an outfit
     description and sending a bare ``/画`` should work like typing it.  The
-    user's own inline text always wins, so quoting only widens what is usable
-    and never overrides explicit typing.  Generation commands opt in; task,
+    user's own inline prompt always wins; controls alone can accompany the
+    quoted prompt. Generation quotes discard a leading image-command name.
+    Generation commands opt in; task,
     model, and preset management commands leave it off so a quoted message can
     never be mistaken for a task id or a model name.
     """
     inline = _command_inline_text(event, command, fallback)
-    if inline:
-        return inline
     if not include_quote_text:
-        return fallback.strip()
+        return inline or fallback.strip()
+    commands = (command,) if isinstance(command, str) else tuple(command)
+    generation_command = any(str(name).lower() in {item.lower() for item in REFERENCE_IMAGE_COMMANDS} for name in commands)
+    if inline and not generation_command:
+        return inline
     quoted = extract_quote_text(event)
+    if generation_command:
+        from ..prompts.command_parser import merge_quoted_prompt
+
+        quoted = clean_quoted_prompt(quoted)
+        return merge_quoted_prompt(
+            inline, quoted,
+            allow_attached_count=any(str(name).lower() == "看看cos" for name in commands),
+        ) or fallback.strip()
     return quoted or fallback.strip()
 
 
@@ -1727,6 +1738,16 @@ REFERENCE_IMAGE_COMMANDS = (
     "看看COS", "看看腿", "看看你", "看看", "自拍", "合影", "合照",
     "图生图", "文生图", "生图", "画", "nai5", "nai",
 )
+QUOTE_PROMPT_PREFIXES = (*REFERENCE_IMAGE_COMMANDS, "奈")
+
+
+def clean_quoted_prompt(text: str) -> str:
+    """Remove one known command or a 1-4 character head followed by whitespace."""
+    names = "|".join(re.escape(item) for item in sorted(QUOTE_PROMPT_PREFIXES, key=len, reverse=True))
+    pattern = rf"^[/!！.]?(?:(?:{names})(?:\s+|$)|\S{{1,4}}\s+)"
+    return re.sub(pattern, "", str(text or "").strip(), count=1, flags=re.IGNORECASE).strip()
+
+
 _COMMAND_MENTION_RE = re.compile(
     r"\[CQ:at,qq=([^,\]\s]+)(?:,[^\]]*)?\]|\[At:([^\]\s]+)\]"
     r"|<@!?([^>\s]+)>|<at:([^>\s]+)>"

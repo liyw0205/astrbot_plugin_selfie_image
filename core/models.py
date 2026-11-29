@@ -1372,7 +1372,7 @@ def split_values(value: Any) -> List[str]:
 
 
 def normalize_group_chat_configs(value: Any) -> Dict[str, Dict[str, Any]]:
-    """Keep only supported per-group access and image-routing settings."""
+    """Keep supported per-group access, auditing and image-routing settings."""
     if not isinstance(value, dict):
         return {}
     result: Dict[str, Dict[str, Any]] = {}
@@ -1395,6 +1395,9 @@ def normalize_group_chat_configs(value: Any) -> Dict[str, Dict[str, Any]]:
             "fixed_model": str(raw_config.get("fixed_model") or "").strip()[:240],
             "preview_hidden_mode": preview_hidden_mode,
         }
+        for field in ("enable_prompt_audit", "enable_output_audit"):
+            if raw_config.get(field) is not None:
+                result[group_id][field] = to_bool(raw_config[field])
     return result
 
 
