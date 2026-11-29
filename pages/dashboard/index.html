@@ -491,7 +491,7 @@
     .group-config-head, .group-config-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(70px, .65fr) minmax(86px, .8fr) minmax(120px, 1.1fr); align-items: center; gap: 10px; }
     .group-config-head { min-height: 36px; padding: 0 10px; background: #f4f6fa; color: var(--text-secondary); font-size: 11px; font-weight: 700; }
     .group-config-row { min-height: 58px; padding: 7px 10px; border-bottom: 1px solid var(--line); }
-    .group-config-audit { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--text-secondary); }
+    .group-config-audit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--text-secondary); }
     .group-config-audit label { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-size: inherit; line-height: inherit; font-weight: 500; white-space: nowrap; cursor: pointer; }
     .group-config-audit input[type="checkbox"] { flex: 0 0 16px; width: 16px; height: 16px; min-height: 0; margin: 0; padding: 0; accent-color: var(--primary); }
     .group-config-fixed-panel { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(70px, .25fr) minmax(0, 1fr); align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--panel-soft); }
@@ -526,7 +526,6 @@
     .group-usable-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
     .group-policy-overridden { opacity: .48; }
     .group-policy-note { margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid var(--primary); background: #eef7fc; color: var(--text-secondary); font-size: 12px; line-height: 1.45; }
-    .group-config-trigger[data-config-field="chat_type"].policy-overridden { opacity: .42; }
     .group-access-summary { margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
     #taskQueueTable { table-layout: fixed; }
     .task-queue-launcher { display:flex; align-items:center; gap:8px; margin-top:16px; }
@@ -4716,7 +4715,7 @@ Source prompt:
       if (note) note.hidden = !active;
       const save = $('saveGroupsBtn');
       if (save) save.disabled = false;
-      if (active && QQ_GROUP_MODAL?.field === 'chat_type') closeGroupConfigModal();
+      if (QQ_GROUP_MODAL?.field === 'chat_type') renderGroupConfigModalOptions();
       renderGroupAccessSummary();
       renderQQGroups();
     }
@@ -4745,7 +4744,6 @@ Source prompt:
       QQ_GROUP_MODAL = null;
     }
     function openGroupConfigModal(index, field) {
-      if (field === 'chat_type' && globalUsableGateActive()) return;
       const row = QQ_GROUP_ROWS[index];
       if (!row) return;
       QQ_GROUP_MODAL = {index, field};
@@ -4757,7 +4755,7 @@ Source prompt:
       $('groupConfigSearch').value = '';
       renderGroupConfigModalOptions();
       modal?.classList.add('show');
-      modal?.querySelector('.group-config-option')?.focus();
+      modal?.querySelector('.group-config-option:not(:disabled), .group-config-audit input')?.focus();
     }
     function renderGroupConfigModalOptions() {
       const state = QQ_GROUP_MODAL;
@@ -4771,16 +4769,31 @@ Source prompt:
         return;
       }
       const choices = state.field === 'chat_type' ? QQ_GROUP_CHAT_TYPES : state.field === 'preview_hidden_mode' ? QQ_GROUP_PREVIEW_MODES : QQ_GROUP_MODEL_MODES;
-      body.innerHTML = `<div class="group-config-options">${choices.map(([value, label, hint]) => `<button class="group-config-option" type="button" aria-pressed="${value === current}" onclick="selectGroupConfigValue('${value}')"><strong>${label}</strong><span>${hint}</span></button>`).join('')}</div>`;
+      const overridden = state.field === 'chat_type' && globalUsableGateActive();
+      body.innerHTML = `<div class="group-config-options">${choices.map(([value, label, hint]) => `<button class="group-config-option" type="button" aria-pressed="${value === current}" ${overridden ? 'disabled title="由全局可用名单覆盖"' : `onclick="selectGroupConfigValue('${value}')"`}><strong>${label}</strong><span>${hint}</span></button>`).join('')}</div>`;
+      if (state.field === 'chat_type') {
+        const row = QQ_GROUP_ROWS[state.index];
+        const auditOptions = [['enable_prompt_audit', '提示词'], ['enable_output_audit', '成品图']].map(([field, label]) => {
+          const enabled = row.config[field] ?? CONFIG.image?.[field] ?? false;
+          return `<label><input type="checkbox" data-group-audit="${field}" aria-label="${escapeHtml(row.group_id)} ${label}审核" ${enabled ? 'checked' : ''} onchange="setGroupAuditEnabled(${state.index}, '${field}', this.checked)">${label}</label>`;
+        }).join('');
+        body.innerHTML += `<div class="group-config-audit"><span>审核：</span>${auditOptions}</div>`;
+      }
     }
     function selectGroupConfigValue(value) {
       const state = QQ_GROUP_MODAL;
       const config = state && QQ_GROUP_ROWS[state.index]?.config;
       if (!state || !config) return;
+      if (state.field === 'chat_type' && globalUsableGateActive()) return;
       config[state.field] = value;
       if (state.field === 'model_priority_mode' && value !== 'fixed') config.fixed_model = '';
-      closeGroupConfigModal();
       renderQQGroups();
+      if (state.field === 'chat_type') {
+        renderGroupConfigModalOptions();
+        $('groupConfigModalBody').querySelector('.group-config-option[aria-pressed="true"]')?.focus();
+      } else {
+        closeGroupConfigModal();
+      }
     }
     function setGroupAuditEnabled(index, field, enabled) {
       const config = QQ_GROUP_ROWS[index]?.config;
@@ -4798,17 +4811,12 @@ Source prompt:
         const config = row.config || {};
         const mode = config.model_priority_mode || 'default';
         const previewMode = config.preview_hidden_mode || 'default';
-        const auditOptions = [['enable_prompt_audit', '提示词'], ['enable_output_audit', '成品图']].map(([field, label]) => {
-          const enabled = config[field] ?? CONFIG.image?.[field] ?? false;
-          return `<label><input type="checkbox" data-group-audit="${field}" aria-label="${escapeHtml(row.group_id)} ${label}审核" ${enabled ? 'checked' : ''} onchange="setGroupAuditEnabled(${index}, '${field}', this.checked)">${label}</label>`;
-        }).join('');
         const fixedPanel = mode === 'fixed' ? `<div class="group-config-fixed-panel"><strong>固定模型</strong><button class="group-config-trigger" type="button" onclick="openGroupConfigModal(${index}, 'fixed_model')"><span>${escapeHtml(config.fixed_model || '请选择模型')}</span></button></div>` : '';
         return `<div class="group-config-row" data-group-index="${index}" role="row">
           <div class="group-config-identity"><strong>${escapeHtml(row.group_id)}</strong><span title="${escapeHtml(row.group_name || '')}">${escapeHtml(row.group_name || '未命名群')}</span></div>
-          <button class="group-config-trigger${globalUsableGateActive() ? ' policy-overridden' : ''}" data-config-field="chat_type" type="button" ${globalUsableGateActive() ? 'disabled title="由全局可用名单覆盖"' : `onclick="openGroupConfigModal(${index}, 'chat_type')"`}><span>${escapeHtml(groupConfigLabel('chat_type', config.chat_type || 'none'))}</span></button>
+          <button class="group-config-trigger" data-config-field="chat_type" type="button" onclick="openGroupConfigModal(${index}, 'chat_type')" ${globalUsableGateActive() ? 'title="由全局可用名单覆盖"' : ''}><span>${escapeHtml(groupConfigLabel('chat_type', config.chat_type || 'none'))}</span></button>
           <button class="group-config-trigger" type="button" onclick="openGroupConfigModal(${index}, 'model_priority_mode')"><span>${escapeHtml(groupConfigLabel('model_priority_mode', mode))}</span></button>
           <button class="group-config-trigger" type="button" onclick="openGroupConfigModal(${index}, 'preview_hidden_mode')"><span>${escapeHtml(groupConfigLabel('preview_hidden_mode', previewMode))}</span></button>
-          <div class="group-config-audit"><span>审核：</span>${auditOptions}</div>
         </div>${fixedPanel}`;
       }).join('');
     }

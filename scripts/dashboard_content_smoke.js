@@ -558,14 +558,32 @@ async function main() {
       await evaluate('loadQQGroups(true);');
       await check(label+' refresh preserves local and command additions',"textList('groupBlockedUsers').join(',')==='22222,44444,33333'&&CONFIG.permission.blocked_users.join(',')==='22222,44444'");
       await evaluate("CONFIG.image.enable_prompt_audit=true;CONFIG.image.enable_output_audit=false;renderQQGroups();");
+      await check(label+' group list keeps audit controls inside type settings',"!$('groupConfigRows').querySelector('.group-config-audit,[data-group-audit]')");
+      await click('[data-config-field="chat_type"]');
+      await check(label+' group type dialog fits',modalFits('groupConfigModal'));
       await check(label+' unset group audits follow global defaults without pinning them',"document.querySelector('[data-group-audit=enable_prompt_audit]').checked&&!document.querySelector('[data-group-audit=enable_output_audit]').checked&&!('enable_prompt_audit' in QQ_GROUP_ROWS[0].config)");
+      await click('#groupConfigModalBody .group-config-option:nth-child(2)');
+      await check(label+' changing group type leaves audit settings accessible',"$('groupConfigModal').classList.contains('show')&&QQ_GROUP_ROWS[0].config.chat_type==='black'&&document.querySelector('[data-group-audit=enable_prompt_audit]').checked&&!('enable_prompt_audit' in QQ_GROUP_ROWS[0].config)");
       await click('[data-group-audit="enable_prompt_audit"]');
       await click('[data-group-audit="enable_output_audit"]');
-      await check(label+' group audit controls sit below type and stay within their row',`(()=>{
-        const row=document.querySelector('.group-config-row'),type=row.querySelector('[data-config-field=chat_type]').getBoundingClientRect(),audit=row.querySelector('.group-config-audit').getBoundingClientRect(),bounds=row.getBoundingClientRect();
-        return audit.top>=type.bottom&&Math.abs(audit.left-type.left)<1&&audit.right<=bounds.right&&row.scrollWidth<=row.clientWidth
+      await click('#groupConfigModalBody .group-config-option:first-child');
+      await check(label+' group audit controls sit below type choices inside the dialog',`(()=>{
+        const body=$('groupConfigModalBody'),choices=body.querySelector('.group-config-options').getBoundingClientRect(),audit=body.querySelector('.group-config-audit').getBoundingClientRect(),bounds=body.getBoundingClientRect();
+        return audit.top>=choices.bottom&&Math.abs(audit.left-choices.left)<1&&audit.right<=bounds.right+1&&body.scrollWidth<=body.clientWidth+1
+          &&QQ_GROUP_ROWS[0].config.chat_type==='none'&&!body.querySelector('[data-group-audit=enable_prompt_audit]').checked&&body.querySelector('[data-group-audit=enable_output_audit]').checked
           &&QQ_GROUP_ROWS[0].config.enable_prompt_audit===false&&QQ_GROUP_ROWS[0].config.enable_output_audit===true;
       })()`);
+      await click('#groupConfigModal [aria-label="关闭窗口"]');
+      await evaluate("$('groupUsableUsers').value='12345';$('groupUsableEnabled').checked=true;updateGlobalUsableGateUi();");
+      await click('[data-config-field="chat_type"]');
+      await check(label+' global access override locks only type choices',"$('groupConfigModal').classList.contains('show')&&$('groupConfigModalBody').querySelectorAll('.group-config-option:disabled').length===3&&!$('groupConfigModalBody').querySelector('[data-group-audit]:disabled')");
+      await click('[data-group-audit="enable_prompt_audit"]');
+      await evaluate("selectGroupConfigValue('white');");
+      await check(label+' audit remains editable while overridden type stays unchanged',"QQ_GROUP_ROWS[0].config.chat_type==='none'&&QQ_GROUP_ROWS[0].config.enable_prompt_audit===true");
+      await click('[data-group-audit="enable_prompt_audit"]');
+      await evaluate("$('groupUsableUsers').value='';$('groupUsableEnabled').checked=false;updateGlobalUsableGateUi();");
+      await check(label+' changing global access keeps the type dialog and audit draft',"$('groupConfigModal').classList.contains('show')&&!$('groupConfigModalBody').querySelector('.group-config-option:disabled')&&!document.querySelector('[data-group-audit=enable_prompt_audit]').checked");
+      await click('#groupConfigModal [aria-label="关闭窗口"]');
       const groupWritesBefore=groupWrites.length;
       await click('#saveGroupsBtn');await until('CONFIG_REVISION===34');
       assert.equal(groupWrites.length,groupWritesBefore+1,'group save submits once');
@@ -573,8 +591,10 @@ async function main() {
       assert.equal(groupWrites.at(-1).groups[0].config.enable_prompt_audit,false);
       assert.equal(groupWrites.at(-1).groups[0].config.enable_output_audit,true);
       await evaluate('loadQQGroups(true);');
+      await click('[data-config-field="chat_type"]');
       await check(label+' group audits survive save and refresh independently of global defaults',"!document.querySelector('[data-group-audit=enable_prompt_audit]').checked&&document.querySelector('[data-group-audit=enable_output_audit]').checked");
-      await evaluate("$('groupConfigTable').scrollIntoView({block:'center'});document.activeElement?.blur();");await screenshot(label+'-group-audit');
+      await evaluate("document.activeElement?.blur();");await screenshot(label+'-group-audit');
+      await click('#groupConfigModal [aria-label="关闭窗口"]');
       await evaluate("document.querySelector('.toast-wrap')?.replaceChildren();document.activeElement?.blur();window.scrollTo(0,0);");await screenshot(label+'-group-access');
       await evaluate("navigateToTab('image');window.scrollTo(0,0);");
       await check(label+' preview hiding defaults off', "!$('enablePreviewHidden').checked");
