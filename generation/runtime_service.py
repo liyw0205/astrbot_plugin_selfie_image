@@ -130,8 +130,8 @@ class GenerationRuntimeService:
                 configured = int(getattr(getattr(plugin, "config", None), "image_max_concurrent_tasks", 5) or 5)
             except (TypeError, ValueError):
                 configured = 5
-            return max(1, min(5, configured))
-        return max(1, min(5, int((scheduler._limit if hasattr(scheduler, "_limit") else 1) or 1)))
+            return max(1, min(10, configured))
+        return max(1, min(10, int((scheduler._limit if hasattr(scheduler, "_limit") else 1) or 1)))
 
     def image_scheduler_snapshot(self) -> Dict[str, int]:
         plugin = self.plugin

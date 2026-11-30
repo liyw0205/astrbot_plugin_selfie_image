@@ -1470,10 +1470,10 @@ def normalize_generation_alert_settings(value: Any) -> Dict[str, Any]:
 
 
 def normalize_concurrent_count(value: Any) -> int:
-    """Normalize concurrent image requests to the safe 1..5 range."""
+    """Normalize concurrent image requests to the supported 1..10 range."""
     try:
         text = str(value).strip()
-        if not re.fullmatch(r"[1-5]", text):
+        if not re.fullmatch(r"(?:[1-9]|10)", text):
             return 5
         return int(text)
     except Exception:

@@ -1835,7 +1835,7 @@
             <option value="skip_max">最多跳过 N 张后停止</option>
           </select>
         </div>
-        <div class="filter-full"><label>同时画几张上限</label><input id="maxConcurrent" type="number" min="1" max="5" title="同一时间最多几张图一起请求上游；批量 /看看COS 会按这个数并发"></div>
+        <div class="filter-full"><label>同时画几张上限</label><input id="maxConcurrent" type="number" min="1" max="10" title="同一时间最多几张图一起请求上游；批量 /看看COS 会按这个数并发"></div>
         <div class="filter-full"><label title="全部模型依次请求到结束的最长等待">整次最长等待（秒）</label><input id="globalTimeout" type="number" min="10" max="900"></div>
         <div class="filter-full"><label>参考图最大 MB</label><input id="maxImageSize" type="number" min="1" max="100"></div>
         <div class="filter-full"><label>图片最大单边（像素）</label><input id="maxImageDimension" type="number" min="256" max="65536"></div>
@@ -3406,7 +3406,7 @@ Source prompt:
       img.default_resolution ??= '自动';
       img.max_concurrent_tasks ??= 5;
       const configuredConcurrent = Number(img.max_concurrent_tasks);
-      img.max_concurrent_tasks = Number.isInteger(configuredConcurrent) && configuredConcurrent >= 1 && configuredConcurrent <= 5 ? configuredConcurrent : 5;
+      img.max_concurrent_tasks = Number.isInteger(configuredConcurrent) && configuredConcurrent >= 1 && configuredConcurrent <= 10 ? configuredConcurrent : 5;
       img.global_timeout ??= 280;
       img.max_image_size_mb ??= 10;
       img.max_image_dimension ??= 16384;
@@ -3541,7 +3541,7 @@ Source prompt:
       CONFIG.image.default_aspect_ratio = $('defaultAspect').value || $('selfieAspect').value || '9:16';
       CONFIG.image.default_resolution = $('defaultResolution').value || '自动';
       const maxConcurrent = Number($('maxConcurrent').value || 5);
-      CONFIG.image.max_concurrent_tasks = Number.isInteger(maxConcurrent) && maxConcurrent >= 1 && maxConcurrent <= 5 ? maxConcurrent : 5;
+      CONFIG.image.max_concurrent_tasks = Number.isInteger(maxConcurrent) && maxConcurrent >= 1 && maxConcurrent <= 10 ? maxConcurrent : 5;
       CONFIG.image.global_timeout = Number($('globalTimeout').value || 280);
       CONFIG.image.max_image_size_mb = Number($('maxImageSize').value || 10);
       if ($('maxImageDimension')) CONFIG.image.max_image_dimension = Number($('maxImageDimension').value || 16384);

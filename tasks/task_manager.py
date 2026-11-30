@@ -2188,7 +2188,7 @@ class WebTaskMixin:
             image_max = int(getattr(getattr(self, "config", None), "image_max_concurrent_tasks", 5) or 5)
         except (TypeError, ValueError):
             image_max = 5
-        image_max = max(1, min(5, image_max))
+        image_max = max(1, min(10, image_max))
         image_active = max(0, min(image_max, int(getattr(image_scheduler, "_active", 0) or 0)))
         return {
             "tasks": rows,

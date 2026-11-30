@@ -1026,7 +1026,7 @@ Source prompt:
       img.default_resolution ??= '自动';
       img.max_concurrent_tasks ??= 5;
       const configuredConcurrent = Number(img.max_concurrent_tasks);
-      img.max_concurrent_tasks = Number.isInteger(configuredConcurrent) && configuredConcurrent >= 1 && configuredConcurrent <= 5 ? configuredConcurrent : 5;
+      img.max_concurrent_tasks = Number.isInteger(configuredConcurrent) && configuredConcurrent >= 1 && configuredConcurrent <= 10 ? configuredConcurrent : 5;
       img.global_timeout ??= 280;
       img.max_image_size_mb ??= 10;
       img.max_image_dimension ??= 16384;
@@ -1161,7 +1161,7 @@ Source prompt:
       CONFIG.image.default_aspect_ratio = $('defaultAspect').value || $('selfieAspect').value || '9:16';
       CONFIG.image.default_resolution = $('defaultResolution').value || '自动';
       const maxConcurrent = Number($('maxConcurrent').value || 5);
-      CONFIG.image.max_concurrent_tasks = Number.isInteger(maxConcurrent) && maxConcurrent >= 1 && maxConcurrent <= 5 ? maxConcurrent : 5;
+      CONFIG.image.max_concurrent_tasks = Number.isInteger(maxConcurrent) && maxConcurrent >= 1 && maxConcurrent <= 10 ? maxConcurrent : 5;
       CONFIG.image.global_timeout = Number($('globalTimeout').value || 280);
       CONFIG.image.max_image_size_mb = Number($('maxImageSize').value || 10);
       if ($('maxImageDimension')) CONFIG.image.max_image_dimension = Number($('maxImageDimension').value || 16384);

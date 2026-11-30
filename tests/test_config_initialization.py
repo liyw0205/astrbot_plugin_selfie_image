@@ -152,7 +152,7 @@ def test_initial_state_reuses_parse_and_matches_previous_final_state(tmp_path, c
     assert actual_config.raw["image"]["max_concurrent_tasks"] == actual_config.image_max_concurrent_tasks
 
 
-@pytest.mark.parametrize("value", [1, "1", 3, "5", 0, 6, -1, "1.0", "2x", None])
+@pytest.mark.parametrize("value", [1, "1", 3, "5", 6, 10, 0, 11, -1, "1.0", "2x", None])
 def test_initial_state_preserves_concurrency_normalization(tmp_path, value):
     plugin = _plugin(tmp_path)
     (tmp_path / "config.json").write_text(json.dumps({"image": {"max_concurrent_tasks": value}}), encoding="utf-8")

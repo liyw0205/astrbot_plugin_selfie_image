@@ -34,7 +34,7 @@ class ImageJobScheduler:
             configured = int(limit or 5)
         except (TypeError, ValueError):
             configured = 5
-        self._limit = max(1, min(5, configured))
+        self._limit = max(1, min(10, configured))
         self._pending: Dict[str, Deque[_ImageJob]] = {}
         self._round_robin: Deque[str] = deque()
         self._running: Dict[str, set[asyncio.Task[Any]]] = {}
@@ -52,7 +52,7 @@ class ImageJobScheduler:
             configured = 5
 
         def apply_limit() -> None:
-            self._limit = max(1, min(5, configured))
+            self._limit = max(1, min(10, configured))
             self._wake.set()
 
         loop = self._loop

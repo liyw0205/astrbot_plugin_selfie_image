@@ -568,9 +568,9 @@ class ConfigModelTests(unittest.TestCase):
 
     def test_dashboard_keeps_batch_and_concurrency_limits_separate(self) -> None:
         html = (Path(__file__).resolve().parents[1] / "pages/dashboard/index.html").read_text(encoding="utf-8")
-        self.assertIn('id="maxConcurrent" type="number" min="1" max="5"', html)
+        self.assertIn('id="maxConcurrent" type="number" min="1" max="10"', html)
         self.assertIn('id="maxBatchCount" type="number" min="1" max="100"', html)
-        self.assertIn("configuredConcurrent >= 1 && configuredConcurrent <= 5", html)
+        self.assertIn("configuredConcurrent >= 1 && configuredConcurrent <= 10", html)
         self.assertIn("maxBatchCount >= 1 && maxBatchCount <= 100", html)
 
     def test_numeric_config_is_clamped(self) -> None:
@@ -580,10 +580,10 @@ class ConfigModelTests(unittest.TestCase):
         for value in (1, 2, 3, 4, 5, 99, 100):
             config = AICatConfig.from_dict({"image": {"max_batch_count": value}})
             self.assertEqual(config.image_max_batch_count, value)
-        for value in (None, "", "bad", 0, -1, 6, 99, 100):
+        for value in (None, "", "bad", 0, -1, 11, 99, 100):
             config = AICatConfig.from_dict({"image": {"max_concurrent_tasks": value}})
             self.assertEqual(config.image_max_concurrent_tasks, 5, value)
-        for value in (1, 2, 3, 4, 5):
+        for value in range(1, 11):
             config = AICatConfig.from_dict({"image": {"max_concurrent_tasks": value}})
             self.assertEqual(config.image_max_concurrent_tasks, value)
         default_config = AICatConfig.from_dict({})
@@ -10209,9 +10209,9 @@ class StudioStoreTests(unittest.TestCase):
         self.assertEqual(ACTION_PRESET_ALIAS, "动作预设")
         self.assertEqual(UPPER_PRESET_ALIAS, "上身预设")
         self.assertEqual(LOWER_PRESET_ALIAS, "下身预设")
-        self.assertEqual(len(action_prompt_presets()), 28)
+        self.assertEqual(len(action_prompt_presets()), 31)
         action_titles = {item["title"] for item in action_prompt_presets()}
-        self.assertTrue({"章鱼缠绕动作", "章鱼门缝复刻抓拍"}.issubset(action_titles))
+        self.assertTrue({"章鱼缠绕动作", "章鱼门缝复刻抓拍", "章鱼悬空牵引", "章鱼正面撕衣缠绕", "章鱼侧后方缠绕"}.issubset(action_titles))
         self.assertTrue({"捧脸", "男友视角", "战后力竭", "臣服怯态"}.issubset(action_titles))
         self.assertTrue({"夜窗近摄", "门后独照", "独唱之后"}.issubset(action_titles))
         self.assertTrue({"暗室祈祷", "床上应援", "健身后镜前检查", "豆浆恶作剧抓拍"}.issubset(action_titles))
@@ -10243,8 +10243,8 @@ class StudioStoreTests(unittest.TestCase):
             self.assertNotIn("大汗淋漓", action_prompts[title])
         self.assertEqual(len(upper_prompt_presets()), 20)
         self.assertEqual(len(lower_prompt_presets()), 13)
-        self.assertEqual(len(special_prompt_presets()), 61)
-        self.assertEqual(len({item["title"] for item in special_prompt_presets()}), 61)
+        self.assertEqual(len(special_prompt_presets()), 64)
+        self.assertEqual(len({item["title"] for item in special_prompt_presets()}), 64)
         self.assertIn("张开嘴并伸出舌尖", action_prompts["暗室祈祷"])
         self.assertIn("仰躺者眼睛的位置", action_prompts["床上应援"])
         self.assertIn("不是从上方俯拍", action_prompts["床上应援"])
