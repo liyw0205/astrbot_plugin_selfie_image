@@ -19,6 +19,7 @@ if str(ROOT) not in sys.path:
 from astrbot_plugin_selfie_image.core.utils import (  # noqa: E402
     QUOTE_TEXT_MAX_CHARS,
     QUOTE_PROMPT_PREFIXES,
+    REFERENCE_IMAGE_COMMANDS,
     extract_command_message,
     extract_quote_text,
 )
@@ -122,6 +123,45 @@ class QuoteTextExtractionTest(unittest.TestCase):
 
 
 class QuoteTextAsCommandArgumentTest(unittest.TestCase):
+    def test_generation_prompts_drop_display_mentions_and_preserve_text_and_controls(self) -> None:
+        from astrbot_plugin_selfie_image.prompts.command_parser import extract_command_count, parse_prompt_options
+
+        mentions = (
+            "@小明(12345678)", "@小红（23456789）", "@Nice Name(34567890)",
+            "[CQ:at,qq=12345678]", "[At:12345678]", "<@!12345678>",
+            '<qqbot-at-user id="12345678" />', "@12345678",
+        )
+        for command in REFERENCE_IMAGE_COMMANDS:
+            for mention in mentions:
+                with self.subTest(command=command, mention=mention):
+                    event = _event(f"/{command} {mention} -c 2 海边黄昏 {mention} --ar 2:3")
+                    cleaned = extract_command_message(event, command, include_quote_text=True)
+                    prompt, count = extract_command_count(cleaned, 100, allow_trailing=True)
+                    self.assertEqual((parse_prompt_options(prompt), count), (("海边黄昏", "2:3", "1K"), 2))
+                    self.assertIn(mention, event.message_str)
+
+    def test_mentions_do_not_override_a_quoted_prompt_or_return_through_fallback(self) -> None:
+        mention = "@小明(12345678)"
+        for inline, expected in ((mention, "海边黄昏"), (f"{mention} -c 3", "海边黄昏 -c 3")):
+            with self.subTest(inline=inline):
+                event = _event(f"/合影 {inline}", quote=_Reply([], message_str="生图 海边黄昏 @小红（23456789）"))
+                self.assertEqual(
+                    extract_command_message(event, "合影", include_quote_text=True), expected,
+                )
+        self.assertEqual(extract_command_message(_event(f"/合影 {mention}"), "合影", mention, include_quote_text=True), "")
+        self.assertEqual(extract_command_message(_event(""), "合影", f"{mention} 海边", include_quote_text=True), "海边")
+
+    def test_prompt_mention_cleanup_keeps_literal_handles_addresses_and_parentheses(self) -> None:
+        prompt = "招牌写 @artist，联系 art@example.com 和 help@studio.example (12345678)；衣服文字 @label(style)，(red dress:1.2)，第2人穿白衣"
+        self.assertEqual(
+            extract_command_message(_event(f"/生图 @小明(12345678) {prompt}"), "生图", include_quote_text=True), prompt,
+        )
+
+    def test_management_and_raw_command_extraction_keep_mentions(self) -> None:
+        mention = "@小明(12345678)"
+        self.assertEqual(extract_command_message(_event(f"/合影 {mention}"), "合影"), mention)
+        self.assertEqual(extract_command_message(_event(f"/生图加白 {mention}"), "生图加白", include_quote_text=True), mention)
+
     def test_generation_quotes_strip_only_the_leading_command_token(self) -> None:
         for prefix in QUOTE_PROMPT_PREFIXES:
             for marker in ("", "/", "!", "！", "."):

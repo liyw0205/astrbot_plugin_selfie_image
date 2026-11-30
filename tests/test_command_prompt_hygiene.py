@@ -15,6 +15,7 @@ from astrbot_plugin_selfie_image.core.models import AICatConfig
 from astrbot_plugin_selfie_image.core.providers import ImageReference
 from astrbot_plugin_selfie_image.features.persona import PersonaManager
 from astrbot_plugin_selfie_image.main import SelfieImagePlugin
+from astrbot_plugin_selfie_image.prompts.group_prompt_pool import GROUP_COMPOSITIONS_BY_ID, group_outfit_record_context
 from astrbot_plugin_selfie_image.prompts.preset import ImagePresetManager
 
 
@@ -39,7 +40,7 @@ COMMANDS = {
 }
 
 
-async def capture_command(tmp_path, mode, medium, language, message_refs=False):
+async def capture_command(tmp_path, mode, medium, language, message_refs=False, *, message_override=None):
     plugin = object.__new__(SelfieImagePlugin)
     plugin.persona = PersonaManager(tmp_path)
     plugin.persona.set_appearance_type(medium)
@@ -71,6 +72,8 @@ async def capture_command(tmp_path, mode, medium, language, message_refs=False):
 
     plugin._run_counted_generation_shots = run_shots
     method, message = COMMANDS[mode]
+    if message_override is not None:
+        message = message_override
     event = SimpleNamespace(message_str=message, plain_result=lambda text: text)
     state = random.getstate()
     try:
@@ -99,6 +102,43 @@ async def capture_command(tmp_path, mode, medium, language, message_refs=False):
             json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
         )
     return records
+
+
+@pytest.mark.parametrize("mode", ["group", "selfie", "third", "legs", "cos_third"])
+@pytest.mark.parametrize("language", ["zh", "en", "fallback"])
+@pytest.mark.parametrize("extra", ["", "手持红色雨伞"])
+def test_current_command_mentions_never_reach_final_generation_prompts(tmp_path, mode, language, extra):
+    _, message = COMMANDS[mode]
+    mentions = " ".join(f"@测试角色{index}({123456780 + index})" for index in range(6))
+    message = f"{message} {mentions} {extra}"
+    records = asyncio.run(capture_command(
+        tmp_path, mode, "真人", language, message_refs=6, message_override=message,
+    ))
+    for record in records:
+        for text in (record["action"], record["prompt"]):
+            assert "@测试角色" not in text
+            assert all(str(123456780 + index) not in text for index in range(6))
+            if extra:
+                assert extra in text
+
+
+@pytest.mark.parametrize("language", ["zh", "en", "fallback"])
+@pytest.mark.parametrize("extra", ["", "随机"])
+def test_mentions_only_group_command_draws_scenes_and_outfits_per_shot(tmp_path, language, extra):
+    mentions = " ".join(f"@测试角色{index}({123456780 + index})" for index in range(6))
+    records = asyncio.run(capture_command(
+        tmp_path, "group", "真人", language, message_refs=6,
+        message_override=f"/合影 2 {mentions} {extra}",
+    ))
+    selected_scenes = []
+    for record in records:
+        context = group_outfit_record_context(record["action"])
+        assert context["group_outfit_source"] == "scene_pool"
+        composition = GROUP_COMPOSITIONS_BY_ID[context["group_scene_id"]]
+        assert context["group_outfit_theme"] in composition["outfit_themes"]
+        assert composition["prompt"] in record["prompt"]
+        selected_scenes.append(context["group_scene_id"])
+    assert selected_scenes[0] != selected_scenes[1]
 
 
 @pytest.mark.parametrize("mode", COMMANDS)

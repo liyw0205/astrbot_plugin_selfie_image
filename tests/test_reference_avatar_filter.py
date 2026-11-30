@@ -323,12 +323,28 @@ def test_protocol_mention_markup_keeps_the_second_bot_occurrence(markup, command
     event.message_str = f"{before} /{command} {after}"
 
     assert extract_command_message(event, command) == after
+    assert extract_command_message(event, command, include_quote_text=True) == ""
     assert extract_command_mention_ids(event) == [other, bot]
     sources = ReferenceCollector(max_bytes=1024, include_at_avatar=True, bot_ids=[bot]).collect_source_buckets(event)
     assert sources["at_avatar"] == [
         f"https://q4.qlogo.cn/headimg_dl?dst_uin={other}&spec=640",
         f"https://q4.qlogo.cn/headimg_dl?dst_uin={bot}&spec=640",
     ]
+
+
+def test_cleaned_group_prompt_keeps_every_display_mention_as_an_avatar_reference():
+    event = event_with_message()
+    event.message_str = "@助手(12345) /合影 @甲(23456)@乙（34567） 海边黄昏 @助手(12345)"
+    original = event.message_str
+
+    assert extract_command_message(event, "合影", include_quote_text=True) == "海边黄昏"
+    assert extract_command_mention_ids(event) == ["23456", "34567", "12345"]
+    sources = ReferenceCollector(max_bytes=1024, include_at_avatar=True, bot_ids=["12345"]).collect_source_buckets(event)
+    assert sources["at_avatar"] == [
+        f"https://q4.qlogo.cn/headimg_dl?dst_uin={identity}&spec=640"
+        for identity in ("23456", "34567", "12345")
+    ]
+    assert event.message_str == original
 
 
 @pytest.mark.parametrize("raw_mapping", [False, True])

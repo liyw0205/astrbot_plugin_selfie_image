@@ -1711,7 +1711,8 @@ def extract_command_message(
     description and sending a bare ``/画`` should work like typing it.  The
     user's own inline prompt always wins; controls alone can accompany the
     quoted prompt. Generation quotes discard a leading image-command name.
-    Generation commands opt in; task,
+    Generation prompts drop transport mentions while the original event still
+    supplies avatar references. Generation commands opt in; task,
     model, and preset management commands leave it off so a quoted message can
     never be mistaken for a task id or a model name.
     """
@@ -1726,11 +1727,12 @@ def extract_command_message(
     if generation_command:
         from ..prompts.command_parser import merge_quoted_prompt
 
-        quoted = clean_quoted_prompt(quoted)
+        inline = _clean_generation_prompt_mentions(inline)
+        quoted = _clean_generation_prompt_mentions(clean_quoted_prompt(quoted))
         return merge_quoted_prompt(
             inline, quoted,
             allow_attached_count=any(str(name).lower() == "看看cos" for name in commands),
-        ) or fallback.strip()
+        ) or _clean_generation_prompt_mentions(fallback)
     return quoted or fallback.strip()
 
 
@@ -1756,6 +1758,18 @@ _COMMAND_MENTION_RE = re.compile(
     r"|@([\w-]+)(?=\s|$|[,，:：|])",
     re.IGNORECASE,
 )
+
+
+def _clean_generation_prompt_mentions(text: str) -> str:
+    value = re.sub(
+        r"(?<![A-Za-z0-9_.%+@])@[^@\r\n()（）]*[（(][0-9]+[)）]"
+        r"|(?<![\w@])@[0-9]+(?=\s|$|[,，:：|])",
+        " ", str(text or ""),
+    )
+    value = _COMMAND_MENTION_RE.sub(
+        lambda match: match.group(0) if match.group(0).startswith("@") else " ", value,
+    )
+    return re.sub(r"[ \t]{2,}", " ", value).strip()
 
 
 def _command_text_match(text: str, command: Any) -> Optional[re.Match]:
