@@ -1,5 +1,21 @@
 # Release Checks
 
+Install runtime and development dependencies separately:
+
+```sh
+python -m pip install -r requirements.txt -r requirements-dev.txt
+```
+
+Development tools in this directory are not imported by the plugin and are
+excluded from runtime ZIPs and Git source archives. The benchmark tools can
+execute code from an operator-selected Git revision; use trusted revisions
+only. The host rehearsal runs operator-supplied argv commands. These are
+development/operator capabilities, not sandboxed interfaces for chat input.
+See `docs/market-and-repository-review-20261130.md` for the static review mapping.
+The fallback checker parses the generated `INDEX_HTML` string with AST; it does
+not import or execute the generated Python file. Additional executable statements
+or nonliteral/duplicate assignments fail validation.
+
 Run every release gate before publishing:
 
 ```sh

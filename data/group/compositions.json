@@ -3,51 +3,57 @@
   "items": [
     {
       "id": "rooftop_side_support",
+      "aspect_ratio": "4:3",
       "outfit_themes": ["jk", "休闲装", "连衣裙", "运动装"],
       "title": "天台双手扶栏侧身合影",
       "weight": 3,
       "orientation": "side",
       "framing": "close_medium",
-      "prompt": "城市高处天台的自然合影，水泥矮栏杆与层层密集的旧城区楼群形成背景纵深。可自然扶栏、轻倚栏边或侧身交谈，姿态松弛，不强求正脸。贴近的竖幅近中景，略低机位仰拍，保留服装侧面剪裁与自然褶皱。强烈日光带来轻微高光泛白，整体低饱和暖调、柔和胶片颗粒与淡淡朦胧感，人物和衣料细节清楚。"
+      "prompt": "城市高处天台的自然合影，水泥矮栏杆与层层密集的旧城区楼群形成背景纵深。可自然扶栏、轻倚栏边或侧身交谈，姿态松弛，不强求正脸。贴近的近中景，略低机位仰拍，保留服装侧面剪裁与自然褶皱。强烈日光带来轻微高光泛白，整体低饱和暖调、柔和胶片颗粒与淡淡朦胧感，人物和衣料细节清楚。"
     },
     {
       "id": "side_edge_support_group",
+      "aspect_ratio": "4:3",
       "outfit_themes": ["jk", "休闲装", "连衣裙", "旗袍"],
       "title": "侧边双手支撑前倾合影",
       "weight": 2,
       "orientation": "side",
       "framing": "close_medium",
-      "prompt": "利用当前场景已有的窄门框、柱侧或栏杆立柱自然合影，保留支撑边缘、相邻空间和柔和接触阴影。可轻扶窄边、微微前倾或半侧身停靠，视线顺着身体方向，自然交谈也可以。贴近的竖幅近中景，略低机位，重点呈现轻松的侧身轮廓、衣料垂坠与场景线条，背景适度柔化。"
+      "prompt": "利用当前场景已有的窄门框、柱侧或栏杆立柱自然合影，保留支撑边缘、相邻空间和柔和接触阴影。可轻扶窄边、微微前倾或半侧身停靠，视线顺着身体方向，自然交谈也可以。贴近的近中景，略低机位，重点呈现轻松的侧身轮廓、衣料垂坠与场景线条，背景适度柔化。"
     },
     {
       "id": "rear_three_quarter_group",
+      "aspect_ratio": "4:3",
       "outfit_themes": ["jk", "休闲装", "连衣裙", "旗袍"],
       "title": "背后三分之四错落合影",
       "weight": 2,
       "orientation": "back",
       "framing": "medium",
-      "prompt": "背后三分之四角度的自然合影，沿当前场景的道路、栏杆或空间线条留出适量纵深，服装后侧剪裁与头发层次清楚。可错步停留、轻倚已有支撑或安静看向远处，站位松散错落。头部顺着身体方向，不回头、不扭颈，不强求露脸。竖幅中景，柔和环境光和自然暗部衔接，呈现同行途中被记录下来的轻松氛围。"
+      "prompt": "背后三分之四角度的自然合影，沿当前场景的道路、栏杆或空间线条留出适量纵深，服装后侧剪裁与头发层次清楚。可错步停留、轻倚已有支撑或安静看向远处，站位松散错落。头部顺着身体方向，不回头、不扭颈，不强求露脸。中景，柔和环境光和自然暗部衔接，呈现同行途中被记录下来的轻松氛围。"
     },
     {
       "id": "stair_sit_group",
+      "aspect_ratio": "4:3",
       "outfit_themes": ["jk", "休闲装", "运动装", "连衣裙"],
       "title": "台阶高低错落合影",
       "weight": 2,
       "orientation": "mixed",
       "framing": "medium",
-      "prompt": "利用当前场景已有的宽阔台阶自然合影，台阶边缘和高低落差构成简洁的空间层次。可随意侧坐、轻撑台阶、站立停留或转身交谈，坐站关系自然错落。竖幅近中景，台阶质感、衣料褶皱与落影清楚，服装轮廓自然。光线沿环境自然铺开，呈现休息间隙的随手合照感。"
+      "prompt": "利用当前场景已有的宽阔台阶自然合影，台阶边缘和高低落差构成简洁的空间层次。可随意侧坐、轻撑台阶、站立停留或转身交谈，坐站关系自然错落。近中景，台阶质感、衣料褶皱与落影清楚，服装轮廓自然。光线沿环境自然铺开，呈现休息间隙的随手合照感。"
     },
     {
       "id": "side_hip_shift_group",
+      "aspect_ratio": "4:3",
       "outfit_themes": ["旗袍", "连衣裙", "jk", "休闲装"],
       "title": "侧身错位展示合影",
       "weight": 2,
       "orientation": "side",
       "framing": "close_medium",
-      "prompt": "侧身与侧后三分之四交错的自然合影，以当前场景的墙面、栏杆或背景纵深衬托服装剪裁。可放松错步、轻倚支撑、整理衣料或侧身交谈，肩线与站姿自然变化。头部随身体朝向，不为露脸硬转头。贴近的竖幅近中景，人物清楚、背景略柔，衣料层次与边缘受光细腻，整体松弛而有立体感。"
+      "prompt": "侧身与侧后三分之四交错的自然合影，以当前场景的墙面、栏杆或背景纵深衬托服装剪裁。可放松错步、轻倚支撑、整理衣料或侧身交谈，肩线与站姿自然变化。头部随身体朝向，不为露脸硬转头。贴近的近中景，人物清楚、背景略柔，衣料层次与边缘受光细腻，整体松弛而有立体感。"
     },
     {
       "id": "studio_topdown_cluster_group",
+      "aspect_ratio": "1:1",
       "outfit_themes": ["jk", "旗袍", "连衣裙", "礼服", "休闲装"],
       "title": "影棚顶拍围拢抬眼合影",
       "weight": 2,
@@ -58,6 +64,7 @@
     },
     {
       "id": "living_rug_layered_recline_group",
+      "aspect_ratio": "4:3",
       "outfit_themes": ["睡衣", "家居服", "休闲装", "针织穿搭"],
       "title": "客厅地毯错层坐靠合影",
       "weight": 2,
@@ -68,6 +75,7 @@
     },
     {
       "id": "window_seated_standing_group",
+      "aspect_ratio": "4:3",
       "outfit_themes": ["jk", "连衣裙", "休闲装", "针织穿搭"],
       "title": "明亮窗边坐站错落合影",
       "weight": 2,
@@ -78,6 +86,7 @@
     },
     {
       "id": "lantern_corridor_staggered_group",
+      "aspect_ratio": "4:3",
       "outfit_themes": ["旗袍", "汉服", "浴衣", "连衣裙"],
       "title": "灯会长廊错位停步合影",
       "weight": 2,
@@ -88,6 +97,7 @@
     },
     {
       "id": "petal_hot_spring_waterline_group",
+      "aspect_ratio": "4:3",
       "outfit_themes": ["泳装", "连体泳装", "运动泳装"],
       "title": "花瓣温泉水面搭手合影",
       "weight": 2,
@@ -98,6 +108,7 @@
     },
     {
       "id": "shoulder_close_waist_fabric_group",
+      "aspect_ratio": "4:3",
       "outfit_themes": ["jk", "旗袍", "连衣裙", "休闲装"],
       "title": "并肩贴靠·侧腰拢衣合影",
       "weight": 2,
@@ -108,6 +119,7 @@
     },
     {
       "id": "night_window_seated_toast_group",
+      "aspect_ratio": "4:3",
       "outfit_themes": ["睡衣", "家居服", "休闲装", "针织穿搭"],
       "title": "夜窗围坐·举杯近景合影",
       "weight": 2,
@@ -118,6 +130,7 @@
     },
     {
       "id": "neon_club_dance_pause_group",
+      "aspect_ratio": "4:3",
       "outfit_themes": ["派对装", "连衣裙", "时尚休闲装", "现代旗袍"],
       "title": "夜店霓虹·舞池停拍合影",
       "weight": 2,
@@ -128,6 +141,7 @@
     },
     {
       "id": "ktv_dual_mic_chorus_group",
+      "aspect_ratio": "4:3",
       "outfit_themes": ["jk", "休闲装", "派对装", "连衣裙"],
       "title": "KTV 副歌·双麦围拢合影",
       "weight": 2,
@@ -138,6 +152,7 @@
     },
     {
       "id": "glowing_pool_edge_seated_group",
+      "aspect_ratio": "4:3",
       "outfit_themes": ["泳装", "度假装", "连衣裙"],
       "title": "夜光泳池·池沿错坐合影",
       "weight": 2,
@@ -148,6 +163,7 @@
     },
     {
       "id": "illuminated_pool_deck_staggered_group",
+      "aspect_ratio": "3:2",
       "outfit_themes": ["泳装", "度假装", "连衣裙", "休闲装"],
       "title": "夜光泳池·水上栈台错步合影",
       "weight": 2,
@@ -158,6 +174,7 @@
     },
     {
       "id": "sunset_beach_shoreline_walk_group",
+      "aspect_ratio": "3:2",
       "outfit_themes": ["泳装", "度假装", "连衣裙", "休闲装"],
       "title": "落日沙滩·浪边同行合影",
       "weight": 2,
@@ -168,6 +185,7 @@
     },
     {
       "id": "blue_hour_beach_picnic_group",
+      "aspect_ratio": "3:2",
       "outfit_themes": ["度假装", "休闲装", "连衣裙", "针织穿搭"],
       "title": "海边蓝调·灯串野餐合影",
       "weight": 2,
@@ -178,6 +196,7 @@
     },
     {
       "id": "aquarium_tunnel_blue_gaze_group",
+      "aspect_ratio": "4:3",
       "title": "深海隧道·蓝光仰望合影",
       "weight": 2,
       "orientation": "back",
@@ -188,6 +207,7 @@
     },
     {
       "id": "velvet_theatre_stage_sit_group",
+      "aspect_ratio": "3:2",
       "title": "红绒剧场·幕间侧坐合影",
       "weight": 2,
       "orientation": "side",
@@ -198,6 +218,7 @@
     },
     {
       "id": "rain_tong_lau_umbrella_cluster_group",
+      "aspect_ratio": "4:3",
       "title": "雨夜唐楼·檐下共伞合影",
       "weight": 2,
       "orientation": "mixed",
@@ -208,16 +229,18 @@
     },
     {
       "id": "aurora_glass_dome_recline_group",
+      "aspect_ratio": "3:2",
       "title": "冰原极光·穹顶夜谈合影",
       "weight": 2,
       "orientation": "side",
       "framing": "environment",
       "compound": true,
       "outfit_themes": ["针织穿搭","睡衣","家居服","冬日休闲装"],
-      "prompt": "冰原玻璃穹顶屋的深夜，窗框上结着细霜，外面是积雪松林与缓缓铺开的青绿色极光，室内小壁炉泛着橙金火光。沿厚毯低席松散坐靠，手撑在身侧，上身自然后仰，目光顺着玻璃顶望向天空，肩线高低错落。镜头从室内一侧平视，横幅环境中景保留清楚侧脸、坐靠关系和头顶极光。炉火照暖衣料与面容，冰蓝天光勾亮发缘，毯面绒感、玻璃霜纹和窗外雪色清晰，氛围安静而亲近。"
+      "prompt": "冰原玻璃穹顶屋的深夜，窗框上结着细霜，外面是积雪松林与缓缓铺开的青绿色极光，室内小壁炉泛着橙金火光。沿厚毯低席松散坐靠，手撑在身侧，上身自然后仰，目光顺着玻璃顶望向天空，肩线高低错落。镜头从室内一侧平视，环境中景保留清楚侧脸、坐靠关系和头顶极光。炉火照暖衣料与面容，冰蓝天光勾亮发缘，毯面绒感、玻璃霜纹和窗外雪色清晰，氛围安静而亲近。"
     },
     {
       "id": "sea_cave_tidal_mirror_crouch_group",
+      "aspect_ratio": "3:2",
       "title": "海蚀岩洞·落日潮镜合影",
       "weight": 2,
       "orientation": "side",
@@ -228,6 +251,7 @@
     },
     {
       "id": "gothic_candle_banquet_lean_group",
+      "aspect_ratio": "3:2",
       "title": "古堡烛宴·长桌私语合影",
       "weight": 2,
       "orientation": "mixed",
@@ -238,6 +262,7 @@
     },
     {
       "id": "lighthouse_storm_rear_wind_group",
+      "aspect_ratio": "3:2",
       "title": "灯塔风暴·背向迎风合影",
       "weight": 2,
       "orientation": "back",
@@ -248,6 +273,7 @@
     },
     {
       "id": "rose_conservatory_side_recline_group",
+      "aspect_ratio": "3:2",
       "title": "蔷薇温室·花影侧卧合影",
       "weight": 2,
       "orientation": "mixed",
@@ -258,6 +284,7 @@
     },
     {
       "id": "desert_tent_topdown_recline_group",
+      "aspect_ratio": "1:1",
       "title": "沙海营帐·风起卧毯合影",
       "weight": 2,
       "orientation": "front",
@@ -268,6 +295,7 @@
     },
     {
       "id": "fireworks_rooftop_upward_huddle_group",
+      "aspect_ratio": "1:1",
       "title": "花火屋顶·围镜一瞬合影",
       "weight": 2,
       "orientation": "front",

@@ -57,7 +57,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "image": {
         "enable_llm_tool": True,
         "default_aspect_ratio": "9:16",
-        "default_resolution": "1K",
+        "default_resolution": "自动",
         "max_concurrent_tasks": 5,
         "global_timeout": 280,
         "max_image_size_mb": 10,
@@ -530,7 +530,7 @@ class AICatConfig:
             web_token=str(web.get("token") or "").strip(),
             image_enable_llm_tool=to_bool(image.get("enable_llm_tool"), True),
             image_default_aspect_ratio=str(image.get("default_aspect_ratio") or "9:16").strip() or "9:16",
-            image_default_resolution=str(image.get("default_resolution") or "1K").strip() or "1K",
+            image_default_resolution=str(image.get("default_resolution") or "自动").strip() or "自动",
             image_max_concurrent_tasks=normalize_concurrent_count(image.get("max_concurrent_tasks")),
             image_global_timeout=to_int(image.get("global_timeout"), 180, minimum=10, maximum=900),
             image_max_image_size_mb=to_int(image.get("max_image_size_mb"), 10, minimum=1, maximum=100),
@@ -1372,7 +1372,7 @@ def split_values(value: Any) -> List[str]:
 
 
 def normalize_group_chat_configs(value: Any) -> Dict[str, Dict[str, Any]]:
-    """Keep supported per-group access, auditing and image-routing settings."""
+    """Keep supported per-group access, reply, auditing and routing settings."""
     if not isinstance(value, dict):
         return {}
     result: Dict[str, Dict[str, Any]] = {}
@@ -1395,7 +1395,7 @@ def normalize_group_chat_configs(value: Any) -> Dict[str, Dict[str, Any]]:
             "fixed_model": str(raw_config.get("fixed_model") or "").strip()[:240],
             "preview_hidden_mode": preview_hidden_mode,
         }
-        for field in ("enable_prompt_audit", "enable_output_audit"):
+        for field in ("enable_prompt_audit", "enable_output_audit", "simple_mode"):
             if raw_config.get(field) is not None:
                 result[group_id][field] = to_bool(raw_config[field])
     return result

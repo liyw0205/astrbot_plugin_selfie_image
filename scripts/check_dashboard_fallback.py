@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+import ast
 import hashlib
-import importlib.util
 from pathlib import Path
 
 if __package__:
@@ -18,12 +18,17 @@ FALLBACK = ROOT / "webui" / "index_fallback.py"
 
 
 def _load_fallback() -> str:
-    spec = importlib.util.spec_from_file_location("selfie_dashboard_fallback", FALLBACK)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"无法读取回退产物：{FALLBACK}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return str(getattr(module, "INDEX_HTML", ""))
+    tree = ast.parse(FALLBACK.read_text(encoding="utf-8"), filename=str(FALLBACK))
+    body = tree.body[1:] if ast.get_docstring(tree) is not None else tree.body
+    if len(body) == 1:
+        assignment = body[0]
+        if (isinstance(assignment, ast.Assign) and len(assignment.targets) == 1
+                and isinstance(assignment.targets[0], ast.Name)
+                and assignment.targets[0].id == "INDEX_HTML"
+                and isinstance(assignment.value, ast.Constant)
+                and isinstance(assignment.value.value, str)):
+            return assignment.value.value
+    raise RuntimeError(f"回退产物必须只包含 INDEX_HTML 字符串常量：{FALLBACK}")
 
 
 def main() -> int:

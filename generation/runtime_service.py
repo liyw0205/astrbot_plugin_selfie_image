@@ -127,7 +127,7 @@ class GenerationRuntimeService:
         scheduler = getattr(plugin, "_image_scheduler", None)
         if scheduler is None:
             try:
-                configured = int(getattr(plugin.config, "image_max_concurrent_tasks", 5) or 5)
+                configured = int(getattr(getattr(plugin, "config", None), "image_max_concurrent_tasks", 5) or 5)
             except (TypeError, ValueError):
                 configured = 5
             return max(1, min(5, configured))
@@ -137,9 +137,12 @@ class GenerationRuntimeService:
         plugin = self.plugin
         scheduler = getattr(plugin, "_image_scheduler", None)
         if scheduler is None:
+            limit = plugin._image_inflight_limit()
+            gate = getattr(plugin, "_image_batch_gate", None)
+            active = max(0, limit - int(gate._value)) if gate is not None else 0
             return {
-                "limit": plugin._image_inflight_limit(),
-                "active": 0,
+                "limit": limit,
+                "active": active,
                 "pending": 0,
                 "queued_tasks": 0,
             }

@@ -13,6 +13,7 @@ from ..cos.cos_looks import (
 from ..cos.leg_focus import LegFocusDataError
 from ..core.providers import ImageReference
 from ..core.utils import extract_command_message, extract_image_sources_from_event
+from ..features.access_policy import simple_mode_enabled_for_event
 from ..features.reference_collector import (
     CosReferenceSelection,
     select_cos_references,
@@ -20,6 +21,10 @@ from ..features.reference_collector import (
     select_wardrobe_selfie_references,
 )
 from ..studio.studio import prompt_preset_group
+from ..prompts.group_prompt_pool import (
+    group_composition_aspect_ratio, has_group_composition_contract,
+)
+from .image_prompt_service import ImagePromptService
 
 
 class SelfieWorkflowService:
@@ -134,7 +139,7 @@ class SelfieWorkflowService:
             _, aspect, resolution = plugin._parse_prompt_options(raw_request, aspect, resolution)
         elif any(str(value or "").strip() for value in (preset_name, preset_aspect, preset_resolution)):
             default_aspect = str(plugin.config.image_default_aspect_ratio or "9:16").strip() or "9:16"
-            default_resolution = str(plugin.config.image_default_resolution or "1K").strip() or "1K"
+            default_resolution = str(plugin.config.image_default_resolution or "自动").strip() or "自动"
             action, aspect, resolution = plugin._parse_prompt_options(
                 message,
                 str(preset_aspect or "").strip() or default_aspect,
@@ -146,6 +151,13 @@ class SelfieWorkflowService:
             _, aspect, resolution = plugin._parse_prompt_options(raw_request, aspect, resolution)
         else:
             action, aspect, resolution, _, _ = plugin._resolve_image_preset(message)
+        if source == "command-group-selfie" and has_group_composition_contract(action):
+            # Empty means each shot follows its selected composition. Do not
+            # mistake the global selfie default for an explicit user choice.
+            raw_request = self.extract_command_message(event, command_name, fallback, include_quote_text=True)
+            aspect = ImagePromptService(plugin).group_aspect_ratio(
+                raw_request, message, preset_name=preset_name,
+            )
         return action, aspect, resolution
 
     async def handle_command(
@@ -170,6 +182,7 @@ class SelfieWorkflowService:
         rebuild_special_preset_variants: Optional[List[str]] = None,
         suppress_cos_pose: bool = False,
         filter_at_avatars: bool = True,
+        raw_original_prompt: Optional[str] = None,
     ) -> AsyncGenerator[Any, None]:
         plugin = self.plugin
         plugin._claim_media_command_event(event)
@@ -265,7 +278,13 @@ class SelfieWorkflowService:
             source=source,
             summary={
                 "original_prompt": action,
-                "aspect_ratio": aspect,
+                "user_prompt": raw_original_prompt if raw_original_prompt is not None else self.extract_command_message(
+                    event, command_name, include_quote_text=True,
+                ),
+                "aspect_ratio": aspect or (
+                    group_composition_aspect_ratio(action)
+                    if has_group_composition_contract(action) else ""
+                ),
                 "resolution": resolution,
                 "requested_count": requested_count,
                 "kind": progress_label,
@@ -277,7 +296,8 @@ class SelfieWorkflowService:
             runner=runner,
             reference_images=plugin._selfie_reference_images(action, extra_refs, selection),
         )
-        yield event.plain_result(progress)
+        if progress and not simple_mode_enabled_for_event(getattr(plugin, "config", None), event):
+            yield event.plain_result(progress)
 
     async def selfie(self, event: Any, *fallback_parts: str) -> AsyncGenerator[Any, None]:
         """Prepare and dispatch the /自拍 command without changing its plugin hook."""
@@ -313,6 +333,7 @@ class SelfieWorkflowService:
             preset_name=preset_name,
             rebuild_extra_request=expanded_extra,
             rebuild_special_preset_variants=special_variants,
+            raw_original_prompt=raw_extra,
         ):
             yield item
 
@@ -353,6 +374,7 @@ class SelfieWorkflowService:
             preset_name=preset_name,
             rebuild_extra_request=expanded_extra,
             rebuild_special_preset_variants=special_variants,
+            raw_original_prompt=raw_extra,
         ):
             yield item
 
@@ -411,6 +433,7 @@ class SelfieWorkflowService:
             rebuild_match_query=raw_extra,
             rebuild_special_preset_variants=special_preset_variants,
             suppress_cos_pose=suppress_cos_pose,
+            raw_original_prompt=raw_extra,
         ):
             yield item
 
@@ -448,6 +471,7 @@ class SelfieWorkflowService:
             preset_name=preset_name,
             rebuild_extra_request=expanded_extra,
             rebuild_special_preset_variants=special_variants,
+            raw_original_prompt=raw_extra,
         ):
             yield item
 
@@ -488,5 +512,6 @@ class SelfieWorkflowService:
             preset_name=preset_name,
             rebuild_extra_request=expanded_message,
             rebuild_special_preset_variants=special_variants,
+            raw_original_prompt=raw_message,
         ):
             yield item

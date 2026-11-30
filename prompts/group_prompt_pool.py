@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from ..core.prompt_data import PromptDataError, read_nonempty_list, read_versioned_json
+from .command_parser import normalize_aspect_ratio_value, parse_prompt_options
 
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "group" / "compositions.json"
@@ -49,6 +50,10 @@ def _load_group_compositions() -> List[Dict[str, Any]]:
         item["orientation"] = orientation
         item["framing"] = framing
         item["compound"] = compound
+        aspect = normalize_aspect_ratio_value(str(item.get("aspect_ratio", "4:3")))
+        if not aspect:
+            raise PromptDataError(f"合影画幅比例格式错误: {item_id}")
+        item["aspect_ratio"] = aspect
         themes = item.get("outfit_themes", [])
         if not isinstance(themes, list) or any(
             not isinstance(theme, str) or not theme.strip() or re.search(r"[\r\n【】]", theme)
@@ -66,23 +71,23 @@ def _load_group_compositions() -> List[Dict[str, Any]]:
 GROUP_EXPLICIT_COMPOSITIONS = (
     {
         "id": "group_portrait", "weight": 5, "orientation": "front",
-        "framing": "near", "compound": False,
-        "prompt": "本次采用自然竖屏近景合影构图，保持所有同框对象数量与身份不变。",
+        "framing": "near", "compound": False, "aspect_ratio": "4:3",
+        "prompt": "本次采用自然近景合影构图，保持所有同框对象数量与身份不变。",
     },
     {
         "id": "group_environment", "weight": 3, "orientation": "front",
-        "framing": "environment", "compound": False,
-        "prompt": "本次采用竖屏中远景环境合影构图，所有同框对象和周围场景都清楚，保持对象数量与身份不变。",
+        "framing": "environment", "compound": False, "aspect_ratio": "3:2",
+        "prompt": "本次采用中远景环境合影构图，所有同框对象和周围场景都清楚，保持对象数量与身份不变。",
     },
     {
         "id": "back_view", "weight": 1, "orientation": "back",
-        "framing": "medium", "compound": False,
-        "prompt": "本次合影采用背面构图：主角背对镜头，头部与肩胯朝向一致，不回头、不回眸、不扭颈；采用竖屏中景，保证所有同框对象自然入镜；双手放松垂在身侧，不凭空增加支撑物；其他同框对象按用户提供的实际人数和站位自然安排，不增删人物。",
+        "framing": "medium", "compound": False, "aspect_ratio": "4:3",
+        "prompt": "本次合影采用背面构图：主角背对镜头，头部与肩胯朝向一致，不回头、不回眸、不扭颈；采用中景，保证所有同框对象自然入镜；双手放松垂在身侧，不凭空增加支撑物；其他同框对象按用户提供的实际人数和站位自然安排，不增删人物。",
     },
     {
         "id": "side_profile", "weight": 2, "orientation": "side",
-        "framing": "medium", "compound": False,
-        "prompt": "本次主角采用自然侧身构图：身体、肩线和头部朝向一致，不回头硬露正脸；采用竖屏中景，保证所有同框对象自然入镜；其他同框对象按用户提供的实际人数和站位自然安排，不增删人物。",
+        "framing": "medium", "compound": False, "aspect_ratio": "4:3",
+        "prompt": "本次主角采用自然侧身构图：身体、肩线和头部朝向一致，不回头硬露正脸；采用中景，保证所有同框对象自然入镜；其他同框对象按用户提供的实际人数和站位自然安排，不增删人物。",
     },
 )
 
@@ -95,6 +100,20 @@ GROUP_COMPOSITIONS_BY_ID = {
 def has_group_composition_contract(text: str) -> bool:
     match = re.search(r"【shot:([a-z0-9_]+)】", str(text or ""), re.I)
     return bool(match and match.group(1) in GROUP_COMPOSITIONS_BY_ID)
+
+
+def group_composition_aspect_ratio(action: str) -> str:
+    """Resolve the selected scene's default without drawing a new composition."""
+    match = re.search(r"【shot:([a-z0-9_]+)】", str(action or ""), re.I)
+    item = GROUP_COMPOSITIONS_BY_ID.get(match.group(1)) if match else None
+    return str(item.get("aspect_ratio", "4:3")) if item else ""
+
+
+def requested_group_aspect_ratio(text: str, fallback: str = "") -> str:
+    """Keep an unspecified canvas distinct from an explicitly requested ratio."""
+    unset = "group_composition_default"
+    _, aspect, _ = parse_prompt_options(text, fallback or unset)
+    return "" if aspect == unset else aspect
 
 
 def group_outfit_record_context(action: str) -> Dict[str, str]:

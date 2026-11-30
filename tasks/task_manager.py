@@ -1132,6 +1132,7 @@ class WebTaskMixin:
         summary = {
             "original_prompt": str(payload.get("prompt") or "").strip()
             or "看着镜头自然自拍",
+            "user_prompt": str(payload.get("prompt") or "").strip(),
             "channel": str(payload.get("channel") or "").strip(),
             "model": str(payload.get("model") or "").strip(),
             "aspect_ratio": str(
@@ -1140,7 +1141,7 @@ class WebTaskMixin:
                 or "9:16"
             ),
             "resolution": str(
-                payload.get("resolution") or self.config.image_default_resolution or "1K"
+                payload.get("resolution") or self.config.image_default_resolution or "自动"
             ),
             "prompt_enhance": prompt_enhance,
             "use_selfie_reference": bool(payload.get("use_selfie_reference")),

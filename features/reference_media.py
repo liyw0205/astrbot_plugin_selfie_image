@@ -25,6 +25,7 @@ except ImportError:  # Compatibility with older AstrBot layouts
 
 from ..core.providers import ImageReference
 from ..generation.preview_hidden import build_hidden_preview
+from .access_policy import simple_mode_enabled_for_event
 from .reference_collector import ReferenceCollector
 from ..core.utils import (
     detect_mime_by_bytes,
@@ -480,6 +481,7 @@ class ReferenceMediaMixin:
                         record
                         and record.get("image_code")
                         and getattr(getattr(self, "config", None), "image_show_generation_info", False)
+                        and not simple_mode_enabled_for_event(getattr(self, "config", None), event)
                     ):
                         result.message("\n生图编号：" + record["image_code"])
                     receipt = await event.send(result)

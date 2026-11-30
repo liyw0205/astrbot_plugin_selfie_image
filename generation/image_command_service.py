@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, AsyncGenerator, Dict, List, Optional
 
 from ..core.utils import extract_command_message
+from ..features.access_policy import simple_mode_enabled_for_event
 
 
 class ImageCommandService:
@@ -102,7 +103,8 @@ class ImageCommandService:
             runner=runner,
             reference_images=refs,
         )
-        yield event.plain_result(progress)
+        if progress and not simple_mode_enabled_for_event(getattr(plugin, "config", None), event):
+            yield event.plain_result(progress)
 
     async def raw_text_to_image(self, event: Any, *fallback_parts: str) -> AsyncGenerator[Any, None]:
         """Run /文生图 without adding persona or reference images."""
@@ -176,7 +178,8 @@ class ImageCommandService:
             },
             runner=runner,
         )
-        yield event.plain_result(progress)
+        if progress and not simple_mode_enabled_for_event(getattr(plugin, "config", None), event):
+            yield event.plain_result(progress)
 
     async def raw_image_to_image(self, event: Any, *fallback_parts: str) -> AsyncGenerator[Any, None]:
         """Run /图生图 using required event or quoted reference images."""
@@ -249,4 +252,5 @@ class ImageCommandService:
             runner=runner,
             reference_images=refs,
         )
-        yield event.plain_result(progress)
+        if progress and not simple_mode_enabled_for_event(getattr(plugin, "config", None), event):
+            yield event.plain_result(progress)

@@ -28,6 +28,7 @@ CHANGELOG_ARCHIVES = frozenset({"data/CHANGELOG_1.7.md", "data/CHANGELOG_HISTORY
 # Deliberately adopted runtime sources may be checked before their first commit.
 # No other untracked file is eligible for a release archive.
 APPROVED_RUNTIME_ADDITIONS = frozenset({
+    "generation/recent_image_records.py",
     "generation/record_metrics.py",
     "generation/web_test_workflow.py",
     "generation/counted_workflow.py",

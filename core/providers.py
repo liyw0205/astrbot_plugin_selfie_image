@@ -324,6 +324,15 @@ def _is_automatic_aspect(aspect: str) -> bool:
     return str(aspect or "").strip().lower() in {"", "自动", "auto", "automatic"}
 
 
+def resolve_image_resolution(resolution: str, model: str = "") -> str:
+    """Resolve automatic quality against the actual model for this attempt."""
+    value = str(resolution or "").strip()
+    if value.lower() not in {"", "自动", "auto", "automatic"}:
+        return value.upper() if value.upper() in {"1K", "2K", "4K"} else value
+    match = re.search(r"(?<![a-z0-9])([124])k(?![a-z0-9])", str(model or ""), re.I)
+    return f"{match.group(1)}K" if match else "1K"
+
+
 def _aspect_orientation(aspect: str) -> str:
     """Classify both preset and free-form ratios without losing orientation."""
     raw = str(aspect or "").strip().replace("：", ":").replace("／", "/")

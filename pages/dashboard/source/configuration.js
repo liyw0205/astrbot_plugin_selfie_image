@@ -79,6 +79,7 @@
           return `<label><input type="checkbox" data-group-audit="${field}" aria-label="${escapeHtml(row.group_id)} ${label}审核" ${enabled ? 'checked' : ''} onchange="setGroupAuditEnabled(${state.index}, '${field}', this.checked)">${label}</label>`;
         }).join('');
         body.innerHTML += `<div class="group-config-audit"><span>审核：</span>${auditOptions}</div>`;
+        body.innerHTML += `<div class="group-config-audit"><label><input type="checkbox" data-group-simple-mode aria-label="${escapeHtml(row.group_id)} 简洁模式" ${row.config.simple_mode ? 'checked' : ''} onchange="setGroupSimpleModeEnabled(${state.index}, this.checked)">简洁模式</label></div>`;
       }
     }
     function selectGroupConfigValue(value) {
@@ -100,6 +101,10 @@
       const config = QQ_GROUP_ROWS[index]?.config;
       if (!config || !['enable_prompt_audit', 'enable_output_audit'].includes(field)) return;
       config[field] = !!enabled;
+    }
+    function setGroupSimpleModeEnabled(index, enabled) {
+      const config = QQ_GROUP_ROWS[index]?.config;
+      if (config) config.simple_mode = !!enabled;
     }
     function renderQQGroups() {
       const body = $('groupConfigRows');

@@ -20,6 +20,7 @@ from ..prompts.command_parser import (
     split_attached_count_token,
     split_preset_command,
 )
+from ..prompts.group_prompt_pool import requested_group_aspect_ratio
 
 
 class ImagePromptService:
@@ -31,7 +32,7 @@ class ImagePromptService:
     def image_parser_defaults(self) -> Tuple[str, str]:
         config = self.plugin.config
         aspect = str(config.image_default_aspect_ratio or "9:16").strip() or "9:16"
-        resolution = str(config.image_default_resolution or "1K").strip() or "1K"
+        resolution = str(config.image_default_resolution or "自动").strip() or "自动"
         return aspect, resolution
 
     def normalize_count(self, count: Any) -> int:
@@ -107,6 +108,15 @@ class ImagePromptService:
             default_aspect_ratio=default_aspect,
             default_resolution=default_resolution,
         )
+
+    def group_aspect_ratio(
+        self, request: str, expanded: str, *, aspect_ratio: str = "", preset_name: str = ""
+    ) -> str:
+        """Read explicit choices without resolving (and redrawing) a preset."""
+        presets = getattr(self.plugin, "presets", None)
+        preset = dict(presets.list()).get(preset_name) if presets and preset_name else None
+        aspect = requested_group_aspect_ratio(expanded, str(getattr(preset, "aspect_ratio", "") or ""))
+        return requested_group_aspect_ratio(request, aspect_ratio or aspect)
 
     def expand_user_text_with_preset(self, raw_text: str) -> Tuple[str, str, str, str]:
         default_aspect, default_resolution = self.image_parser_defaults()

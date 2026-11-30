@@ -95,8 +95,8 @@ class WebTestImageWorkflow:
             payload.get("aspect_ratio") or plugin.config.image_default_aspect_ratio or "9:16"
         ).strip() or "9:16"
         configured_resolution = str(
-            payload.get("resolution") or plugin.config.image_default_resolution or "1K"
-        ).strip() or "1K"
+            payload.get("resolution") or plugin.config.image_default_resolution or "自动"
+        ).strip() or "自动"
         # Prompt framing is applied after expansion so template supplements can
         # override the Web setting, including in COS requests.
         original_prompt, self.aspect, self.resolution = plugin._parse_prompt_options(

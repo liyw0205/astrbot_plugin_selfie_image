@@ -988,7 +988,8 @@ class ConfigModelTests(unittest.TestCase):
             }
         )
         self.assertIn("来源：创作画布", text_with_prompts)
-        self.assertIn("最终提示词：a woman in a white dress by the window", text_with_prompts)
+        self.assertIn("提示词：白裙站在窗边", text_with_prompts)
+        self.assertNotIn("a woman in a white dress by the window", text_with_prompts)
         self.assertIn("渠道尝试：#1 primary/gpt-image-2 成功 1.2s", text_with_prompts)
 
     def test_task_history_view_formats_finished_and_media_specific_tasks(self) -> None:
@@ -1012,7 +1013,7 @@ class ConfigModelTests(unittest.TestCase):
         self.assertIn("最近的任务", text)
         self.assertIn("完成/图片", text)
         self.assertIn("失败/图片", text)
-        self.assertIn("查看详情：/生图任务 历史 编号或任务号", text)
+        self.assertIn("查看详情：/生图任务 历史 序号", text)
 
     def test_task_history_request_aliases(self) -> None:
         from astrbot_plugin_selfie_image.main import SelfieImagePlugin
@@ -10684,7 +10685,7 @@ class StudioStoreTests(unittest.TestCase):
                 self.assertEqual(preset_name, "捧脸")
                 self.assertIn("捧住她的脸颊", expanded)
                 self.assertEqual(aspect, "9:16")
-                self.assertEqual(resolution, "1K")
+                self.assertEqual(resolution, "自动")
                 if raw.startswith("西施"):
                     self.assertIn("西施", expanded)
                 if "夜景" in raw:

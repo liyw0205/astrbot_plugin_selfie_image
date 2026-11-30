@@ -1023,7 +1023,7 @@ Source prompt:
       const img = CONFIG.image;
       img.enable_llm_tool ??= true;
       img.default_aspect_ratio ??= '9:16';
-      img.default_resolution ??= '1K';
+      img.default_resolution ??= '自动';
       img.max_concurrent_tasks ??= 5;
       const configuredConcurrent = Number(img.max_concurrent_tasks);
       img.max_concurrent_tasks = Number.isInteger(configuredConcurrent) && configuredConcurrent >= 1 && configuredConcurrent <= 5 ? configuredConcurrent : 5;
@@ -1097,8 +1097,8 @@ Source prompt:
         updateGlobalUsableGateUi();
 
         for (const id of ['defaultAspect','selfieAspect','testAspect']) setSelectOptions(id, ASPECTS, img.default_aspect_ratio || '9:16');
-        $('defaultResolution').value = img.default_resolution || '1K';
-        $('testResolution').value = img.default_resolution || '1K';
+        $('defaultResolution').value = img.default_resolution || '自动';
+        $('testResolution').value = img.default_resolution || '自动';
         if ($('testCount')) {
           const testCountLimit = Math.max(1, Math.min(100, Number(img.max_batch_count || 10)));
           $('testCount').max = String(testCountLimit);
@@ -1159,7 +1159,7 @@ Source prompt:
       if (scheduleToggle && !scheduleToggle.disabled) CONFIG.schedule.inject_into_chat = scheduleToggle.checked;
       CONFIG.permission = {...(CONFIG.permission || {})};
       CONFIG.image.default_aspect_ratio = $('defaultAspect').value || $('selfieAspect').value || '9:16';
-      CONFIG.image.default_resolution = $('defaultResolution').value || '1K';
+      CONFIG.image.default_resolution = $('defaultResolution').value || '自动';
       const maxConcurrent = Number($('maxConcurrent').value || 5);
       CONFIG.image.max_concurrent_tasks = Number.isInteger(maxConcurrent) && maxConcurrent >= 1 && maxConcurrent <= 5 ? maxConcurrent : 5;
       CONFIG.image.global_timeout = Number($('globalTimeout').value || 280);

@@ -408,11 +408,11 @@ def parse_prompt_options(
     resolution: str = "",
     *,
     default_aspect_ratio: str = "9:16",
-    default_resolution: str = "1K",
+    default_resolution: str = "自动",
 ) -> Tuple[str, str, str]:
     prompt = str(text or "").strip()
     aspect = str(aspect_ratio or default_aspect_ratio or "9:16").strip() or "9:16"
-    resol = str(resolution or default_resolution or "1K").strip() or "1K"
+    resol = str(resolution or default_resolution or "自动").strip() or "自动"
     option_aspect = ""
     matches = list(_PROMPT_OPTION_RE.finditer(prompt))
     for match in reversed(matches):
@@ -431,6 +431,8 @@ def parse_prompt_options(
                 resol = "2K"
             elif "4096" in value or value.upper() == "4K":
                 resol = "4K"
+            elif "1024" in value or value.upper() == "1K":
+                resol = "1K"
             prompt = prompt[: match.start()] + prompt[match.end() :]
     # Template and natural-language framing is more specific than the global
     # setting (or a preset fallback). An explicit ``--ar`` remains strongest.

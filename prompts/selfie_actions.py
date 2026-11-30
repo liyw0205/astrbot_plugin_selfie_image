@@ -1032,10 +1032,10 @@ def build_group_selfie_action(
     base += style_blob
     group_staging = str(composition["prompt"])
     framing_prompt = {
-        "near": "竖屏手机近景半身。",
-        "medium": "采用竖屏中景，保证所有同框对象自然入镜。",
+        "near": "近景半身合影。",
+        "medium": "采用中景，保证所有同框对象自然入镜。",
         "environment": "所有人保持中远景可辨识，留出足够环境空间。",
-        "close_medium": "采用贴近的竖幅近景至中景，不使用远景。",
+        "close_medium": "采用贴近的近景至中景，不使用远景。",
     }[group_framing]
     if group_shot in {"group_portrait", "group_environment"}:
         framing_prompt = ""

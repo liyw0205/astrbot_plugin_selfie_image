@@ -437,12 +437,16 @@ def safe_delete_relative_files(base_dir: str, rel_paths: Iterable[Any]) -> List[
     if not raw_base:
         return deleted
     base = os.path.abspath(raw_base)
+    real_base = os.path.realpath(base)
     for item in rel_paths:
         rel_path = str(item or "").strip()
         if not rel_path or os.path.isabs(rel_path):
             continue
         path = os.path.abspath(os.path.join(base, rel_path))
         if path == base or not path.startswith(base + os.sep):
+            continue
+        real_path = os.path.realpath(path)
+        if real_path == real_base or not real_path.startswith(real_base + os.sep):
             continue
         try:
             if os.path.isfile(path):

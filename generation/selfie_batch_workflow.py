@@ -21,8 +21,12 @@ from ..cos.leg_focus import (
     parse_requested_legwear,
 )
 from ..features.reference_collector import CosReferenceSelection
-from ..prompts.prompt_templates import has_viewpoint_change_request
-from ..prompts.group_prompt_pool import group_outfit_record_context, strip_group_outfit_contract
+from ..prompts.prompt_templates import extract_user_prompt, has_viewpoint_change_request
+from ..prompts.group_prompt_pool import (
+    group_composition_aspect_ratio, group_outfit_record_context,
+    has_group_composition_contract, requested_group_aspect_ratio,
+    strip_group_outfit_contract,
+)
 
 
 LEGWEAR_RANDOM_CATEGORIES = (
@@ -338,6 +342,11 @@ class SelfieBatchWorkflow:
     async def _run_one(self, index: int) -> Dict[str, Any]:
         plugin = self.plugin
         action = self.round_actions[index]
+        aspect = self.aspect
+        if not aspect and has_group_composition_contract(action):
+            aspect = requested_group_aspect_ratio(
+                extract_user_prompt(action), group_composition_aspect_ratio(action),
+            )
         if self.cos_selection is None:
             # Keep the legacy hook's positional signature when no COS selection
             # exists; older integrations provide that smaller call contract.
@@ -380,7 +389,7 @@ class SelfieBatchWorkflow:
             reference_fidelity = "low"
         return await plugin._run_image_generation(
             prompt,
-            self.aspect,
+            aspect,
             self.resolution,
             refs,
             targets=routed_targets if str(self.model_request or "").strip() or filtered_llm_targets else None,

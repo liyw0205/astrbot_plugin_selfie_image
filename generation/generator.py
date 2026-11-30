@@ -12,6 +12,7 @@ import asyncio
 import copy
 import hashlib
 import time
+from dataclasses import replace
 from typing import Any, Callable, Dict, List, Optional
 
 import aiohttp
@@ -33,7 +34,7 @@ from ..core.proxy import (
     parse_channel_proxy,
     target_session_proxy,
 )
-from ..core.providers import ImageGenerateRequest, ImageGenerateResult, create_adapter
+from ..core.providers import ImageGenerateRequest, ImageGenerateResult, create_adapter, resolve_image_resolution
 from ..core.utils import redact_channel_attempts, redact_sensitive_text
 
 SUCCESS = "success"
@@ -286,6 +287,11 @@ async def generate_image_with_fallback(
             started = time.monotonic()
             active = _target_with_api_key(target, api_key) if api_key else target
             active_req = request_factory(target) if request_factory is not None else req
+            active_req = replace(
+                active_req,
+                resolution=resolve_image_resolution(active_req.resolution, target.model),
+            )
+            attempt_info["resolution"] = active_req.resolution
             result = await _try_model(active, active_req, budget, session)
             wall = time.monotonic() - started
             elapsed = round(min(wall, float(budget)), 2)

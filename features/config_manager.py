@@ -608,7 +608,7 @@ class ConfigurationMixin:
                     save_config()
                 persisted = True
             except Exception as exc:
-                logger.warning(f"[SelfieImage] 随机 Web Token 写回 AstrBot 配置对象失败: {exc}", exc_info=True)
+                logger.warning("[SelfieImage] 随机 Web Token 写回 AstrBot 配置对象失败（%s）", type(exc).__name__)
 
         if self._native_config_path:
             try:
@@ -617,7 +617,7 @@ class ConfigurationMixin:
                 save_json_file(self._native_config_path, native_file_config)
                 persisted = True
             except Exception as exc:
-                logger.warning(f"[SelfieImage] 随机 Web Token 写回 AstrBot 配置文件失败: {exc}", exc_info=True)
+                logger.warning("[SelfieImage] 随机 Web Token 写回 AstrBot 配置文件失败（%s）", type(exc).__name__)
         return persisted
 
     def _extract_native_key_config(self, native_config: Dict[str, Any]) -> Dict[str, Any]:
@@ -632,7 +632,7 @@ class ConfigurationMixin:
             key_config["web"]["token"] = token
             persisted = self._try_persist_native_web_token(token)
             suffix = "已写回 AstrBot 原生配置" if persisted else "未能自动写回配置，请手动保存"
-            logger.warning(f"[SelfieImage] web.token 为默认 changeme，已自动生成随机 Web Token: {token}（{suffix}）")
+            logger.warning(f"[SelfieImage] web.token 为默认 changeme，已自动生成随机 Web Token（{suffix}）；请在 AstrBot 插件配置中查看或设置 Token。")
         return key_config
 
     def _strip_web_startup_config(self, data: Dict[str, Any]) -> Dict[str, Any]:

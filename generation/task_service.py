@@ -259,6 +259,10 @@ class GenerationTaskService:
         session_key = plugin._session_key(event)
         request_summary = dict(summary or {})
         request_summary.setdefault("source", str(source or "").strip())
+        if "user_prompt" not in request_summary and "raw_original_prompt" in request_summary:
+            request_summary["user_prompt"] = str(request_summary.get("raw_original_prompt") or "")
+        if "user_prompt" in request_summary:
+            request_summary["user_prompt"], _, _ = plugin._parse_prompt_options(request_summary["user_prompt"])
         request_summary["owner_user_id"] = event_user_id(event)
         if not request_summary.get("requested_model"):
             request_summary["requested_model"] = plugin._get_session_model_override(event)

@@ -30,6 +30,48 @@ SOURCE_LABELS = {
     "llm-generate-selfie": "LLM 自拍",
 }
 
+COMMAND_LABELS = {
+    "command-draw": "/画",
+    "command-raw-text-to-image": "/文生图",
+    "command-raw-image-to-image": "/图生图",
+    "command-selfie": "/自拍",
+    "command-look-cos": "/看看COS",
+    "command-look-legs": "/看看腿",
+    "command-look-you": "/看看你",
+    "command-group-selfie": "/合影",
+    "command-nai": "/nai",
+    "command-nai5": "/nai5",
+}
+
+
+def _task_command_label(task: Mapping[str, Any]) -> str:
+    source = str(task.get("source") or "").strip().lower()
+    return COMMAND_LABELS.get(source, task_source_label(task))
+
+
+def _user_prompt(task: Mapping[str, Any], *, limit: int) -> str:
+    request = task.get("request_data") if isinstance(task.get("request_data"), Mapping) else {}
+    if "user_prompt" in request:
+        value = request["user_prompt"]
+    elif "raw_original_prompt" in request:
+        value = request["raw_original_prompt"]
+    elif str(task.get("source") or "") in {
+        "command-selfie", "command-look-cos", "command-look-legs",
+        "command-look-you", "command-group-selfie", "llm-generate-selfie",
+    }:
+        # Older selfie tasks only retained the internally assembled action.
+        value = ""
+    else:
+        value = request.get("original_prompt") or request.get("prompt") or ""
+    text = " ".join(str(value or "").split())
+    return text if len(text) <= limit else text[:limit - 1] + "…"
+
+
+def _concurrency_text(concurrency: Mapping[str, Any] | None) -> str:
+    if concurrency is None:
+        return ""
+    return f"当前并发：{max(0, int(concurrency.get('active') or 0))}/{max(1, int(concurrency.get('limit') or 1))}"
+
 
 def task_media_type(task: Mapping[str, Any]) -> str:
     """Return the persisted task's normalized image classification."""
@@ -93,27 +135,23 @@ def format_task_list_text(
     *,
     include_finished: bool = False,
     media_type: str = "",
+    concurrency: Mapping[str, Any] | None = None,
 ) -> str:
     items = list(tasks)
     if not items:
-        return "最近没有任务记录。" if include_finished else "现在没有进行中的出图任务。"
-    wanted_media = str(media_type or "").strip().lower()
+        message = "最近没有任务记录。" if include_finished else "现在没有进行中的出图任务。"
+        footer = _concurrency_text(concurrency)
+        return message + ("\n" + footer if footer else "")
     lines = [
         "最近的任务：" if include_finished else "进行中的任务："
     ]
     for index, task in enumerate(items, 1):
-        task_id = str(task.get("task_id") or "")
         status = str(task.get("status") or "")
         status_cn = STATUS_LABELS.get(status, status)
         request = task.get("request_data") if isinstance(task.get("request_data"), dict) else {}
         media_type = task_media_type(task)
         kind = MEDIA_LABELS.get(media_type, media_type)
-        prompt = str(
-            request.get("original_prompt")
-            or request.get("prompt")
-            or request.get("mode")
-            or ""
-        )[:40]
+        prompt = _user_prompt(task, limit=60)
         progress = _progress_text(task)
         suffix = f" {progress}" if progress else ""
         queue = _queue_text(task)
@@ -129,41 +167,38 @@ def format_task_list_text(
             source_code = str(request.get("source_generation_id") or "").strip()
             suffix += f" [{retry_label}{' / ' + source_code if source_code else ''}]"
         suffix += f"（{warning}）" if warning else ""
-        lines.append(f"{index}. {task_id} [{status_cn}/{kind}] {prompt}{suffix}")
+        lines.append(f"{index}. [{status_cn}/{kind}] {_task_command_label(task)}{suffix}")
+        if prompt:
+            lines.append(f"提示词：{prompt}")
     if include_finished:
-        lines.append("查看详情：/生图任务 历史 编号或任务号")
+        lines.append("查看详情：/生图任务 历史 序号")
     else:
-        lines.append("查看：/生图任务 编号或任务号；取消：/生图取消 …")
+        lines.append("查看：/生图任务 序号；取消：/生图取消 序号")
+    footer = _concurrency_text(concurrency)
+    if footer:
+        lines.append(footer)
     return "\n".join(lines)
 
 
-def format_task_detail_text(task: Mapping[str, Any]) -> str:
+def format_task_detail_text(
+    task: Mapping[str, Any], *, sequence: int | None = None,
+    concurrency: Mapping[str, Any] | None = None,
+) -> str:
     request = task.get("request_data") if isinstance(task.get("request_data"), dict) else {}
     result = task.get("result") if isinstance(task.get("result"), dict) else {}
     media_type = task_media_type(task)
     status = str(task.get("status") or "")
     detail_labels = {**STATUS_LABELS, "running": "绘制中"}
-    original_prompt = str(
-        request.get("original_prompt")
-        or request.get("prompt")
-        or result.get("original_prompt")
-        or result.get("prompt")
-        or ""
-    ).strip()
-    final_prompt = str(
-        result.get("final_prompt")
-        or result.get("request_prompt")
-        or request.get("request_prompt_en")
-        or request.get("request_prompt")
-        or ""
-    ).strip()
+    original_prompt = _user_prompt(task, limit=120)
     lines = [
-        f"任务 {task.get('task_id')}",
+        f"任务 {sequence}" if sequence is not None else "任务详情",
         f"状态：{detail_labels.get(status, status)}",
         f"来源：{task_source_label(task)}",
+        f"指令：{_task_command_label(task)}",
         f"类型：{MEDIA_LABELS.get(media_type, media_type)}",
-        f"说明：{original_prompt[:120]}",
     ]
+    if original_prompt:
+        lines.append(f"提示词：{original_prompt}")
     retry_mode = str(request.get("retry_mode") or "").strip()
     if retry_mode:
         lines.append("模式：" + ("图生图重绘" if retry_mode == "retry_img2img" else "纯文生图重绘"))
@@ -188,8 +223,6 @@ def format_task_detail_text(task: Mapping[str, Any]) -> str:
         strength = request.get("strength")
         if isinstance(strength, (int, float)) and not isinstance(strength, bool):
             lines.append(f"图生图强度：{strength:.2f}")
-    if final_prompt:
-        lines.append(f"最终提示词：{final_prompt[:240]}")
     progress = _progress_text(task)
     if progress:
         lines.append(f"进度：{progress}")
@@ -245,6 +278,9 @@ def format_task_detail_text(task: Mapping[str, Any]) -> str:
     retry_record_id = str(request.get("retry_record_id") or task.get("retry_record_id") or "").strip()
     if retry_record_id:
         lines.append("可在管理页任务详情中从关联记录重新执行。")
+    footer = _concurrency_text(concurrency)
+    if footer:
+        lines.append(footer)
     return "\n".join(lines)
 
 

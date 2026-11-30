@@ -6,6 +6,8 @@ import asyncio
 import time
 from typing import Any, Callable, Dict, List
 
+from ..features.access_policy import simple_mode_enabled_for_event
+
 
 class CountedGenerationWorkflow:
     """Keep per-batch state separate from the plugin and its shared scheduler."""
@@ -52,6 +54,9 @@ class CountedGenerationWorkflow:
         self.original_prompt = ""
         self.last_request_data: Dict[str, Any] = {}
 
+    def _simple_mode(self) -> bool:
+        return simple_mode_enabled_for_event(getattr(self.plugin, "config", None), self.event)
+
     async def run(self) -> Dict[str, Any]:
         await asyncio.gather(*(self._one(index) for index in range(self.total)))
         result = self._summarize_result()
@@ -60,13 +65,14 @@ class CountedGenerationWorkflow:
             and not self.cancelled
             and not self.plugin._task_cancel_requested(self.task_id)
         ):
-            await self.plugin._send_task_notification(
-                self.task_id,
-                self.event,
-                "任务已结束：所有可用出图渠道均已进入冷却。\n"
-                f"计划 {self.total} 张，成功 {self.succeeded_shots} 张，"
-                f"失败 {self.skipped_shots} 张，未执行 {result['batch_unstarted']} 张。",
-            )
+            message = "所有可用出图渠道均已进入冷却。"
+            if not self._simple_mode():
+                message = (
+                    "任务已结束：" + message + "\n"
+                    f"计划 {self.total} 张，成功 {self.succeeded_shots} 张，"
+                    f"失败 {self.skipped_shots} 张，未执行 {result['batch_unstarted']} 张。"
+                )
+            await self.plugin._send_task_notification(self.task_id, self.event, message)
         return result
 
     def _persist_progress(self, index: int = 0) -> None:
@@ -182,7 +188,7 @@ class CountedGenerationWorkflow:
         will_continue = has_remaining and (
             mode == "skip" or (mode == "skip_max" and self.skipped_shots <= skip_max)
         )
-        message = plugin._batch_shot_fail_text(
+        message = error if self._simple_mode() else plugin._batch_shot_fail_text(
             index=index + 1,
             total=self.total,
             done_files=len(self.all_files),
@@ -214,15 +220,17 @@ class CountedGenerationWorkflow:
             await plugin._send_task_notification(
                 self.task_id,
                 self.event,
+                "图片发送失败。" if self._simple_mode() else
                 "图片已生成，但发送失败。可使用 /生图重发 重试发送。",
             )
         elif files and self.delivery_unknown_shots > unknown_before:
             await plugin._send_task_notification(
                 self.task_id,
                 self.event,
+                "图片投递结果未知。" if self._simple_mode() else
                 "图片已生成，但消息投递结果未知。请先检查会话，避免重复发送。",
             )
-        else:
+        elif not self._simple_mode():
             info = plugin._batch_success_text(
                 plugin._build_success_text(self.last_elapsed, len(files), self.used_model, self.event),
                 index + 1,

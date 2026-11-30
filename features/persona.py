@@ -84,7 +84,11 @@ from ..prompts.prompt_templates import (
 from ..prompts.group_prompt_pool import (
     group_outfit_prompt, has_group_composition_contract, strip_group_outfit_contract,
 )
-from ..prompts.group_identity import build_group_companion_identity_prompt
+from ..prompts.group_identity import (
+    build_group_companion_identity_prompt,
+    build_group_reference_mapping,
+    build_real_identity_reference_prompt,
+)
 
 
 APPEARANCE_TYPES = ("auto", "real", "anime")
@@ -139,6 +143,7 @@ def appearance_type_instruction(
     if kind == "real":
         return (
             "形象类型：真人。主角形象是真人；最终成像媒介保持写实真人摄影与真人五官体态；自拍和 COS 只决定镜头、动作、服装与场景，不改变成像媒介。"
+            + build_real_identity_reference_prompt()
             + ("COS 池中的角色和服装描述照常执行。" if is_cos else "")
             + gender_lock
         )
@@ -173,7 +178,8 @@ def group_style_lines(appearance_type: str) -> list[str]:
         ]
     if kind == "real":
         return [
-            "整张合影统一为写实摄影，光线、色调和景深一致；真人同伴保留本人外观及相对关系，拟人同伴采用自然真人造型，不混入动漫、玩偶或夸张Q版。",
+            "整张合影统一为写实真人摄影，光线、色调和景深一致；真人同伴保留本人外观及相对关系，拟人同伴采用自然真人造型，不混入动漫、玩偶或夸张Q版。",
+            build_real_identity_reference_prompt(),
             build_group_companion_identity_prompt(appearance_type=kind),
         ]
     return [
@@ -2314,6 +2320,10 @@ class PersonaManager(IdentityPoolMixin):
             identity_lines = []
 
         reference_lines: list[str] = []
+        if intent.is_group_photo and extra_reference_count > 0:
+            reference_lines.append(build_group_reference_mapping(
+                extra_reference_count, has_reference_image=has_reference_image,
+            ))
         if extra_reference_count > 0 and not group_contract:
             reference_lines.append(f"另有 {extra_reference_count} 张额外参考图。")
             if intent.is_group_photo:

@@ -2046,6 +2046,10 @@ class GenerationStoreMixin(PromptLookupMixin):
         path = os.path.abspath(os.path.join(base, raw_path))
         if path == base or not path.startswith(base + os.sep):
             raise ValueError("非法图片路径")
+        real_base = os.path.realpath(base)
+        real_path = os.path.realpath(path)
+        if real_path == real_base or not real_path.startswith(real_base + os.sep):
+            raise ValueError("非法图片路径")
         return path
 
     def get_cached_image_info(self, rel_path: str) -> Dict[str, Any]:

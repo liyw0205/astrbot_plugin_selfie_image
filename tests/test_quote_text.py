@@ -137,7 +137,7 @@ class QuoteTextAsCommandArgumentTest(unittest.TestCase):
                     event = _event(f"/{command} {mention} -c 2 海边黄昏 {mention} --ar 2:3")
                     cleaned = extract_command_message(event, command, include_quote_text=True)
                     prompt, count = extract_command_count(cleaned, 100, allow_trailing=True)
-                    self.assertEqual((parse_prompt_options(prompt), count), (("海边黄昏", "2:3", "1K"), 2))
+                    self.assertEqual((parse_prompt_options(prompt), count), (("海边黄昏", "2:3", "自动"), 2))
                     self.assertIn(mention, event.message_str)
 
     def test_mentions_do_not_override_a_quoted_prompt_or_return_through_fallback(self) -> None:

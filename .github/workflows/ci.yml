@@ -54,7 +54,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - name: Install test dependencies
-        run: python -m pip install --upgrade pip && python -m pip install -r requirements-dev.txt
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt -r requirements-dev.txt
       - name: Run Python release layer
         run: python scripts/verify_release.py --layer python --test-scope "${{ matrix.test-scope }}" --skip-static
 
@@ -77,7 +77,7 @@ jobs:
         with:
           node-version: '20'
       - name: Install test dependencies
-        run: python -m pip install --upgrade pip && python -m pip install -r requirements-dev.txt
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt -r requirements-dev.txt
       - name: Run Dashboard release layer
         run: python scripts/verify_release.py --layer frontend --require-node
 
@@ -120,7 +120,7 @@ jobs:
         with:
           node-version: '20'
       - name: Install release dependencies
-        run: python -m pip install --upgrade pip && python -m pip install -r requirements-dev.txt
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt -r requirements-dev.txt
       - name: Build release after every gate
         run: python scripts/build_release.py --skip-tests --output "${RUNNER_TEMP}/astrbot_plugin_selfie_image.zip"
       - name: Preserve verified runtime artifact

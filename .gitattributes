@@ -1,0 +1,10 @@
+# Keep operator tools in the source checkout, outside installable Git archives.
+/.github export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore
+/tests export-ignore
+/scripts export-ignore
+/docs export-ignore
+/requirements-dev.txt export-ignore
+/pages/dashboard/source export-ignore
+/pages/dashboard/README.md export-ignore

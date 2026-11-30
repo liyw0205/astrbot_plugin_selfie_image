@@ -12,6 +12,7 @@ import os
 import random
 import re
 import shutil
+import tempfile
 import threading
 import time
 from collections import OrderedDict
@@ -57,6 +58,7 @@ from .features.access_policy import (
     access_status,
     blocked_prompt_word,
     permission_denied_message,
+    simple_mode_enabled_for_event,
 )
 from .features.qq_group_cache import QQGroupCache
 from .features.backup_manager import BackupManager
@@ -216,7 +218,10 @@ from .prompts.selfie_actions import (
     looks_like_selfie_intent,
     period_scene_light_pools,
 )
-from .prompts.group_prompt_pool import group_outfit_record_context, has_group_composition_contract
+from .prompts.group_prompt_pool import (
+    group_composition_aspect_ratio, group_outfit_record_context,
+    has_group_composition_contract,
+)
 from .core.proxy import (
     LOCAL_IMAGE_WAIT_SECONDS,
     ClientSessionRegistry,
@@ -850,7 +855,7 @@ class SelfieImagePlugin(
                 "fixed_model": str(config.get("fixed_model") or "").strip(),
                 "preview_hidden_mode": str(config.get("preview_hidden_mode") or "default"),
             }
-            for field in ("enable_prompt_audit", "enable_output_audit"):
+            for field in ("enable_prompt_audit", "enable_output_audit", "simple_mode"):
                 if config.get(field) is not None:
                     configs[group_id][field] = config[field]
         patch: Dict[str, Any] = {}
@@ -1217,6 +1222,8 @@ class SelfieImagePlugin(
         return self._get_image_prompt_service().split_preset_command(text)
 
     async def _send_progress_text(self, event: AstrMessageEvent, text: str) -> None:
+        if simple_mode_enabled_for_event(getattr(self, "config", None), event):
+            return
         if not self._progress_text_allowed(event):
             return
         try:
@@ -1355,6 +1362,8 @@ class SelfieImagePlugin(
         count: int,
         ack_message: str = "",
     ) -> str:
+        if simple_mode_enabled_for_event(getattr(self, "config", None), event):
+            return ""
         fallback = self._build_progress_text(kind, user_request, count, ack_message)
         if ack_message:
             return fallback
@@ -1510,7 +1519,9 @@ class SelfieImagePlugin(
     def _tool_unavailable(self, fallback: str) -> str:
         return tool_unavailable(fallback)
 
-    def _tool_success(self, kind: str = "image", count: int = 1) -> str:
+    def _tool_success(self, kind: str = "image", count: int = 1, event: Any = None) -> str:
+        if simple_mode_enabled_for_event(getattr(self, "config", None), event):
+            return "[TOOL_SUCCESS] 图片已发送。\n本群已开启简洁模式，请结束本轮回复，不要再输出任何文字。"
         return tool_success(kind, count)
 
     async def _ensure_daily_selfie_schedule(self, action: str, has_refs: bool) -> None:
@@ -1873,7 +1884,10 @@ class SelfieImagePlugin(
             summary={
                 "original_prompt": action,
                 "raw_original_prompt": original_prompt or action,
-                "aspect_ratio": aspect,
+                "aspect_ratio": aspect or (
+                    group_composition_aspect_ratio(action)
+                    if has_group_composition_contract(action) else ""
+                ),
                 "resolution": resolution,
                 "requested_count": requested_count,
                 "reference_image_count": len(extra_refs),
@@ -1889,9 +1903,11 @@ class SelfieImagePlugin(
             self._remember_llm_generation_result(event, task, result)
         if not result.get("success") and not result.get("files"):
             return self._tool_soft_fail(str(result.get("error") or ""), self._natural_fail_fallback("selfie"))
-        return self._tool_success("selfie", len(result.get("files") or []) or requested_count)
+        return self._tool_success("selfie", len(result.get("files") or []) or requested_count, event)
 
     def _build_success_text(self, elapsed_seconds: float, count: int, used_model: str, event: AstrMessageEvent) -> str:
+        if simple_mode_enabled_for_event(getattr(self, "config", None), event):
+            return ""
         lines: List[str] = []
         if self.config.image_show_generation_info:
             lines.append(f"生成成功，耗时 {elapsed_seconds:.2f}s，数量 {count} 张。")
@@ -2497,7 +2513,7 @@ class SelfieImagePlugin(
             # The stored request prompt is already the expanded prompt. Reusing
             # it avoids translating or appending a second reference instruction.
             payload["resolution"] = str(
-                request_data.get("resolution") or getattr(self.config, "image_default_resolution", "1K")
+                request_data.get("resolution") or getattr(self.config, "image_default_resolution", "自动")
             ).strip()
             payload["prompt_enhance"] = False
             selection = request_data.get("reference_selection")
@@ -2826,6 +2842,7 @@ class SelfieImagePlugin(
             tasks,
             include_finished=include_finished,
             media_type=media_type,
+            concurrency=self._image_scheduler_snapshot(),
         )
 
     @staticmethod
@@ -2847,8 +2864,8 @@ class SelfieImagePlugin(
         value = matched.group(1)
         return True, int(value) if value else None
 
-    def _format_task_detail_text(self, task: Dict[str, Any]) -> str:
-        return format_task_detail_text(task)
+    def _format_task_detail_text(self, task: Dict[str, Any], *, sequence: Optional[int] = None) -> str:
+        return format_task_detail_text(task, sequence=sequence, concurrency=self._image_scheduler_snapshot())
 
     async def _command_task_list(
         self,
@@ -2880,7 +2897,7 @@ class SelfieImagePlugin(
                     hint = "/生图任务 历史"
                     yield event.plain_result(f"没找到这个历史编号。先 {hint} 查看最近记录。")
                     return
-                yield event.plain_result(self._format_task_detail_text(tasks[index]))
+                yield event.plain_result(self._format_task_detail_text(tasks[index], sequence=index + 1))
                 return
             yield event.plain_result(
                 self._format_task_list_text(
@@ -2892,6 +2909,7 @@ class SelfieImagePlugin(
             return
 
         if message:
+            sequence = None
             try:
                 task = self.get_web_image_task(message)
             except Exception:
@@ -2902,8 +2920,9 @@ class SelfieImagePlugin(
                     index = int(message) - 1
                     if 0 <= index < len(active):
                         task = active[index]
+                        sequence = index + 1
                     else:
-                        yield event.plain_result("没找到这个进行中的编号，或任务号不对。")
+                        yield event.plain_result("没找到这个进行中的序号，请先 /生图任务 查看列表。")
                         return
                 else:
                     yield event.plain_result("没有这单，或已经清理了。")
@@ -2920,7 +2939,7 @@ class SelfieImagePlugin(
                     task = self.get_web_image_task(str(task.get("task_id") or message))
                 except Exception:
                     pass
-            yield event.plain_result(self._format_task_detail_text(task))
+            yield event.plain_result(self._format_task_detail_text(task, sequence=sequence))
             return
         tasks = self._list_image_tasks_for_session(
             session_key, include_finished=False, limit=10, media_type=media_type
@@ -2949,7 +2968,7 @@ class SelfieImagePlugin(
                 session_key, include_finished=False, limit=5, media_type=media_type
             )
             if active:
-                yield event.plain_result("请跟任务号或列表里的编号。\n" + self._format_task_list_text(active))
+                yield event.plain_result("请跟列表里的序号。\n" + self._format_task_list_text(active))
             else:
                 yield event.plain_result("现在没有可取消的出图。")
             return
@@ -2962,7 +2981,7 @@ class SelfieImagePlugin(
             if 0 <= index < len(active):
                 task_id = str(active[index].get("task_id") or "")
             else:
-                yield event.plain_result("未找到对应的进行中任务，请检查编号或任务ID。")
+                yield event.plain_result("未找到对应的进行中任务，请先 /生图任务 查看列表序号。")
                 return
         elif media_type:
             try:
@@ -3705,6 +3724,7 @@ class SelfieImagePlugin(
         rebuild_special_preset_variants: Optional[List[str]] = None,
         suppress_cos_pose: bool = False,
         filter_at_avatars: bool = True,
+        raw_original_prompt: Optional[str] = None,
     ) -> AsyncGenerator[Any, None]:
         async for item in self._get_selfie_workflow_service().handle_command(
             event=event,
@@ -3727,6 +3747,7 @@ class SelfieImagePlugin(
             rebuild_match_query=rebuild_match_query,
             rebuild_special_preset_variants=rebuild_special_preset_variants,
             suppress_cos_pose=suppress_cos_pose,
+            raw_original_prompt=raw_original_prompt,
         ):
             yield item
 
@@ -4023,6 +4044,27 @@ class SelfieImagePlugin(
         yield event.plain_result(f"反推编号：{saved['image_code']}\nLLM 反推结果，非原始提示词。")
         yield event.plain_result(prompt)
 
+    @filter.command("最近生图记录")
+    async def cmd_recent_image_records(self, event: AstrMessageEvent) -> AsyncGenerator[Any, None]:
+        """将可访问的最近 15 张生成图合并成 JPG，不足留空。"""
+        denied = self._permission_denied_message(event)
+        if denied:
+            yield event.plain_result(denied)
+            return
+        from .generation.recent_image_records import build_recent_image_grid
+
+        try:
+            with tempfile.TemporaryDirectory(prefix="recent-images-", dir=self.data_dir) as directory:
+                path = os.path.join(directory, "recent-15.jpg")
+                count = await asyncio.to_thread(build_recent_image_grid, self, event, path)
+                if not count:
+                    yield event.plain_result("没有可查看的生图记录，图片可能已清理或未通过审核。")
+                    return
+                await event.send(event.image_result(path))
+        except Exception as exc:
+            logger.warning("[SelfieImage] 最近生图记录拼图或发送失败: %s", redact_sensitive_text(str(exc)))
+            yield event.plain_result("最近生图记录暂时无法发送，请稍后再试。")
+
     @filter.command("生图状态", alias={"生图记录状态"})
     async def cmd_image_model_status(
         self,
@@ -4173,6 +4215,13 @@ class SelfieImagePlugin(
         result = await self.retry_failed_images(event)
         if result.get("busy"):
             yield event.plain_result("本会话正在重发图片，请稍后再试。")
+        elif simple_mode_enabled_for_event(self.config, event):
+            if result.get("remaining"):
+                yield event.plain_result("图片重发失败。")
+            elif result.get("unknown"):
+                yield event.plain_result("图片投递结果未知。")
+            elif not result["sent"]:
+                yield event.plain_result("没有可重发的图片。")
         elif result["sent"] or result.get("unknown"):
             text = f"已重发 {result['sent']} 张图片。" if result["sent"] else ""
             if result.get("unknown"):
@@ -4219,7 +4268,9 @@ class SelfieImagePlugin(
         except Exception as exc:
             yield event.plain_result(f"记录复用失败：{redact_sensitive_text(str(exc))}")
             return
-        yield event.plain_result(f"已提交记录复用任务：{task.get('task_id', '')}")
+        simple_mode = simple_mode_enabled_for_event(self.config, event)
+        if not simple_mode:
+            yield event.plain_result(f"已提交记录复用任务：{task.get('task_id', '')}")
         result = await self._await_command_image_task(task)
         files = [str(item) for item in (result.get("files") or []) if str(item).strip()]
         if files:
@@ -4228,9 +4279,9 @@ class SelfieImagePlugin(
             unknown = int(getattr(delivery, "unknown_count", 0) or 0)
             sent = int(delivery or 0)
             if failed or (sent < len(files) and not unknown):
-                yield event.plain_result("图片已生成，但发送失败。可使用 /生图重发 重试发送。")
+                yield event.plain_result("图片发送失败。" if simple_mode else "图片已生成，但发送失败。可使用 /生图重发 重试发送。")
             elif unknown:
-                yield event.plain_result("图片已生成，但消息投递结果未知。请先检查会话，避免重复发送。")
+                yield event.plain_result("图片投递结果未知。" if simple_mode else "图片已生成，但消息投递结果未知。请先检查会话，避免重复发送。")
         if not result.get("success") and not files:
             yield event.plain_result(f"记录复用失败：{result.get('error') or '生成失败'}")
 
@@ -5058,11 +5109,15 @@ class SelfieImagePlugin(
         original_prompt = str(original_prompt or prompt or "")
         if is_nai_model_request(model):
             return self._tool_soft_fail(NAI_LLM_REQUEST_DISALLOWED)
-        prompt, aspect, resol, _, _ = self._resolve_image_preset(prompt, aspect_ratio, resolution or size)
+        prompt, aspect, resol, preset_name, _ = self._resolve_image_preset(prompt, aspect_ratio, resolution or size)
         if not prompt:
             return self._tool_soft_fail("缺少生图提示词", "你想让我往什么感觉走？")
         framework_persona = await resolve_framework_persona(getattr(self, "context", None), event)
         if not force_plain_image and self._looks_like_selfie_intent(prompt, bot_name=framework_persona.name):
+            if self._looks_like_group_selfie_intent(prompt) and not self._is_cos_action(prompt):
+                aspect = self._get_image_prompt_service().group_aspect_ratio(
+                    original_prompt, prompt, aspect_ratio=aspect_ratio, preset_name=preset_name,
+                )
             return await self._run_llm_selfie_flow(
                 event, prompt, requested_count, aspect, resol, ack_message,
                 model_request=model, original_prompt=original_prompt,
@@ -5125,7 +5180,7 @@ class SelfieImagePlugin(
             self._remember_llm_generation_result(event, task, result)
         if not result.get("success") and not result.get("files"):
             return self._tool_soft_fail(str(result.get("error") or ""), self._natural_fail_fallback("image"))
-        return self._tool_success("image", len(result.get("files") or []) or requested_count)
+        return self._tool_success("image", len(result.get("files") or []) or requested_count, event)
 
     @LLM_TOOL(name="generate_selfie")
     async def tool_generate_selfie(
@@ -5177,7 +5232,11 @@ class SelfieImagePlugin(
         original_prompt = str(action or "看着镜头自然自拍")
         if is_nai_model_request(model):
             return self._tool_soft_fail(NAI_LLM_REQUEST_DISALLOWED)
-        action, aspect, resol, _, _ = self._resolve_image_preset(original_prompt, aspect_ratio, resolution or size)
+        action, aspect, resol, preset_name, _ = self._resolve_image_preset(original_prompt, aspect_ratio, resolution or size)
+        if self._looks_like_group_selfie_intent(action) and not self._is_cos_action(action):
+            aspect = self._get_image_prompt_service().group_aspect_ratio(
+                original_prompt, action, aspect_ratio=aspect_ratio, preset_name=preset_name,
+            )
         return await self._run_llm_selfie_flow(
             event, action, requested_count, aspect, resol, ack_message,
             model_request=model, original_prompt=original_prompt,

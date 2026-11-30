@@ -10,6 +10,7 @@ from astrbot.api import logger
 
 from ..core.providers import novelai_model_family
 from ..core.utils import event_user_id, extract_command_message, load_json_file, save_json_file
+from ..features.access_policy import simple_mode_enabled_for_event
 from ..prompts.prompt_translation import parse_prompt_en_response
 from .prompts import compose_nai_prompt, extract_artist_request, select_nai_targets
 from .reference import resolve_reference_prompt
@@ -145,6 +146,7 @@ class NaiCommandMixin:
             event, source=source,
             summary={
                 "original_prompt": message, "final_prompt": preview_prompt,
+                "user_prompt": prompt,
                 "aspect_ratio": aspect, "resolution": resolution,
                 "requested_count": requested_count, "reference_image_count": len(refs),
                 "nai_artist": selected_artist, "models": [target.label for target in targets],
@@ -156,4 +158,5 @@ class NaiCommandMixin:
             progress = f"NAI 正在反推参考图并准备生成 {requested_count} 张图片，模型：{targets[0].model}"
         if selected_artist:
             progress += f"，画师串：{selected_artist}"
-        yield event.plain_result(progress + "。")
+        if not simple_mode_enabled_for_event(getattr(self, "config", None), event):
+            yield event.plain_result(progress + "。")

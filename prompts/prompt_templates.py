@@ -18,7 +18,11 @@ from ..cos.leg_focus import (
 from .group_prompt_pool import (
     group_outfit_prompt, has_group_composition_contract, strip_group_outfit_contract,
 )
-from .group_identity import build_group_companion_identity_prompt
+from .group_identity import (
+    build_group_companion_identity_prompt,
+    build_group_reference_mapping,
+    build_real_identity_reference_prompt,
+)
 from .body_identity import build_body_identity_prompt
 
 
@@ -405,6 +409,14 @@ def build_selfie_builtin_prompt(
             prompt = _join(prompt, build_group_companion_identity_prompt(
                 language, appearance_type=effective_appearance_type,
             ))
+        if raw_is_group and not any(marker in prompt for marker in ("合影参考映射：", "Group reference mapping:")):
+            prompt = _join(prompt, build_group_reference_mapping(
+                extra_reference_count, has_reference_image=has_reference_image, language=language,
+            ))
+        if raw_is_group and effective_appearance_type == "real" and not any(
+            marker in prompt for marker in ("主角真人化规则：", "Real identity reconstruction:")
+        ):
+            prompt = _join(prompt, build_real_identity_reference_prompt(language))
         realism = photographic_realism_prompt(
             effective_appearance_type,
             language=language,
@@ -459,7 +471,7 @@ def build_selfie_builtin_prompt(
                 if is_legs
                 else "Create one cohesive soft Kyoto Animation-like anime cosplay illustration."
                 if is_cos
-                else "Create one cohesive soft Kyoto Animation-like vertical group-photo illustration with framing set by the selected composition contract."
+                else "Create one cohesive soft Kyoto Animation-like group-photo illustration with framing set by the selected composition contract."
                 if is_group_contract
                 else "Create one cohesive soft Kyoto Animation-like anime illustration in vertical smartphone selfie composition."
             )
@@ -472,7 +484,7 @@ def build_selfie_builtin_prompt(
         elif is_cos:
             opening = f"Create one natural {style} COS cover photo."
         elif is_group_contract:
-            opening = f"Create one natural {style} vertical group photograph following the selected composition contract."
+            opening = f"Create one natural {style} group photograph following the selected composition contract."
         else:
             opening = f"Create one natural {style} vertical smartphone cover photo."
         lines = [opening]
@@ -556,7 +568,7 @@ def build_selfie_builtin_prompt(
             else:
                 lines.extend([
                     "Turn each referenced person or non-person subject into an independent complete person with clear boundaries; do not leave toys or flat cutouts.",
-                    "Keep everyone in one coherent vertical half-body scene with natural positions, scale, perspective, and friendly interaction.",
+                    "Keep everyone in one coherent group-photo composition with natural positions, scale, perspective, framing, and friendly interaction.",
                 ])
         elif not is_cos:
             lines.extend([
@@ -612,7 +624,11 @@ def build_selfie_builtin_prompt(
         final_style_contract = {
             "real": "Final visual medium: a cohesive realistic human photograph. Selfie, phone, camera, and COS wording controls composition and content, not a different visual medium.",
             "anime": "Final visual medium: a cohesive 2D anime illustration. Selfie, phone, camera, photo, and COS wording controls framing and content only; never render photorealistically or mix anime and live-action styles.",
-        }.get(effective_appearance_type, "") if not is_group_contract else ""
+        }.get(effective_appearance_type, "") if not is_group_contract else (
+            "Final visual medium: a cohesive realistic human photograph. "
+            + build_real_identity_reference_prompt("en")
+            if effective_appearance_type == "real" else ""
+        )
         return finish(*lines, user_line, final_style=final_style_contract)
 
     user = translated_user or extract_user_prompt(action)
@@ -732,7 +748,10 @@ def build_selfie_builtin_prompt(
             if has_wardrobe_reference and not (is_cos or is_group or is_legs)
             else ""
         ),
-        "竖屏近景半身，光线、色调、景深和相机透视统一。" if not is_legs else "",
+        (
+            "按本次合影构图完整安排同框人物，光线、色调、景深和相机透视统一。"
+            if is_group else "竖屏近景半身，光线、色调、景深和相机透视统一。"
+        ) if not is_legs else "",
         f"用户要求：{user}" if user else "",
     )
 

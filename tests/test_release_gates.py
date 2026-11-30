@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+from io import BytesIO
+import shutil
 import subprocess
+import tarfile
 import zipfile
 from pathlib import Path
 
@@ -40,6 +43,48 @@ def test_ci_workflow_runs_only_for_version_tags():
     assert workflow.count("--skip-static") == 1
     assert "Run Node-backed Dashboard contracts" not in workflow
     assert "build_release.py --skip-tests" in workflow
+
+
+def test_development_requirements_are_standalone_and_ci_installs_both_sets():
+    from packaging.requirements import Requirement
+
+    lines = (checks.ROOT / "requirements-dev.txt").read_text(encoding="utf-8").splitlines()
+    requirements = [Requirement(line) for line in lines if line.strip() and not line.startswith("#")]
+    assert any(item.name == "pytest" for item in requirements)
+    workflow = (checks.ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    installs = [line for line in workflow.splitlines() if "-r requirements-dev.txt" in line]
+    assert installs
+    assert all("-r requirements.txt -r requirements-dev.txt" in line for line in installs)
+
+
+def test_git_archive_omits_developer_tools_and_keeps_entire_runtime(tmp_path):
+    runtime = checks.release_files()
+    development = [
+        "scripts/verify_release.py", "tests/test_release_gates.py", "requirements-dev.txt",
+        ".github/workflows/ci.yml", ".gitignore", "pages/dashboard/README.md",
+        "pages/dashboard/source/runtime.js", "docs/market-and-repository-review-20261130.md",
+    ]
+    for name in [*runtime, *development, ".gitattributes"]:
+        source = checks.ROOT / name
+        destination = tmp_path / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if source.is_file():
+            shutil.copyfile(source, destination)
+        else:
+            destination.write_text("developer fixture\n", encoding="utf-8")
+
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True).stdout
+
+    git("init", "-q")
+    git("add", "-f", "--all")
+    tree = git("write-tree").decode().strip()
+    with tarfile.open(fileobj=BytesIO(git("archive", "--format=tar", tree))) as archive:
+        files = {item.name for item in archive if item.isfile()}
+    assert set(runtime) <= files
+    assert not set(development).intersection(files)
+    assert ".gitattributes" not in files
+    checks.validate_runtime_imports(tmp_path, files)
 
 
 def test_python_compatibility_test_manifest_is_valid():
