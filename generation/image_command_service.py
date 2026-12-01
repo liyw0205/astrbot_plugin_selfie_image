@@ -6,6 +6,7 @@ from typing import Any, AsyncGenerator, Dict, List, Optional
 
 from ..core.utils import extract_command_message
 from ..features.access_policy import simple_mode_enabled_for_event
+from ..features.qq_markdown import reply_result
 
 
 class ImageCommandService:
@@ -25,7 +26,7 @@ class ImageCommandService:
         message, template_values, template_randomize, _ = plugin._render_command_template(message)
         error = plugin._quota_error_message(event, requested_count) or plugin._rate_limit_error_message(event)
         if error:
-            yield event.plain_result(error)
+            yield reply_result(plugin, event, error)
             return
 
         special_variants, preset_aspect, preset_resolution, preset_name = (
@@ -59,12 +60,12 @@ class ImageCommandService:
             include_persona=False,
         )
         if not refs and source_count and failed_count:
-            yield event.plain_result(plugin._reference_failure_message(event))
+            yield reply_result(plugin, event, plugin._reference_failure_message(event))
             return
         if not prompt and refs:
             prompt = "根据参考图生成一张自然、清晰、符合原图语义的图片。"
         if not prompt:
-            yield event.plain_result("请输入提示词或附带参考图。")
+            yield reply_result(plugin, event, "请输入提示词或附带参考图。")
             return
 
         progress = await plugin._build_contextual_progress_text(event, "image", prompt, requested_count)
@@ -104,7 +105,7 @@ class ImageCommandService:
             reference_images=refs,
         )
         if progress and not simple_mode_enabled_for_event(getattr(plugin, "config", None), event):
-            yield event.plain_result(progress)
+            yield reply_result(plugin, event, progress)
 
     async def raw_text_to_image(self, event: Any, *fallback_parts: str) -> AsyncGenerator[Any, None]:
         """Run /文生图 without adding persona or reference images."""
@@ -117,7 +118,7 @@ class ImageCommandService:
         message, template_values, template_randomize, _ = plugin._render_command_template(message)
         error = plugin._quota_error_message(event, requested_count) or plugin._rate_limit_error_message(event)
         if error:
-            yield event.plain_result(error)
+            yield reply_result(plugin, event, error)
             return
 
         special_variants, preset_aspect, preset_resolution, preset_name = (
@@ -141,7 +142,7 @@ class ImageCommandService:
                     str(variant_rendered.get("prompt") or variant).strip()
                 )
         if not prompt:
-            yield event.plain_result("请输入文生图提示词。")
+            yield reply_result(plugin, event, "请输入文生图提示词。")
             return
 
         progress = await plugin._build_contextual_progress_text(event, "image", prompt, requested_count)
@@ -179,7 +180,7 @@ class ImageCommandService:
             runner=runner,
         )
         if progress and not simple_mode_enabled_for_event(getattr(plugin, "config", None), event):
-            yield event.plain_result(progress)
+            yield reply_result(plugin, event, progress)
 
     async def raw_image_to_image(self, event: Any, *fallback_parts: str) -> AsyncGenerator[Any, None]:
         """Run /图生图 using required event or quoted reference images."""
@@ -191,7 +192,7 @@ class ImageCommandService:
         original_prompt = message
         error = plugin._quota_error_message(event, requested_count) or plugin._rate_limit_error_message(event)
         if error:
-            yield event.plain_result(error)
+            yield reply_result(plugin, event, error)
             return
 
         special_variants, preset_aspect, preset_resolution, preset_name = (
@@ -211,12 +212,12 @@ class ImageCommandService:
         )
         if not refs:
             if source_count and failed_count:
-                yield event.plain_result(plugin._reference_failure_message(event))
+                yield reply_result(plugin, event, plugin._reference_failure_message(event))
                 return
-            yield event.plain_result("请附带、引用图片，或艾特要作为参考的对象。")
+            yield reply_result(plugin, event, "请附带、引用图片，或艾特要作为参考的对象。")
             return
         if not prompt:
-            yield event.plain_result("请输入图生图提示词。")
+            yield reply_result(plugin, event, "请输入图生图提示词。")
             return
 
         progress = await plugin._build_contextual_progress_text(event, "image", prompt, requested_count)
@@ -253,4 +254,4 @@ class ImageCommandService:
             reference_images=refs,
         )
         if progress and not simple_mode_enabled_for_event(getattr(plugin, "config", None), event):
-            yield event.plain_result(progress)
+            yield reply_result(plugin, event, progress)

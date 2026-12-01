@@ -9121,7 +9121,7 @@ class LegFocusTests(unittest.TestCase):
         random_pool_size = len(plugin_main.COS_LOOK_SETS)
         random_pool = list(plugin_main.COS_LOOK_SETS)
         total_pages = (random_pool_size + 19) // 20
-        for alias in ("列表", "全部", "查看"):
+        for alias in ("列表", "全部"):
             response = asyncio.run(collect_list_response(f"/看看COS {alias}"))
             self.assertEqual(len(response), 1)
             self.assertIn(
@@ -9138,9 +9138,20 @@ class LegFocusTests(unittest.TestCase):
             self.assertIn(random_pool[20]["title"], page_two[0])
             self.assertNotIn(random_pool[0]["title"], page_two[0])
 
+        first_look = random_pool[0]
+        prompt_page = asyncio.run(collect_list_response("/看看COS 查看"))
+        self.assertEqual(len(prompt_page), 2)
+        self.assertIn(first_look["title"], prompt_page[0])
+        self.assertEqual(prompt_page[1], first_look["prompt"])
+        prompt_by_name = asyncio.run(
+            collect_list_response(f"/看看COS 查看 {first_look['title']}")
+        )
+        self.assertEqual(prompt_by_name[-1], first_look["prompt"])
+
         self.assertEqual(plugin_main.parse_cos_look_list_request("全部"), 1)
         self.assertEqual(plugin_main.parse_cos_look_list_request("全部第2页"), 2)
         self.assertEqual(plugin_main.parse_cos_look_list_request("list 3"), 3)
+        self.assertIsNone(plugin_main.parse_cos_look_list_request("查看"))
         self.assertIsNone(plugin_main.parse_cos_look_list_request("原神 2"))
         self.assertNotIn("lusha_cat_crown", {x["id"] for x in plugin_main.COS_LOOK_SETS})
         self.assertNotIn("yao_cinnamoroll", {x["id"] for x in plugin_main.COS_LOOK_SETS})
@@ -9218,8 +9229,8 @@ class LegFocusTests(unittest.TestCase):
             return_value=["group_portrait"],
         ):
             group_cover = plugin_main.SelfieImagePlugin._build_group_selfie_action(_P(), "", False)
-        self.assertIn("竖屏", group_cover)
-        self.assertIn("自然竖屏近景合影构图", group_cover)
+        self.assertNotIn("竖屏", group_cover)
+        self.assertIn("自然近景合影构图", group_cover)
         self.assertIn("窗光", group_cover)
         self.assertIn("不要美颜滤镜", group_cover)
         self.assertEqual(forced_selfie.count("本次镜头构图："), 1)

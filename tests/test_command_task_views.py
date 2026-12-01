@@ -85,6 +85,18 @@ def test_live_concurrency_is_the_last_line_for_active_history_and_empty_lists(hi
     assert "private-task-id" not in text
 
 
+def test_task_cancel_ids_follow_the_displayed_sequence_without_changing_task_text():
+    tasks = [task_row(user_prompt="first"), task_row(user_prompt="second") | {"task_id": "other-private-task-id"}]
+    text = format_task_list_text(tasks)
+
+    assert SelfieImagePlugin._task_cancel_ids(tasks) == {
+        1: "cmd-private-task-id",
+        2: "other-private-task-id",
+    }
+    assert "cmd-private-task-id" not in text
+    assert "other-private-task-id" not in text
+
+
 def command_plugin(tmp_path):
     plugin = object.__new__(SelfieImagePlugin)
     plugin.config = AICatConfig.from_dict({"web": {"enable": False}, "image_channels": [{

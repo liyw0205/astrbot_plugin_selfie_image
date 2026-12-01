@@ -97,6 +97,25 @@ GROUP_COMPOSITIONS_BY_ID = {
 }
 
 
+def group_scene_prompt(language: str = "zh") -> str:
+    """Ground the selected scene without changing its medium or staging."""
+    if language == "en":
+        return (
+            "Group scene detail: use one continuous, physically usable location. Keep a few context-appropriate material textures, "
+            "signs of use and everyday objects visible at the selected distance; respect a requested plain backdrop or uncluttered set. "
+            "Feet, seats and supporting hands make believable contact with the ground or furniture, with corresponding fabric compression and contact shadows. "
+            "Light comes from plausible sources in this scene or the user's specified lighting, with consistent falloff, reflections and exposure; "
+            "do not invent fill lights or make distant scenery illuminate faces. Keep enough background detail to identify the location. "
+            "Prioritize the user's scene, props, lighting and style; do not add unrelated clutter, haze or decorative glow."
+        )
+    return (
+        "合影现场细节：以本次场景为连续、可实际使用的空间，按取景距离保留少量贴合地点的材质、使用痕迹和生活物件；"
+        "明确要求的纯色背景或整洁布景不强加杂物。脚底、坐靠和手部支撑与地面或家具切实接触，衣料受压与接触阴影对应。"
+        "光线来自场景中合理存在或用户指定的光源，亮暗衰减、反射与曝光一致，不凭空补光或让远处景物照亮面容；"
+        "背景保留足以辨认地点的细节。用户指定的场景、物件、光线和风格优先，不添加无关杂物、雾气或装饰光晕。"
+    )
+
+
 def has_group_composition_contract(text: str) -> bool:
     match = re.search(r"【shot:([a-z0-9_]+)】", str(text or ""), re.I)
     return bool(match and match.group(1) in GROUP_COMPOSITIONS_BY_ID)

@@ -16,7 +16,7 @@ from ..cos.leg_focus import (
     leg_focus_appearance_prompt,
 )
 from .group_prompt_pool import (
-    group_outfit_prompt, has_group_composition_contract, strip_group_outfit_contract,
+    group_outfit_prompt, group_scene_prompt, has_group_composition_contract, strip_group_outfit_contract,
 )
 from .group_identity import (
     build_group_companion_identity_prompt,
@@ -417,6 +417,8 @@ def build_selfie_builtin_prompt(
             marker in prompt for marker in ("主角真人化规则：", "Real identity reconstruction:")
         ):
             prompt = _join(prompt, build_real_identity_reference_prompt(language))
+        if raw_is_group and not any(marker in prompt for marker in ("合影现场细节：", "Group scene detail:")):
+            prompt = _join(prompt, group_scene_prompt(language))
         realism = photographic_realism_prompt(
             effective_appearance_type,
             language=language,

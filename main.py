@@ -61,6 +61,7 @@ from .features.access_policy import (
     simple_mode_enabled_for_event,
 )
 from .features.qq_group_cache import QQGroupCache
+from .features.qq_markdown import reply_result
 from .features.backup_manager import BackupManager
 from .features.backup_web_service import BackupWebService
 from .features.selfie_profile_web_service import SelfieProfileWebService
@@ -1227,7 +1228,7 @@ class SelfieImagePlugin(
         if not self._progress_text_allowed(event):
             return
         try:
-            await event.send(event.plain_result(text))
+            await event.send(reply_result(self, event, text))
         except Exception as exc:
             logger.warning(f"[SelfieImage] 发送进度消息失败: {exc}")
 
@@ -1239,7 +1240,7 @@ class SelfieImagePlugin(
     ) -> bool:
         """Send a terminal task message and persist its delivery outcome."""
         try:
-            await event.send(event.plain_result(text))
+            await event.send(reply_result(self, event, text))
         except Exception as exc:
             reason = redact_sensitive_text(str(exc))[:320]
             setter = getattr(self, "_set_task_notification_status", None)
@@ -2846,6 +2847,14 @@ class SelfieImagePlugin(
         )
 
     @staticmethod
+    def _task_cancel_ids(tasks: Iterable[Mapping[str, Any]]) -> Dict[int, str]:
+        return {
+            index: task_id
+            for index, task in enumerate(tasks, 1)
+            if (task_id := str(task.get("task_id") or "").strip())
+        }
+
+    @staticmethod
     def _is_task_history_request(message: str) -> bool:
         is_history, _ = SelfieImagePlugin._parse_task_history_request(message)
         return is_history
@@ -2877,7 +2886,7 @@ class SelfieImagePlugin(
     ) -> AsyncGenerator[Any, None]:
         denied = self._permission_denied_message(event)
         if denied:
-            yield event.plain_result(denied)
+            yield reply_result(self, event, denied)
             return
         message = extract_command_message(event, command_name, fallback).strip()
         session_key = self._session_key(event)
@@ -2895,11 +2904,11 @@ class SelfieImagePlugin(
                 index = history_index - 1
                 if not 0 <= index < len(tasks):
                     hint = "/生图任务 历史"
-                    yield event.plain_result(f"没找到这个历史编号。先 {hint} 查看最近记录。")
+                    yield reply_result(self, event, f"没找到这个历史编号。先 {hint} 查看最近记录。")
                     return
-                yield event.plain_result(self._format_task_detail_text(tasks[index], sequence=index + 1))
+                yield reply_result(self, event, self._format_task_detail_text(tasks[index], sequence=index + 1))
                 return
-            yield event.plain_result(
+            yield reply_result(self, event,
                 self._format_task_list_text(
                     tasks,
                     include_finished=True,
@@ -2922,30 +2931,33 @@ class SelfieImagePlugin(
                         task = active[index]
                         sequence = index + 1
                     else:
-                        yield event.plain_result("没找到这个进行中的序号，请先 /生图任务 查看列表。")
+                        yield reply_result(self, event, "没找到这个进行中的序号，请先 /生图任务 查看列表。")
                         return
                 else:
-                    yield event.plain_result("没有这单，或已经清理了。")
+                    yield reply_result(self, event, "没有这单，或已经清理了。")
                     return
             if media_type and self._task_media_type(task) != media_type:
-                yield event.plain_result("这个任务不属于生图任务。")
+                yield reply_result(self, event, "这个任务不属于生图任务。")
                 return
             owner = str(task.get("owner_session") or "")
             if owner and owner != session_key and not is_admin:
-                yield event.plain_result("不能看别人会话里的任务。")
+                yield reply_result(self, event, "不能看别人会话里的任务。")
                 return
             if task.get("status") in {"queued", "running"}:
                 try:
                     task = self.get_web_image_task(str(task.get("task_id") or message))
                 except Exception:
                     pass
-            yield event.plain_result(self._format_task_detail_text(task, sequence=sequence))
+            yield reply_result(self, event, self._format_task_detail_text(task, sequence=sequence))
             return
         tasks = self._list_image_tasks_for_session(
             session_key, include_finished=False, limit=10, media_type=media_type
         )
-        yield event.plain_result(
-            self._format_task_list_text(tasks)
+        yield reply_result(
+            self,
+            event,
+            self._format_task_list_text(tasks),
+            task_cancel_ids=self._task_cancel_ids(tasks),
         )
 
     async def _command_task_cancel(
@@ -2958,7 +2970,7 @@ class SelfieImagePlugin(
     ) -> AsyncGenerator[Any, None]:
         denied = self._permission_denied_message(event)
         if denied:
-            yield event.plain_result(denied)
+            yield reply_result(self, event, denied)
             return
         message = extract_command_message(event, command_name, fallback).strip()
         session_key = self._session_key(event)
@@ -2968,9 +2980,14 @@ class SelfieImagePlugin(
                 session_key, include_finished=False, limit=5, media_type=media_type
             )
             if active:
-                yield event.plain_result("请跟列表里的序号。\n" + self._format_task_list_text(active))
+                yield reply_result(
+                    self,
+                    event,
+                    "请跟列表里的序号。\n" + self._format_task_list_text(active),
+                    task_cancel_ids=self._task_cancel_ids(active),
+                )
             else:
-                yield event.plain_result("现在没有可取消的出图。")
+                yield reply_result(self, event, "现在没有可取消的出图。")
             return
         task_id = message
         if message.isdigit():
@@ -2981,7 +2998,7 @@ class SelfieImagePlugin(
             if 0 <= index < len(active):
                 task_id = str(active[index].get("task_id") or "")
             else:
-                yield event.plain_result("未找到对应的进行中任务，请先 /生图任务 查看列表序号。")
+                yield reply_result(self, event, "未找到对应的进行中任务，请先 /生图任务 查看列表序号。")
                 return
         elif media_type:
             try:
@@ -2989,15 +3006,15 @@ class SelfieImagePlugin(
             except Exception:
                 task = None
             if task and self._task_media_type(task) != media_type:
-                yield event.plain_result("这个任务不属于生图任务。")
+                yield reply_result(self, event, "这个任务不属于生图任务。")
                 return
         try:
             text = self.cancel_image_task(task_id, session_key=session_key, is_admin=is_admin)
-            yield event.plain_result(text)
+            yield reply_result(self, event, text)
         except PermissionError as exc:
-            yield event.plain_result(str(exc))
+            yield reply_result(self, event, str(exc))
         except Exception as exc:
-            yield event.plain_result(redact_sensitive_text(str(exc)))
+            yield reply_result(self, event, redact_sensitive_text(str(exc)))
 
     def cancel_image_task(
         self,
@@ -3759,7 +3776,7 @@ class SelfieImagePlugin(
             yield event.chain_result([self._create_image_component(help_path)])
             return
         # 无图时退回简短提示，避免空白
-        yield event.plain_result("帮助图暂不可用。发 /生图help 查看完整说明。")
+        yield reply_result(self, event, "帮助图暂不可用。发 /生图help 查看完整说明。")
 
     @filter.command("生图help")
     async def cmd_help_text(self, event: AstrMessageEvent) -> AsyncGenerator[Any, None]:
@@ -3768,7 +3785,7 @@ class SelfieImagePlugin(
         if help_path:
             yield event.chain_result([self._create_image_component(help_path)])
             return
-        yield event.plain_result(self._help_text_body())
+        yield reply_result(self, event, self._help_text_body())
 
     def _help_text_body(self) -> str:
         lines = [f"{PLUGIN_DISPLAY_NAME} v{PLUGIN_VERSION}"]
@@ -3918,11 +3935,11 @@ class SelfieImagePlugin(
 
         denied = self._permission_denied_message(event)
         if denied:
-            yield event.plain_result(denied)
+            yield reply_result(self, event, denied)
             return
         argument = extract_command_message(event, "查看提示词", code).strip().upper()
         if argument and argument not in {"最近", "最新"} and not CODE_PATTERN.fullmatch(argument):
-            yield event.plain_result("用法：/查看提示词 [六位编号|最近]，也可以直接引用图片查询。")
+            yield reply_result(self, event, "用法：/查看提示词 [六位编号|最近]，也可以直接引用图片查询。")
             return
         refs = []
         candidates = []
@@ -3956,7 +3973,7 @@ class SelfieImagePlugin(
                 record, method, candidates = await asyncio.to_thread(self._lookup_prompt_image, event, refs, reply_ids)
         if candidates:
             await asyncio.to_thread(self._remember_prompt_candidates, event, refs, candidates)
-            yield event.plain_result(method + "。请核对图片后使用 /查看提示词 六位编号。")
+            yield reply_result(self, event, method + "。请核对图片后使用 /查看提示词 六位编号。")
             for candidate in candidates:
                 label = f"生图编号：{candidate.get('image_code', '')}\n时间：{candidate.get('time', '')}"
                 paths = candidate.get("generated_image_paths") or []
@@ -3967,10 +3984,10 @@ class SelfieImagePlugin(
                         continue
                 except (OSError, ValueError):
                     pass
-                yield event.plain_result(label)
+                yield reply_result(self, event, label)
             return
         if record is None:
-            yield event.plain_result("未找到可访问的生图记录。可用 /查看提示词 六位编号 或 /查看提示词 最近；需要反推图片时使用 /查看生图提示词。")
+            yield reply_result(self, event, "未找到可访问的生图记录。可用 /查看提示词 六位编号 或 /查看提示词 最近；需要反推图片时使用 /查看生图提示词。")
             return
         _, final_prompt, _ = record_prompt_details(record)
         label = f"生图编号：{record.get('image_code', '')}\n时间：{record.get('time', '')}\n匹配方式：{method}"
@@ -3980,10 +3997,10 @@ class SelfieImagePlugin(
         if model_name:
             label += f"\n模型：{model_name}"
         if not final_prompt:
-            yield event.plain_result(label + "\n历史记录没有保存最终提示词。")
+            yield reply_result(self, event, label + "\n历史记录没有保存最终提示词。")
             return
-        yield event.plain_result(label)
-        yield event.plain_result(final_prompt)
+        yield reply_result(self, event, label)
+        yield reply_result(self, event, final_prompt, code_block=True)
 
     async def _prompt_lookup_references(self, event: AstrMessageEvent, context_hint: str) -> List[ImageReference]:
         quoted_sources = await self._quoted_original_image_sources(event)
@@ -4006,19 +4023,19 @@ class SelfieImagePlugin(
         """引用图片由所选识图模型反推（未选择时用当前聊天 LLM），或按编号取回已有结果。"""
         denied = self._permission_denied_message(event)
         if denied:
-            yield event.plain_result(denied)
+            yield reply_result(self, event, denied)
             return
         from .generation.prompt_lookup import CODE_PATTERN
 
         argument = extract_command_message(event, "查看生图提示词", code).strip().upper()
         if argument and not CODE_PATTERN.fullmatch(argument):
-            yield event.plain_result("用法：/查看生图提示词 [六位编号]，或引用/附带图片。")
+            yield reply_result(self, event, "用法：/查看生图提示词 [六位编号]，或引用/附带图片。")
             return
         if argument:
             saved = self._reverse_prompt_by_code(event, argument)
             if saved:
-                yield event.plain_result(f"反推编号：{saved['image_code']}\nLLM 反推结果，非原始提示词。")
-                yield event.plain_result(saved["prompt"])
+                yield reply_result(self, event, f"反推编号：{saved['image_code']}\nLLM 反推结果，非原始提示词。")
+                yield reply_result(self, event, saved["prompt"], code_block=True)
                 return
             generated = self._prompt_record_by_code(event, argument)
             paths = (generated or {}).get("generated_image_paths") or []
@@ -4027,7 +4044,7 @@ class SelfieImagePlugin(
         else:
             refs = await self._prompt_lookup_references(event, "查看生图提示词")
         if not refs:
-            yield event.plain_result("编号不存在或图片缓存已清理，请引用或附带图片。" if argument else "请引用或附带一张图片后再使用 /查看生图提示词。")
+            yield reply_result(self, event, "编号不存在或图片缓存已清理，请引用或附带图片。" if argument else "请引用或附带一张图片后再使用 /查看生图提示词。")
             return
 
         ref = refs[0]
@@ -4035,21 +4052,21 @@ class SelfieImagePlugin(
             prompt = await self._reverse_image_prompt_with_llm(event, ref.data)
         except Exception as exc:
             logger.warning("[SelfieImage] 反推图片提示词失败: %s", redact_sensitive_text(str(exc)))
-            yield event.plain_result(f"暂时无法反推提示词：{redact_sensitive_text(str(exc))[:200]}")
+            yield reply_result(self, event, f"暂时无法反推提示词：{redact_sensitive_text(str(exc))[:200]}")
             return
         if not prompt:
-            yield event.plain_result("当前 LLM 没有返回有效提示词。")
+            yield reply_result(self, event, "当前 LLM 没有返回有效提示词。")
             return
         saved = await asyncio.to_thread(self._save_reverse_prompt, event, ref.data, prompt)
-        yield event.plain_result(f"反推编号：{saved['image_code']}\nLLM 反推结果，非原始提示词。")
-        yield event.plain_result(prompt)
+        yield reply_result(self, event, f"反推编号：{saved['image_code']}\nLLM 反推结果，非原始提示词。")
+        yield reply_result(self, event, prompt, code_block=True)
 
     @filter.command("最近生图记录")
     async def cmd_recent_image_records(self, event: AstrMessageEvent) -> AsyncGenerator[Any, None]:
         """将可访问的最近 15 张生成图合并成 JPG，不足留空。"""
         denied = self._permission_denied_message(event)
         if denied:
-            yield event.plain_result(denied)
+            yield reply_result(self, event, denied)
             return
         from .generation.recent_image_records import build_recent_image_grid
 
@@ -4058,12 +4075,12 @@ class SelfieImagePlugin(
                 path = os.path.join(directory, "recent-15.jpg")
                 count = await asyncio.to_thread(build_recent_image_grid, self, event, path)
                 if not count:
-                    yield event.plain_result("没有可查看的生图记录，图片可能已清理或未通过审核。")
+                    yield reply_result(self, event, "没有可查看的生图记录，图片可能已清理或未通过审核。")
                     return
                 await event.send(event.image_result(path))
         except Exception as exc:
             logger.warning("[SelfieImage] 最近生图记录拼图或发送失败: %s", redact_sensitive_text(str(exc)))
-            yield event.plain_result("最近生图记录暂时无法发送，请稍后再试。")
+            yield reply_result(self, event, "最近生图记录暂时无法发送，请稍后再试。")
 
     @filter.command("生图状态", alias={"生图记录状态"})
     async def cmd_image_model_status(
@@ -4076,7 +4093,7 @@ class SelfieImagePlugin(
         """查看近期生图模型的成功率、耗时、错误和历史状态。"""
         denied = self._permission_denied_message(event)
         if denied:
-            yield event.plain_result(denied)
+            yield reply_result(self, event, denied)
             return
         fallback = " ".join(item for item in (p1, p2, p3) if item).strip()
         message = extract_command_message(event, ("生图状态", "生图记录状态"), fallback).strip()
@@ -4094,7 +4111,7 @@ class SelfieImagePlugin(
             elif token not in {"状态", "查看", "默认", "全部"}:
                 invalid.append(token)
         if invalid:
-            yield event.plain_result("参数格式：/生图状态 [1h|24h|7d|30d] [页码]")
+            yield reply_result(self, event, "参数格式：/生图状态 [1h|24h|7d|30d] [页码]")
             return
         try:
             window_seconds = metric_window_seconds(window_token)
@@ -4103,7 +4120,7 @@ class SelfieImagePlugin(
             status = self.get_model_status(window_seconds=window_seconds)
         except Exception as exc:
             logger.warning("[SelfieImage] 生图模型状态读取失败: %s", redact_sensitive_text(str(exc)))
-            yield event.plain_result("生图模型状态暂时无法读取，请稍后再试。")
+            yield reply_result(self, event, "生图模型状态暂时无法读取，请稍后再试。")
             return
         try:
             report_path = self._render_model_status_image(status, page=page)
@@ -4119,14 +4136,14 @@ class SelfieImagePlugin(
             if image_result is not None:
                 yield image_result
                 return
-        yield event.plain_result(self._format_model_status_text(status, page=page))
+        yield reply_result(self, event, self._format_model_status_text(status, page=page))
 
     @filter.command("生图模型")
     async def cmd_image_model(self, event: AstrMessageEvent, p1: str = "", p2: str = "", p3: str = "") -> AsyncGenerator[Any, None]:
         """查看或切换当前聊天使用的模型。可跟序号、渠道/模型，或发「清除」恢复默认。"""
         denied = self._permission_denied_message(event)
         if denied:
-            yield event.plain_result(denied)
+            yield reply_result(self, event, denied)
             return
         fallback = " ".join(item for item in [p1, p2, p3] if item).strip()
         message = extract_command_message(event, "生图模型", fallback).strip()
@@ -4137,7 +4154,7 @@ class SelfieImagePlugin(
 
         if not message:
             if not labels:
-                yield event.plain_result("现在还没有可用模型，请先在管理页启用渠道和模型。")
+                yield reply_result(self, event, "现在还没有可用模型，请先在管理页启用渠道和模型。")
                 return
             lines = ["可用模型（只改当前聊天，不影响其他群）："]
             for index, label in enumerate(labels, 1):
@@ -4148,20 +4165,20 @@ class SelfieImagePlugin(
                 lines.append(f"本会话指定：{current}（发 /生图模型 清除 可恢复默认）")
             else:
                 lines.append("切换：/生图模型 序号　或　/生图模型 渠道/模型")
-            yield event.plain_result("\n".join(lines))
+            yield reply_result(self, event, "\n".join(lines))
             return
 
         if message in {"清除", "取消", "默认", "reset", "clear"}:
             self._set_session_model_override(event, "")
-            yield event.plain_result(f"已恢复默认顺序：{default_label or '（无模型）'}")
+            yield reply_result(self, event, f"已恢复默认顺序：{default_label or '（无模型）'}")
             return
 
         matched = self._match_model_label(message)
         if not matched:
-            yield event.plain_result("没对上模型。先 /生图模型 看列表，再发序号或 渠道/模型。")
+            yield reply_result(self, event, "没对上模型。先 /生图模型 看列表，再发序号或 渠道/模型。")
             return
         self._set_session_model_override(event, matched)
-        yield event.plain_result(f"本会话已换成：{matched}\n之后这里的 /画、/自拍 等会优先用它。")
+        yield reply_result(self, event, f"本会话已换成：{matched}\n之后这里的 /画、/自拍 等会优先用它。")
 
     @filter.command("生图任务")
     async def cmd_image_tasks(self, event: AstrMessageEvent, p1: str = "", p2: str = "") -> AsyncGenerator[Any, None]:
@@ -4175,7 +4192,7 @@ class SelfieImagePlugin(
         """取消排队中或进行中的生图任务。可跟任务号或列表编号。"""
         denied = self._permission_denied_message(event)
         if denied:
-            yield event.plain_result(denied)
+            yield reply_result(self, event, denied)
             return
         fallback = " ".join(item for item in [p1, p2] if item).strip()
         message = extract_command_message(event, "生图取消", fallback).strip()
@@ -4184,9 +4201,14 @@ class SelfieImagePlugin(
         if not message:
             active = self._list_image_tasks_for_session(session_key, include_finished=False, limit=5)
             if active:
-                yield event.plain_result("请跟任务号或列表里的编号。\n" + self._format_task_list_text(active))
+                yield reply_result(
+                    self,
+                    event,
+                    "请跟列表里的序号。\n" + self._format_task_list_text(active),
+                    task_cancel_ids=self._task_cancel_ids(active),
+                )
             else:
-                yield event.plain_result("现在没有可取消的出图。")
+                yield reply_result(self, event, "现在没有可取消的出图。")
             return
         task_id = message
         if message.isdigit():
@@ -4195,42 +4217,42 @@ class SelfieImagePlugin(
             if 0 <= index < len(active):
                 task_id = str(active[index].get("task_id") or "")
             else:
-                yield event.plain_result("未找到对应的进行中任务，请检查编号或任务ID。")
+                yield reply_result(self, event, "未找到对应的进行中任务，请检查编号或任务ID。")
                 return
         try:
             text = self.cancel_image_task(task_id, session_key=session_key, is_admin=is_admin)
-            yield event.plain_result(text)
+            yield reply_result(self, event, text)
         except PermissionError as exc:
-            yield event.plain_result(str(exc))
+            yield reply_result(self, event, str(exc))
         except Exception as exc:
-            yield event.plain_result(redact_sensitive_text(str(exc)))
+            yield reply_result(self, event, redact_sensitive_text(str(exc)))
 
     @filter.command("生图重发")
     async def cmd_image_retry_failed(self, event: AstrMessageEvent) -> AsyncGenerator[Any, None]:
         """重发本会话最近发送失败、仍存在于缓存中的图片。"""
         denied = self._permission_denied_message(event)
         if denied:
-            yield event.plain_result(denied)
+            yield reply_result(self, event, denied)
             return
         result = await self.retry_failed_images(event)
         if result.get("busy"):
-            yield event.plain_result("本会话正在重发图片，请稍后再试。")
+            yield reply_result(self, event, "本会话正在重发图片，请稍后再试。")
         elif simple_mode_enabled_for_event(self.config, event):
             if result.get("remaining"):
-                yield event.plain_result("图片重发失败。")
+                yield reply_result(self, event, "图片重发失败。")
             elif result.get("unknown"):
-                yield event.plain_result("图片投递结果未知。")
+                yield reply_result(self, event, "图片投递结果未知。")
             elif not result["sent"]:
-                yield event.plain_result("没有可重发的图片。")
+                yield reply_result(self, event, "没有可重发的图片。")
         elif result["sent"] or result.get("unknown"):
             text = f"已重发 {result['sent']} 张图片。" if result["sent"] else ""
             if result.get("unknown"):
                 text += f"{result['unknown']} 张图片的投递结果未知，未自动重复发送。"
-            yield event.plain_result(text)
+            yield reply_result(self, event, text)
         elif result.get("remaining"):
-            yield event.plain_result(f"重发失败，仍有 {result['remaining']} 张图片待重发。")
+            yield reply_result(self, event, f"重发失败，仍有 {result['remaining']} 张图片待重发。")
         else:
-            yield event.plain_result("没有可重发的图片。")
+            yield reply_result(self, event, "没有可重发的图片。")
 
     @filter.command("记录复用", alias={"记录重生"})
     async def cmd_record_reuse(
@@ -4246,13 +4268,13 @@ class SelfieImagePlugin(
         """按记录 ID 创建一条独立的图片重生成任务。"""
         denied = self._permission_denied_message(event)
         if denied:
-            yield event.plain_result(denied)
+            yield reply_result(self, event, denied)
             return
         fallback = " ".join(item for item in [p1, p2, p3, p4, p5, p6] if item).strip()
         message = extract_command_message(event, "记录复用", fallback)
         parts = message.split(maxsplit=1)
         if not parts or not parts[0].strip():
-            yield event.plain_result("用法：记录复用 <记录编号> [修改要求]")
+            yield reply_result(self, event, "用法：记录复用 <记录编号> [修改要求]")
             return
         record_id = parts[0].strip()
         feedback = parts[1].strip() if len(parts) > 1 else ""
@@ -4263,14 +4285,14 @@ class SelfieImagePlugin(
                 owner_session=self._session_key(event),
             )
         except ValueError as exc:
-            yield event.plain_result(str(exc))
+            yield reply_result(self, event, str(exc))
             return
         except Exception as exc:
-            yield event.plain_result(f"记录复用失败：{redact_sensitive_text(str(exc))}")
+            yield reply_result(self, event, f"记录复用失败：{redact_sensitive_text(str(exc))}")
             return
         simple_mode = simple_mode_enabled_for_event(self.config, event)
         if not simple_mode:
-            yield event.plain_result(f"已提交记录复用任务：{task.get('task_id', '')}")
+            yield reply_result(self, event, f"已提交记录复用任务：{task.get('task_id', '')}")
         result = await self._await_command_image_task(task)
         files = [str(item) for item in (result.get("files") or []) if str(item).strip()]
         if files:
@@ -4279,11 +4301,11 @@ class SelfieImagePlugin(
             unknown = int(getattr(delivery, "unknown_count", 0) or 0)
             sent = int(delivery or 0)
             if failed or (sent < len(files) and not unknown):
-                yield event.plain_result("图片发送失败。" if simple_mode else "图片已生成，但发送失败。可使用 /生图重发 重试发送。")
+                yield reply_result(self, event, "图片发送失败。" if simple_mode else "图片已生成，但发送失败。可使用 /生图重发 重试发送。")
             elif unknown:
-                yield event.plain_result("图片投递结果未知。" if simple_mode else "图片已生成，但消息投递结果未知。请先检查会话，避免重复发送。")
+                yield reply_result(self, event, "图片投递结果未知。" if simple_mode else "图片已生成，但消息投递结果未知。请先检查会话，避免重复发送。")
         if not result.get("success") and not files:
-            yield event.plain_result(f"记录复用失败：{result.get('error') or '生成失败'}")
+            yield reply_result(self, event, f"记录复用失败：{result.get('error') or '生成失败'}")
 
     @filter.command("nai", alias={"NAI"})
     async def cmd_nai(
@@ -4565,76 +4587,76 @@ class SelfieImagePlugin(
     async def cmd_wardrobe(self, event: AstrMessageEvent, p1: str = "", p2: str = "", p3: str = "") -> AsyncGenerator[Any, None]:
         """查看自定义衣橱；今日服装仍由今日日程统一显示。"""
         fallback = " ".join(item for item in (p1, p2, p3) if item).strip()
-        yield event.plain_result(self._wardrobe_list_text())
+        yield reply_result(self, event, self._wardrobe_list_text())
 
     @filter.command("衣橱添加")
     async def cmd_wardrobe_add(self, event: AstrMessageEvent, p1: str = "", p2: str = "", p3: str = "") -> AsyncGenerator[Any, None]:
         fallback = " ".join(item for item in (p1, p2, p3) if item).strip()
         saved, failed = await self._add_wardrobe_from_event(event, "衣橱添加", fallback)
         if not saved and not failed:
-            yield event.plain_result("请发送服装图片，可附加 名称=白色连衣裙 描述=夏日连衣裙 标签=夏季,连衣裙。")
+            yield reply_result(self, event, "请发送服装图片，可附加 名称=白色连衣裙 描述=夏日连衣裙 标签=夏季,连衣裙。")
             return
         message = f"已添加 {saved} 套衣橱服装。" if saved else "没有添加可用的衣橱服装。"
         if failed:
             message += f"另有 {failed} 张图片读取失败。"
-        yield event.plain_result(message + "\n" + self._wardrobe_list_text())
+        yield reply_result(self, event, message + "\n" + self._wardrobe_list_text())
 
     @filter.command("衣橱穿")
     async def cmd_wardrobe_wear(self, event: AstrMessageEvent, p1: str = "") -> AsyncGenerator[Any, None]:
         """指定今天穿的衣橱服装，次日恢复自动轮换。"""
         item = self._wardrobe_item_by_token(p1)
         if item is None:
-            yield event.plain_result("请提供正确的衣橱编号或 id。\n" + self._wardrobe_list_text())
+            yield reply_result(self, event, "请提供正确的衣橱编号或 id。\n" + self._wardrobe_list_text())
             return
         try:
             await self.persona.select_wardrobe_today(item.id)
         except ValueError as exc:
-            yield event.plain_result(str(exc))
+            yield reply_result(self, event, str(exc))
             return
-        yield event.plain_result(f"今天穿：{item.name}。明天继续自动轮换。")
+        yield reply_result(self, event, f"今天穿：{item.name}。明天继续自动轮换。")
 
     @filter.command("衣橱轮换")
     async def cmd_wardrobe_rotation(self, event: AstrMessageEvent, p1: str = "") -> AsyncGenerator[Any, None]:
         """设置衣橱的每日轮换方式。"""
         mode = {"顺序": "sequential", "随机": "random", "sequential": "sequential", "random": "random"}.get(p1.strip())
         if mode is None:
-            yield event.plain_result("用法：衣橱轮换 顺序 或 衣橱轮换 随机。")
+            yield reply_result(self, event, "用法：衣橱轮换 顺序 或 衣橱轮换 随机。")
             return
         self.persona.set_wardrobe_selection_mode(mode)
-        yield event.plain_result("轮换方式已保存，今天的服装保留，下一次自动选衣时生效。\n" + self._wardrobe_list_text())
+        yield reply_result(self, event, "轮换方式已保存，今天的服装保留，下一次自动选衣时生效。\n" + self._wardrobe_list_text())
 
     @filter.command("衣橱删除")
     async def cmd_wardrobe_delete(self, event: AstrMessageEvent, p1: str = "", p2: str = "") -> AsyncGenerator[Any, None]:
         token = " ".join(item for item in (p1, p2) if item).strip()
         item = self._wardrobe_item_by_token(token)
         if item is None:
-            yield event.plain_result("请提供正确的衣橱编号或 id。\n" + self._wardrobe_list_text())
+            yield reply_result(self, event, "请提供正确的衣橱编号或 id。\n" + self._wardrobe_list_text())
             return
         self.persona.remove_wardrobe_item(item.id)
         await self.persona.ensure_daily_selfie_profile("衣橱删除")
-        yield event.plain_result(f"已删除衣橱服装：{item.name}。\n" + self._wardrobe_list_text())
+        yield reply_result(self, event, f"已删除衣橱服装：{item.name}。\n" + self._wardrobe_list_text())
 
     @filter.command("衣橱启用")
     async def cmd_wardrobe_enable(self, event: AstrMessageEvent, p1: str = "", p2: str = "") -> AsyncGenerator[Any, None]:
         token = " ".join(item for item in (p1, p2) if item).strip()
         item = self._wardrobe_item_by_token(token)
         if item is None:
-            yield event.plain_result("请提供正确的衣橱编号或 id。\n" + self._wardrobe_list_text())
+            yield reply_result(self, event, "请提供正确的衣橱编号或 id。\n" + self._wardrobe_list_text())
             return
         self.persona.set_wardrobe_enabled(item.id, True)
         await self.persona.ensure_daily_selfie_profile("衣橱启用")
-        yield event.plain_result(f"已启用衣橱服装：{item.name}。\n" + self._wardrobe_list_text())
+        yield reply_result(self, event, f"已启用衣橱服装：{item.name}。\n" + self._wardrobe_list_text())
 
     @filter.command("衣橱停用")
     async def cmd_wardrobe_disable(self, event: AstrMessageEvent, p1: str = "", p2: str = "") -> AsyncGenerator[Any, None]:
         token = " ".join(item for item in (p1, p2) if item).strip()
         item = self._wardrobe_item_by_token(token)
         if item is None:
-            yield event.plain_result("请提供正确的衣橱编号或 id。\n" + self._wardrobe_list_text())
+            yield reply_result(self, event, "请提供正确的衣橱编号或 id。\n" + self._wardrobe_list_text())
             return
         self.persona.set_wardrobe_enabled(item.id, False)
         await self.persona.ensure_daily_selfie_profile("衣橱停用")
-        yield event.plain_result(f"已停用衣橱服装：{item.name}。\n" + self._wardrobe_list_text())
+        yield reply_result(self, event, f"已停用衣橱服装：{item.name}。\n" + self._wardrobe_list_text())
 
     @filter.command("形象查看")
     async def cmd_persona_status(self, event: AstrMessageEvent) -> AsyncGenerator[Any, None]:
@@ -4643,13 +4665,13 @@ class SelfieImagePlugin(
         path = self.persona.get_reference_path()
         if path:
             yield event.chain_result([self._create_image_component(path)])
-        yield event.plain_result(self.persona.status_text())
+        yield reply_result(self, event, self.persona.status_text())
 
     @filter.command("今日日程")
     async def cmd_daily_schedule(self, event: AstrMessageEvent) -> AsyncGenerator[Any, None]:
         """查看当前本地日程事件链。"""
         await self.persona.ensure_daily_selfie_profile("查看今日日程")
-        yield event.plain_result(self.persona.daily_schedule_text())
+        yield reply_result(self, event, self.persona.daily_schedule_text(), code_block=True)
 
     @filter.command("形象切换")
     async def cmd_identity_pool_switch(self, event: AstrMessageEvent) -> AsyncGenerator[Any, None]:
@@ -4668,14 +4690,14 @@ class SelfieImagePlugin(
         if mode is None:
             current = self.persona.get_identity_mode()
             current_label = "人设池" if current == "persona" else "形象池"
-            yield event.plain_result(
+            yield reply_result(self, event,
                 f"用法：/形象切换 人设池 或 /形象切换 形象池。\n当前使用：{current_label}。"
             )
             return
         try:
             self.persona.set_identity_mode(mode)
         except (OSError, ValueError) as exc:
-            yield event.plain_result(f"形象池切换失败：{exc}")
+            yield reply_result(self, event, f"形象池切换失败：{exc}")
             return
 
         if mode == "persona":
@@ -4690,7 +4712,7 @@ class SelfieImagePlugin(
             active_slot = self.persona.identity_pool_payload()["active_image_slot"]
             detail = f"当前形象图：{active_slot} 号。" if active_slot else "当前未选择形象图。"
             label = "形象图池"
-        yield event.plain_result(f"已切换到{label}。{detail}")
+        yield reply_result(self, event, f"已切换到{label}。{detail}")
 
     @filter.command("形象设置")
     async def cmd_persona_set(self, event: AstrMessageEvent) -> AsyncGenerator[Any, None]:
@@ -4704,9 +4726,9 @@ class SelfieImagePlugin(
             try:
                 self.persona.select_reference_image(int(command_text))
             except ValueError as exc:
-                yield event.plain_result(str(exc))
+                yield reply_result(self, event, str(exc))
                 return
-            yield event.plain_result(f"已切换到形象图 {command_text}。")
+            yield reply_result(self, event, f"已切换到形象图 {command_text}。")
             return
         # 允许「形象设置 动漫/真人/自动」只改类型；也可与附图一起设置
         type_hint = ""
@@ -4727,9 +4749,9 @@ class SelfieImagePlugin(
             self.persona.set_appearance_type(type_hint)
         if not sources:
             if type_hint:
-                yield event.plain_result(f"形象类型已设为{self.persona.appearance_type_label()}。\n" + self.persona.status_text())
+                yield reply_result(self, event, f"形象类型已设为{self.persona.appearance_type_label()}。\n" + self.persona.status_text())
                 return
-            yield event.plain_result(
+            yield reply_result(self, event,
                 "请发送图片、引用图片，或在指令后附带图片链接。\n"
                 "也可：形象设置 自动 / 形象设置 真人 / 形象设置 动漫"
             )
@@ -4752,29 +4774,29 @@ class SelfieImagePlugin(
                 try:
                     self.persona.save_reference_image(data, mime)
                 except (OSError, ValueError) as exc:
-                    yield event.plain_result(str(exc))
+                    yield reply_result(self, event, str(exc))
                     return
                 slot = self.persona.get().get("active_image_slot")
                 msg = f"AI 自拍形象参考图已保存，编号 {slot}，已选中。"
                 if type_hint:
                     msg += f" 形象类型：{self.persona.appearance_type_label()}。"
-                yield event.plain_result(msg)
+                yield reply_result(self, event, msg)
                 return
-        yield event.plain_result("没有读取到可用图片，或图片超过大小限制。")
+        yield reply_result(self, event, "没有读取到可用图片，或图片超过大小限制。")
 
     @filter.command("形象移除")
     async def cmd_persona_remove_slot(self, event: AstrMessageEvent) -> AsyncGenerator[Any, None]:
         """按固定编号移除形象图，不重排其他编号。"""
         text = extract_command_message(event, "形象移除", extract_event_text(event)).strip()
         if not re.fullmatch(r"[1-9]|10", text):
-            yield event.plain_result("用法：/形象移除 编号（1-10）。")
+            yield reply_result(self, event, "用法：/形象移除 编号（1-10）。")
             return
         try:
             self.persona.remove_reference_image(int(text))
         except ValueError as exc:
-            yield event.plain_result(str(exc))
+            yield reply_result(self, event, str(exc))
             return
-        yield event.plain_result(f"形象图 {text} 已移除，编号保留为空位。")
+        yield reply_result(self, event, f"形象图 {text} 已移除，编号保留为空位。")
 
     @filter.command("形象人设添加")
     async def cmd_persona_pool_add(self, event: AstrMessageEvent) -> AsyncGenerator[Any, None]:
@@ -4788,54 +4810,54 @@ class SelfieImagePlugin(
             parts = text.split(maxsplit=1)
             name, prompt = (parts[0], parts[1]) if len(parts) == 2 else ("", "")
         if not name or not prompt:
-            yield event.plain_result("用法：/形象人设添加 名称 描述，或 名称=小玉 描述=固定外貌特征。")
+            yield reply_result(self, event, "用法：/形象人设添加 名称 描述，或 名称=小玉 描述=固定外貌特征。")
             return
         try:
             occupied = {item['slot'] for item in self.persona.identity_pool_payload()['persona_pool']}
             saved = self.persona.add_persona(name, prompt)
         except ValueError as exc:
-            yield event.plain_result(str(exc))
+            yield reply_result(self, event, str(exc))
             return
         added = next(item for item in saved["persona_pool"] if item["slot"] not in occupied)
-        yield event.plain_result(f"形象人设“{name.strip()}”已添加，编号 {added['slot']}。")
+        yield reply_result(self, event, f"形象人设“{name.strip()}”已添加，编号 {added['slot']}。")
 
     @filter.command("形象人设设置")
     async def cmd_persona_pool_select(self, event: AstrMessageEvent) -> AsyncGenerator[Any, None]:
         text = extract_command_message(event, "形象人设设置", extract_event_text(event)).strip()
         if not re.fullmatch(r"[1-9]|10", text):
-            yield event.plain_result("用法：/形象人设设置 编号（1-10）。")
+            yield reply_result(self, event, "用法：/形象人设设置 编号（1-10）。")
             return
         try:
             self.persona.select_persona(int(text))
         except ValueError as exc:
-            yield event.plain_result(str(exc))
+            yield reply_result(self, event, str(exc))
             return
-        yield event.plain_result(f"已切换到形象人设 {text}。请在管理页打开“使用形象人设池”。")
+        yield reply_result(self, event, f"已切换到形象人设 {text}。请在管理页打开“使用形象人设池”。")
 
     @filter.command("形象人设移除")
     async def cmd_persona_pool_remove(self, event: AstrMessageEvent) -> AsyncGenerator[Any, None]:
         text = extract_command_message(event, "形象人设移除", extract_event_text(event)).strip()
         if not re.fullmatch(r"[1-9]|10", text):
-            yield event.plain_result("用法：/形象人设移除 编号（1-10）。")
+            yield reply_result(self, event, "用法：/形象人设移除 编号（1-10）。")
             return
         try:
             self.persona.remove_persona(int(text))
         except ValueError as exc:
-            yield event.plain_result(str(exc))
+            yield reply_result(self, event, str(exc))
             return
-        yield event.plain_result(f"形象人设 {text} 已移除，编号保留为空位。")
+        yield reply_result(self, event, f"形象人设 {text} 已移除，编号保留为空位。")
 
     @filter.command("形象清除")
     async def cmd_persona_clear(self, event: AstrMessageEvent) -> AsyncGenerator[Any, None]:
         """清除当前形象参考图。"""
         self.persona.clear_reference_image()
-        yield event.plain_result("AI 自拍形象参考图已清除。")
+        yield reply_result(self, event, "AI 自拍形象参考图已清除。")
 
     @filter.command("形象刷新")
     async def cmd_persona_refresh(self, event: AstrMessageEvent) -> AsyncGenerator[Any, None]:
         """刷新今日穿搭与状态。"""
         await self.persona.refresh_daily_selfie_profile_local()
-        yield event.plain_result("今日自拍设定已刷新。\n" + self.persona.status_text())
+        yield reply_result(self, event, "今日自拍设定已刷新。\n" + self.persona.status_text())
 
     @filter.command("预设", prefix_optional=True)
     async def cmd_preset(
@@ -4859,51 +4881,51 @@ class SelfieImagePlugin(
 
         if not text:
             body, _, _ = self._preset_list_text(1)
-            yield event.plain_result(body)
+            yield reply_result(self, event, body)
             return
 
         head, tail = self._split_preset_command(text)
         if head.isdigit():
             body, _, _ = self._preset_list_text(int(head))
-            yield event.plain_result(body)
+            yield reply_result(self, event, body)
             return
 
         if head in {"列表", "list"}:
             page = int(tail) if tail.isdigit() else 1
             body, _, _ = self._preset_list_text(page)
-            yield event.plain_result(body)
+            yield reply_result(self, event, body)
             return
 
         if head in {"查看", "详情", "view", "detail"}:
             if not self._is_admin_event(event):
-                yield event.plain_result("仅管理员可以查看预设内容。")
+                yield reply_result(self, event, "仅管理员可以查看预设内容。")
                 return
             if not tail or tail.isdigit():
                 body, _, _ = self._preset_detail_text(int(tail) if tail.isdigit() else 1)
-                yield event.plain_result(body)
+                yield reply_result(self, event, body, code_block=True)
                 return
             success, body = self._preset_single_detail_text(tail)
-            yield event.plain_result(body if success else f"❌ {body}")
+            yield reply_result(self, event, body if success else f"❌ {body}", code_block=True)
             return
 
         if head in {"添加", "add", "新增"}:
             if not tail:
-                yield event.plain_result("格式：/预设添加 名称:提示词")
+                yield reply_result(self, event, "格式：/预设添加 名称:提示词")
                 return
             success, message = self._handle_preset_mutation(event, "add", tail)
-            yield event.plain_result(f"{'✅' if success else '❌'} {message}")
+            yield reply_result(self, event, f"{'✅' if success else '❌'} {message}")
             return
 
         if head in {"删除", "del", "delete", "remove", "删"}:
             if not tail:
-                yield event.plain_result("格式：/预设删除 名称")
+                yield reply_result(self, event, "格式：/预设删除 名称")
                 return
             success, message = self._handle_preset_mutation(event, "delete", tail)
-            yield event.plain_result(f"{'✅' if success else '❌'} {message}")
+            yield reply_result(self, event, f"{'✅' if success else '❌'} {message}")
             return
 
         body, _, _ = self._preset_list_text(1)
-        yield event.plain_result(
+        yield reply_result(self, event,
             "\n".join(
                 [
                     body,
@@ -4933,10 +4955,10 @@ class SelfieImagePlugin(
         fallback = " ".join(item for item in [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10] if item).strip()
         payload = self._normalize_preset_input(extract_command_message(event, "预设添加", fallback))
         if not payload:
-            yield event.plain_result("格式：/预设添加 名称:提示词")
+            yield reply_result(self, event, "格式：/预设添加 名称:提示词")
             return
         success, message = self._handle_preset_mutation(event, "add", payload)
-        yield event.plain_result(f"{'✅' if success else '❌'} {message}")
+        yield reply_result(self, event, f"{'✅' if success else '❌'} {message}")
 
     @filter.permission_type(filter.PermissionType.ADMIN)
     @filter.command("预设删除", prefix_optional=True)
@@ -4958,10 +4980,10 @@ class SelfieImagePlugin(
         fallback = " ".join(item for item in [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10] if item).strip()
         payload = self._normalize_preset_input(extract_command_message(event, "预设删除", fallback))
         if not payload:
-            yield event.plain_result("格式：/预设删除 名称")
+            yield reply_result(self, event, "格式：/预设删除 名称")
             return
         success, message = self._handle_preset_mutation(event, "delete", payload)
-        yield event.plain_result(f"{'✅' if success else '❌'} {message}")
+        yield reply_result(self, event, f"{'✅' if success else '❌'} {message}")
 
     @filter.permission_type(filter.PermissionType.ADMIN)
     @filter.command("生图加黑", prefix_optional=True)
@@ -4974,7 +4996,7 @@ class SelfieImagePlugin(
         fallback = " ".join(item for item in (p1, p2, p3, p4, p5, p6, p7, p8, p9, p10) if item).strip()
         payload = extract_command_message(event, "生图加黑", fallback)
         success, message = self._mutate_access_user("black", event, payload)
-        yield event.plain_result(f"{'✅' if success else '❌'} {message}")
+        yield reply_result(self, event, f"{'✅' if success else '❌'} {message}")
 
     @filter.permission_type(filter.PermissionType.ADMIN)
     @filter.command("生图加白", prefix_optional=True)
@@ -4987,7 +5009,7 @@ class SelfieImagePlugin(
         fallback = " ".join(item for item in (p1, p2, p3, p4, p5, p6, p7, p8, p9, p10) if item).strip()
         payload = extract_command_message(event, "生图加白", fallback)
         success, message = self._mutate_access_user("white", event, payload)
-        yield event.plain_result(f"{'✅' if success else '❌'} {message}")
+        yield reply_result(self, event, f"{'✅' if success else '❌'} {message}")
 
     @filter.permission_type(filter.PermissionType.ADMIN)
     @filter.command("生图释放", prefix_optional=True)
@@ -5000,7 +5022,7 @@ class SelfieImagePlugin(
         fallback = " ".join(item for item in (p1, p2, p3, p4, p5, p6, p7, p8, p9, p10) if item).strip()
         payload = extract_command_message(event, "生图释放", fallback)
         success, message = self._mutate_access_user("release", event, payload)
-        yield event.plain_result(f"{'✅' if success else '❌'} {message}")
+        yield reply_result(self, event, f"{'✅' if success else '❌'} {message}")
 
     @staticmethod
     def _is_retry_generation_request(text: str) -> bool:
@@ -5031,10 +5053,10 @@ class SelfieImagePlugin(
             if result_text.startswith(("[TOOL_FAILED]", "[TOOL_UNAVAILABLE]")):
                 marker = "[TOOL_FAILED]" if result_text.startswith("[TOOL_FAILED]") else "[TOOL_UNAVAILABLE]"
                 message = result_text.splitlines()[0].removeprefix(marker).strip()
-                await event.send(event.plain_result(message))
+                await event.send(reply_result(self, event, message))
         except Exception as exc:
             logger.exception(f"[SelfieImage] natural image retry failed: {exc}")
-            await event.send(event.plain_result("这次没能重新画出来，请再试一次。"))
+            await event.send(reply_result(self, event, "这次没能重新画出来，请再试一次。"))
         finally:
             event.stop_event()
 

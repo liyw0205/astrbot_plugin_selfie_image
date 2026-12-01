@@ -172,13 +172,17 @@
       white-space: pre-wrap; background: #f8fafc; border: 1px solid var(--line); border-radius: var(--radius-sm);
       padding: 10px; min-height: 24px; max-width: 100%; overflow-wrap: anywhere; word-break: break-word;
     }
-    .health-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 4px 10px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .health-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px 4px 10px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
     .health-header-copy { display: grid; gap: 3px; min-width: 0; }
     .health-header-copy strong { font-size: 13px; }
+    .health-header-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; max-width: 100%; }
+    .health-markdown-toggle { font-size: 12px; }
     .health-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
     .health-item { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 8px 10px; border-left: 2px solid var(--line-strong); border-radius: 4px; background: var(--panel-soft); }
     .health-item-label { color: var(--muted); font-size: 11px; font-weight: 650; }
     .health-item-value { color: var(--text); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; word-break: break-word; }
+    .health-adapters { display: grid; gap: 3px; }
+    .health-adapter-row { display: block; min-width: 0; }
     .health-alert, .health-message { grid-column: 1 / -1; padding: 9px 10px; border-radius: 4px; background: #fff6e5; color: #77520a; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
     .pill.warning { background: #fff6e5; border-color: #f0d99e; color: #77520a; }
     .metrics-overview { margin-top: 12px; border-top: 1px solid var(--line); }

@@ -20,6 +20,7 @@ from typing import Any, Optional
 
 from ..generation.generation_records import build_record_scope_stats
 from ..core.utils import redact_sensitive_data
+from ..features.qq_markdown import connected_platforms
 
 try:
     from PIL import Image, ImageOps
@@ -563,6 +564,7 @@ def build_health_payload(plugin: Any, page_status: Optional[Mapping[str, Any]] =
         )
     return {
         "status": overall_status,
+        "platforms": connected_platforms(plugin),
         "config_path": getattr(plugin, "config_path", ""),
         "records_path": getattr(plugin, "records_path", ""),
         "records_db_path": getattr(plugin, "records_db_path", ""),

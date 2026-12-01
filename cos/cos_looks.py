@@ -7,7 +7,7 @@ import re
 import math
 from collections.abc import Callable, Iterable, Mapping
 from itertools import product
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from .cos_looks_loader import (
     COS_JSON_COMBINATIONS,
@@ -2440,16 +2440,59 @@ def pick_cos_look_set(
 
 
 def parse_cos_look_list_request(text: str) -> Optional[int]:
-    """Return the requested catalog page, or ``None`` for a generation query."""
+    """Return a title-list page, or ``None`` for other COS requests."""
     compact = re.sub(r"[\s，。！？、；：,.!?;:]+", "", str(text or "")).lower()
     match = re.fullmatch(
-        r"(?:列表|全部|查看|list|all|view)(?:第?(\d{1,4})页?)?",
+        r"(?:列表|全部|list|all)(?:第?(\d{1,4})页?)?",
         compact,
         flags=re.IGNORECASE,
     )
     if not match:
         return None
     return max(1, int(match.group(1) or 1))
+
+
+def parse_cos_look_prompt_request(text: str) -> Optional[Tuple[Optional[int], str]]:
+    """Parse ``查看 [page|COS name]`` without confusing it with the title list."""
+    raw = re.sub(r"\s+", " ", str(text or "").strip())
+    match = re.fullmatch(r"(?:查看|view)(?:\s+(.+))?", raw, flags=re.IGNORECASE)
+    if not match:
+        return None
+    argument = str(match.group(1) or "").strip()
+    page_match = re.fullmatch(r"(?:第\s*)?(\d{1,4})(?:\s*页)?", argument)
+    if page_match:
+        return max(1, int(page_match.group(1))), ""
+    return (1, "") if not argument else (None, argument)
+
+
+def find_cos_look_prompts(query: str) -> List[Dict[str, Any]]:
+    """Find COS prompt entries by exact id/title first, then catalog aliases."""
+    wanted = re.sub(r"[\s·.，,_\-:：]+", "", str(query or "")).casefold()
+    if not wanted:
+        return []
+    exact = [
+        dict(item)
+        for item in COS_LOOK_SETS
+        if wanted in {
+            re.sub(r"[\s·.，,_\-:：]+", "", str(item.get(key) or "")).casefold()
+            for key in ("title", "id")
+        }
+    ]
+    return exact or match_cos_look_sets(query)
+
+
+def format_cos_look_prompt_page(page: int = 1) -> Tuple[str, Dict[str, Any]]:
+    """Return one long COS prompt per page so it fits a chat message."""
+    total = len(COS_LOOK_SETS)
+    total_pages = max(1, total)
+    current_page = min(total_pages, max(1, int(page or 1)))
+    item = dict(COS_LOOK_SETS[current_page - 1]) if total else {}
+    lines = [f"看看COS 提示词 第 {current_page}/{total_pages} 页（共 {total} 套）。"]
+    if current_page < total_pages:
+        lines.append(f"下一页：/看看COS 查看 {current_page + 1}")
+    if current_page > 1:
+        lines.append(f"上一页：/看看COS 查看 {current_page - 1}")
+    return "\n".join(lines), item
 
 
 def format_cos_look_list(page: int = 1, page_size: int = 20) -> str:

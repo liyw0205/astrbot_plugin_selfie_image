@@ -11,6 +11,7 @@ const {spawn} = require('node:child_process');
 const {once} = require('node:events');
 const {CdpSession, findChromium, freePort, waitForCdp, stopProcess} = require('./mobile_smoke');
 const ROOT = path.resolve(__dirname, '..');
+const markdownFocus = process.env.DASHBOARD_CONTENT_SMOKE_FOCUS === 'qq-markdown';
 const output = process.env.DASHBOARD_CONTENT_SMOKE_OUTPUT || fs.mkdtempSync(path.join(os.tmpdir(), 'selfie-content-smoke-'));
 const channelName = 'production_image_channel_'.repeat(6);
 const modelName = 'image-model-long-identifier-'.repeat(6);
@@ -79,6 +80,13 @@ async function main() {
   const groupWrites=[];
   let groupPermission={},groupConfig={},groupRevision=30;
   let failConfigWrite=false;
+  let persistedConfig={};
+  const platformFixtures=[
+    {id:'qq-main',name:'qq_official',display_name:'',status:'running'},
+    {id:'onebot-main',name:'aiocqhttp',display_name:'',status:'stopped'},
+    {id:'<instance>',name:'telegram',display_name:'Telegram',status:'error'},
+  ];
+  let healthPlatforms=platformFixtures;
   let scheduleCalls=0;
   const dailyFixture=()=>({schedule:{date:'2026-11-29',source:'local',theme:'阅读与休息',outfits:{main:'白衬衫',sleep:'睡衣'},events:[
     {id:'reading',start:'08:00',end:'09:00',title:'晨间阅读',activity:'安静读书',location:'家中书桌旁',outfit_ref:'main'},
@@ -105,6 +113,14 @@ async function main() {
         {id:'chat/deepseek-v4.1-flash-1017',model:'deepseek-v4.1-flash-1017'},
         {id:'WorkBuddy/hy4flash-free',model:'hy4flash-free'},
       ]}));return;
+    }
+    if(url.pathname==='/api/health') {
+      response.setHeader('Content-Type','application/json');
+      response.end(JSON.stringify({success:true,data:{status:'ok',platforms:healthPlatforms}}));return;
+    }
+    if(markdownFocus&&url.pathname==='/api/config'&&request.method==='GET') {
+      response.setHeader('Content-Type','application/json');
+      response.end(JSON.stringify({success:true,data:persistedConfig}));return;
     }
     if(url.pathname==='/api/selfie-profile/ensure-today') {
       scheduleCalls++;
@@ -218,7 +234,8 @@ async function main() {
           response.writeHead(500,{'Content-Type':'application/json'}).end(JSON.stringify({success:false,message:'fixture save failure'}));return;
         }
         configWrites.push(patch);
-        response.setHeader('Content-Type','application/json');response.end(JSON.stringify({success:true,data:patch}));return;
+        if(markdownFocus)persistedConfig={...persistedConfig,...patch};
+        response.setHeader('Content-Type','application/json');response.end(JSON.stringify({success:true,data:markdownFocus?persistedConfig:patch}));return;
       } catch {
         response.writeHead(400).end();return;
       }
@@ -311,6 +328,7 @@ async function main() {
     })()`;
     for(const embedded of [false,true])for(const [width,height] of [[1280,900],[390,844],[320,568]]) {
       const label=`${embedded?'embedded':'standalone'}-${width}`;contextId=undefined;
+      if(markdownFocus)persistedConfig={};
       await cdp.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
       await cdp.send('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/${embedded?'host':'fixture'}`});
       await new Promise(resolve=>setTimeout(resolve,350));await until("typeof navigateToTab==='function'");
@@ -325,6 +343,47 @@ async function main() {
       }
       await check(label+' schedule toggle stays disabled before config loads',"$('scheduleInjectIntoChat').disabled&&$('scheduleInjectIntoChat').checked");
       await evaluate('CONFIG={};fillForms();');
+      if(markdownFocus) {
+        await evaluate("navigateToTab('base');loadConfig(true);");
+        await until('!CONFIG_LOAD_REQUEST');
+        await check(label+' QQ Markdown defaults on',"$('qqOfficialMarkdownEnabled').checked&&CONFIG.image.qq_official_markdown===true");
+        await evaluate("collectForms();rememberConfigServerSnapshot(CONFIG);setupAutoSave();checkHealth();");
+        await until("$('health').textContent.includes('QQ 官方 (qq-main) · 已连接')");
+        await check(label+' adapter names states IDs and separate rows render',"$('health').textContent.includes('QQ / OneBot (onebot-main) · 已停止')&&$('health').textContent.includes('Telegram (<instance>) · 连接异常')&&!$('health').querySelector('instance')&&$('health').querySelectorAll('.health-adapter-row').length===3&&[...$('health').querySelectorAll('.health-adapter-row')].every(row=>getComputedStyle(row).display==='block')");
+        await check(label+' switch and health text fit',`(()=>{
+          const header=document.querySelector('.health-header'),toggle=$('qqOfficialMarkdownEnabled').closest('label'),pill=$('healthPill');
+          const a=toggle.getBoundingClientRect(),b=pill.getBoundingClientRect();
+          return header.scrollWidth<=header.clientWidth+1&&toggle.scrollWidth<=toggle.clientWidth+1
+            &&(a.right<=b.left||a.bottom<=b.top||b.bottom<=a.top)
+            &&document.documentElement.scrollWidth<=innerWidth+1;
+        })()`);
+        const writesBefore=configWrites.length;
+        await click('#qqOfficialMarkdownEnabled');
+        await until("CONFIG_SERVER_SNAPSHOT?.image?.qq_official_markdown===false");
+        assert.equal(configWrites.length,writesBefore+1);
+        assert.deepEqual(Object.keys(configWrites.at(-1)),['image']);
+        assert.equal(persistedConfig.image.qq_official_markdown,false);
+        failConfigWrite=true;
+        await click('#qqOfficialMarkdownEnabled');
+        await until("!$('qqOfficialMarkdownEnabled').checked&&CONFIG.image.qq_official_markdown===false");
+        failConfigWrite=false;
+        await check(label+' failed save restores disabled switch',"!$('qqOfficialMarkdownEnabled').checked");
+        healthPlatforms=[];
+        await evaluate('checkHealth()');
+        await check(label+' missing adapters render empty state',"$('health').textContent.includes('暂无适配器')");
+        healthPlatforms=platformFixtures;
+        contextId=undefined;
+        await cdp.send('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/${embedded?'host':'fixture'}`});
+        await new Promise(resolve=>setTimeout(resolve,350));
+        await until("typeof loadConfig==='function'");
+        if(embedded)await evaluate("document.documentElement.classList.add('embedded-dashboard-ready');");
+        await evaluate("(async()=>{await loadConfig(true);navigateToTab('base');await checkHealth();})()");
+        await check(label+' disabled switch survives a page reload',"!$('qqOfficialMarkdownEnabled').checked&&CONFIG.image.qq_official_markdown===false");
+        await evaluate("document.querySelector('.toast-wrap')?.replaceChildren();document.querySelector('.health-header').scrollIntoView({block:'center'});");
+        await screenshot(label+'-qq-markdown');
+        console.log(`[content-smoke] ${label}: QQ Markdown defaults, autosave, rollback, reload and adapter status passed`);
+        continue;
+      }
       await check(label+' sidebar includes independent model channels',`JSON.stringify([...document.querySelectorAll('#pageNav [data-tab]')].map(button=>button.dataset.tab))===JSON.stringify(['base','test','monitor','assets','studio','presets','channels','configuration'])&&!document.querySelector('#configurationNav [data-config-tab="channels"]')`);
       await evaluate("navigateToTab('configuration');");
       await check(label+' configuration opens groups first',"$('groups').classList.contains('active')&&!$('configurationHeader').hidden");

@@ -112,7 +112,10 @@
       </div>
       <div class="health-header">
         <div class="health-header-copy"><strong>连接状态</strong><span class="muted">插件接口、缓存和数据文件</span></div>
-        <span id="healthPill" class="pill gray">未连接</span>
+        <div class="health-header-actions">
+          <label class="channel-state-toggle health-markdown-toggle"><input id="qqOfficialMarkdownEnabled" type="checkbox" role="switch" checked><span>启用蓝字和 Markdown</span></label>
+          <span id="healthPill" class="pill gray">未连接</span>
+        </div>
       </div>
       <div id="health" class="health-grid" aria-live="polite"><div class="health-message">还没连上</div></div>
       <div class="actions" style="margin-top:8px">

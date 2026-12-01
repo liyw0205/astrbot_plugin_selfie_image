@@ -188,13 +188,17 @@
       white-space: pre-wrap; background: #f8fafc; border: 1px solid var(--line); border-radius: var(--radius-sm);
       padding: 10px; min-height: 24px; max-width: 100%; overflow-wrap: anywhere; word-break: break-word;
     }
-    .health-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 4px 10px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .health-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px 4px 10px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
     .health-header-copy { display: grid; gap: 3px; min-width: 0; }
     .health-header-copy strong { font-size: 13px; }
+    .health-header-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; max-width: 100%; }
+    .health-markdown-toggle { font-size: 12px; }
     .health-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
     .health-item { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 8px 10px; border-left: 2px solid var(--line-strong); border-radius: 4px; background: var(--panel-soft); }
     .health-item-label { color: var(--muted); font-size: 11px; font-weight: 650; }
     .health-item-value { color: var(--text); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; word-break: break-word; }
+    .health-adapters { display: grid; gap: 3px; }
+    .health-adapter-row { display: block; min-width: 0; }
     .health-alert, .health-message { grid-column: 1 / -1; padding: 9px 10px; border-radius: 4px; background: #fff6e5; color: #77520a; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
     .pill.warning { background: #fff6e5; border-color: #f0d99e; color: #77520a; }
     .metrics-overview { margin-top: 12px; border-top: 1px solid var(--line); }
@@ -1416,7 +1420,10 @@
       </div>
       <div class="health-header">
         <div class="health-header-copy"><strong>连接状态</strong><span class="muted">插件接口、缓存和数据文件</span></div>
-        <span id="healthPill" class="pill gray">未连接</span>
+        <div class="health-header-actions">
+          <label class="channel-state-toggle health-markdown-toggle"><input id="qqOfficialMarkdownEnabled" type="checkbox" role="switch" checked><span>启用蓝字和 Markdown</span></label>
+          <span id="healthPill" class="pill gray">未连接</span>
+        </div>
       </div>
       <div id="health" class="health-grid" aria-live="polite"><div class="health-message">还没连上</div></div>
       <div class="actions" style="margin-top:8px">
@@ -3422,6 +3429,7 @@ Source prompt:
       img.enable_preview_hidden ??= false;
       img.daily_limit_count ??= 10;
       img.show_generation_info ??= false;
+      img.qq_official_markdown ??= true;
       img.show_model_info ??= false;
       img.use_logo_when_no_persona ??= true;
       img.blocked_words ??= [];
@@ -3504,6 +3512,7 @@ Source prompt:
         $('dailyLimitCount').value = img.daily_limit_count;
         $('enableLLMTool').checked = !!img.enable_llm_tool;
         $('showGenerationInfo').checked = !!img.show_generation_info;
+        if ($('qqOfficialMarkdownEnabled')) $('qqOfficialMarkdownEnabled').checked = img.qq_official_markdown !== false;
         $('showModelInfo').checked = !!img.show_model_info;
         if ($('useLogoWhenNoPersona')) $('useLogoWhenNoPersona').checked = img.use_logo_when_no_persona !== false;
         $('enableDailyLimit').checked = !!img.enable_daily_limit;
@@ -3559,6 +3568,7 @@ Source prompt:
       CONFIG.image.daily_limit_count = Number($('dailyLimitCount').value || 10);
       CONFIG.image.enable_llm_tool = $('enableLLMTool').checked;
       CONFIG.image.show_generation_info = $('showGenerationInfo').checked;
+      if ($('qqOfficialMarkdownEnabled')) CONFIG.image.qq_official_markdown = $('qqOfficialMarkdownEnabled').checked;
       CONFIG.image.show_model_info = $('showModelInfo').checked;
       if ($('useLogoWhenNoPersona')) CONFIG.image.use_logo_when_no_persona = $('useLogoWhenNoPersona').checked;
       CONFIG.image.enable_daily_limit = $('enableDailyLimit').checked;
@@ -5639,6 +5649,12 @@ Source prompt:
           ['记录文件', d.records_path || '-'],
           ['配置文件', d.config_path || '-'],
         ];
+        const platforms = Array.isArray(d.platforms) ? d.platforms : [];
+        const platformStatus = {running:'已连接', pending:'待启动', stopped:'已停止', error:'连接异常'};
+        const platformLabels = {qq_official:'QQ 官方', aiocqhttp:'QQ / OneBot'};
+        healthItems.push(['当前适配器', platforms.length
+          ? platforms.map(platform => `${String(platform.display_name || platformLabels[String(platform.name || '').toLowerCase()] || platform.name || '未知适配器')}${platform.id ? ` (${String(platform.id)})` : ''} · ${platformStatus[String(platform.status || '').toLowerCase()] || '状态未知'}`)
+          : ['暂无适配器']]);
         if (startup.status) {
           const phase = startup.phase || startup.status;
           const startupText = startup.status === 'ready'
@@ -5709,7 +5725,9 @@ Source prompt:
           ...(Array.isArray(d.config_preflight?.errors) ? d.config_preflight.errors.map(item => item?.message) : []),
         ].map(value => String(value || '').trim()).filter(Boolean);
         $('health').innerHTML = `
-          ${healthItems.map(([label, value]) => `<div class="health-item"><span class="health-item-label">${escapeHtml(label)}</span><span class="health-item-value">${escapeHtml(String(value))}</span></div>`).join('')}
+          ${healthItems.map(([label, value]) => `<div class="health-item"><span class="health-item-label">${escapeHtml(label)}</span>${Array.isArray(value)
+            ? `<div class="health-item-value health-adapters">${value.map(row => `<span class="health-adapter-row">${escapeHtml(String(row))}</span>`).join('')}</div>`
+            : `<span class="health-item-value">${escapeHtml(String(value))}</span>`}</div>`).join('')}
           ${healthWarnings.map(message => `<div class="health-alert">${escapeHtml(message)}</div>`).join('')}
         `;
         $('healthPill').textContent = d.status === 'ok' ? '已连接' : '已连接 · 需检查';

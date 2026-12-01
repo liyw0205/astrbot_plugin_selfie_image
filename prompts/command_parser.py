@@ -364,8 +364,48 @@ def extract_command_count(
 
 
 _PROMPT_OPTION_RE = re.compile(r"--([a-zA-Z0-9_\-]+)(?:[=\s]+([^\s]+))?")
+_COMMAND_RESOLUTION_RE = re.compile(r"(?<![\w-])(?:--res|-res)(?:\s+|=)([^\s]+)", re.IGNORECASE)
+_PROMPT_RESOLUTION_FIELD_RE = re.compile(
+    r"(?<![\w-])(分辨率|清晰度|resolution|quality|size)\s*[:：=]\s*([^\s，,；;。]+)",
+    re.IGNORECASE,
+)
+_PROMPT_RESOLUTION_TIER_RE = re.compile(r"(?<![a-z0-9_-])([124]k)(?![a-z0-9_])", re.IGNORECASE)
 _ASPECT_OPTIONS = {"ar", "aspect", "aspect_ratio", "ratio"}
 _RESOLUTION_OPTIONS = {"resolution", "res", "quality", "size"}
+
+
+def _resolution_option_value(value: str, *, size: bool = False) -> str:
+    text = str(value or "").strip().rstrip("。；;，,.")
+    upper = text.upper()
+    if upper in {"1K", "2K", "4K"}:
+        return upper
+    if size:
+        if "4096" in upper:
+            return "4K"
+        if "2048" in upper:
+            return "2K"
+        if "1024" in upper:
+            return "1K"
+    return text
+
+
+def _prompt_resolution_value(text: str) -> str:
+    command_matches = list(_COMMAND_RESOLUTION_RE.finditer(text))
+    if command_matches:
+        return _resolution_option_value(command_matches[-1].group(1))
+    candidates = [
+        (match.start(), _resolution_option_value(match.group(2), size=match.group(1).lower() == "size"))
+        for match in _PROMPT_RESOLUTION_FIELD_RE.finditer(text)
+    ]
+    candidates.extend(
+        (match.start(), _resolution_option_value(match.group(1)))
+        for match in _PROMPT_RESOLUTION_TIER_RE.finditer(text)
+    )
+    for match in _PROMPT_OPTION_RE.finditer(text):
+        key = match.group(1).lower().replace("-", "_")
+        if key in {"resolution", "quality", "size"} and match.group(2):
+            candidates.append((match.start(), _resolution_option_value(match.group(2), size=key == "size")))
+    return max(candidates, key=lambda item: item[0])[1] if candidates else ""
 
 
 def merge_quoted_prompt(inline: str, quoted: str, *, allow_attached_count: bool = False) -> str:
@@ -393,12 +433,18 @@ def merge_quoted_prompt(inline: str, quoted: str, *, allow_attached_count: bool 
                 overridden.update(_ASPECT_OPTIONS)
             elif key in _RESOLUTION_OPTIONS:
                 overridden.update(_RESOLUTION_OPTIONS)
+    if _prompt_resolution_value(inline):
+        overridden.update(_RESOLUTION_OPTIONS)
 
     def keep_unless_overridden(match: re.Match[str]) -> str:
         key = match.group(1).lower().replace("-", "_")
         return " " if key in overridden and match.group(2) else match.group(0)
 
     quoted = _PROMPT_OPTION_RE.sub(keep_unless_overridden, quoted)
+    if overridden.intersection(_RESOLUTION_OPTIONS):
+        quoted = _COMMAND_RESOLUTION_RE.sub(" ", quoted)
+        quoted = _PROMPT_RESOLUTION_FIELD_RE.sub(" ", quoted)
+        quoted = _PROMPT_RESOLUTION_TIER_RE.sub(" ", quoted)
     return " ".join(f"{quoted} {inline}".split())
 
 
@@ -409,11 +455,17 @@ def parse_prompt_options(
     *,
     default_aspect_ratio: str = "9:16",
     default_resolution: str = "自动",
+    preserve_whitespace: bool = False,
 ) -> Tuple[str, str, str]:
     prompt = str(text or "").strip()
     aspect = str(aspect_ratio or default_aspect_ratio or "9:16").strip() or "9:16"
     resol = str(resolution or default_resolution or "自动").strip() or "自动"
     option_aspect = ""
+
+    resol = _prompt_resolution_value(prompt) or resol
+    prompt = _COMMAND_RESOLUTION_RE.sub(" ", prompt)
+    prompt = _PROMPT_RESOLUTION_FIELD_RE.sub(" ", prompt)
+
     matches = list(_PROMPT_OPTION_RE.finditer(prompt))
     for match in reversed(matches):
         key = match.group(1).lower().replace("-", "_")
@@ -423,24 +475,19 @@ def parse_prompt_options(
             option_aspect = normalize_aspect_ratio_value(value) or value
             aspect = option_aspect
             prompt = prompt[: match.start()] + prompt[match.end() :]
-        elif key in {"resolution", "res", "quality"} and value:
-            resol = value
+        elif key in {"resolution", "quality", "size"} and value:
             prompt = prompt[: match.start()] + prompt[match.end() :]
-        elif key == "size" and value:
-            if "2048" in value or value.upper() == "2K":
-                resol = "2K"
-            elif "4096" in value or value.upper() == "4K":
-                resol = "4K"
-            elif "1024" in value or value.upper() == "1K":
-                resol = "1K"
+        elif key == "res" and value:
             prompt = prompt[: match.start()] + prompt[match.end() :]
+    prompt = _PROMPT_RESOLUTION_TIER_RE.sub(" ", prompt)
     # Template and natural-language framing is more specific than the global
     # setting (or a preset fallback). An explicit ``--ar`` remains strongest.
     if not option_aspect:
         detected_aspect = extract_prompt_aspect_ratio(prompt)
         if detected_aspect:
             aspect = detected_aspect
-    return re.sub(r"\s+", " ", prompt).strip(), aspect, resol
+    cleaned_prompt = prompt.strip() if preserve_whitespace else re.sub(r"\s+", " ", prompt).strip()
+    return cleaned_prompt, aspect, resol
 
 
 def resolve_image_preset(
@@ -452,6 +499,7 @@ def resolve_image_preset(
     default_aspect_ratio: str,
     default_resolution: str,
 ) -> Tuple[str, str, str, str, str]:
+    input_resolution = _prompt_resolution_value(str(prompt or ""))
     cleaned_prompt, aspect, resol = parse_prompt_options(
         prompt,
         aspect_ratio,
@@ -465,13 +513,20 @@ def resolve_image_preset(
         cleaned_prompt = str(resolved.get("prompt") or cleaned_prompt).strip()
         preset_aspect = str(resolved.get("aspect_ratio") or "").strip()
         preset_resolution = str(resolved.get("resolution") or "").strip()
+        if preset_resolution and resol == default_resolution and not input_resolution:
+            resol = preset_resolution
+        cleaned_prompt, _, resol = parse_prompt_options(
+            cleaned_prompt, aspect, resol,
+            default_aspect_ratio=default_aspect_ratio,
+            default_resolution=default_resolution,
+            preserve_whitespace=True,
+        )
+        resol = input_resolution or resol
         detected_aspect = extract_prompt_aspect_ratio(cleaned_prompt)
         if detected_aspect:
             aspect = detected_aspect
         elif preset_aspect and aspect == default_aspect_ratio:
             aspect = preset_aspect
-        if preset_resolution and resol == default_resolution:
-            resol = preset_resolution
     return (
         cleaned_prompt,
         aspect,
@@ -536,7 +591,15 @@ def expand_user_text_with_preset(
                 aspect = part_aspect
             if part_resolution and resolution == default_resolution:
                 resolution = part_resolution
-    return "".join(output).strip() or cleaned, aspect, resolution, found_name
+    expanded = "".join(output).strip() or cleaned
+    expanded, _, resolution = parse_prompt_options(
+        expanded, aspect, resolution,
+        default_aspect_ratio=default_aspect_ratio,
+        default_resolution=default_resolution,
+        preserve_whitespace=True,
+    )
+    resolution = _prompt_resolution_value(text) or resolution
+    return expanded, aspect, resolution, found_name
 
 
 def expand_cos_user_text_with_preset(

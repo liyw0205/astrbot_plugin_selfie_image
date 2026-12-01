@@ -254,7 +254,9 @@ class ImagePromptService:
             )
             if index == 0:
                 first_aspect = selected_aspect or prefix_aspect or suffix_aspect
-                first_resolution = selected_resolution or prefix_resolution or suffix_resolution
+                _, _, first_resolution = self.parse_prompt_options(
+                    text, first_aspect, selected_resolution or prefix_resolution or suffix_resolution,
+                )
         return variants, first_aspect, first_resolution, matched_alias
 
     def normalize_preset_input(self, text: str) -> str:

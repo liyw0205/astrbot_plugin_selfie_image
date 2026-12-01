@@ -82,7 +82,7 @@ from ..prompts.prompt_templates import (
     resolve_appearance_type,
 )
 from ..prompts.group_prompt_pool import (
-    group_outfit_prompt, has_group_composition_contract, strip_group_outfit_contract,
+    group_outfit_prompt, group_scene_prompt, has_group_composition_contract, strip_group_outfit_contract,
 )
 from ..prompts.group_identity import (
     build_group_companion_identity_prompt,
@@ -174,16 +174,19 @@ def group_style_lines(appearance_type: str) -> list[str]:
     if kind == "anime":
         return [
             "整张合影统一为柔光京阿尼动漫，柔和散射光、细腻线条、清秀精致面容与清透仙气；真人参考保留身份线索并改画为同一动漫风格，各人体型比例独立，不混入真人摄影、粗线厚涂或夸张漫画造型。",
+            group_scene_prompt(),
             build_group_companion_identity_prompt(),
         ]
     if kind == "real":
         return [
-            "整张合影统一为写实真人摄影，光线、色调和景深一致；真人同伴保留本人外观及相对关系，拟人同伴采用自然真人造型，不混入动漫、玩偶或夸张Q版。",
+            "整张合影统一为写实真人摄影，像在现场拍下的聚会或旅行记录，表情、零散发丝和衣料褶皱自然，光线、色调和景深一致；真人同伴保留本人外观及相对关系，拟人同伴采用自然真人造型，不混入动漫、玩偶或夸张Q版。",
+            group_scene_prompt(),
             build_real_identity_reference_prompt(),
             build_group_companion_identity_prompt(appearance_type=kind),
         ]
     return [
         "自动媒介策略：人物与场景统一沿用主形象参考的媒介；额外参考只提供同伴原型或指定细节，不改变主角媒介，不自动把真人改成动漫。",
+        group_scene_prompt(),
         build_group_companion_identity_prompt(),
     ]
 

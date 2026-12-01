@@ -1042,6 +1042,7 @@ Source prompt:
       img.enable_preview_hidden ??= false;
       img.daily_limit_count ??= 10;
       img.show_generation_info ??= false;
+      img.qq_official_markdown ??= true;
       img.show_model_info ??= false;
       img.use_logo_when_no_persona ??= true;
       img.blocked_words ??= [];
@@ -1124,6 +1125,7 @@ Source prompt:
         $('dailyLimitCount').value = img.daily_limit_count;
         $('enableLLMTool').checked = !!img.enable_llm_tool;
         $('showGenerationInfo').checked = !!img.show_generation_info;
+        if ($('qqOfficialMarkdownEnabled')) $('qqOfficialMarkdownEnabled').checked = img.qq_official_markdown !== false;
         $('showModelInfo').checked = !!img.show_model_info;
         if ($('useLogoWhenNoPersona')) $('useLogoWhenNoPersona').checked = img.use_logo_when_no_persona !== false;
         $('enableDailyLimit').checked = !!img.enable_daily_limit;
@@ -1179,6 +1181,7 @@ Source prompt:
       CONFIG.image.daily_limit_count = Number($('dailyLimitCount').value || 10);
       CONFIG.image.enable_llm_tool = $('enableLLMTool').checked;
       CONFIG.image.show_generation_info = $('showGenerationInfo').checked;
+      if ($('qqOfficialMarkdownEnabled')) CONFIG.image.qq_official_markdown = $('qqOfficialMarkdownEnabled').checked;
       CONFIG.image.show_model_info = $('showModelInfo').checked;
       if ($('useLogoWhenNoPersona')) CONFIG.image.use_logo_when_no_persona = $('useLogoWhenNoPersona').checked;
       CONFIG.image.enable_daily_limit = $('enableDailyLimit').checked;

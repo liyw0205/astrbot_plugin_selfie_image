@@ -16,6 +16,7 @@ from astrbot_plugin_selfie_image.prompts.group_prompt_pool import (
     has_group_composition_contract,
 )
 from astrbot_plugin_selfie_image.prompts.selfie_actions import build_group_selfie_action
+from astrbot_plugin_selfie_image.prompts.prompt_templates import build_selfie_builtin_prompt
 
 
 COMPOUND_IDS = {
@@ -187,8 +188,62 @@ def test_compound_final_prompt_preserves_its_staging_and_one_conversion_rule(tmp
 
     assert GROUP_COMPOSITIONS_BY_ID[item_id]["prompt"] in prompt
     assert prompt.count("合影对象转换：") == 1
+    assert prompt.count("合影现场细节：") == 1
     assert prompt.count("身材保持：") == 1
     assert "用户补充要求：5人合影" in prompt
+    if appearance == "anime":
+        assert "最终画面统一为 2D 柔光京阿尼风格动漫插画" in prompt
+        assert "局部肤色差异" not in prompt
+    elif appearance == "auto":
+        assert "人物与场景统一沿用主形象参考的媒介" in prompt
+        assert "以下真人摄影质感规则仅在主形象参考图或角色设定为真人摄影时生效" in prompt
+    else:
+        assert "像在现场拍下的聚会或旅行记录" in prompt
+        assert "局部肤色差异" in prompt
+
+
+@pytest.mark.parametrize("translated", [False, True])
+def test_group_scene_grounding_survives_english_translation_and_rebuilding(translated):
+    with patch(
+        "astrbot_plugin_selfie_image.prompts.selfie_actions.random.choices",
+        return_value=["living_rug_layered_recline_group"],
+    ):
+        action = build_group_selfie_action("三人合影", appearance_type="real")
+    content = (
+        "Three friends resting on a living-room rug, with compressed sofa cushions, cup marks and side-window light."
+        if translated else action
+    )
+    prompt = build_selfie_builtin_prompt(
+        action, language="en", appearance_type="real", action_content=content,
+    )
+    rebuilt = build_selfie_builtin_prompt(
+        action, language="en", appearance_type="real", action_content=prompt,
+    )
+
+    expected_scene = content if translated else GROUP_COMPOSITIONS_BY_ID["living_rug_layered_recline_group"]["prompt"]
+    for result in (prompt, rebuilt):
+        assert sum(result.count(marker) for marker in ("合影现场细节：", "Group scene detail:")) == 1
+        assert expected_scene in result
+    if translated:
+        assert "do not invent fill lights or make distant scenery illuminate faces" in prompt
+        assert "respect a requested plain backdrop or uncluttered set" in prompt
+
+
+@pytest.mark.parametrize("appearance", ["auto", "real", "anime"])
+def test_user_plain_backdrop_and_lighting_keep_priority_over_scene_details(tmp_path, appearance):
+    from astrbot_plugin_selfie_image.features.persona import PersonaManager
+
+    query = "三人合影，在纯白背景前，只用侧面闪光，不要任何道具"
+    persona = PersonaManager(tmp_path)
+    persona.set_appearance_type(appearance)
+    action = build_group_selfie_action(query, appearance_type=appearance)
+    prompt = persona.build_selfie_prompt(action, "AI", "", True, 1)
+
+    assert query in prompt
+    assert "明确要求的纯色背景或整洁布景不强加杂物" in prompt
+    assert "用户指定的场景、物件、光线和风格优先" in prompt
+    assert "窗光或暖灯" not in prompt
+    assert not any(item["prompt"] in prompt for item in GROUP_COMPOSITIONS)
 
 
 def test_group_loader_rejects_a_text_boolean_for_compound_flag():

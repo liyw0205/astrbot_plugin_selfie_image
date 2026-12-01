@@ -1594,11 +1594,11 @@ def test_back_three_quarter_group_alias_uses_the_matching_composition():
 
 
 @pytest.mark.parametrize("item_id,anchor", [
-    ("studio_topdown_cluster_group", "光轴垂直向下拍摄"),
+    ("studio_topdown_cluster_group", "光轴垂直向下"),
     ("living_rug_layered_recline_group", "可在地毯或沙发边随意坐靠"),
     ("window_seated_standing_group", "相机从窗侧前方轻俯拍"),
-    ("lantern_corridor_staggered_group", "纸灯笼提供柔和暖光"),
-    ("petal_hot_spring_waterline_group", "水纹、反光和薄雾细腻"),
+    ("lantern_corridor_staggered_group", "近处檐下照明灯照清面部"),
+    ("petal_hot_spring_waterline_group", "池边壁灯照出石材颗粒"),
 ])
 @pytest.mark.parametrize("english", [False, True])
 def test_group_compound_survives_final_prompt_with_headshot_identity(tmp_path, item_id, anchor, english):

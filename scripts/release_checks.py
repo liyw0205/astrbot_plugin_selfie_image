@@ -24,7 +24,7 @@ ROOT_FILES = frozenset({
     "README.md", "CHANGELOG.md", "LICENSE", "LICENSE.md", "LICENSE.txt", "logo.png",
 })
 PAGE_FILES = frozenset({"pages/dashboard/index.html", "pages/dashboard/_page.json"})
-CHANGELOG_ARCHIVES = frozenset({"data/CHANGELOG_1.7.md", "data/CHANGELOG_HISTORY.md"})
+CHANGELOG_ARCHIVES = frozenset({"data/CHANGELOG_1.8.md", "data/CHANGELOG_1.7.md", "data/CHANGELOG_HISTORY.md"})
 # Deliberately adopted runtime sources may be checked before their first commit.
 # No other untracked file is eligible for a release archive.
 APPROVED_RUNTIME_ADDITIONS = frozenset({

@@ -16,13 +16,19 @@ from astrbot_plugin_selfie_image.core.providers import (
     GrokImageAdapter,
     ImageGenerateRequest,
     ImageGenerateResult,
+    ImageReference,
     OpenAIImageAdapter,
     resolve_image_resolution,
 )
 from astrbot_plugin_selfie_image.generation import generator
 from astrbot_plugin_selfie_image.generation.image_prompt_service import ImagePromptService
+from astrbot_plugin_selfie_image.generation.selfie_workflow import SelfieWorkflowService
 from astrbot_plugin_selfie_image.generation.web_test_workflow import WebTestImageWorkflow
-from astrbot_plugin_selfie_image.prompts.command_parser import parse_prompt_options
+from astrbot_plugin_selfie_image.prompts.command_parser import (
+    expand_user_text_with_preset,
+    merge_quoted_prompt,
+    parse_prompt_options,
+)
 
 
 @pytest.mark.parametrize("model,expected", [
@@ -52,12 +58,120 @@ def test_configuration_and_parser_defaults_keep_manual_choices(value):
     assert AICatConfig.from_dict(config.raw).image_default_resolution == expected
 
 
-@pytest.mark.parametrize("option", ["--resolution", "--res", "--quality", "--size"])
+@pytest.mark.parametrize("option", ["--resolution", "--res", "-res", "--quality", "--size"])
 @pytest.mark.parametrize("value", ["1K", "2k", "4K"])
 def test_explicit_command_tier_beats_model_name(option, value):
     prompt, _, resolution = parse_prompt_options(f"a portrait {option} {value}")
     assert prompt == "a portrait"
     assert resolve_image_resolution(resolution, "gpt-image-2.6-sunburst-4k") == value.upper()
+
+
+@pytest.mark.parametrize(
+    "prompt,base,expected",
+    [
+        ("a portrait 分辨率: 4K", "2K", "4K"),
+        ("a portrait --resolution 2K --res 4K", "1K", "4K"),
+        ("a portrait -res=1K --resolution 4K", "2K", "1K"),
+        ("a portrait 清晰度：2K -res 4K", "4K", "4K"),
+        ("a portrait 4k", "2K", "4K"),
+        ("a portrait --res 1K 4K", "2K", "1K"),
+        ("a portrait 4K -res 2K", "1K", "2K"),
+        ("a portrait --res 2K --res 1K 4K", "4K", "1K"),
+        ("a portrait size:4096x2048", "1K", "4K"),
+    ],
+)
+def test_resolution_source_precedence(prompt, base, expected):
+    cleaned, _, resolution = parse_prompt_options(prompt, resolution=base)
+    assert cleaned == "a portrait"
+    assert resolution == expected
+
+
+def test_resolution_fields_after_chinese_punctuation_and_non_resolution_names():
+    cleaned, _, resolution = parse_prompt_options("人像，分辨率：4K；夜景", resolution="1K")
+    assert "4K" not in cleaned and "分辨率" not in cleaned
+    assert resolution == "4K"
+    assert parse_prompt_options("model-4k 4kids 14k", resolution="2K") == (
+        "model-4k 4kids 14k", "9:16", "2K",
+    )
+
+
+@pytest.mark.parametrize("inline", ["4k", "-res 4K", "分辨率:4K"])
+def test_current_resolution_overrides_quoted_resolution(inline):
+    prompt = merge_quoted_prompt(inline, "a portrait --res 1K 2K")
+    assert parse_prompt_options(prompt) == ("a portrait", "9:16", "4K")
+
+
+@pytest.mark.parametrize("raw,expected", [
+    ("清晰人像", "2K"),
+    ("清晰人像 1K", "1K"),
+    ("清晰人像 --res 4K", "4K"),
+    ("--res 4K 清晰人像", "4K"),
+])
+def test_preset_prompt_resolution_and_current_command_precedence(tmp_path, raw, expected):
+    from astrbot_plugin_selfie_image.prompts.preset import ImagePreset, ImagePresetManager
+
+    config = AICatConfig.from_dict({"image": {"default_resolution": "4K"}})
+    presets = ImagePresetManager(str(tmp_path))
+    presets.presets["清晰人像"] = ImagePreset(prompt="a portrait 2K", resolution="1K")
+    service = ImagePromptService(SimpleNamespace(config=config, presets=presets))
+    prompt, _, resolution, name, _ = service.resolve_image_preset(raw)
+    assert (prompt, resolution, name) == ("a portrait", expected, "清晰人像")
+
+
+@pytest.mark.parametrize("prefix", ["", "night scene "])
+@pytest.mark.parametrize("option", ["2K", "分辨率:2K", "--res 2K"])
+@pytest.mark.parametrize("override,expected", [("", "2K"), (" -res 4K", "4K")])
+def test_multiline_preset_keeps_format_while_resolving_resolution(tmp_path, prefix, option, override, expected):
+    from astrbot_plugin_selfie_image.prompts.preset import ImagePresetManager
+
+    body = "a portrait\n  natural light\n\nfabric texture"
+    presets = ImagePresetManager(str(tmp_path))
+    presets.add("清晰人像", f"{body} {option}")
+    prompt, _, resolution, name = expand_user_text_with_preset(
+        f"{prefix}清晰人像{override}", presets=presets,
+        default_aspect_ratio="9:16", default_resolution="1K",
+    )
+    assert prompt == prefix + body
+    assert (resolution, name) == (expected, "清晰人像")
+
+
+@pytest.mark.parametrize("raw,expected", [
+    ("动作预设", "2K"),
+    ("动作预设 4K", "4K"),
+    ("--res 1K 动作预设 4K", "1K"),
+    ("动作预设 4K -res 1K", "1K"),
+])
+def test_dynamic_preset_resolution_uses_prompt_then_command(monkeypatch, tmp_path, raw, expected):
+    from astrbot_plugin_selfie_image.prompts.preset import ImagePresetManager
+
+    monkeypatch.setattr(
+        "astrbot_plugin_selfie_image.studio.studio.dynamic_prompt_preset_groups",
+        lambda: [("动作预设", [{"title": "人像", "prompt": "a portrait 2K"}])],
+    )
+    plugin = SimpleNamespace(
+        config=AICatConfig.from_dict({"image": {"default_resolution": "4K"}}),
+        presets=ImagePresetManager(str(tmp_path)),
+    )
+    variants, _, resolution, name = ImagePromptService(plugin).expand_dynamic_preset_variants(raw, 2)
+    assert variants == ["a portrait", "a portrait"]
+    assert (resolution, name) == (expected, "动作预设")
+
+
+@pytest.mark.parametrize("body,raw,base,expected", [
+    ("a portrait", "", "自动", "自动"),
+    ("a portrait", "", "2K", "2K"),
+    ("a portrait 4K", "", "2K", "4K"),
+    ("a portrait 4K", "-res 1K", "2K", "1K"),
+    ("a portrait 4K", "--res 1K --resolution 2K", "2K", "1K"),
+])
+def test_cos_resolution_uses_set_prompt_then_current_command(body, raw, base, expected):
+    plugin = SimpleNamespace(config=AICatConfig.from_dict({"image": {"default_resolution": base}}))
+    plugin._parse_prompt_options = ImagePromptService(plugin).parse_prompt_options
+    workflow = SelfieWorkflowService(plugin, command_message_parser=lambda *_a, **_kw: raw)
+    action, _, resolution = workflow._resolve_action_options(
+        None, "看看COS", "", body, "command-look-cos", "", "", "", raw,
+    )
+    assert (action, resolution) == ("a portrait", expected)
 
 
 @pytest.mark.parametrize("payload,default,expected", [
@@ -144,7 +258,29 @@ def test_resolved_request_reaches_supported_provider_payload(monkeypatch, provid
         assert payload["size"] == "2K"
     else:
         assert payload["size"] == "1024x1536"
-        assert "resolution" not in payload
+        assert payload["resolution"] == "4k"
+
+
+@pytest.mark.parametrize("model,resolution,expected", [
+    ("gpt-image-2", "1K", None),
+    ("gpt-image-2", "4K", "4k"),
+    ("gpt-image-2.6-sunburst-4k", "1K", "1k"),
+    ("gpt-image-2.6-sunburst-4k", "2K", "2k"),
+])
+def test_gpt_image_tiers_reach_both_generation_and_edit_requests(monkeypatch, model, resolution, expected):
+    fields = {}
+    monkeypatch.setattr(
+        "astrbot_plugin_selfie_image.core.providers.aiohttp.FormData",
+        lambda: SimpleNamespace(add_field=lambda name, value, **_kw: fields.update({name: value})),
+    )
+    adapter = OpenAIImageAdapter(target_for(model), None)
+    request = ImageGenerateRequest(
+        prompt="portrait", resolution=resolution,
+        images=[ImageReference(data=b"reference", mime_type="image/png")],
+    )
+    payload = adapter.build_image_payload(request)
+    adapter._build_edit_form(request, "image[]")
+    assert payload.get("resolution") == fields.get("resolution") == expected
 
 
 def test_dashboard_auto_selection_can_be_loaded_changed_and_saved():

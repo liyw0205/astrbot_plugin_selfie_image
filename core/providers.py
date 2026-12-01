@@ -455,6 +455,13 @@ def _gpt_image_payload_profiles(req: ImageGenerateRequest, model: str) -> List[D
         "n": 1,
         "size": size,
     }
+    resolution = str(req.resolution or "").strip().upper()
+    if resolution in {"2K", "4K"} or (
+        resolution == "1K" and resolve_image_resolution("自动", model) != "1K"
+    ):
+        # OpenAI-compatible gateways may expose larger tiers as an extension;
+        # keep the standard 1K profile compatible with the official API.
+        standard["resolution"] = resolution.lower()
     profiles = [standard]
     # Second profile: some relays dislike size / prefer response_format or auto-ish body.
     flexible: Dict[str, Any] = {
@@ -594,6 +601,11 @@ class OpenAIImageAdapter(BaseImageAdapter):
             size = map_aspect_ratio_to_gpt_image_size(req.aspect_ratio)
             if size:
                 form.add_field("size", size)
+        resolution = str(req.resolution or "").strip().upper()
+        if resolution in {"2K", "4K"} or (
+            resolution == "1K" and resolve_image_resolution("自动", self.target.model) != "1K"
+        ):
+            form.add_field("resolution", resolution.lower())
         if include_input_fidelity and str(req.reference_fidelity or "").strip().lower() == "low":
             form.add_field("input_fidelity", "low")
         # Official GPT Image / many NewAPI relays expect repeated image[] parts (img_gen).

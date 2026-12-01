@@ -11,6 +11,7 @@ from astrbot.api import logger
 from ..core.providers import novelai_model_family
 from ..core.utils import event_user_id, extract_command_message, load_json_file, save_json_file
 from ..features.access_policy import simple_mode_enabled_for_event
+from ..features.qq_markdown import reply_result
 from ..prompts.prompt_translation import parse_prompt_en_response
 from .prompts import compose_nai_prompt, extract_artist_request, select_nai_targets
 from .reference import resolve_reference_prompt
@@ -35,7 +36,7 @@ class NaiCommandMixin:
 
     async def _handle_nai_command(self, event, fallback: str, *, v5_only: bool = False):
         if not self._is_whitelisted(event):
-            yield event.plain_result("仅白名单用户可以使用 /nai 和 /nai5。")
+            yield reply_result(self, event, "仅白名单用户可以使用 /nai 和 /nai5。")
             return
         self._claim_media_command_event(event)
         command = "nai5" if v5_only else "nai"
@@ -43,22 +44,22 @@ class NaiCommandMixin:
         message, requested_count = self._extract_command_count(message, allow_trailing=True)
         error = self._quota_error_message(event, requested_count) or self._rate_limit_error_message(event)
         if error:
-            yield event.plain_result(error)
+            yield reply_result(self, event, error)
             return
         manager = self.nai_artist_presets
         manager.load()
         if message in {"画师", "画师串", "画师列表"}:
             names = "、".join(name for name, _ in manager.list()) or "暂无"
-            yield event.plain_result(f"NAI 画师串：{names}\n用法：/{command} [画师名] 提示词；仅发送画师名可设为本会话默认。")
+            yield reply_result(self, event, f"NAI 画师串：{names}\n用法：/{command} [画师名] 提示词；仅发送画师名可设为本会话默认。")
             return
         if message in {"默认", "恢复默认", "重置画师预设"}:
             self._nai_session_artist(event, "")
-            yield event.plain_result("已恢复本会话默认 NAI 画师串。")
+            yield reply_result(self, event, "已恢复本会话默认 NAI 画师串。")
             return
         try:
             prompt, artist_name = extract_artist_request(message, manager)
         except ValueError as exc:
-            yield event.plain_result(str(exc))
+            yield reply_result(self, event, str(exc))
             return
         prompt, aspect, resolution = self._parse_prompt_options(prompt)
         refs, source_count, failed_count = await self._event_reference_images_with_stats(
@@ -69,19 +70,19 @@ class NaiCommandMixin:
             include_persona=False,
         )
         if not refs and source_count and failed_count:
-            yield event.plain_result(self._reference_failure_message(event))
+            yield reply_result(self, event, self._reference_failure_message(event))
             return
         if artist_name and not prompt and not refs:
             self._nai_session_artist(event, artist_name)
-            yield event.plain_result(f"已将本会话 NAI 画师串设为：{artist_name}")
+            yield reply_result(self, event, f"已将本会话 NAI 画师串设为：{artist_name}")
             return
         targets = select_nai_targets(self.config.get_enabled_image_targets(), v5_only=v5_only)
         if not targets:
             model_label = "NAI5" if v5_only else "NAI4 / NAI5"
-            yield event.plain_result(f"没有已启用的 {model_label} 模型，请在渠道中启用对应模型，无需加入模型优先级。")
+            yield reply_result(self, event, f"没有已启用的 {model_label} 模型，请在渠道中启用对应模型，无需加入模型优先级。")
             return
         if not prompt and not refs:
-            yield event.plain_result(f"请输入提示词或附带参考图，例如：/{command} [柔和色彩] 樱花树下的少女")
+            yield reply_result(self, event, f"请输入提示词或附带参考图，例如：/{command} [柔和色彩] 樱花树下的少女")
             return
         selected_artist = artist_name or self._nai_session_artist(event)
         selected_artist, artist = manager.find_artist(selected_artist)
@@ -159,4 +160,4 @@ class NaiCommandMixin:
         if selected_artist:
             progress += f"，画师串：{selected_artist}"
         if not simple_mode_enabled_for_event(getattr(self, "config", None), event):
-            yield event.plain_result(progress + "。")
+            yield reply_result(self, event, progress + "。")

@@ -940,6 +940,12 @@
           ['记录文件', d.records_path || '-'],
           ['配置文件', d.config_path || '-'],
         ];
+        const platforms = Array.isArray(d.platforms) ? d.platforms : [];
+        const platformStatus = {running:'已连接', pending:'待启动', stopped:'已停止', error:'连接异常'};
+        const platformLabels = {qq_official:'QQ 官方', aiocqhttp:'QQ / OneBot'};
+        healthItems.push(['当前适配器', platforms.length
+          ? platforms.map(platform => `${String(platform.display_name || platformLabels[String(platform.name || '').toLowerCase()] || platform.name || '未知适配器')}${platform.id ? ` (${String(platform.id)})` : ''} · ${platformStatus[String(platform.status || '').toLowerCase()] || '状态未知'}`)
+          : ['暂无适配器']]);
         if (startup.status) {
           const phase = startup.phase || startup.status;
           const startupText = startup.status === 'ready'
@@ -1010,7 +1016,9 @@
           ...(Array.isArray(d.config_preflight?.errors) ? d.config_preflight.errors.map(item => item?.message) : []),
         ].map(value => String(value || '').trim()).filter(Boolean);
         $('health').innerHTML = `
-          ${healthItems.map(([label, value]) => `<div class="health-item"><span class="health-item-label">${escapeHtml(label)}</span><span class="health-item-value">${escapeHtml(String(value))}</span></div>`).join('')}
+          ${healthItems.map(([label, value]) => `<div class="health-item"><span class="health-item-label">${escapeHtml(label)}</span>${Array.isArray(value)
+            ? `<div class="health-item-value health-adapters">${value.map(row => `<span class="health-adapter-row">${escapeHtml(String(row))}</span>`).join('')}</div>`
+            : `<span class="health-item-value">${escapeHtml(String(value))}</span>`}</div>`).join('')}
           ${healthWarnings.map(message => `<div class="health-alert">${escapeHtml(message)}</div>`).join('')}
         `;
         $('healthPill').textContent = d.status === 'ok' ? '已连接' : '已连接 · 需检查';

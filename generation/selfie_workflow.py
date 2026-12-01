@@ -5,15 +5,19 @@ from __future__ import annotations
 from typing import Any, AsyncGenerator, Callable, Dict, List, Optional, Tuple
 
 from ..cos.cos_looks import (
+    find_cos_look_prompts,
     cos_query_has_series_constraint,
     format_cos_look_list,
+    format_cos_look_prompt_page,
     match_cos_look_sets,
     parse_cos_look_list_request,
+    parse_cos_look_prompt_request,
 )
 from ..cos.leg_focus import LegFocusDataError
 from ..core.providers import ImageReference
 from ..core.utils import extract_command_message, extract_image_sources_from_event
 from ..features.access_policy import simple_mode_enabled_for_event
+from ..features.qq_markdown import reply_result
 from ..features.reference_collector import (
     CosReferenceSelection,
     select_cos_references,
@@ -131,9 +135,9 @@ class SelfieWorkflowService:
     ) -> Tuple[str, str, str]:
         plugin = self.plugin
         if source == "command-look-cos":
-            action, _, _ = plugin._parse_prompt_options(message)
+            action, _, resolution = plugin._parse_prompt_options(message, preset_aspect, preset_resolution)
             _, aspect, resolution = plugin._parse_prompt_options(
-                rebuild_extra_request, preset_aspect, preset_resolution,
+                rebuild_extra_request, preset_aspect, resolution,
             )
             raw_request = self.extract_command_message(event, command_name, include_quote_text=True)
             _, aspect, resolution = plugin._parse_prompt_options(raw_request, aspect, resolution)
@@ -198,7 +202,7 @@ class SelfieWorkflowService:
 
         error = plugin._quota_error_message(event, requested_count) or plugin._rate_limit_error_message(event)
         if error:
-            yield event.plain_result(error)
+            yield reply_result(plugin, event, error)
             return
 
         action, aspect, resolution = self._resolve_action_options(
@@ -223,7 +227,7 @@ class SelfieWorkflowService:
                 event, **reference_options,
             )
             if source_count and not extra_refs:
-                yield event.plain_result(plugin._reference_failure_message(event))
+                yield reply_result(plugin, event, plugin._reference_failure_message(event))
                 return
         else:
             extra_refs = await plugin._event_reference_images(event, **reference_options)
@@ -297,7 +301,7 @@ class SelfieWorkflowService:
             reference_images=plugin._selfie_reference_images(action, extra_refs, selection),
         )
         if progress and not simple_mode_enabled_for_event(getattr(plugin, "config", None), event):
-            yield event.plain_result(progress)
+            yield reply_result(plugin, event, progress)
 
     async def selfie(self, event: Any, *fallback_parts: str) -> AsyncGenerator[Any, None]:
         """Prepare and dispatch the /自拍 command without changing its plugin hook."""
@@ -356,7 +360,7 @@ class SelfieWorkflowService:
         try:
             fallback = plugin._build_leg_focus_action(expanded_extra, has_refs)
         except LegFocusDataError as exc:
-            yield event.plain_result(str(exc))
+            yield reply_result(plugin, event, str(exc))
             return
         async for item in plugin._handle_selfie_command(
             event=event,
@@ -391,11 +395,33 @@ class SelfieWorkflowService:
             )
         list_page = parse_cos_look_list_request(raw_message)
         if list_page is not None:
-            yield event.plain_result(format_cos_look_list(page=list_page))
+            yield reply_result(plugin, event, format_cos_look_list(page=list_page))
+            return
+        prompt_request = parse_cos_look_prompt_request(raw_message)
+        if prompt_request is not None:
+            page, query = prompt_request
+            if query:
+                matches = find_cos_look_prompts(query)
+                if len(matches) != 1:
+                    yield reply_result(
+                        plugin,
+                        event,
+                        "未找到唯一匹配的 COS 套装，请先用 /看看COS 全部 浏览并点击准确名称。",
+                    )
+                    return
+                item = matches[0]
+                header = f"COS 提示词：{item.get('title') or item.get('id') or query}"
+            else:
+                header, item = format_cos_look_prompt_page(page or 1)
+                if item:
+                    header += f"\n套装：{item.get('title') or '未命名套装'}"
+            yield reply_result(plugin, event, header)
+            if item.get("prompt"):
+                yield reply_result(plugin, event, str(item["prompt"]), code_block=True)
             return
         raw_extra, requested_count = plugin._extract_command_count(raw_message, allow_attached=True)
         if cos_query_has_series_constraint(raw_extra) and not match_cos_look_sets(raw_extra):
-            yield event.plain_result("未找到匹配的 COS 作品系列或套装，请检查作品名称后重试。")
+            yield reply_result(plugin, event, "未找到匹配的 COS 作品系列或套装，请检查作品名称后重试。")
             return
         special_preset_variants, preset_aspect, preset_resolution, preset_name = (
             plugin._expand_cos_special_preset_variants(raw_extra, requested_count)

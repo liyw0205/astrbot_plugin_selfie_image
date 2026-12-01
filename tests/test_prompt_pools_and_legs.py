@@ -356,8 +356,8 @@ class PromptPoolJsonTests(unittest.TestCase):
             action = build_group_selfie_action("多人合影")
 
         self.assertIn("【shot:rooftop_side_support】", action)
-        self.assertIn("可自然扶栏、轻倚栏边或侧身交谈", action)
-        self.assertIn("旧城区楼群", action)
+        self.assertIn("可轻扶栏边、侧身交谈", action)
+        self.assertIn("邻楼窗户和晾衣杆", action)
         self.assertIn("略低机位仰拍", action)
         self.assertIn("不强求正脸", action)
         self.assertNotIn("AI 若自然面向镜头", action)

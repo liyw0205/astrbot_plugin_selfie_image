@@ -73,6 +73,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         # Retained generation records; keep cache_limit_count >= this value.
         "record_keep_limit": 1000,
         "show_generation_info": False,
+        "qq_official_markdown": True,
         "show_model_info": False,
         "enable_preview_hidden": False,
         "rate_limit_seconds": 60,
@@ -358,6 +359,11 @@ class AICatConfig:
     config_revision: int = field(default_factory=_next_config_revision, compare=False)
     _target_cache: Dict[str, List[ImageModelTarget]] = field(default_factory=dict, init=False, repr=False)
 
+    @property
+    def image_qq_official_markdown(self) -> bool:
+        image = self.raw.get("image") if isinstance(self.raw, dict) else {}
+        return to_bool(image.get("qq_official_markdown") if isinstance(image, dict) else None, True)
+
     def _target_cache_key(
         self,
         kind: str,
@@ -406,6 +412,7 @@ class AICatConfig:
         schedule = ensure_dict(raw, "schedule")
         schedule["inject_into_chat"] = to_bool(schedule.get("inject_into_chat"), True)
         image = ensure_dict(raw, "image")
+        image["qq_official_markdown"] = to_bool(image.get("qq_official_markdown"), True)
         # Retired media settings are ignored during legacy config migration and
         # are never copied into the normalized image-only config.
         raw.pop("video_channels", None)
