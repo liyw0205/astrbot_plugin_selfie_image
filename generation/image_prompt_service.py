@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import random
-import re
 from typing import Any, Dict, List, Tuple
 
 from ..prompts.command_parser import (
@@ -16,6 +14,7 @@ from ..prompts.command_parser import (
     normalize_preset_input,
     parse_count_token,
     parse_prompt_options,
+    preset_reference_pattern,
     resolve_image_preset,
     split_attached_count_token,
     split_preset_command,
@@ -141,123 +140,35 @@ class ImagePromptService:
         raw_text: str,
         count: int,
     ) -> Tuple[List[str], str, str, str]:
-        """Expand a dynamic COS preset independently for every batch shot."""
-        text = str(raw_text or "").strip()
-        if not text or count <= 0:
-            return [], "", "", ""
-        from ..studio.studio import dynamic_prompt_preset_groups
-
-        groups = [
-            (str(alias or "").strip(), list(items or []))
-            for alias, items in dynamic_prompt_preset_groups()
-            if str(alias or "").strip()
-        ]
-        if not groups:
-            return [], "", "", ""
-        groups.sort(key=lambda item: len(item[0]), reverse=True)
-        pattern = "|".join(re.escape(alias) for alias, _items in groups)
-        match = re.search(pattern, text, flags=re.IGNORECASE)
-        if not match:
-            return [], "", "", ""
-        matched_alias = match.group(0)
-        alias_map = {alias.lower(): (alias, choices) for alias, choices in groups}
-        alias, choices = alias_map.get(matched_alias.lower(), (matched_alias, []))
-        choices = [dict(item) for item in choices if str(item.get("prompt") or "").strip()]
-        if not choices:
-            return [], "", "", ""
-
-        variants: List[str] = []
-        first_aspect = ""
-        first_resolution = ""
-        for index in range(max(1, int(count))):
-            selected = random.choice(choices)
-            selected_prompt = str(selected.get("prompt") or "").strip()
-            prefix = text[: match.start()].strip()
-            suffix = text[match.end() :].strip()
-            remaining = " ".join(part for part in (prefix, suffix) if part).strip()
-            if remaining:
-                remaining, aspect, resolution, _ = self.expand_cos_user_text_with_preset(remaining)
-            else:
-                aspect = ""
-                resolution = ""
-            variants.append(" ".join(part for part in (prefix, selected_prompt, suffix) if part).strip())
-            if index == 0:
-                first_aspect = aspect
-                first_resolution = resolution
-        return variants, first_aspect, first_resolution, alias
+        """Expand all fixed and dynamic COS references for every batch shot."""
+        return self.expand_dynamic_preset_variants(raw_text, count)
 
     def expand_dynamic_preset_variants(
         self,
         raw_text: str,
         count: int,
     ) -> Tuple[List[str], str, str, str]:
-        """Resolve one dynamic image preset independently for every shot."""
+        """Expand the full original combination independently for every shot."""
         text = str(raw_text or "").strip()
         if not text or count <= 0:
             return [], "", "", ""
 
         from ..studio.studio import dynamic_prompt_preset_groups
 
-        aliases = [
-            str(alias or "").strip()
-            for alias, _choices in dynamic_prompt_preset_groups()
-            if str(alias or "").strip()
-        ]
-        aliases.sort(key=len, reverse=True)
-        alias_boundary = r"[\s·/／、，,：:（）()\[\]【】;；。.!！？?]"
-        matched_alias = next(
-            (
-                alias
-                for alias in aliases
-                if re.search(
-                    rf"(?<!\w){re.escape(alias)}(?={alias_boundary}|$)",
-                    text,
-                    flags=re.IGNORECASE,
-                )
-            ),
-            "",
-        )
-        if not matched_alias:
+        aliases = [alias for alias, choices in dynamic_prompt_preset_groups() if choices]
+        if not preset_reference_pattern(aliases).search(text):
             return [], "", "", ""
 
-        alias_match = re.search(
-            rf"(?<!\w){re.escape(matched_alias)}(?={alias_boundary}|$)",
-            text,
-            flags=re.IGNORECASE,
-        )
-        if not alias_match:
-            return [], "", "", ""
-
-        prefix = text[: alias_match.start()].strip()
-        suffix = text[alias_match.end() :].strip()
         variants: List[str] = []
         first_aspect = ""
         first_resolution = ""
+        first_name = ""
         for index in range(max(1, int(count))):
-            selected, selected_aspect, selected_resolution, _ = self.expand_user_text_with_preset(
-                matched_alias
-            )
-            if prefix:
-                prefix_expanded, prefix_aspect, prefix_resolution, _ = self.expand_user_text_with_preset(prefix)
-            else:
-                prefix_expanded, prefix_aspect, prefix_resolution = "", "", ""
-            if suffix:
-                suffix_expanded, suffix_aspect, suffix_resolution, _ = self.expand_user_text_with_preset(suffix)
-            else:
-                suffix_expanded, suffix_aspect, suffix_resolution = "", "", ""
-            variants.append(
-                " ".join(
-                    part
-                    for part in (prefix_expanded, selected, suffix_expanded)
-                    if str(part or "").strip()
-                ).strip()
-            )
+            expanded, aspect, resolution, name = self.expand_user_text_with_preset(text)
+            variants.append(expanded)
             if index == 0:
-                first_aspect = selected_aspect or prefix_aspect or suffix_aspect
-                _, _, first_resolution = self.parse_prompt_options(
-                    text, first_aspect, selected_resolution or prefix_resolution or suffix_resolution,
-                )
-        return variants, first_aspect, first_resolution, matched_alias
+                first_aspect, first_resolution, first_name = aspect, resolution, name
+        return variants, first_aspect, first_resolution, first_name
 
     def normalize_preset_input(self, text: str) -> str:
         return normalize_preset_input(text)

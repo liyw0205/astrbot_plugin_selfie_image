@@ -3190,7 +3190,7 @@ def build_cos_look_action(
         requested_camera=requested_camera,
         requested_pose=requested_pose,
         requested_scene=str(variation.get("scene_id") or ""),
-        requested_orientation=requested_orientation,
+        requested_orientation=requested_orientation if requested_pose != "user" else "",
     )
     consumed_terms = {title}
     for catalog, selection_key in (

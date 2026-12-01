@@ -190,7 +190,7 @@ class ReferenceMediaMixin:
         event_keys = ("bot_id", "self_id", "account_id", "qq", "uin")
         robot_keys = ("bot_id", "self_id", "account_id", "qq", "uin", "user_id", "id")
 
-        sources: List[Tuple[Any, Tuple[str, ...]]] = [(self.context, context_keys)]
+        sources: List[Tuple[Any, Tuple[str, ...]]] = [(getattr(self, "context", None), context_keys)]
         if event is not None:
             sources.append((event, event_keys))
             message_obj = getattr(event, "message_obj", None)
@@ -268,6 +268,7 @@ class ReferenceMediaMixin:
         include_persona: bool,
         extra_sources: Optional[List[str]],
         include_image_alternates: bool,
+        allow_sender_avatar: bool = False,
     ) -> ReferenceCollector:
         max_bytes = self.config.image_max_image_size_mb * 1024 * 1024
         max_dimension, max_pixels, max_frames = image_validation_limits(self.config)
@@ -290,8 +291,9 @@ class ReferenceMediaMixin:
         return ReferenceCollector(
             max_bytes=max_bytes,
             bot_ids=bot_ids,
-            at_avatar_filter_ids=[sender_id] if sender_id else [],
+            at_avatar_filter_ids=[sender_id] if sender_id and not allow_sender_avatar else [],
             filter_at_avatars=filter_at_avatars,
+            allow_sender_avatar=allow_sender_avatar,
             persona_path=persona_path,
             context_sources=await self._recent_context_image_sources_async(
                 event,
@@ -321,6 +323,7 @@ class ReferenceMediaMixin:
         extra_sources: Optional[List[str]] = None,
         include_image_alternates: bool = False,
         filter_at_avatars: bool = True,
+        allow_sender_avatar: bool = False,
     ) -> Tuple[List[ImageReference], int, int]:
         """Collect event references and preserve historical result semantics."""
         collector = await self._reference_collector(
@@ -332,6 +335,7 @@ class ReferenceMediaMixin:
             include_persona=include_persona,
             extra_sources=extra_sources,
             include_image_alternates=include_image_alternates,
+            allow_sender_avatar=allow_sender_avatar,
         )
         async with self._reference_client_session() as session:
             collected = await collector.collect(event, session)
@@ -356,6 +360,7 @@ class ReferenceMediaMixin:
         extra_sources: Optional[List[str]] = None,
         include_image_alternates: bool = False,
         filter_at_avatars: bool = True,
+        allow_sender_avatar: bool = False,
     ):
         collector = await self._reference_collector(
             event,
@@ -366,9 +371,11 @@ class ReferenceMediaMixin:
             include_persona=include_persona,
             extra_sources=extra_sources,
             include_image_alternates=include_image_alternates,
+            allow_sender_avatar=allow_sender_avatar,
         )
         async with self._reference_client_session() as session:
             collected = await collector.collect(event, session)
+        self._remember_reference_failure_reason(event, getattr(collected, "failure_reasons", []))
         self._remember_reference_selection(event, collected.selection_summary(include_persona=include_persona))
         return collected
 
@@ -382,6 +389,7 @@ class ReferenceMediaMixin:
         extra_sources: Optional[List[str]] = None,
         include_image_alternates: bool = False,
         filter_at_avatars: bool = True,
+        allow_sender_avatar: bool = False,
     ) -> List[ImageReference]:
         refs, _, _ = await self._event_reference_images_with_stats(
             event,
@@ -392,6 +400,7 @@ class ReferenceMediaMixin:
             include_persona=include_persona,
             extra_sources=extra_sources,
             include_image_alternates=include_image_alternates,
+            allow_sender_avatar=allow_sender_avatar,
         )
         return refs
 

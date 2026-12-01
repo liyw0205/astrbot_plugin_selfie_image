@@ -97,6 +97,7 @@ from .generation.generator import generate_image_with_fallback
 from .generation.image_workflow import run_image_generation_workflow
 from .generation.counted_workflow import CountedGenerationWorkflow
 from .generation.image_command_service import ImageCommandService
+from .generation.auto_image_router import AutoImageRouter, IMAGE_TOOL_ROUTING_RULES, routing_request
 from .generation.image_prompt_service import ImagePromptService
 from .generation.runtime_service import (
     GenerationRuntimeService,
@@ -779,6 +780,14 @@ class SelfieImagePlugin(
 
         task.add_done_callback(commit_finished)
         await asyncio.shield(task)
+
+    @filter.on_llm_request()
+    async def inject_image_tool_rules(self, event: AstrMessageEvent, req: Any) -> None:
+        if not getattr(self.config, "image_enable_llm_tool", False):
+            return
+        system_prompt = str(getattr(req, "system_prompt", "") or "")
+        if IMAGE_TOOL_ROUTING_RULES not in system_prompt:
+            req.system_prompt = (system_prompt + "\n\n" + IMAGE_TOOL_ROUTING_RULES).strip()
 
     @filter.on_llm_request()
     async def inject_daily_schedule(self, event: AstrMessageEvent, req: Any) -> None:
@@ -3738,6 +3747,7 @@ class SelfieImagePlugin(
         suppress_cos_pose: bool = False,
         filter_at_avatars: bool = True,
         raw_original_prompt: Optional[str] = None,
+        message_refs_override: Optional[List[ImageReference]] = None,
     ) -> AsyncGenerator[Any, None]:
         async for item in self._get_selfie_workflow_service().handle_command(
             event=event,
@@ -3761,6 +3771,7 @@ class SelfieImagePlugin(
             rebuild_special_preset_variants=rebuild_special_preset_variants,
             suppress_cos_pose=suppress_cos_pose,
             raw_original_prompt=raw_original_prompt,
+            message_refs_override=message_refs_override,
         ):
             yield item
 
@@ -4344,7 +4355,7 @@ class SelfieImagePlugin(
         p9: str = "",
         p10: str = "",
     ) -> AsyncGenerator[Any, None]:
-        """写想要的画面出图。有附图/引用图时按图改；没图时按文字出。不会自动带入形象图。"""
+        """自动判断普通文生图、图生图或明确的自拍/COS/合影请求。普通生图不会自动带入形象图。"""
         async for result in self._get_image_command_service().draw(
             event, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10
         ):
@@ -5074,7 +5085,9 @@ class SelfieImagePlugin(
     ) -> Optional[str]:
         """
         使用生图模型生成普通图片，支持文生图和参考图图生图。
-        自拍、看看COS、看看腿、看看你、AI 自己、合影、合照、同框、与用户一起拍照等请求使用 generate_selfie。
+        用户的头像、我的版本、表情包改图、普通人物自拍、多人合照/同框都使用本工具。
+        “我/我的”是发起用户，不是 AI；使用用户头像和表情包时保留身份参考与模板的关系，不要改写成 AI 形象照。
+        只有明确要求 AI 自己的自拍、看看COS、看看腿、看看你或与 AI 合影时才使用 generate_selfie。
         prompt 保持简洁，保留主体、场景、动作/风格、构图和参考图关系即可。
         用户点名要用某个非 NAI 模型时，把提到的模型关键词填入 model；没有点名就留空，自动按启用顺序路由。LLM 工具不允许指定或调用 NAI。
         闲聊中顺势画图时，ack_message 用当前人格自然短句接话，简体中文 10-40 字。
@@ -5089,18 +5102,6 @@ class SelfieImagePlugin(
         """
         if not self.config.image_enable_llm_tool:
             return self._tool_unavailable("我这会儿还没法把这个画面整理出来。")
-        self._remember_llm_generation(
-            event,
-            "image",
-            {
-                "prompt": prompt,
-                "count": count,
-                "aspect_ratio": aspect_ratio,
-                "resolution": resolution,
-                "size": size,
-                "model": model,
-            },
-        )
         return await self._run_llm_image_request(
             event, prompt, count, aspect_ratio, resolution, size, model, ack_message,
             original_prompt=str(prompt or ""),
@@ -5121,6 +5122,7 @@ class SelfieImagePlugin(
         reference_images: Optional[List[ImageReference]] = None,
         retry_context: Optional[Mapping[str, Any]] = None,
         force_plain_image: bool = False,
+        selfie_tool: bool = False,
     ) -> Optional[str]:
         if not self.config.image_enable_llm_tool:
             return self._tool_unavailable("我这会儿还没法把这个画面整理出来。")
@@ -5131,15 +5133,39 @@ class SelfieImagePlugin(
         original_prompt = str(original_prompt or prompt or "")
         if is_nai_model_request(model):
             return self._tool_soft_fail(NAI_LLM_REQUEST_DISALLOWED)
+        router = AutoImageRouter(self)
+        route = None
+        if not force_plain_image:
+            user_request = routing_request(event, prompt)
+            route = await router.resolve(event, user_request)
+            if (selfie_tool and not route.is_selfie) or route.use_sender_avatar:
+                # Discard a fabricated selfie action/ack when the tool selection
+                # contradicts the actual user's subject or reference request.
+                prompt = user_request
+                original_prompt = user_request
+                ack_message = ""
+            if route.is_selfie:
+                prompt = route.selfie_action(user_request)
+                original_prompt = user_request
         prompt, aspect, resol, preset_name, _ = self._resolve_image_preset(prompt, aspect_ratio, resolution or size)
         if not prompt:
             return self._tool_soft_fail("缺少生图提示词", "你想让我往什么感觉走？")
-        framework_persona = await resolve_framework_persona(getattr(self, "context", None), event)
-        if not force_plain_image and self._looks_like_selfie_intent(prompt, bot_name=framework_persona.name):
-            if self._looks_like_group_selfie_intent(prompt) and not self._is_cos_action(prompt):
+        if not retry_context:
+            kind = "selfie" if route and route.is_selfie else "image"
+            self._remember_llm_generation(event, kind, {
+                "action" if kind == "selfie" else "prompt": prompt,
+                "count": count, "aspect_ratio": aspect_ratio,
+                "resolution": resolution, "size": size, "model": model,
+            })
+        if route and route.is_selfie:
+            if route.mode == "group":
                 aspect = self._get_image_prompt_service().group_aspect_ratio(
                     original_prompt, prompt, aspect_ratio=aspect_ratio, preset_name=preset_name,
                 )
+            if route.use_sender_avatar and reference_images is None:
+                reference_images, ref_error = await router.references(event, user_request, route)
+                if ref_error:
+                    return self._tool_soft_fail(ref_error, ref_error)
             return await self._run_llm_selfie_flow(
                 event, prompt, requested_count, aspect, resol, ack_message,
                 model_request=model, original_prompt=original_prompt,
@@ -5150,19 +5176,18 @@ class SelfieImagePlugin(
             event,
             await self._build_contextual_progress_text(event, "image", prompt, requested_count, ack_message),
         )
-        # Plain LLM image generation may use the explicitly attached image or
-        # a clear "use the previous image" follow-up, but must not silently
-        # borrow the bot persona image.  Persona references belong to the
-        # dedicated generate_selfie path.
         refs = reference_images
         if refs is None:
-            refs = await self._event_reference_images(
-                event,
-                include_at_avatar=True,
-                context_hint=prompt,
-                allow_context_fallback=True,
-                include_persona=False,
-            )
+            if route is not None:
+                refs, ref_error = await router.references(event, user_request, route)
+                if ref_error:
+                    return self._tool_soft_fail(ref_error, ref_error)
+                prompt = router.reference_prompt(prompt, route, refs)
+            else:
+                refs = await self._event_reference_images(
+                    event, include_at_avatar=True, context_hint=prompt,
+                    allow_context_fallback=True, include_persona=False,
+                )
         async def runner(task_id: str) -> Dict[str, Any]:
             return await self._background_draw_batches(
                 task_id,
@@ -5192,6 +5217,9 @@ class SelfieImagePlugin(
                 "reference_image_count": len(refs),
                 "requested_model": str(model or "").strip(),
                 "kind": "LLM 生图",
+                "generation_mode": "img2img" if refs else "text2img",
+                "routing_source": route.source if route else "retry",
+                "use_sender_avatar": bool(route and route.use_sender_avatar),
                 **dict(retry_context or {}),
             },
             runner=runner,
@@ -5217,8 +5245,10 @@ class SelfieImagePlugin(
         ack_message: str = "",
     ) -> Optional[str]:
         """
-        以当前 AI 助手自己的形象生成自拍、形象照、换装照、姿势照、合影或同框照。
-        用户要求“合影/合照/同框/和我一起拍/和你一起拍/我们拍一张”时使用这个工具。
+        仅在用户明确要求当前 AI 助手自己入镜时生成自拍、换装照、姿势照或与 AI 合影。
+        用户要求“你的自拍/看看你/看看COS/看看腿/我和你合影”时使用这个工具。
+        不用于用户自己的头像、我的版本、把我画成、表情包改图、普通人物的自拍或不含 AI 的多人合照；这些必须用 generate_image。
+        不得只凭“形象照/合照/同框”就选择本工具，也不得把用户的“我/我的”改写为 AI 自己。
         用户要求 AI 自己“穿这个/穿这套/换这身/换衣服/用这个姿势/摆这个姿势/照这个姿势”并附带参考图时，也使用这个工具。
         本工具会自动带上 AI 当前形象参考图；如果用户消息里附带图片，也会作为合影对象或参考图一起传入。
         非合影换装或换姿势时，附带图片默认只作为服装、姿势、构图或风格参考，AI 的脸和身份仍来自当前形象参考图。
@@ -5238,30 +5268,9 @@ class SelfieImagePlugin(
         """
         if not self.config.image_enable_llm_tool:
             return self._tool_unavailable("我这会儿还没法拍这个给你看。")
-        self._remember_llm_generation(
-            event,
-            "selfie",
-            {
-                "action": action,
-                "count": count,
-                "aspect_ratio": aspect_ratio,
-                "resolution": resolution,
-                "size": size,
-                "model": model,
-            },
-        )
-        requested_count = self._normalize_count(count)
-        original_prompt = str(action or "看着镜头自然自拍")
-        if is_nai_model_request(model):
-            return self._tool_soft_fail(NAI_LLM_REQUEST_DISALLOWED)
-        action, aspect, resol, preset_name, _ = self._resolve_image_preset(original_prompt, aspect_ratio, resolution or size)
-        if self._looks_like_group_selfie_intent(action) and not self._is_cos_action(action):
-            aspect = self._get_image_prompt_service().group_aspect_ratio(
-                original_prompt, action, aspect_ratio=aspect_ratio, preset_name=preset_name,
-            )
-        return await self._run_llm_selfie_flow(
-            event, action, requested_count, aspect, resol, ack_message,
-            model_request=model, original_prompt=original_prompt,
+        return await self._run_llm_image_request(
+            event, action, count, aspect_ratio, resolution, size, model, ack_message,
+            original_prompt=str(action or ""), selfie_tool=True,
         )
 
     @LLM_TOOL(name="retry_last_generation")

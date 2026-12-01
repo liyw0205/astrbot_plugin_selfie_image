@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 import re
-from typing import Any, List, Tuple
+from typing import Any, Iterable, List, Tuple
 
 
 FULLWIDTH_DIGIT_TRANS = str.maketrans("０１２３４５６７８９", "0123456789")
@@ -536,6 +536,13 @@ def resolve_image_preset(
     )
 
 
+def preset_reference_pattern(names: Iterable[str]) -> re.Pattern[str]:
+    """Match complete preset names, preferring a longer name at each position."""
+    names = sorted({str(name).strip() for name in names if str(name).strip()}, key=len, reverse=True)
+    alternatives = "|".join(re.escape(name) for name in names) or r"(?!)"
+    return re.compile(rf"(?<!\w)(?:{alternatives})(?={PROMPT_SEPARATOR_PATTERN}|$)", re.IGNORECASE)
+
+
 def expand_user_text_with_preset(
     raw_text: str,
     *,
@@ -543,7 +550,7 @@ def expand_user_text_with_preset(
     default_aspect_ratio: str,
     default_resolution: str,
 ) -> Tuple[str, str, str, str]:
-    """Resolve preset parameters in any position while retaining other text."""
+    """Expand references in the original input once, retaining authored bodies."""
     text = str(raw_text or "").strip()
     if not text:
         return "", "", "", ""
@@ -551,54 +558,52 @@ def expand_user_text_with_preset(
         presets.load()
     except Exception:
         pass
-    expanded, aspect, resolution, preset_name, _ = resolve_image_preset(
-        text,
-        "",
-        "",
-        presets=presets,
-        default_aspect_ratio=default_aspect_ratio,
-        default_resolution=default_resolution,
-    )
-    if preset_name:
-        return str(expanded or text).strip(), aspect, resolution, preset_name
-
     cleaned, aspect, resolution = parse_prompt_options(
         text,
         default_aspect_ratio=default_aspect_ratio,
         default_resolution=default_resolution,
+        preserve_whitespace=True,
     )
-    pieces = re.split(rf"({PROMPT_SEPARATOR_PATTERN})", cleaned)
-    output: List[str] = []
-    found_name = ""
-    for piece in pieces:
-        if not piece or re.fullmatch(PROMPT_SEPARATOR_PATTERN, piece):
-            output.append(piece)
-            continue
-        resolved = presets.resolve(piece)
-        part_name = str(resolved.get("preset_name") or "").strip()
-        if not part_name:
-            output.append(piece)
-            continue
-        output.append(str(resolved.get("prompt") or piece).strip())
-        if not found_name:
-            found_name = part_name
-            part_aspect = str(resolved.get("aspect_ratio") or "").strip()
-            part_resolution = str(resolved.get("resolution") or "").strip()
-            detected_part_aspect = extract_prompt_aspect_ratio(output[-1])
-            if detected_part_aspect:
-                aspect = detected_part_aspect
-            elif part_aspect and aspect == default_aspect_ratio:
-                aspect = part_aspect
-            if part_resolution and resolution == default_resolution:
-                resolution = part_resolution
-    expanded = "".join(output).strip() or cleaned
-    expanded, _, resolution = parse_prompt_options(
-        expanded, aspect, resolution,
+    from .preset import PRESET_ALIASES
+    from ..studio.studio import dynamic_prompt_preset_groups, prompt_preset_group
+
+    names = {name for name, _ in presets.list()}
+    names.update(alias for alias, target in PRESET_ALIASES.items() if target in names)
+    names.update(alias for alias, _ in dynamic_prompt_preset_groups())
+    resolved_presets = []
+
+    def expand_reference(match: re.Match[str]) -> str:
+        resolved = presets.resolve(match.group())
+        if not resolved.get("preset_name"):
+            return match.group()
+        resolved_presets.append(resolved)
+        return str(resolved.get("prompt") or match.group()).strip()
+
+    # Substitution scans only the original text; preset bodies are never
+    # interpreted again as command tokens or further preset references.
+    expanded = preset_reference_pattern(names).sub(expand_reference, cleaned)
+    if not resolved_presets:
+        return cleaned, aspect, resolution, ""
+    preset_aspect = next((item["aspect_ratio"] for item in resolved_presets if item.get("aspect_ratio")), "")
+    preset_resolution = next((item["resolution"] for item in resolved_presets if item.get("resolution")), "")
+    input_aspect = aspect if extract_prompt_aspect_ratio(cleaned) or any(
+        match.group(1).lower().replace("-", "_") in _ASPECT_OPTIONS and match.group(2)
+        for match in _PROMPT_OPTION_RE.finditer(text)
+    ) else ""
+    expanded, aspect, resolution = parse_prompt_options(
+        expanded, preset_aspect or aspect, preset_resolution or resolution,
         default_aspect_ratio=default_aspect_ratio,
         default_resolution=default_resolution,
         preserve_whitespace=True,
     )
+    aspect = input_aspect or aspect
     resolution = _prompt_resolution_value(text) or resolution
+    found_names = [str(item["preset_name"]) for item in resolved_presets]
+    # The legacy single-name result also controls COS pose suppression.
+    found_name = next((
+        name for name in found_names
+        if name == "动作预设" or prompt_preset_group(name) == "action"
+    ), found_names[0])
     return expanded, aspect, resolution, found_name
 
 
@@ -609,43 +614,13 @@ def expand_cos_user_text_with_preset(
     default_aspect_ratio: str,
     default_resolution: str,
 ) -> Tuple[str, str, str, str]:
-    """Expand one COS preset token without changing the pool matching query."""
-    text = str(raw_text or "").strip()
-    if not text:
-        return "", "", "", ""
-    expanded, aspect, resolution, preset_name = expand_user_text_with_preset(
-        text,
+    """Share expansion while callers retain the original COS matching query."""
+    return expand_user_text_with_preset(
+        raw_text,
         presets=presets,
         default_aspect_ratio=default_aspect_ratio,
         default_resolution=default_resolution,
     )
-    if preset_name:
-        return expanded, aspect, resolution, preset_name
-
-    pieces = re.split(rf"({PROMPT_SEPARATOR_PATTERN})", expanded)
-    output: List[str] = []
-    found_name = ""
-    for piece in pieces:
-        if not piece or re.fullmatch(PROMPT_SEPARATOR_PATTERN, piece):
-            output.append(piece)
-            continue
-        part_expanded, part_aspect, part_resolution, part_name = expand_user_text_with_preset(
-            piece,
-            presets=presets,
-            default_aspect_ratio=default_aspect_ratio,
-            default_resolution=default_resolution,
-        )
-        if not part_name:
-            output.append(piece)
-            continue
-        output.append(part_expanded)
-        if not found_name:
-            found_name = part_name
-            if aspect == default_aspect_ratio and part_aspect:
-                aspect = part_aspect
-            if resolution == default_resolution and part_resolution:
-                resolution = part_resolution
-    return "".join(output).strip(), aspect, resolution, found_name
 
 
 def normalize_preset_input(text: str) -> str:

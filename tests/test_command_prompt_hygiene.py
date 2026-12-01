@@ -104,6 +104,30 @@ async def capture_command(tmp_path, mode, medium, language, message_refs=False, 
     return records
 
 
+@pytest.mark.parametrize("query", ["外八字蹲姿吐舌 上身预设", "上身预设，外八字蹲姿吐舌"])
+def test_cos_action_and_random_upper_survive_into_each_final_prompt(tmp_path, monkeypatch, query):
+    from astrbot_plugin_selfie_image.studio.studio import upper_prompt_presets
+
+    upper = next(item for item in upper_prompt_presets() if item["title"] == "侧胸镂空")
+    monkeypatch.setattr(
+        "astrbot_plugin_selfie_image.studio.studio.dynamic_prompt_preset_groups",
+        lambda: [("上身预设", [upper])],
+    )
+    records = asyncio.run(capture_command(
+        tmp_path, "cos_first", "真人", "zh", message_override=f"/看看COS 2 {query}",
+    ))
+    for record in records:
+        for text in (record["action"], record["prompt"]):
+            assert "成年女性角色外八字蹲在地上，正对镜头" in text
+            assert "一只手横着挡在胸前，吐舌头" in text
+            assert "大面积侧向镂空结构" in text
+            assert "正面主体衣片保持完整" in text
+            assert "从斜侧面能够清楚看到" in text
+            assert "【cos_pose:" not in text
+            assert "本次指定姿势按以下细节执行：人物站在" not in text
+            assert "上身预设" not in text and "外八字蹲姿吐舌" not in text
+
+
 @pytest.mark.parametrize("mode", ["group", "selfie", "third", "legs", "cos_third"])
 @pytest.mark.parametrize("language", ["zh", "en", "fallback"])
 @pytest.mark.parametrize("extra", ["", "手持红色雨伞"])

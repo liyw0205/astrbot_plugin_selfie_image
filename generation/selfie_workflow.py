@@ -187,6 +187,7 @@ class SelfieWorkflowService:
         suppress_cos_pose: bool = False,
         filter_at_avatars: bool = True,
         raw_original_prompt: Optional[str] = None,
+        message_refs_override: Optional[List[ImageReference]] = None,
     ) -> AsyncGenerator[Any, None]:
         plugin = self.plugin
         plugin._claim_media_command_event(event)
@@ -222,7 +223,9 @@ class SelfieWorkflowService:
             "context_hint": action,
             "allow_context_fallback": allow_context_fallback,
         }
-        if progress_label == "合影":
+        if message_refs_override is not None:
+            extra_refs = list(message_refs_override)
+        elif progress_label == "合影":
             extra_refs, source_count, _ = await plugin._event_reference_images_with_stats(
                 event, **reference_options,
             )
@@ -304,11 +307,11 @@ class SelfieWorkflowService:
         if progress:
             yield reply_result(plugin, event, progress)
 
-    async def selfie(self, event: Any, *fallback_parts: str) -> AsyncGenerator[Any, None]:
+    async def selfie(self, event: Any, *fallback_parts: str, auto_request: Optional[str] = None) -> AsyncGenerator[Any, None]:
         """Prepare and dispatch the /自拍 command without changing its plugin hook."""
         plugin = self.plugin
         fallback_args = " ".join(item for item in fallback_parts if item).strip()
-        raw_message = self.extract_command_message(
+        raw_message = auto_request if auto_request is not None else self.extract_command_message(
             event, ("自拍", "看看"), fallback_args, include_quote_text=True
         )
         raw_extra, requested_count = plugin._extract_command_count(raw_message, allow_trailing=True)
@@ -324,7 +327,7 @@ class SelfieWorkflowService:
         base_action = plugin._build_selfie_request_action(expanded_extra, has_refs)
         async for item in plugin._handle_selfie_command(
             event=event,
-            command_name=("自拍", "看看"),
+            command_name=("画", "生图") if auto_request is not None else ("自拍", "看看"),
             fallback=base_action,
             default_action=plugin._build_selfie_request_action("", False),
             default_action_with_refs=plugin._build_selfie_request_action("", True),
@@ -342,11 +345,11 @@ class SelfieWorkflowService:
         ):
             yield item
 
-    async def look_legs(self, event: Any, *fallback_parts: str) -> AsyncGenerator[Any, None]:
+    async def look_legs(self, event: Any, *fallback_parts: str, auto_request: Optional[str] = None) -> AsyncGenerator[Any, None]:
         """Parse the leg-focus command before using the shared selfie handler."""
         plugin = self.plugin
         fallback_args = " ".join(item for item in fallback_parts if item).strip()
-        raw_message = self.extract_command_message(
+        raw_message = auto_request if auto_request is not None else self.extract_command_message(
             event, "看看腿", fallback_args, include_quote_text=True
         )
         raw_extra, requested_count = plugin._extract_command_count(raw_message, allow_trailing=True)
@@ -365,7 +368,7 @@ class SelfieWorkflowService:
             return
         async for item in plugin._handle_selfie_command(
             event=event,
-            command_name="看看腿",
+            command_name=("画", "生图") if auto_request is not None else "看看腿",
             fallback=fallback,
             default_action=plugin._build_leg_focus_action("", False),
             default_action_with_refs=plugin._build_leg_focus_action("", True),
@@ -383,14 +386,14 @@ class SelfieWorkflowService:
         ):
             yield item
 
-    async def look_cos(self, event: Any, *fallback_parts: str) -> AsyncGenerator[Any, None]:
+    async def look_cos(self, event: Any, *fallback_parts: str, auto_request: Optional[str] = None) -> AsyncGenerator[Any, None]:
         """Resolve COS set constraints and dynamic presets before dispatch."""
         plugin = self.plugin
         fallback_args = " ".join(item for item in fallback_parts if item).strip()
-        raw_message = self.extract_command_message(
+        raw_message = auto_request if auto_request is not None else self.extract_command_message(
             event, "看看COS", fallback_args, include_quote_text=True
         )
-        if not raw_message:
+        if not raw_message and auto_request is None:
             raw_message = self.extract_command_message(
                 event, "看看cos", fallback_args, include_quote_text=True
             )
@@ -443,7 +446,7 @@ class SelfieWorkflowService:
         )
         async for item in plugin._handle_selfie_command(
             event=event,
-            command_name="看看COS",
+            command_name=("画", "生图") if auto_request is not None else "看看COS",
             fallback=fallback,
             default_action=plugin._build_cos_look_action("", False),
             default_action_with_refs=plugin._build_cos_look_action("", True),
@@ -464,11 +467,11 @@ class SelfieWorkflowService:
         ):
             yield item
 
-    async def look_you(self, event: Any, *fallback_parts: str) -> AsyncGenerator[Any, None]:
+    async def look_you(self, event: Any, *fallback_parts: str, auto_request: Optional[str] = None) -> AsyncGenerator[Any, None]:
         """Prepare the third-person selfie command before shared dispatch."""
         plugin = self.plugin
         fallback_args = " ".join(item for item in fallback_parts if item).strip()
-        raw_message = self.extract_command_message(
+        raw_message = auto_request if auto_request is not None else self.extract_command_message(
             event, "看看你", fallback_args, include_quote_text=True
         )
         raw_extra, requested_count = plugin._extract_command_count(raw_message, allow_trailing=True)
@@ -484,7 +487,7 @@ class SelfieWorkflowService:
         fallback = plugin._build_third_person_look_action(expanded_extra, has_refs)
         async for item in plugin._handle_selfie_command(
             event=event,
-            command_name="看看你",
+            command_name=("画", "生图") if auto_request is not None else "看看你",
             fallback=fallback,
             default_action=plugin._build_third_person_look_action("", False),
             default_action_with_refs=plugin._build_third_person_look_action("", True),
@@ -502,11 +505,14 @@ class SelfieWorkflowService:
         ):
             yield item
 
-    async def group_selfie(self, event: Any, *fallback_parts: str) -> AsyncGenerator[Any, None]:
+    async def group_selfie(
+        self, event: Any, *fallback_parts: str, auto_request: Optional[str] = None,
+        auto_reference_images: Optional[List[ImageReference]] = None,
+    ) -> AsyncGenerator[Any, None]:
         """Prepare group-photo references and dispatch the shared selfie handler."""
         plugin = self.plugin
         fallback = " ".join(item for item in fallback_parts if item).strip()
-        raw_message = self.extract_command_message(
+        raw_message = auto_request if auto_request is not None else self.extract_command_message(
             event, ("合影", "合照"), fallback, include_quote_text=True
         )
         raw_message, requested_count = plugin._extract_command_count(raw_message, allow_trailing=True)
@@ -519,11 +525,11 @@ class SelfieWorkflowService:
             expanded_message, preset_aspect, preset_resolution, preset_name = plugin._expand_user_text_with_preset(raw_message)
         action = plugin._build_group_selfie_action(
             expanded_message,
-            bool(self.extract_image_sources(event, include_at_avatar=True)),
+            bool(auto_reference_images) or bool(self.extract_image_sources(event, include_at_avatar=True)),
         )
         async for item in plugin._handle_selfie_command(
             event=event,
-            command_name=("合影", "合照"),
+            command_name=("画", "生图") if auto_request is not None else ("合影", "合照"),
             fallback=fallback,
             default_action=plugin._build_group_selfie_action("", False),
             default_action_with_refs=plugin._build_group_selfie_action("", True),
@@ -540,5 +546,6 @@ class SelfieWorkflowService:
             rebuild_extra_request=expanded_message,
             rebuild_special_preset_variants=special_variants,
             raw_original_prompt=raw_message,
+            message_refs_override=auto_reference_images,
         ):
             yield item

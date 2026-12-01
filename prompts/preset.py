@@ -19,6 +19,10 @@ from ..core.persistent_store import (
     write_revision_state,
 )
 
+
+PRESET_ALIASES = {"露腰": "漏腰", "漏腰杀": "漏腰", "小蛮腰": "漏腰"}
+
+
 def _preset_group_for_name(name: object) -> str:
     try:
         from ..studio.studio import prompt_preset_group
@@ -643,12 +647,7 @@ class ImagePresetManager:
             pass
 
         # Common aliases for built-in titles (user often types near-homophones).
-        alias_map = {
-            "露腰": "漏腰",
-            "漏腰杀": "漏腰",
-            "小蛮腰": "漏腰",
-        }
-        for alias, target in alias_map.items():
+        for alias, target in PRESET_ALIASES.items():
             alias_l = alias.lower()
             if lowered == alias_l or lowered.startswith(alias_l + " "):
                 if target in self.presets:

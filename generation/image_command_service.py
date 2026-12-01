@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any, AsyncGenerator, Dict, List, Optional
 
 from ..core.utils import extract_command_message
 from ..features.qq_markdown import reply_result
+from .auto_image_router import AutoImageRouter
 
 
 class ImageCommandService:
@@ -20,13 +22,33 @@ class ImageCommandService:
         plugin._claim_media_command_event(event)
         fallback = " ".join(item for item in fallback_parts if item).strip()
         message = extract_command_message(event, ("画", "生图"), fallback, include_quote_text=True)
+        full_request = message
         message, requested_count = plugin._extract_command_count(message, allow_trailing=True)
         original_prompt = message
-        message, template_values, template_randomize, _ = plugin._render_command_template(message)
         error = plugin._quota_error_message(event, requested_count) or plugin._rate_limit_error_message(event)
         if error:
             yield reply_result(plugin, event, error)
             return
+        router = AutoImageRouter(plugin)
+        route = await router.resolve(event, message)
+        if route.is_selfie:
+            workflow = plugin._get_selfie_workflow_service()
+            method = getattr(workflow, {
+                "selfie": "selfie", "group": "group_selfie", "cos": "look_cos",
+                "legs": "look_legs", "look": "look_you",
+            }[route.mode])
+            request = re.sub(r"^(?:看看COS|看看腿|看看你|自拍|合影|合照)\s*", "", full_request, flags=re.I)
+            workflow_options = {"auto_request": request}
+            if route.use_sender_avatar:
+                refs, ref_error = await router.references(event, original_prompt, route)
+                if ref_error:
+                    yield reply_result(plugin, event, ref_error)
+                    return
+                workflow_options["auto_reference_images"] = refs
+            async for item in method(event, **workflow_options):
+                yield item
+            return
+        message, template_values, template_randomize, _ = plugin._render_command_template(message)
 
         special_variants, preset_aspect, preset_resolution, preset_name = (
             plugin._expand_dynamic_preset_variants(message, requested_count)
@@ -49,23 +71,18 @@ class ImageCommandService:
                     str(variant_rendered.get("prompt") or variant).strip()
                 )
 
-        # General image commands may use explicit/contextual references, never
-        # the persona image reserved for the dedicated selfie workflow.
-        refs, source_count, failed_count = await plugin._event_reference_images_with_stats(
-            event,
-            include_at_avatar=True,
-            context_hint=prompt,
-            allow_context_fallback=True,
-            include_persona=False,
-        )
-        if not refs and source_count and failed_count:
-            yield reply_result(plugin, event, plugin._reference_failure_message(event))
+        refs, ref_error = await router.references(event, original_prompt, route)
+        if ref_error:
+            yield reply_result(plugin, event, ref_error)
             return
         if not prompt and refs:
             prompt = "根据参考图生成一张自然、清晰、符合原图语义的图片。"
         if not prompt:
             yield reply_result(plugin, event, "请输入提示词或附带参考图。")
             return
+        prompt = router.reference_prompt(prompt, route, refs)
+        if rendered_special_variants:
+            rendered_special_variants = [router.reference_prompt(item, route, refs) for item in rendered_special_variants]
 
         progress = await plugin._build_contextual_progress_text(event, "image", prompt, requested_count)
 
@@ -99,6 +116,9 @@ class ImageCommandService:
                 "template_randomize": template_randomize,
                 "template_unresolved": rendered.get("unresolved") or [],
                 "preset_name": preset_name,
+                "generation_mode": "img2img" if refs else "text2img",
+                "routing_source": route.source,
+                "use_sender_avatar": route.use_sender_avatar,
             },
             runner=runner,
             reference_images=refs,

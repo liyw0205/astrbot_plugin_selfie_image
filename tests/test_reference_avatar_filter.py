@@ -13,7 +13,7 @@ from astrbot_plugin_selfie_image.core.utils import (
     extract_command_mention_ids,
     extract_image_sources_from_event,
 )
-from astrbot_plugin_selfie_image.features.reference_collector import ReferenceCollector
+from astrbot_plugin_selfie_image.features.reference_collector import ReferenceCollector, sender_avatar_source
 
 
 class At:
@@ -66,6 +66,48 @@ def test_group_selfie_can_keep_bot_and_sender_at_avatars():
         "https://q4.qlogo.cn/headimg_dl?dst_uin=bot-qq&spec=640",
         "https://q4.qlogo.cn/headimg_dl?dst_uin=sender-qq&spec=640",
     ]
+
+
+@pytest.mark.parametrize("with_command", [False, True])
+def test_auto_draw_allows_explicit_sender_but_not_bot_avatar(with_command):
+    event = event_with_message(At("bot-qq"), Plain("画 ") if with_command else Plain(""), At("sender-qq"))
+    event.message_obj.sender = SimpleNamespace(user_id="sender-qq")
+    collector = ReferenceCollector(
+        max_bytes=1024 * 1024, bot_ids=["bot-qq"],
+        include_at_avatar=True, allow_sender_avatar=True,
+    )
+    buckets = collector.collect_source_buckets(event)
+    assert buckets["at_avatar"] == ["https://q4.qlogo.cn/headimg_dl?dst_uin=sender-qq&spec=640"]
+
+
+def test_auto_draw_preserves_an_explicit_second_bot_mention_after_command():
+    event = event_with_message(At("bot-qq"), Plain("画 "), At("bot-qq"))
+    collector = ReferenceCollector(
+        max_bytes=1024 * 1024, bot_ids=["bot-qq"],
+        include_at_avatar=True, allow_sender_avatar=True,
+    )
+    assert collector.collect_source_buckets(event)["at_avatar"] == [
+        "https://q4.qlogo.cn/headimg_dl?dst_uin=bot-qq&spec=640",
+    ]
+
+
+@pytest.mark.parametrize("raw_mapping", [False, True])
+def test_official_sender_avatar_uses_author_url_not_openid_as_qq(raw_mapping):
+    event = official_event(raw_mapping=raw_mapping)
+    assert sender_avatar_source(event) == "https://q.qlogo.cn/qqapp/app-id/sender-openid/640"
+
+
+def test_sender_avatar_does_not_use_quoted_author_or_fake_openid_url():
+    event = event_with_message()
+    event.get_sender_id = lambda: "opaque-openid"
+    event.message_obj.quote = SimpleNamespace(author=SimpleNamespace(avatar="https://cdn.example/other.png"))
+    assert sender_avatar_source(event) == ""
+
+
+def test_numeric_sender_avatar_has_qq_fallback():
+    event = event_with_message()
+    event.get_sender_id = lambda: "12345678"
+    assert sender_avatar_source(event) == "https://q4.qlogo.cn/headimg_dl?dst_uin=12345678&spec=640"
 
 
 def test_regular_collection_keeps_other_users_with_similar_ids():

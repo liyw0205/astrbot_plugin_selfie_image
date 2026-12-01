@@ -426,12 +426,33 @@ def _mention_ids(obj: Any) -> List[str]:
     ])
 
 
+def sender_avatar_source(event: Any) -> str:
+    """Use current-author avatar metadata; QQ openids are not numeric UINs."""
+    message_obj = _message_field(event, "message_obj")
+    roots = (event, message_obj, _message_field(event, "raw_message"),
+             _message_field(message_obj, "raw_message"))
+    for root in roots:
+        for owner in (root, _message_field(root, "raw_data")):
+            for key in ("author", "sender"):
+                author = _message_field(owner, key)
+                source = _message_field(author, "avatar") or _message_field(author, "avatar_url")
+                if source:
+                    return str(source).strip()
+    from ..core.utils import event_user_id
+
+    identity = event_user_id(event)
+    if identity.isdigit():
+        return f"https://q4.qlogo.cn/headimg_dl?dst_uin={identity}&spec=640"
+    return ""
+
+
 def extract_structured_image_sources(
     event: Any,
     *,
     include_at_avatar: bool = False,
     include_image_alternates: bool = False,
     at_avatar_filter_ids: Optional[Sequence[str]] = None,
+    allow_sender_avatar: bool = False,
 ) -> Dict[str, List[str]]:
     """Walk event tree and bucket image sources by role.
 
@@ -455,7 +476,7 @@ def extract_structured_image_sources(
         blocked_avatar_ids.update({"qq_official", "unknown_selfid"})
     message_obj = getattr(event, "message_obj", None)
     roots = (event, message_obj, getattr(event, "raw_message", None), _message_field(message_obj, "raw_message"))
-    if filter_avatars:
+    if filter_avatars and not allow_sender_avatar:
         # QQ exposes the sender's account id and openid under different fields.
         # Only current-message authors are aliases; quoted authors are not.
         for root in roots:
@@ -469,7 +490,7 @@ def extract_structured_image_sources(
         ids = _mention_ids(mention)
         if not ids or "all" in ids:
             return
-        if command_mentions is None and filter_avatars and (
+        if filter_avatars and (command_mentions is None or allow_sender_avatar) and (
             _message_field(mention, "is_you") is True
             or any(value in blocked_avatar_ids for value in ids)
         ):
@@ -807,6 +828,7 @@ class ReferenceCollector:
         bot_ids: Optional[Sequence[str]] = None,
         at_avatar_filter_ids: Optional[Sequence[str]] = None,
         filter_at_avatars: bool = True,
+        allow_sender_avatar: bool = False,
         persona_path: str = "",
         context_sources: Optional[Sequence[str]] = None,
         extra_sources: Optional[Sequence[str]] = None,
@@ -824,6 +846,7 @@ class ReferenceCollector:
         self.bot_ids = list(bot_ids or [])
         self.at_avatar_filter_ids = list(at_avatar_filter_ids or [])
         self.filter_at_avatars = bool(filter_at_avatars)
+        self.allow_sender_avatar = bool(allow_sender_avatar)
         self.persona_path = str(persona_path or "").strip()
         self.context_sources = list(context_sources or [])
         self.extra_sources = list(extra_sources or [])
@@ -843,6 +866,7 @@ class ReferenceCollector:
             include_at_avatar=self.include_at_avatar,
             include_image_alternates=self.include_image_alternates,
             at_avatar_filter_ids=[*self.bot_ids, *self.at_avatar_filter_ids] if self.filter_at_avatars else None,
+            allow_sender_avatar=self.allow_sender_avatar,
         )
         total = sum(len(values) for values in buckets.values())
         if (

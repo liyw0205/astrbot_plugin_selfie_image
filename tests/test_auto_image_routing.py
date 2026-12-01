@@ -1,0 +1,342 @@
+"""Automatic generation must preserve the user's subject and image roles."""
+
+import asyncio
+import threading
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+import pytest
+
+from astrbot_plugin_selfie_image.core.models import AICatConfig
+from astrbot_plugin_selfie_image.core.providers import ImageReference
+from astrbot_plugin_selfie_image.features.persona import PersonaManager
+from astrbot_plugin_selfie_image.main import SelfieImagePlugin
+from astrbot_plugin_selfie_image.prompts.preset import ImagePresetManager
+from astrbot_plugin_selfie_image.generation.auto_image_router import (
+    AutoImageRouter, IMAGE_TOOL_ROUTING_RULES, local_image_route, routing_request,
+)
+from astrbot_plugin_selfie_image.features.reference_collector import CollectedReferences
+
+
+class Image:
+    def __init__(self, url):
+        self.url = url
+
+
+def make_event(text, *, images=()):
+    return SimpleNamespace(
+        message_str=text,
+        message_obj=SimpleNamespace(message=[], quote=SimpleNamespace(
+            message=[Image(url) for url in images],
+        )),
+        get_sender_id=lambda: "12345678",
+        unified_msg_origin="test:group:1",
+        plain_result=lambda value: value,
+    )
+
+
+def make_plugin(tmp_path):
+    plugin = object.__new__(SelfieImagePlugin)
+    plugin.context = SimpleNamespace()
+    plugin.config = AICatConfig.from_dict({})
+    plugin._llm_generation_lock = threading.RLock()
+    plugin.persona = PersonaManager(tmp_path)
+    plugin.presets = ImagePresetManager(tmp_path)
+    plugin._quota_error_message = lambda *_a: ""
+    plugin._rate_limit_error_message = lambda *_a: ""
+    plugin._call_text_llm = AsyncMock(return_value="")
+    plugin._build_contextual_progress_text = AsyncMock(return_value="progress")
+    plugin._send_progress_text = AsyncMock()
+    plugin._event_reference_images = AsyncMock(return_value=[])
+    plugin._event_reference_images_with_stats = AsyncMock(return_value=([], 0, 0))
+    plugin._collect_event_references = AsyncMock(return_value=CollectedReferences())
+    plugin._run_llm_selfie_flow = AsyncMock(return_value="selfie")
+    plugin._background_draw_batches = AsyncMock(return_value={"success": True, "files": ["image.png"]})
+    plugin._await_command_image_task = AsyncMock(return_value={"success": True, "files": ["image.png"]})
+    plugin._remember_llm_generation_result = lambda *_a: None
+    plugin._ensure_daily_selfie_schedule = AsyncMock()
+    plugin._image_batch_queue_expected = lambda *_a: False
+    plugin.captured = {}
+    plugin.start_command_image_task = lambda *_a, **kw: plugin.captured.update(kw) or "task"
+    return plugin
+
+
+def test_wrong_selfie_tool_uses_original_user_avatar_and_meme(tmp_path):
+    plugin = make_plugin(tmp_path)
+    template = "https://cdn.example/meme.png"
+    avatar = "https://q4.qlogo.cn/headimg_dl?dst_uin=12345678&spec=640"
+    refs = [ImageReference(b"meme", source_url=template), ImageReference(b"user", source_url=avatar)]
+    plugin._collect_event_references.return_value = CollectedReferences(quote=[refs[0]], extra=[refs[1]], source_count=2)
+    event = make_event("@心酱 画一个我的版本", images=[template])
+
+    asyncio.run(plugin.tool_generate_selfie(
+        event, "专属版本形象照，柔和自然的笑容，温暖舒适的光影",
+    ))
+
+    plugin._run_llm_selfie_flow.assert_not_called()
+    assert plugin.captured["source"] == "llm-generate-image"
+    assert plugin.captured["reference_images"][0].data == b"user"
+    assert plugin.captured["reference_images"][1].data == b"meme"
+    assert "画一个我的版本" in plugin.captured["summary"]["original_prompt"]
+    assert "表情" in plugin.captured["summary"]["original_prompt"]
+    assert plugin._last_llm_generation(event)["kind"] == "image"
+
+
+def test_draw_explicitly_collects_sender_avatar_without_persona(tmp_path):
+    plugin = make_plugin(tmp_path)
+    avatar = "https://q4.qlogo.cn/headimg_dl?dst_uin=12345678&spec=640"
+    plugin._collect_event_references.return_value = CollectedReferences(extra=[ImageReference(b"user", source_url=avatar)], source_count=1)
+    event = make_event("/画 用我的头像来图生图 --res 4k -c 10")
+
+    asyncio.run(_consume(plugin.cmd_draw(event)))
+
+    options = plugin._collect_event_references.call_args.kwargs
+    assert avatar in options.get("extra_sources", [])
+    assert options["include_persona"] is False
+    assert options["allow_sender_avatar"] is True
+    assert plugin.captured["summary"]["requested_count"] == 10
+    assert plugin.captured["summary"]["resolution"] == "4K"
+
+
+async def _consume(generator):
+    return [value async for value in generator]
+
+
+@pytest.mark.parametrize("text,has_refs,mode,avatar", [
+    ("用我的头像来图生图", False, "img2img", True),
+    ("画一个我的版本", True, "img2img", True),
+    ("我的同款表情包", True, "img2img", True),
+    ("我的自拍", True, "img2img", False),
+    ("我的形象照", False, "text2img", False),
+    ("两个女孩合影", False, "text2img", False),
+    ("帮我画一个女孩自拍", False, "text2img", False),
+    ("你能帮我画一个女孩COS吗", True, "img2img", False),
+    ("我和朋友合影", True, "img2img", False),
+    ("画一张合影", False, "text2img", False),
+    ("用我的头像和你合影", False, "group", True),
+    ("形象照，柔和自然的笑容", False, "text2img", False),
+    ("合影", True, "group", False),
+    ("我和你一起拍张合照", True, "group", False),
+    ("自拍 窗边", False, "selfie", False),
+    ("给我拍一张你的自拍", False, "selfie", False),
+    ("看看COS 修女服", False, "cos", False),
+    ("你COS一下这个角色", True, "cos", False),
+    ("看看腿 黑丝", False, "legs", False),
+    ("看看你 在咖啡馆", False, "look", False),
+    ("你穿这套衣服拍张照片", True, "look", False),
+    ("一只白猫", False, "text2img", False),
+    ("改图 换背景", True, "img2img", False),
+    ("纯文生图 不要参考图", True, "text2img", False),
+])
+def test_local_subject_and_mode_rules(text, has_refs, mode, avatar):
+    route, _ = local_image_route(text, has_refs)
+    assert (route.mode, route.use_sender_avatar) == (mode, avatar)
+
+
+@pytest.mark.parametrize("reply", [
+    "", "not json", "[]", '{"mode":"unknown","use_sender_avatar":false}',
+    '{"mode":"selfie","use_sender_avatar":false}',
+    '{"mode":"text2img","use_sender_avatar":"false"}',
+    '{"mode":"img2img","use_sender_avatar":false}',
+    '{"mode":"text2img","use_sender_avatar":true}',
+])
+def test_invalid_or_hallucinated_classifier_result_falls_back(tmp_path, reply):
+    plugin = make_plugin(tmp_path)
+    plugin._call_text_llm.return_value = reply
+    route = asyncio.run(AutoImageRouter(plugin).resolve(make_event("帮我画一只白猫"), "帮我画一只白猫"))
+    assert route.mode == "text2img"
+    assert route.source == "local"
+    plugin._call_text_llm.assert_awaited_once()
+
+
+@pytest.mark.parametrize("error", [TimeoutError(), RuntimeError("unavailable")])
+def test_classifier_error_falls_back(tmp_path, error):
+    plugin = make_plugin(tmp_path)
+    plugin._call_text_llm.side_effect = error
+    route = asyncio.run(AutoImageRouter(plugin).resolve(make_event("一只白猫"), "一只白猫"))
+    assert route.mode == "text2img"
+
+
+def test_classifier_recognizes_indirect_assistant_request(tmp_path):
+    plugin = make_plugin(tmp_path)
+    plugin._call_text_llm.return_value = '```json\n{"mode":"selfie","use_sender_avatar":false}\n```'
+    route = asyncio.run(AutoImageRouter(plugin).resolve(make_event("你也来张一样的"), "你也来张一样的"))
+    assert route.mode == "selfie"
+    assert route.source == "llm"
+    assert plugin._call_text_llm.call_args.kwargs["use_persona"] is False
+
+
+@pytest.mark.parametrize("entry,action,source", [
+    ("tool_generate_image", "普通人像", "llm-generate-image"),
+    ("tool_generate_selfie", "合影形象照", "llm-generate-image"),
+])
+def test_plain_user_subject_is_not_overridden_by_tool_action(tmp_path, entry, action, source):
+    plugin = make_plugin(tmp_path)
+    event = make_event("画两个女孩合影")
+    asyncio.run(getattr(plugin, entry)(event, action))
+    plugin._run_llm_selfie_flow.assert_not_called()
+    assert plugin.captured["source"] == source
+
+
+@pytest.mark.parametrize("entry", ["tool_generate_image", "tool_generate_selfie"])
+@pytest.mark.parametrize("text,marker", [
+    ("你的自拍", "自拍"), ("看看COS 修女服", "看看COS"),
+    ("看看腿 黑丝", "看看腿"), ("我和你合影", "合影"),
+    ("看看你", "看看你"),
+])
+def test_explicit_selfie_mode_survives_llm_rewriting(tmp_path, entry, text, marker):
+    plugin = make_plugin(tmp_path)
+    asyncio.run(getattr(plugin, entry)(make_event(text), "窗边自然微笑", count=3, resolution="4K"))
+    plugin._run_llm_selfie_flow.assert_awaited_once()
+    call = plugin._run_llm_selfie_flow.call_args
+    assert marker in call.args[1]
+    assert call.args[2] == 3
+    assert call.args[4] == "4K"
+    assert plugin._last_llm_generation(make_event(text))["kind"] == "selfie"
+
+
+@pytest.mark.parametrize("text,source", [
+    ("自拍 自然微笑", "command-selfie"),
+    ("合影 在咖啡馆", "command-group-selfie"),
+    ("看看COS 修女服", "command-look-cos"),
+    ("看看腿 黑丝", "command-look-legs"),
+    ("看看你 窗边", "command-look-you"),
+])
+def test_auto_draw_reuses_dedicated_workflow_and_parameters(tmp_path, text, source):
+    plugin = make_plugin(tmp_path)
+    event = make_event(f"/画 {text} -c 3 --ar 2:3 --res 4k")
+    asyncio.run(_consume(plugin.cmd_draw(event)))
+    assert plugin.captured["source"] == source
+    summary = plugin.captured["summary"]
+    assert summary["requested_count"] == 3
+    assert summary["aspect_ratio"] == "2:3"
+    assert summary["resolution"] == "4K"
+    assert "4k" in summary["user_prompt"]
+
+
+def test_missing_sender_avatar_does_not_generate_using_only_template(tmp_path):
+    plugin = make_plugin(tmp_path)
+    plugin._collect_event_references.return_value = CollectedReferences(quote=[ImageReference(b"meme")], source_count=2, failed_count=1)
+    event = make_event("/画 我的版本", images=["https://cdn.example/meme.png"])
+    results = asyncio.run(_consume(plugin.cmd_draw(event)))
+    assert not plugin.captured
+    assert results == ["你的头像读取失败，请附上头像原图后再试。"]
+
+
+def test_text_only_draw_does_not_collect_any_references(tmp_path):
+    plugin = make_plugin(tmp_path)
+    event = make_event("/画 纯文生图 一只白猫", images=["https://cdn.example/template.png"])
+    asyncio.run(_consume(plugin.cmd_draw(event)))
+    plugin._event_reference_images_with_stats.assert_not_called()
+    assert plugin.captured["reference_images"] == []
+
+
+def test_generation_tool_rules_are_injected_once_without_schedule_dependency(tmp_path):
+    plugin = make_plugin(tmp_path)
+    plugin.config.schedule_inject_into_chat = False
+    req = SimpleNamespace(system_prompt="base")
+
+    async def run():
+        await plugin.inject_image_tool_rules(None, req)
+        await plugin.inject_image_tool_rules(None, req)
+
+    asyncio.run(run())
+    assert req.system_prompt.startswith("base")
+    assert req.system_prompt.count(IMAGE_TOOL_ROUTING_RULES) == 1
+    disabled = SimpleNamespace(system_prompt="base")
+    plugin.config.image_enable_llm_tool = False
+    asyncio.run(plugin.inject_image_tool_rules(None, disabled))
+    assert disabled.system_prompt == "base"
+
+
+@pytest.mark.parametrize("mention", ["@心酱", "[CQ:at,qq=bot-qq]", "<@bot-id>", '<qqbot-at-user id="bot-id" />'])
+def test_natural_language_request_wins_over_meme_quote_caption(mention):
+    event = make_event(f"{mention} 画一个我的版本", images=["https://cdn.example/meme.png"])
+    event.message_obj.quote.message_str = "回应了你的消息：祝你开心"
+    assert routing_request(event, "专属版本形象照") == "画一个我的版本"
+
+
+def test_avatar_and_template_failure_never_silently_drops_template(tmp_path):
+    plugin = make_plugin(tmp_path)
+    plugin._collect_event_references.return_value = CollectedReferences(
+        extra=[ImageReference(b"user")], source_count=2, failed_count=1,
+    )
+    event = make_event("/画 我的版本", images=["https://cdn.example/meme.png"])
+    results = asyncio.run(_consume(plugin.cmd_draw(event)))
+    assert not plugin.captured
+    assert results == ["参考图片无法读取，请重新发送原图后再试。"]
+
+
+def test_sender_identity_keeps_provenance_when_same_bytes_are_attached(tmp_path):
+    plugin = make_plugin(tmp_path)
+    identity = ImageReference(b"user", source_url="avatar-url")
+    plugin._collect_event_references.return_value = CollectedReferences(
+        message=[ImageReference(b"user", source_url="upload-url")], extra=[identity], source_count=2,
+    )
+    event = make_event("/画 用我的头像来图生图")
+    asyncio.run(_consume(plugin.cmd_draw(event)))
+    assert plugin.captured["reference_images"] == [identity]
+
+
+def test_classifier_uses_recent_dialogue_without_overwriting_current_subject(tmp_path):
+    plugin = make_plugin(tmp_path)
+    plugin._format_context_for_llm_async = AsyncMock(return_value="AI：我穿上了你选的白色外套。")
+    plugin._call_text_llm.return_value = '{"mode":"look","use_sender_avatar":false}'
+    route = asyncio.run(AutoImageRouter(plugin).resolve(make_event("你也来张一样的"), "你也来张一样的"))
+    assert route.mode == "look"
+    assert "白色外套" in plugin._call_text_llm.call_args.args[1]
+
+
+@pytest.mark.parametrize("entry", ["cmd_draw", "tool_generate_image", "tool_generate_selfie"])
+def test_explicit_user_avatar_and_ai_group_photo_keeps_both_identities(tmp_path, entry):
+    plugin = make_plugin(tmp_path)
+    user_ref = ImageReference(b"user")
+    plugin._collect_event_references.return_value = CollectedReferences(extra=[user_ref], source_count=1)
+    event = make_event("/画 用我的头像和你合影")
+    if entry == "cmd_draw":
+        plugin._persona_identity_reference = lambda **_kw: ImageReference(b"ai")
+        asyncio.run(_consume(plugin.cmd_draw(event)))
+        assert plugin.captured["source"] == "command-group-selfie"
+        assert {ref.data for ref in plugin.captured["reference_images"]} == {b"ai", b"user"}
+    else:
+        asyncio.run(getattr(plugin, entry)(event, "自然合影"))
+        assert plugin._run_llm_selfie_flow.call_args.kwargs["message_refs"] == [user_ref]
+
+
+@pytest.mark.parametrize("entry", ["cmd_draw", "tool_generate_selfie"])
+def test_avatar_meme_request_reaches_real_draw_runner_without_selfie_contract(tmp_path, entry):
+    plugin = make_plugin(tmp_path)
+    plugin._background_draw_batches = SelfieImagePlugin._background_draw_batches.__get__(plugin)
+    plugin._prompt_en_needed = lambda *_a, **_kw: False
+    plugin._resolve_generation_targets = lambda *_a: []
+    plugin._resolve_llm_generation_targets = lambda *_a: []
+    plugin._model_request_record_context = lambda *_a: {}
+    plugin._run_image_generation = AsyncMock(return_value={"success": True, "files": ["image.png"]})
+    refs = [ImageReference(b"user"), ImageReference(b"meme")]
+    plugin._collect_event_references.return_value = CollectedReferences(extra=[refs[0]], quote=[refs[1]], source_count=2)
+    event = make_event("/画 画一个我的版本 -c 2", images=["https://cdn.example/meme.png"])
+
+    async def shots(**kwargs):
+        results = [
+            await kwargs["run_one"](index) for index in range(kwargs["total"])
+        ]
+        return results[-1]
+
+    plugin._run_counted_generation_shots = shots
+
+    async def run():
+        if entry == "cmd_draw":
+            await _consume(plugin.cmd_draw(event))
+        else:
+            await plugin.tool_generate_selfie(event, "专属形象照，镜前自拍，自然微笑", count=2)
+        await plugin.captured["runner"]("")
+
+    asyncio.run(run())
+    assert plugin._run_image_generation.await_count == 2
+    for call in plugin._run_image_generation.call_args_list:
+        assert call.args[3] == refs
+        assert "画一个我的版本" in call.args[0]
+        assert "表情包模板" in call.args[0]
+        assert "自拍" not in call.args[0]
+        assert "【shot:" not in call.args[0]
+    plugin._ensure_daily_selfie_schedule.assert_not_called()
