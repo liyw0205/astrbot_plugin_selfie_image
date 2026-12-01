@@ -11791,10 +11791,11 @@ class StudioStoreTests(unittest.TestCase):
             return [item async for item in plugin.cmd_reverse_image_prompt(Event())]
 
         output = asyncio.run(run())
-        self.assertEqual(len(output), 2)
-        self.assertRegex(output[0], r"反推编号：[A-Z0-9]{6}\n")
-        self.assertIn("非原始提示词", output[0])
-        self.assertEqual(output[1], "一位少女，半身构图，自然光，写实摄影，9:16")
+        self.assertEqual(len(output), 3)
+        self.assertEqual(output[0], "稍等，我仔细看看这张图。")
+        self.assertRegex(output[1], r"反推编号：[A-Z0-9]{6}\n")
+        self.assertIn("非原始提示词", output[1])
+        self.assertEqual(output[2], "一位少女，半身构图，自然光，写实摄影，9:16")
         self.assertEqual(reversed_images, [quoted.data])
         self.assertEqual(
             collected_kwargs,
@@ -11826,7 +11827,7 @@ class StudioStoreTests(unittest.TestCase):
 
         self.assertEqual(
             asyncio.run(run()),
-            ["请引用或附带一张图片后再使用 /查看生图提示词。"],
+            ["稍等，我仔细看看这张图。", "请引用或附带一张图片后再使用 /查看生图提示词。"],
         )
 
     def test_quoted_original_sources_are_fetched_by_reply_id(self) -> None:

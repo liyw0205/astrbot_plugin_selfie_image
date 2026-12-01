@@ -251,10 +251,11 @@ class SelfieWorkflowService:
         if progress_label == "合影" and not extra_refs:
             hints.append("没有读取到合影对象参考图，会按文字要求生成同框对象。")
         progress = await plugin._build_contextual_progress_text(event, "selfie", action, requested_count)
-        if hints:
+        simple_mode = simple_mode_enabled_for_event(getattr(plugin, "config", None), event)
+        if hints and not simple_mode:
             progress += "\n" + "\n".join(hints)
         queue_notified = plugin._image_batch_queue_expected(requested_count)
-        if queue_notified:
+        if queue_notified and not simple_mode:
             progress = "当前生图并发已满，本次先排队，空出槽位后继续。\n" + progress
 
         async def runner(task_id: str) -> Dict[str, Any]:
@@ -300,7 +301,7 @@ class SelfieWorkflowService:
             runner=runner,
             reference_images=plugin._selfie_reference_images(action, extra_refs, selection),
         )
-        if progress and not simple_mode_enabled_for_event(getattr(plugin, "config", None), event):
+        if progress:
             yield reply_result(plugin, event, progress)
 
     async def selfie(self, event: Any, *fallback_parts: str) -> AsyncGenerator[Any, None]:

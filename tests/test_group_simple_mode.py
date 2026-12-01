@@ -1,4 +1,4 @@
-"""Per-group image-only replies must preserve failures and generation records."""
+"""Per-group concise replies preserve acknowledgements, failures and records."""
 
 import asyncio
 import shutil
@@ -194,18 +194,34 @@ def test_full_batch_delivery_hides_metadata_and_keeps_failure_state(simple, fail
     asyncio.run(run())
 
 
-def test_simple_mode_skips_progress_llm_throttling_and_success_metadata():
+def test_simple_mode_keeps_contextual_progress_and_hides_success_metadata():
     plugin = configured_plugin()
-    plugin._call_text_llm = AsyncMock()
-    plugin._progress_text_allowed = Mock(side_effect=AssertionError("must not consume throttle"))
+    plugin._format_context_for_llm_async = AsyncMock(return_value="最近上下文")
+    plugin._call_text_llm = AsyncMock(return_value="等我一下，我整理一下画面。")
+    plugin._progress_text_allowed = Mock(return_value=True)
     event = Event()
-    assert asyncio.run(plugin._build_contextual_progress_text(event, "image", "portrait", 3)) == ""
-    asyncio.run(plugin._send_progress_text(event, "queued"))
+    progress = asyncio.run(plugin._build_contextual_progress_text(event, "image", "portrait", 3))
+    assert progress == "等我一下，我整理一下画面。"
+    asyncio.run(plugin._send_progress_text(event, progress))
     assert plugin._build_success_text(2.5, 3, "relay/gpt-image-2", event) == ""
-    assert event.sent == []
-    plugin._call_text_llm.assert_not_awaited()
+    assert event.sent == [progress]
+    plugin._progress_text_allowed.assert_called_once_with(event)
+    plugin._call_text_llm.assert_awaited_once()
+    assert plugin._call_text_llm.await_args.kwargs["use_persona"] is True
     assert "不要再输出任何文字" in plugin._tool_success("image", 3, event)
     assert "自然收尾" in plugin._tool_success("image", 3, Event("200"))
+
+
+@pytest.mark.parametrize("simple", [True, False])
+def test_progress_still_respects_throttling_and_skips_empty_messages(simple):
+    plugin = configured_plugin(simple)
+    plugin._progress_text_allowed = Mock(return_value=False)
+    event = Event()
+    asyncio.run(plugin._send_progress_text(event, ""))
+    plugin._progress_text_allowed.assert_not_called()
+    asyncio.run(plugin._send_progress_text(event, "等我一下。"))
+    plugin._progress_text_allowed.assert_called_once_with(event)
+    assert event.sent == []
 
 
 @pytest.mark.parametrize("simple", [True, False])
@@ -214,7 +230,7 @@ def test_simple_mode_skips_progress_llm_throttling_and_success_metadata():
     ("cmd_selfie", "自拍"), ("cmd_look_you", "看看你"), ("cmd_look_cos", "看看COS"),
     ("cmd_look_legs", "看看腿"), ("cmd_group_selfie", "合影"), ("cmd_nai", "nai"), ("cmd_nai5", "nai5"),
 ])
-def test_generation_commands_create_tasks_without_progress_or_queue_hints(tmp_path, simple, command, label):
+def test_generation_commands_keep_progress_and_simplify_extra_hints(tmp_path, simple, command, label):
     plugin = configured_plugin(simple)
     plugin.config = AICatConfig.from_dict({
         "group_chat_configs": plugin.config.group_chat_configs,
@@ -244,7 +260,9 @@ def test_generation_commands_create_tasks_without_progress_or_queue_hints(tmp_pa
     messages = asyncio.run(run())
     plugin.start_command_image_task.assert_called_once()
     assert event.call_llm is True
-    assert (messages == []) is simple
+    assert messages
+    if simple:
+        assert messages == ["正在生成"]
     assert plugin.start_command_image_task.call_args.kwargs["summary"]["resolution"] == "2K"
 
 

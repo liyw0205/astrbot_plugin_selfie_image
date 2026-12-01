@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 from PIL import Image, ImageDraw
@@ -431,13 +431,37 @@ def test_reverse_codes_are_separate_persistent_and_reusable(plugin):
         return [value async for value in plugin.cmd_reverse_image_prompt(Event(), code)]
 
     results = asyncio.run(run())
-    assert len(results) == 2 and results[1] == "reversed prompt"
-    assert "非原始提示词" in results[0]
-    code = re.search(r"[A-Z0-9]{6}", results[0])[0]
+    assert len(results) == 3 and results[-1] == "reversed prompt"
+    assert results[0] == "稍等，我仔细看看这张图。"
+    assert "非原始提示词" in results[1]
+    code = re.search(r"[A-Z0-9]{6}", results[1])[0]
     assert plugin._records == []
     del plugin._prompt_reverse_records
-    assert asyncio.run(run(code)) == results
+    assert asyncio.run(run(code)) == results[1:]
     assert plugin._reverse_image_prompt_with_llm.await_count == 1
+
+
+@pytest.mark.parametrize("simple", [True, False])
+@pytest.mark.parametrize("source", ["quote", "code"])
+def test_reverse_prompt_acknowledges_before_loading_images_and_calling_llm(plugin, simple, source):
+    plugin.config.group_chat_configs = {Event.group_id: {"simple_mode": simple}}
+    data = sample_image()
+    code = commit(plugin)["image_code"] if source == "code" else ""
+    plugin._prompt_lookup_references = AsyncMock(return_value=[ImageReference(data=data)])
+    plugin._load_cache_image_bytes = Mock(return_value=(data, "image/png"))
+
+    async def run():
+        command = plugin.cmd_reverse_image_prompt(Event(), code)
+        assert await anext(command) == "稍等，我仔细看看这张图。"
+        plugin._prompt_lookup_references.assert_not_awaited()
+        plugin._load_cache_image_bytes.assert_not_called()
+        plugin._reverse_image_prompt_with_llm.assert_not_awaited()
+        return [item async for item in command]
+
+    result = asyncio.run(run())
+    assert len(result) == 2 and result[-1] == "reversed prompt"
+    assert "反推编号：" in result[0]
+    plugin._reverse_image_prompt_with_llm.assert_awaited_once()
 
 
 def test_reverse_prompt_uses_selected_framework_vision_model(plugin):
@@ -520,13 +544,49 @@ def test_send_awaits_current_image_commit_and_records_message_id(plugin, show_ge
     record = plugin._records[0]
     expected_message = [("image", str(path))]
     if show_generation_info:
-        expected_message.append("\n生图编号：" + record["image_code"])
+        expected_message.append("\n生图编号：" + record["image_code"] + "\nsize：240x400")
     assert event.sent == [expected_message]
     assert plugin._records[0]["delivery_messages"][0]["message_id"] == "701"
     matched, method, candidates = plugin._lookup_prompt_image(event, [], ["701"])
     assert matched["image_code"] == record["image_code"]
     assert method == "引用消息" and not candidates
     assert not plugin._pending_image_record_commits
+
+
+@pytest.mark.parametrize("request_resolution,model,attempts,expected", [
+    ("自动", "relay/gpt-image-4k", [], "4k"),
+    ("auto", "relay/gpt-image-2k", [], "2k"),
+    ("自动", "relay/gpt-image", [], "1k"),
+    ("2K", "relay/gpt-image-4k", [], "2k"),
+    ("4K", "relay/gpt-image-4k", [{"success": True, "resolution": "1K"}], "1k"),
+    ("自动", "relay/gpt-image-2k", [
+        {"success": False, "resolution": "4K"},
+        {"success": True, "resolution": "2K"},
+    ], "2k"),
+])
+@pytest.mark.parametrize("show_info", [False, True])
+def test_delivery_shows_successful_tier_and_actual_image_dimensions(
+    plugin, request_resolution, model, attempts, expected, show_info,
+):
+    plugin.config.image_show_generation_info = show_info
+    record = commit(
+        plugin,
+        used_model=model,
+        request_data={"resolution": request_resolution, "size": "4096x6144"},
+        response_data={"attempts": attempts},
+    )
+    path = str(Path(plugin.generated_dir) / record["generated_image_paths"][0])
+    event = Event()
+
+    outcome = asyncio.run(plugin._send_generated_images(event, [path]))
+
+    assert int(outcome) == 1
+    expected_message = [("image", path)]
+    if show_info:
+        expected_message.append(
+            f"\n生图编号：{record['image_code']}\n画质：{expected}\nsize：240x400"
+        )
+    assert event.sent == [expected_message]
 
 
 def test_code_in_list_and_both_search_paths(plugin):

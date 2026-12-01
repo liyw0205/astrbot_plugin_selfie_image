@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Any, AsyncGenerator, Dict, List, Optional
 
 from ..core.utils import extract_command_message
-from ..features.access_policy import simple_mode_enabled_for_event
 from ..features.qq_markdown import reply_result
 
 
@@ -104,7 +103,7 @@ class ImageCommandService:
             runner=runner,
             reference_images=refs,
         )
-        if progress and not simple_mode_enabled_for_event(getattr(plugin, "config", None), event):
+        if progress:
             yield reply_result(plugin, event, progress)
 
     async def raw_text_to_image(self, event: Any, *fallback_parts: str) -> AsyncGenerator[Any, None]:
@@ -179,7 +178,7 @@ class ImageCommandService:
             },
             runner=runner,
         )
-        if progress and not simple_mode_enabled_for_event(getattr(plugin, "config", None), event):
+        if progress:
             yield reply_result(plugin, event, progress)
 
     async def raw_image_to_image(self, event: Any, *fallback_parts: str) -> AsyncGenerator[Any, None]:
@@ -253,5 +252,5 @@ class ImageCommandService:
             runner=runner,
             reference_images=refs,
         )
-        if progress and not simple_mode_enabled_for_event(getattr(plugin, "config", None), event):
+        if progress:
             yield reply_result(plugin, event, progress)

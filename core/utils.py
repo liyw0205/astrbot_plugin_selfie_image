@@ -1310,6 +1310,7 @@ def compact_generation_record(record: Dict[str, Any]) -> Dict[str, Any]:
                     "channel": item.get("channel") or "",
                     "label": item.get("label") or item.get("model") or item.get("channel") or "",
                     "model": item.get("model") or "",
+                    "resolution": item.get("resolution") or "",
                     "success": item.get("success"),
                     "error": _truncate_text(item.get("error"), 800),
                     "error_user_message": _truncate_text(item.get("error_user_message"), 300),

@@ -143,6 +143,16 @@ class NaiCommandMixin:
                 fail_label="NAI 生图失败", run_one=run_one, log_prefix="nai batch",
             )
 
+        if simple_mode_enabled_for_event(getattr(self, "config", None), event):
+            progress = await self._build_contextual_progress_text(event, "image", prompt, requested_count)
+        else:
+            progress = f"NAI 正在生成 {requested_count} 张图片，模型：{targets[0].model}"
+            if refs:
+                progress = f"NAI 正在反推参考图并准备生成 {requested_count} 张图片，模型：{targets[0].model}"
+            if selected_artist:
+                progress += f"，画师串：{selected_artist}"
+            progress += "。"
+
         self.start_command_image_task(
             event, source=source,
             summary={
@@ -154,10 +164,5 @@ class NaiCommandMixin:
             },
             runner=runner,
         )
-        progress = f"NAI 正在生成 {requested_count} 张图片，模型：{targets[0].model}"
-        if refs:
-            progress = f"NAI 正在反推参考图并准备生成 {requested_count} 张图片，模型：{targets[0].model}"
-        if selected_artist:
-            progress += f"，画师串：{selected_artist}"
-        if not simple_mode_enabled_for_event(getattr(self, "config", None), event):
-            yield reply_result(self, event, progress + "。")
+        if progress:
+            yield reply_result(self, event, progress)

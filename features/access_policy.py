@@ -9,7 +9,7 @@ from ..core.utils import event_group_id
 
 
 def simple_mode_enabled_for_event(config: Any, event: Any = None) -> bool:
-    """Only an explicit per-group choice enables image-only replies."""
+    """Only an explicit per-group choice suppresses generation metadata."""
     group_id = event_group_id(event) if event is not None else ""
     group_config = (getattr(config, "group_chat_configs", {}) or {}).get(group_id, {}) if group_id else {}
     return group_config.get("simple_mode") is True

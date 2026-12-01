@@ -1223,9 +1223,7 @@ class SelfieImagePlugin(
         return self._get_image_prompt_service().split_preset_command(text)
 
     async def _send_progress_text(self, event: AstrMessageEvent, text: str) -> None:
-        if simple_mode_enabled_for_event(getattr(self, "config", None), event):
-            return
-        if not self._progress_text_allowed(event):
+        if not text or not self._progress_text_allowed(event):
             return
         try:
             await event.send(reply_result(self, event, text))
@@ -1363,8 +1361,6 @@ class SelfieImagePlugin(
         count: int,
         ack_message: str = "",
     ) -> str:
-        if simple_mode_enabled_for_event(getattr(self, "config", None), event):
-            return ""
         fallback = self._build_progress_text(kind, user_request, count, ack_message)
         if ack_message:
             return fallback
@@ -4037,6 +4033,9 @@ class SelfieImagePlugin(
                 yield reply_result(self, event, f"反推编号：{saved['image_code']}\nLLM 反推结果，非原始提示词。")
                 yield reply_result(self, event, saved["prompt"], code_block=True)
                 return
+
+        yield reply_result(self, event, "稍等，我仔细看看这张图。")
+        if argument:
             generated = self._prompt_record_by_code(event, argument)
             paths = (generated or {}).get("generated_image_paths") or []
             loaded = await asyncio.to_thread(self._load_cache_image_bytes, paths[0]) if paths else None
@@ -4070,6 +4069,7 @@ class SelfieImagePlugin(
             return
         from .generation.recent_image_records import build_recent_image_grid
 
+        yield reply_result(self, event, "稍等，我把最近的图片整理一下。")
         try:
             with tempfile.TemporaryDirectory(prefix="recent-images-", dir=self.data_dir) as directory:
                 path = os.path.join(directory, "recent-15.jpg")

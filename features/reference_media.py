@@ -9,10 +9,11 @@ import os
 import re
 import threading
 from contextlib import asynccontextmanager
-from typing import Any, Callable, Iterable, List, Optional, Tuple
+from typing import Any, Callable, Iterable, List, Mapping, Optional, Tuple
 from urllib.parse import parse_qs, urlparse
 
 import aiohttp
+from PIL import Image as PILImage
 
 try:
     from astrbot.api.event import AstrMessageEvent
@@ -23,7 +24,7 @@ except ImportError:  # Compatibility with older AstrBot layouts
     from astrbot.api.event.components import Image
     from astrbot.api.utils import logger
 
-from ..core.providers import ImageReference
+from ..core.providers import ImageReference, resolve_image_resolution
 from ..generation.preview_hidden import build_hidden_preview
 from .access_policy import simple_mode_enabled_for_event
 from .reference_collector import ReferenceCollector
@@ -38,6 +39,36 @@ from ..core.utils import (
 
 
 IMAGE_DELIVERY_PERSIST_BATCH_SIZE = 4
+
+
+def _generated_image_info_text(file_path: str, record: Optional[dict]) -> str:
+    """Describe the successful request tier and the returned image's pixels."""
+    lines = []
+    if record:
+        if record.get("image_code"):
+            lines.append("生图编号：" + record["image_code"])
+        request = record.get("request_data")
+        request = request if isinstance(request, Mapping) else {}
+        response = record.get("response_data")
+        response = response if isinstance(response, Mapping) else {}
+        attempts = record.get("attempts") or response.get("attempts") or []
+        successful = next((
+            item for item in reversed(attempts)
+            if isinstance(item, Mapping) and item.get("success")
+        ), {}) if isinstance(attempts, list) else {}
+        resolution = successful.get("resolution") or request.get("resolution")
+        model = record.get("used_model") or successful.get("model")
+        if resolution or model:
+            tier = resolve_image_resolution(resolution, model)
+            if tier in {"1K", "2K", "4K"}:
+                lines.append(f"画质：{tier.lower()}")
+    try:
+        with PILImage.open(file_path) as image:
+            width, height = image.size
+        lines.append(f"size：{width}x{height}")
+    except (OSError, ValueError, PILImage.DecompressionBombError):
+        pass
+    return "\n".join(lines)
 
 
 class ImageDeliveryOutcome(int):
@@ -478,12 +509,12 @@ class ReferenceMediaMixin:
                     component = await self._generated_image_component(file_path, record, event=event)
                     result = event.chain_result([component])
                     if (
-                        record
-                        and record.get("image_code")
-                        and getattr(getattr(self, "config", None), "image_show_generation_info", False)
+                        getattr(getattr(self, "config", None), "image_show_generation_info", False)
                         and not simple_mode_enabled_for_event(getattr(self, "config", None), event)
                     ):
-                        result.message("\n生图编号：" + record["image_code"])
+                        info = await asyncio.to_thread(_generated_image_info_text, file_path, record)
+                        if info:
+                            result.message("\n" + info)
                     receipt = await event.send(result)
                 except Exception as exc:
                     logger.warning(

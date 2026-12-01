@@ -252,8 +252,10 @@ def test_canvas_is_bounded_for_tall_images(plugin, tmp_path, monkeypatch):
     assert image.width * image.height <= 60000
 
 
-def test_command_sends_jpg_before_cleaning_temp_files_and_runs_io_off_loop(plugin):
+@pytest.mark.parametrize("simple", [True, False])
+def test_command_acknowledges_before_io_and_sends_jpg_before_cleaning_temp_files(plugin, simple):
     add_image(plugin)
+    plugin.config.group_chat_configs = {"g1": {"simple_mode": simple}}
     event = Event()
     main_thread = threading.get_ident()
     worker_threads = []
@@ -265,7 +267,11 @@ def test_command_sends_jpg_before_cleaning_temp_files_and_runs_io_off_loop(plugi
         return original(*args)
 
     async def run():
-        return [item async for item in plugin.cmd_recent_image_records(event)]
+        command = plugin.cmd_recent_image_records(event)
+        assert await anext(command) == "稍等，我把最近的图片整理一下。"
+        assert not worker_threads
+        assert not event.sent
+        return [item async for item in command]
 
     with patch.object(recent, "_image_thumbnail", side_effect=capture):
         assert asyncio.run(run()) == []
@@ -286,11 +292,11 @@ def test_command_denied_empty_and_failed_send_cleanup(plugin):
         assert asyncio.run(run(Event())) == ["denied"]
     plugin._permission_denied_message = lambda _: ""
     event = Event()
-    assert "没有可查看" in asyncio.run(run(event))[0]
+    assert "没有可查看" in asyncio.run(run(event))[-1]
     assert not event.sent
     add_image(plugin)
     with patch.object(event, "send", side_effect=RuntimeError("send failed")):
-        assert "暂时无法发送" in asyncio.run(run(event))[0]
+        assert "暂时无法发送" in asyncio.run(run(event))[-1]
     assert not list(Path(plugin.data_dir).glob("recent-images-*"))
     assert len(plugin._records) == 1
     assert not plugin._records[0].get("pinned")
@@ -311,7 +317,10 @@ def test_concurrent_commands_use_distinct_temp_files(plugin):
         return [item async for item in plugin.cmd_recent_image_records(event)]
 
     with patch.object(recent, "build_recent_image_grid", side_effect=build), ThreadPoolExecutor(2) as pool:
-        assert list(pool.map(lambda event: asyncio.run(run(event)), events)) == [[], []]
+        assert list(pool.map(lambda event: asyncio.run(run(event)), events)) == [
+            ["稍等，我把最近的图片整理一下。"],
+            ["稍等，我把最近的图片整理一下。"],
+        ]
     assert events[0].sent[0][0] != events[1].sent[0][0]
     assert not list(Path(plugin.data_dir).glob("recent-images-*"))
 
@@ -327,7 +336,7 @@ def test_render_error_cleans_partial_output(plugin):
         return [item async for item in plugin.cmd_recent_image_records(Event())]
 
     with patch.object(recent, "build_recent_image_grid", side_effect=fail):
-        assert "暂时无法发送" in asyncio.run(run())[0]
+        assert "暂时无法发送" in asyncio.run(run())[-1]
     assert not list(Path(plugin.data_dir).glob("recent-images-*"))
     assert len(list(Path(plugin.generated_dir).iterdir())) == 1
 
