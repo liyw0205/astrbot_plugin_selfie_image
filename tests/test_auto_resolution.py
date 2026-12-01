@@ -248,6 +248,7 @@ def test_resolved_request_reaches_supported_provider_payload(monkeypatch, provid
     target = target_for(model, provider)
     asyncio.run(generator.generate_image_with_fallback(
         [target], ImageGenerateRequest(prompt="cat", resolution="自动"),
+        session=SimpleNamespace(),
     ))
     payload = payloads[0]
     assert payload["model"] == model
@@ -257,17 +258,23 @@ def test_resolved_request_reaches_supported_provider_payload(monkeypatch, provid
     elif provider == "agnes":
         assert payload["size"] == "2K"
     else:
-        assert payload["size"] == "1024x1536"
+        assert payload["size"] == "4096x6144"
         assert payload["resolution"] == "4k"
 
 
-@pytest.mark.parametrize("model,resolution,expected", [
-    ("gpt-image-2", "1K", None),
-    ("gpt-image-2", "4K", "4k"),
-    ("gpt-image-2.6-sunburst-4k", "1K", "1k"),
-    ("gpt-image-2.6-sunburst-4k", "2K", "2k"),
+@pytest.mark.parametrize("model,resolution,expected,sizes", [
+    ("gpt-image-2", "1K", None, ("1024x1024", "1024x1536", "1536x1024")),
+    ("gpt-image-2", "2k", "2k", ("2048x2048", "2048x3072", "3072x2048")),
+    ("gpt-image-2", "4K", "4k", ("4096x4096", "4096x6144", "6144x4096")),
+    ("gpt-image-2.6-sunburst-4k", "1K", "1k", ("1024x1024", "1024x1536", "1536x1024")),
+    ("gpt-image-2.6-sunburst-4k", "2K", "2k", ("2048x2048", "2048x3072", "3072x2048")),
+    ("gpt-image-2.6-sunburst-4k", "自动", "4k", ("4096x4096", "4096x6144", "6144x4096")),
+    ("gpt-image-2.6-sunburst-2k", "auto", "2k", ("2048x2048", "2048x3072", "3072x2048")),
 ])
-def test_gpt_image_tiers_reach_both_generation_and_edit_requests(monkeypatch, model, resolution, expected):
+@pytest.mark.parametrize("aspect,size_index", [("1:1", 0), ("9:16", 1), ("自动", 1), ("3:2", 2)])
+def test_gpt_image_tiers_reach_both_generation_and_edit_requests(
+    monkeypatch, model, resolution, expected, sizes, aspect, size_index,
+):
     fields = {}
     monkeypatch.setattr(
         "astrbot_plugin_selfie_image.core.providers.aiohttp.FormData",
@@ -275,12 +282,77 @@ def test_gpt_image_tiers_reach_both_generation_and_edit_requests(monkeypatch, mo
     )
     adapter = OpenAIImageAdapter(target_for(model), None)
     request = ImageGenerateRequest(
-        prompt="portrait", resolution=resolution,
+        prompt="portrait", resolution=resolution, aspect_ratio=aspect,
         images=[ImageReference(data=b"reference", mime_type="image/png")],
     )
     payload = adapter.build_image_payload(request)
     adapter._build_edit_form(request, "image[]")
     assert payload.get("resolution") == fields.get("resolution") == expected
+    assert payload["size"] == fields["size"] == sizes[size_index]
+
+
+@pytest.mark.parametrize("allow_retry", [False, True])
+def test_high_resolution_generation_retry_never_drops_tier(monkeypatch, allow_retry):
+    payloads = []
+
+    async def post(_adapter, _url, payload, **_kwargs):
+        payloads.append(payload)
+        if "size" in payload:
+            return None, "HTTP 400: unsupported size"
+        return {"data": []}, ""
+
+    async def result(*_args):
+        return ImageGenerateResult(images=[b"generated"])
+
+    monkeypatch.setattr(OpenAIImageAdapter, "post_json_data_or_error", post)
+    monkeypatch.setattr(OpenAIImageAdapter, "_result_from_openai_images_data", result)
+    adapter = OpenAIImageAdapter(target_for("gpt-image-2.6-sunburst-4k"), None)
+    generated = asyncio.run(adapter.generate(ImageGenerateRequest(
+        prompt="portrait", resolution="自动", allow_compat_retry=allow_retry,
+    )))
+    assert payloads[0]["size"] == "4096x6144"
+    assert all(payload["resolution"] == "4k" for payload in payloads)
+    assert len(payloads) == (2 if allow_retry else 1)
+    if allow_retry:
+        assert "size" not in payloads[-1]
+        assert generated.images == [b"generated"]
+    else:
+        assert generated.error == "HTTP 400: unsupported size"
+
+
+def test_auto_4k_edit_keeps_tier_through_generator_and_compatibility_retries(monkeypatch):
+    fields = []
+    monkeypatch.setattr(
+        "astrbot_plugin_selfie_image.core.providers.aiohttp.FormData",
+        lambda: SimpleNamespace(add_field=lambda name, value, **_kw: fields[-1].update({name: value})),
+    )
+
+    async def post_edit(adapter, _url, request, field_name, **kwargs):
+        fields.append({})
+        adapter._build_edit_form(request, field_name, **kwargs)
+        if "size" in fields[-1]:
+            return None, "HTTP 400: unsupported size"
+        return {"data": []}, ""
+
+    async def result(*_args):
+        return ImageGenerateResult(images=[b"generated"])
+
+    monkeypatch.setattr(OpenAIImageAdapter, "_post_edit_form", post_edit)
+    monkeypatch.setattr(OpenAIImageAdapter, "_result_from_openai_images_data", result)
+    generated = asyncio.run(generator.generate_image_with_fallback(
+        [target_for("gpt-image-2.6-sunburst-4k")],
+        ImageGenerateRequest(
+            prompt="portrait", resolution="自动", reference_fidelity="low",
+            images=[ImageReference(data=b"reference")],
+        ),
+        session=SimpleNamespace(),
+    ))
+    assert generated.images == [b"generated"]
+    assert generated.attempts[0]["resolution"] == "4K"
+    assert len(fields) == 4
+    assert all(form["resolution"] == "4k" for form in fields)
+    assert all(form["size"] == "4096x6144" for form in fields[:-1])
+    assert "size" not in fields[-1]
 
 
 def test_dashboard_auto_selection_can_be_loaded_changed_and_saved():

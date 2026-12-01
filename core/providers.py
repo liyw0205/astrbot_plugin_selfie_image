@@ -362,20 +362,28 @@ def map_aspect_ratio_to_openai_size(aspect: str) -> str:
     return "1024x1792"
 
 
-def map_aspect_ratio_to_gpt_image_size(aspect: str) -> str:
-    """Map aspect to GPT Image size tokens.
+def map_aspect_ratio_to_gpt_image_size(aspect: str, resolution: str = "1K") -> str:
+    """Map orientation and resolution to GPT Image pixel dimensions.
 
-    Official GPT Image accepts only 1024x1024 / 1536x1024 / 1024x1536.
-    Automatic aspect uses the plugin's 9:16 portrait default.
+    The default retains the standard 1K sizes. Higher tiers scale both axes
+    for compatible gateways so size cannot override the requested resolution.
+
+    Args:
+        aspect: Requested aspect ratio or automatic orientation.
+        resolution: Resolved 1K, 2K, or 4K tier.
+
+    Returns:
+        Pixel dimensions as a width-by-height string.
     """
     orientation = _aspect_orientation(aspect)
-    if _is_automatic_aspect(aspect):
-        return "1024x1536"
+    scale = {"2K": 2, "4K": 4}.get(str(resolution or "").strip().upper(), 1)
     if orientation == "square":
-        return "1024x1024"
-    if orientation == "landscape":
-        return "1536x1024"
-    return "1024x1536"
+        width, height = 1024, 1024
+    elif orientation == "landscape":
+        width, height = 1536, 1024
+    else:
+        width, height = 1024, 1536
+    return f"{width * scale}x{height * scale}"
 
 
 def map_aspect_ratio_to_agnes_size(aspect: str) -> str:
@@ -445,17 +453,24 @@ def _gpt_image_payload_profiles(req: ImageGenerateRequest, model: str) -> List[D
 
     Source: starmiaoa/astrbot-plugin-gpt-image dual-profile idea (target 10).
     - standard: explicit pixel size (official / many NewAPI relays)
-    - flexible: keep the requested orientation while simplifying fields for picky relays
+    - flexible: omit size for tier-aware gateways that reject pixel dimensions
+
+    Args:
+        req: Image request with the requested resolution and orientation.
+        model: Actual model identifier for automatic resolution selection.
+
+    Returns:
+        Ordered request payloads that preserve the requested resolution tier.
     """
     base_model = model or "gpt-image-1"
-    size = map_aspect_ratio_to_gpt_image_size(req.aspect_ratio)
+    resolution = resolve_image_resolution(req.resolution, model)
+    size = map_aspect_ratio_to_gpt_image_size(req.aspect_ratio, resolution)
     standard: Dict[str, Any] = {
         "model": base_model,
         "prompt": req.prompt,
         "n": 1,
         "size": size,
     }
-    resolution = str(req.resolution or "").strip().upper()
     if resolution in {"2K", "4K"} or (
         resolution == "1K" and resolve_image_resolution("自动", model) != "1K"
     ):
@@ -463,15 +478,10 @@ def _gpt_image_payload_profiles(req: ImageGenerateRequest, model: str) -> List[D
         # keep the standard 1K profile compatible with the official API.
         standard["resolution"] = resolution.lower()
     profiles = [standard]
-    # Second profile: some relays dislike size / prefer response_format or auto-ish body.
-    flexible: Dict[str, Any] = {
-        "model": base_model,
-        "prompt": req.prompt,
-        "n": 1,
-    }
-    flexible["size"] = size
-    # Only add a distinct second attempt when it differs or when compat retry is allowed.
-    if flexible != standard:
+    if "resolution" in standard:
+        # Keep the requested tier on retries instead of falling back to 1K.
+        flexible = dict(standard)
+        flexible.pop("size")
         profiles.append(flexible)
     elif req.allow_compat_retry:
         alt = dict(standard)
@@ -596,12 +606,11 @@ class OpenAIImageAdapter(BaseImageAdapter):
         form.add_field("model", self.target.model or "gpt-image-1")
         form.add_field("prompt", req.prompt)
         form.add_field("n", "1")
+        resolution = resolve_image_resolution(req.resolution, self.target.model)
         if include_size:
-            # Always send one of the 3 official tokens; automatic maps to portrait.
-            size = map_aspect_ratio_to_gpt_image_size(req.aspect_ratio)
+            size = map_aspect_ratio_to_gpt_image_size(req.aspect_ratio, resolution)
             if size:
                 form.add_field("size", size)
-        resolution = str(req.resolution or "").strip().upper()
         if resolution in {"2K", "4K"} or (
             resolution == "1K" and resolve_image_resolution("自动", self.target.model) != "1K"
         ):
