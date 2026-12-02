@@ -184,6 +184,21 @@ def test_preset_names_are_shown_without_expanding_the_prompt_preview(tmp_path):
     assert "INTERNAL_EXPANDED_PRESET" not in text
 
 
+@pytest.mark.parametrize("command,label", [("cmd_raw_image_to_image", "图生图"), ("cmd_draw", "画")])
+@pytest.mark.parametrize("body", ["改成水彩 ", ""])
+def test_reference_aspect_command_reaches_the_queued_request(tmp_path, command, label, body):
+    plugin = command_plugin(tmp_path)
+    event = event_for(f"/{label} {body}原比例")
+
+    async def run():
+        return [item async for item in getattr(plugin, command)(event)]
+
+    asyncio.run(run())
+    task, = plugin._web_tasks.values()
+    assert task["request_data"]["aspect_ratio"] == "原比例"
+    assert task["request_data"]["reference_image_count"] == 1
+
+
 @pytest.mark.parametrize("query,header", [("", "进行中的任务："), ("1", "任务 1"), ("历史", "最近的任务："), ("历史 1", "任务 1")])
 def test_task_query_uses_sequence_and_preserves_session_filtering(tmp_path, query, header):
     plugin = command_plugin(tmp_path)

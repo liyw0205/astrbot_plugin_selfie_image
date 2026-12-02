@@ -5,10 +5,12 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
+from io import BytesIO
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 import pytest
+from PIL import Image
 
 from astrbot_plugin_selfie_image.core.constants import GENERATION_TIMING_STAGES
 from astrbot_plugin_selfie_image.core.models import AICatConfig
@@ -18,11 +20,13 @@ from astrbot_plugin_selfie_image.core.providers import (
     ImageGenerateRequest,
     ImageGenerateResult,
     ImageReference,
+    OpenAIImageAdapter,
 )
 from astrbot_plugin_selfie_image.core.utils import compact_generation_record
 from astrbot_plugin_selfie_image.features import reference_collector
 from astrbot_plugin_selfie_image.generation import image_workflow
 from astrbot_plugin_selfie_image.generation.generation_records import build_generation_metrics
+from astrbot_plugin_selfie_image.prompts.command_parser import parse_prompt_options
 
 
 PNG_BYTES = b"\x89PNG\r\n\x1a\n" + b"0" * 128
@@ -91,6 +95,57 @@ def test_successful_workflow_keeps_stage_and_generation_durations_separate(workf
         "reference_fetch": 1.25, "image_to_text": 2.0, "prompt_audit": 3.0, "output_audit": 4.0,
         "image_validation": 0.0, "image_cache_write": 0.0, "image_digest": 0.0,
     }
+
+
+@pytest.mark.parametrize("size,orientation,ratio,edit_size", [
+    ((160, 90), 1, "16:9", "3072x1728"),
+    ((160, 90), 6, "9:16", "1728x3072"),
+    ((80, 80), 1, "1:1", "2048x2048"),
+    ((400, 300), 1, "4:3", "3072x2304"),
+])
+def test_original_aspect_reaches_each_target_and_edit_form(workflow, size, orientation, ratio, edit_size):
+    image = BytesIO()
+    exif = Image.Exif()
+    exif[274] = orientation
+    Image.new("RGB", size).save(image, "JPEG", exif=exif)
+    prompt, aspect, resolution = parse_prompt_options("改成水彩 原比例 --res 2K")
+    refs = [ImageReference(image.getvalue(), "image/jpeg"), ImageReference(PNG_BYTES)]
+    result = workflow.run(prompt=prompt, aspect_ratio=aspect, resolution=resolution, refs=refs)
+    assert result["success"] and result["request_data"]["aspect_ratio"] == ratio
+    call = workflow.generate.await_args
+    request = call.args[1]
+    for image_to_text in (True, False):
+        target = SimpleNamespace(model="gpt-image-2", extra={"image_to_text_enabled": image_to_text}, label="test/model")
+        per_target = call.kwargs["request_factory"](target)
+        assert per_target.aspect_ratio == request.aspect_ratio == ratio
+        assert ratio in per_target.prompt
+        assert per_target.images == ([] if image_to_text else refs)
+        adapter = OpenAIImageAdapter(target, None)
+        assert adapter.build_image_payload(per_target)["size"] == edit_size
+        form = adapter._build_edit_form(per_target, "image[]")
+        fields = {options["name"]: value for options, _, value in form._fields}
+        assert (fields["size"], fields["resolution"]) == (edit_size, "2k")
+
+
+def test_template_canvas_comes_from_action_image_instead_of_sender_avatar(workflow):
+    avatar, template = BytesIO(), BytesIO()
+    Image.new("RGB", (80, 80)).save(avatar, "PNG")
+    Image.new("RGB", (160, 90)).save(template, "PNG")
+    refs = [ImageReference(avatar.getvalue()), ImageReference(template.getvalue(), is_action_template=True)]
+    result = workflow.run(aspect_ratio="原比例", refs=refs)
+    assert result["success"] and result["request_data"]["aspect_ratio"] == "16:9"
+    req = workflow.generate.await_args.args[1]
+    adapter = OpenAIImageAdapter(SimpleNamespace(model="gpt-image-2"), None)
+    form = adapter._build_edit_form(req, "image[]")
+    assert next(value for options, _, value in form._fields if options["name"] == "size") == "1536x864"
+
+
+@pytest.mark.parametrize("refs", [[], [ImageReference(b"unreadable")]])
+def test_original_aspect_requires_a_readable_reference_before_generation(workflow, refs):
+    result = workflow.run(aspect_ratio="原比例", refs=refs)
+    assert not result["success"] and "参考图" in result["error"]
+    assert workflow.records[-1]["response_data"]["stage"] == "reference_aspect"
+    workflow.generate.assert_not_awaited()
 
 
 @pytest.mark.parametrize("outcome", ["success", "no_targets", "description_failure"])

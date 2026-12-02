@@ -19,11 +19,13 @@ from ..core.constants import GENERATION_TIMING_STAGES, PROVIDER_TYPES
 from ..core.error_classify import classify_generation_error
 from ..core.providers import ImageGenerateRequest, ImageReference
 from ..features.access_policy import audit_enabled_for_event
+from ..prompts.command_parser import REFERENCE_ASPECT
 from ..prompts.group_prompt_pool import group_outfit_record_context
 from ..core.utils import (
     detect_mime_by_bytes,
     image_geometry_error,
     image_validation_limits,
+    reference_image_aspect_ratio,
     redact_sensitive_text,
 )
 
@@ -234,8 +236,19 @@ async def run_image_generation_workflow(
         candidate_targets
     )
     request_prompt = str(prompt or "")
-    plain_request_prompt = request_prompt
     original_prompt = str(original_prompt or request_prompt)
+    reference_aspect_error = ""
+    if aspect_ratio == REFERENCE_ASPECT:
+        if refs:
+            canvas = next((ref for ref in refs if ref.is_action_template), refs[0])
+            aspect_ratio = await asyncio.to_thread(reference_image_aspect_ratio, canvas.data)
+            if aspect_ratio:
+                request_prompt = f"{request_prompt}\n\nKeep the original canvas aspect ratio ({aspect_ratio}).".strip()
+            else:
+                reference_aspect_error = "无法读取参考图的宽高，请重新发送原图。"
+        else:
+            reference_aspect_error = "使用原比例需要附上或引用参考图。"
+    plain_request_prompt = request_prompt
     reference_fidelity = (
         "low"
         if refs and str(reference_fidelity or "").strip().lower() == "low"
@@ -451,9 +464,11 @@ async def run_image_generation_workflow(
         retry_sources = record_context.get("source_images")
         if isinstance(retry_sources, list):
             source_meta["source_images"] = [dict(item) for item in retry_sources if isinstance(item, Mapping)][:8]
-    if not selected_targets:
+    if reference_aspect_error or not selected_targets:
         cooldown_state = {}
-        if cooldown_attempts:
+        if reference_aspect_error:
+            error = reference_aspect_error
+        elif cooldown_attempts:
             remaining = min(item["cooldown_remaining_seconds"] for item in cooldown_attempts)
             cooldown_state = {
                 "all_targets_cooling_down": True,
@@ -473,7 +488,7 @@ async def run_image_generation_workflow(
         })
         response_data = {
             "success": False,
-            "stage": "select_model",
+            "stage": "reference_aspect" if reference_aspect_error else "select_model",
             "error": error,
             "attempts": cooldown_attempts,
             **cooldown_state,

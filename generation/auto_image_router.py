@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, List, Tuple
 
 from ..core.providers import ImageReference
@@ -196,8 +196,12 @@ class AutoImageRouter:
             if collected.failed_count:
                 return [], self.plugin._reference_failure_message(event)
             identity_data = {ref.data for ref in identities}
-            refs = identities + [ref for ref in collected.for_draw() if ref.data not in identity_data]
-            return refs, ""
+            others = [ref for ref in collected.for_draw() if ref.data not in identity_data]
+            if others and route.mode == "img2img" and re.search(
+                r"模板|表情包|我(?:的)?版|我的同款|换成我|(?:这[个种]|图中|图里)的?(?:动作|姿势)", request,
+            ):
+                others[0] = replace(others[0], is_action_template=True)
+            return identities + others, ""
         refs, source_count, failed_count = await self.plugin._event_reference_images_with_stats(event, **options)
         if not refs and source_count and failed_count:
             return [], self.plugin._reference_failure_message(event)
@@ -211,8 +215,15 @@ class AutoImageRouter:
             return prompt
         relation = "参考图 1 是发起用户的头像，只用于主体身份与外貌，不是 AI 助手的形象。"
         if len(refs) > 1:
-            if re.search(r"表情包|我的版本|我的同款|我版|换成我", prompt):
-                relation += "其余参考图是要改制的原图/表情包模板，保留模板的画风、动作、表情、构图、文字和版式，把主体替换为用户头像对应的形象。"
+            template_index = next((i for i, ref in enumerate(refs, 1) if ref.is_action_template), None)
+            if template_index:
+                relation += (
+                    f"参考图 {template_index} 是动作或表情包模板。用头像的脸部特征、发型和标志性细节重画模板人物。"
+                    "头部转向、鼻尖朝向、双眼的视线落点、肩颈转动、手臂伸向哪一侧及前后透视均跟随模板，"
+                    "避免把头像原有的侧脸朝向贴到模板动作上。按画面左右核对人物在看谁、动作朝向哪里，"
+                    "保留模板中有意的侧视或回眸。保留模板的画风、表情、构图、文字和版式。"
+                    "用户明确指定新的动作、视线目标或镜像时以用户要求为准。"
+                )
             else:
                 relation += "其余参考图按用户要求用于其他对象、模板、动作、服装或场景，不要混淆不同人物身份。"
         else:

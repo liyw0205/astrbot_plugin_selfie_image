@@ -7,6 +7,7 @@ from typing import Any, AsyncGenerator, Dict, List, Optional
 
 from ..core.utils import extract_command_message
 from ..features.qq_markdown import reply_result
+from ..prompts.command_parser import REFERENCE_ASPECT
 from .auto_image_router import AutoImageRouter
 
 
@@ -235,6 +236,8 @@ class ImageCommandService:
                 return
             yield reply_result(plugin, event, "请附带、引用图片，或艾特要作为参考的对象。")
             return
+        if not prompt and aspect == REFERENCE_ASPECT:
+            prompt = "根据参考图生成图片。"
         if not prompt:
             yield reply_result(plugin, event, "请输入图生图提示词。")
             return

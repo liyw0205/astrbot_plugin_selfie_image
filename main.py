@@ -97,6 +97,7 @@ from .generation.generator import generate_image_with_fallback
 from .generation.image_workflow import run_image_generation_workflow
 from .generation.counted_workflow import CountedGenerationWorkflow
 from .generation.image_command_service import ImageCommandService
+from .prompts.command_parser import REFERENCE_ASPECT
 from .generation.auto_image_router import AutoImageRouter, IMAGE_TOOL_ROUTING_RULES, routing_request
 from .generation.image_prompt_service import ImagePromptService
 from .generation.runtime_service import (
@@ -5094,7 +5095,7 @@ class SelfieImagePlugin(
         Args:
             prompt(string): 简洁生图提示词，描述主体、场景、动作/风格、构图和参考图使用方式。
             count(number): 调用生图次数，默认 1；每次调用可能返回一张或多张图片。
-            aspect_ratio(string): 宽高比，例如 1:1、3:4、9:16、16:9；留空使用默认值。
+            aspect_ratio(string): 宽高比，例如 1:1、3:4、9:16、16:9。用户要求沿用参考图画幅时填「原比例」，留空使用默认值。
             resolution(string): 分辨率，例如 1K、2K、4K；留空使用默认值。
             size(string): 兼容参数，可传 1024x1024、2048x2048 或 4096x4096。
             model(string): 可选。用户点名使用的非 NAI 模型关键词，如 "gpt-image-2"、"gpt"、"即梦"。留空表示不指定，自动使用启用的模型顺序；LLM 工具不允许指定或调用 NAI。
@@ -5148,6 +5149,11 @@ class SelfieImagePlugin(
                 prompt = route.selfie_action(user_request)
                 original_prompt = user_request
         prompt, aspect, resol, preset_name, _ = self._resolve_image_preset(prompt, aspect_ratio, resolution or size)
+        if route is not None and REFERENCE_ASPECT in user_request:
+            # A tool paraphrase can drop the user's canvas option or supply a different ratio.
+            _, aspect, _ = self._parse_prompt_options(user_request, aspect, resol)
+        if not prompt and aspect == REFERENCE_ASPECT:
+            prompt = "根据参考图生成图片。"
         if not prompt:
             return self._tool_soft_fail("缺少生图提示词", "你想让我往什么感觉走？")
         if not retry_context:

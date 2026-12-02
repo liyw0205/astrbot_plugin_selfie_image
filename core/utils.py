@@ -233,6 +233,36 @@ def image_geometry_error(
     return ""
 
 
+def normalize_aspect_ratio_value(value: str) -> str:
+    """Normalize a numeric ratio or pixel size to reduced width:height."""
+    raw = str(value or "").strip().replace("：", ":").replace("／", "/")
+    match = re.fullmatch(r"(\d{1,5})\s*[:/]\s*(\d{1,5})", raw)
+    if not match:
+        match = re.fullmatch(r"(\d{2,5})\s*[x×✕Ｘ]\s*(\d{2,5})", raw, flags=re.I)
+    if not match:
+        return ""
+    width, height = map(int, match.groups())
+    if not width or not height:
+        return ""
+    divisor = math.gcd(width, height)
+    return f"{width // divisor}:{height // divisor}"
+
+
+def reference_image_aspect_ratio(data: bytes) -> str:
+    """Read the display aspect from the reference header, accounting for EXIF rotation."""
+    from PIL import Image
+
+    try:
+        with Image.open(BytesIO(data)) as image:
+            width, height = image.size
+            if image.getexif().get(274) in (5, 6, 7, 8):
+                width, height = height, width
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+        return ""
+    divisor = math.gcd(width, height)
+    return f"{width // divisor}:{height // divisor}"
+
+
 def reference_animation_frame_index(data: bytes, mime: str) -> Optional[int]:
     """Select GIF frame zero or APNG frame one; keep static images unchanged."""
     if mime == "image/gif":

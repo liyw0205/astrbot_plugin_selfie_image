@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import math
 import re
 from typing import Any, Iterable, List, Tuple
 
+from ..core.utils import normalize_aspect_ratio_value
 
 FULLWIDTH_DIGIT_TRANS = str.maketrans("０１２３４５６７８９", "0123456789")
 # Counts intentionally use Arabic numerals only.  Chinese number words are
@@ -85,21 +85,10 @@ _ASPECT_OVERRIDE_MARKER_RE = re.compile(
     re.IGNORECASE,
 )
 _NEGATED_ASPECT_PREFIX_RE = re.compile(r"(?:不要|禁止|避免|不使用|不是|非)[^。；;，,。!?！？]{0,10}$")
-
-
-def normalize_aspect_ratio_value(value: str) -> str:
-    """Normalize a ratio or pixel dimension into a canonical ``width:height``."""
-    raw = str(value or "").strip().replace("：", ":").replace("／", "/")
-    match = re.fullmatch(r"(\d{1,5})\s*[:/]\s*(\d{1,5})", raw)
-    if not match:
-        match = re.fullmatch(r"(\d{2,5})\s*[x×✕Ｘ]\s*(\d{2,5})", raw, flags=re.IGNORECASE)
-    if not match:
-        return ""
-    width, height = int(match.group(1)), int(match.group(2))
-    if width <= 0 or height <= 0:
-        return ""
-    divisor = math.gcd(width, height)
-    return f"{width // divisor}:{height // divisor}"
+REFERENCE_ASPECT = "原比例"
+_REFERENCE_ASPECT_FIELD_RE = re.compile(
+    r"(?<!\w)(?:(?:(?:画面|画幅|画布|图片)?比例|宽高比)[ \t]*[:：=][ \t]*)?原比例(?!\w)"
+)
 
 
 def _orientation_aspect_ratio(value: str) -> str:
@@ -155,6 +144,8 @@ def extract_prompt_aspect_ratio(text: str) -> str:
         return ""
 
     def find_in(scope: str) -> str:
+        if _REFERENCE_ASPECT_FIELD_RE.search(scope):
+            return REFERENCE_ASPECT
         numeric_matches = [
             match
             for pattern in (_DIMENSION_ASPECT_RATIO_RE, _NUMERIC_ASPECT_RATIO_RE)
@@ -374,6 +365,13 @@ _ASPECT_OPTIONS = {"ar", "aspect", "aspect_ratio", "ratio"}
 _RESOLUTION_OPTIONS = {"resolution", "res", "quality", "size"}
 
 
+def _has_aspect_option(text: str) -> bool:
+    return any(
+        match.group(1).lower().replace("-", "_") in _ASPECT_OPTIONS and match.group(2)
+        for match in _PROMPT_OPTION_RE.finditer(text)
+    )
+
+
 def _resolution_option_value(value: str, *, size: bool = False) -> str:
     text = str(value or "").strip().rstrip("。；;，,.")
     upper = text.upper()
@@ -435,12 +433,16 @@ def merge_quoted_prompt(inline: str, quoted: str, *, allow_attached_count: bool 
                 overridden.update(_RESOLUTION_OPTIONS)
     if _prompt_resolution_value(inline):
         overridden.update(_RESOLUTION_OPTIONS)
+    if _REFERENCE_ASPECT_FIELD_RE.search(inline):
+        overridden.update(_ASPECT_OPTIONS)
 
     def keep_unless_overridden(match: re.Match[str]) -> str:
         key = match.group(1).lower().replace("-", "_")
         return " " if key in overridden and match.group(2) else match.group(0)
 
     quoted = _PROMPT_OPTION_RE.sub(keep_unless_overridden, quoted)
+    if overridden.intersection(_ASPECT_OPTIONS):
+        quoted = _REFERENCE_ASPECT_FIELD_RE.sub(" ", quoted)
     if overridden.intersection(_RESOLUTION_OPTIONS):
         quoted = _COMMAND_RESOLUTION_RE.sub(" ", quoted)
         quoted = _PROMPT_RESOLUTION_FIELD_RE.sub(" ", quoted)
@@ -486,6 +488,7 @@ def parse_prompt_options(
         detected_aspect = extract_prompt_aspect_ratio(prompt)
         if detected_aspect:
             aspect = detected_aspect
+    prompt = _REFERENCE_ASPECT_FIELD_RE.sub(" ", prompt)
     cleaned_prompt = prompt.strip() if preserve_whitespace else re.sub(r"\s+", " ", prompt).strip()
     return cleaned_prompt, aspect, resol
 
@@ -515,18 +518,21 @@ def resolve_image_preset(
         preset_resolution = str(resolved.get("resolution") or "").strip()
         if preset_resolution and resol == default_resolution and not input_resolution:
             resol = preset_resolution
-        cleaned_prompt, _, resol = parse_prompt_options(
+        cleaned_prompt, body_aspect, resol = parse_prompt_options(
             cleaned_prompt, aspect, resol,
             default_aspect_ratio=default_aspect_ratio,
             default_resolution=default_resolution,
             preserve_whitespace=True,
         )
         resol = input_resolution or resol
-        detected_aspect = extract_prompt_aspect_ratio(cleaned_prompt)
-        if detected_aspect:
-            aspect = detected_aspect
-        elif preset_aspect and aspect == default_aspect_ratio:
-            aspect = preset_aspect
+        if aspect != REFERENCE_ASPECT and not _has_aspect_option(prompt):
+            detected_aspect = (
+                body_aspect if body_aspect == REFERENCE_ASPECT else extract_prompt_aspect_ratio(cleaned_prompt)
+            )
+            if detected_aspect:
+                aspect = detected_aspect
+            elif preset_aspect and aspect == default_aspect_ratio:
+                aspect = preset_aspect
     return (
         cleaned_prompt,
         aspect,
@@ -586,10 +592,8 @@ def expand_user_text_with_preset(
         return cleaned, aspect, resolution, ""
     preset_aspect = next((item["aspect_ratio"] for item in resolved_presets if item.get("aspect_ratio")), "")
     preset_resolution = next((item["resolution"] for item in resolved_presets if item.get("resolution")), "")
-    input_aspect = aspect if extract_prompt_aspect_ratio(cleaned) or any(
-        match.group(1).lower().replace("-", "_") in _ASPECT_OPTIONS and match.group(2)
-        for match in _PROMPT_OPTION_RE.finditer(text)
-    ) else ""
+    has_input_aspect = aspect == REFERENCE_ASPECT or extract_prompt_aspect_ratio(cleaned) or _has_aspect_option(text)
+    input_aspect = aspect if has_input_aspect else ""
     expanded, aspect, resolution = parse_prompt_options(
         expanded, preset_aspect or aspect, preset_resolution or resolution,
         default_aspect_ratio=default_aspect_ratio,

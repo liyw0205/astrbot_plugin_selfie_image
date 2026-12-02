@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw
 from astrbot_plugin_selfie_image.core.models import AICatConfig
 from astrbot_plugin_selfie_image.core.providers import ImageReference
 from astrbot_plugin_selfie_image.core.utils import save_json_file, summarize_record_for_list
+from astrbot_plugin_selfie_image.features.reference_media import _generated_image_info_text
 from astrbot_plugin_selfie_image.generation.prompt_lookup import (
     CODE_PATTERN, fingerprint_distance, image_fingerprint, new_image_code, record_final_prompt,
 )
@@ -544,7 +545,7 @@ def test_send_awaits_current_image_commit_and_records_message_id(plugin, show_ge
     record = plugin._records[0]
     expected_message = [("image", str(path))]
     if show_generation_info:
-        expected_message.append("\n生图编号：" + record["image_code"] + "\nsize：240x400")
+        expected_message.append("\n生图编号：" + record["image_code"] + "\n画质：低于1k\nsize：240x400")
     assert event.sent == [expected_message]
     assert plugin._records[0]["delivery_messages"][0]["message_id"] == "701"
     matched, method, candidates = plugin._lookup_prompt_image(event, [], ["701"])
@@ -553,40 +554,37 @@ def test_send_awaits_current_image_commit_and_records_message_id(plugin, show_ge
     assert not plugin._pending_image_record_commits
 
 
-@pytest.mark.parametrize("request_resolution,model,attempts,expected", [
-    ("自动", "relay/gpt-image-4k", [], "4k"),
-    ("auto", "relay/gpt-image-2k", [], "2k"),
-    ("自动", "relay/gpt-image", [], "1k"),
-    ("2K", "relay/gpt-image-4k", [], "2k"),
-    ("4K", "relay/gpt-image-4k", [{"success": True, "resolution": "1K"}], "1k"),
-    ("自动", "relay/gpt-image-2k", [
-        {"success": False, "resolution": "4K"},
-        {"success": True, "resolution": "2K"},
-    ], "2k"),
-])
 @pytest.mark.parametrize("show_info", [False, True])
-def test_delivery_shows_successful_tier_and_actual_image_dimensions(
-    plugin, request_resolution, model, attempts, expected, show_info,
-):
+def test_delivery_reports_each_returned_images_pixels_for_a_fixed_4k_request(plugin, show_info):
     plugin.config.image_show_generation_info = show_info
-    record = commit(
-        plugin,
-        used_model=model,
-        request_data={"resolution": request_resolution, "size": "4096x6144"},
-        response_data={"attempts": attempts},
-    )
-    path = str(Path(plugin.generated_dir) / record["generated_image_paths"][0])
+    paths, expected = [], []
+    for width, height, tier in [(1024, 1536, "1k"), (2400, 1024, "2k"), (2160, 3840, "4k")]:
+        data = BytesIO()
+        Image.new("1", (width, height)).save(data, "PNG")
+        record = commit(
+            plugin, data.getvalue(), used_model="relay/gpt-image-4k",
+            request_data={"resolution": "4K", "size": "4096x6144"},
+            attempts=[{"success": True, "resolution": "4K"}],
+        )
+        path = str(Path(plugin.generated_dir) / record["generated_image_paths"][0])
+        paths.append(path)
+        message = [("image", path)]
+        if show_info:
+            message.append(f"\n生图编号：{record['image_code']}\n画质：{tier}\nsize：{width}x{height}")
+        expected.append(message)
     event = Event()
 
-    outcome = asyncio.run(plugin._send_generated_images(event, [path]))
+    assert int(asyncio.run(plugin._send_generated_images(event, paths))) == len(paths)
+    assert event.sent == expected
 
-    assert int(outcome) == 1
-    expected_message = [("image", path)]
-    if show_info:
-        expected_message.append(
-            f"\n生图编号：{record['image_code']}\n画质：{expected}\nsize：240x400"
-        )
-    assert event.sent == [expected_message]
+
+def test_image_info_reads_pixels_without_a_record_and_omits_unreadable_measurements(tmp_path):
+    path = tmp_path / "output.png"
+    Image.new("1", (7680, 4320)).save(path)
+    assert _generated_image_info_text(str(path), None) == "画质：8k\nsize：7680x4320"
+    path.write_bytes(b"invalid image")
+    record = {"image_code": "ABC234", "request_data": {"resolution": "4K"}}
+    assert _generated_image_info_text(str(path), record) == "生图编号：ABC234"
 
 
 def test_code_in_list_and_both_search_paths(plugin):

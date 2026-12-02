@@ -20,8 +20,14 @@ REPAIR = next(item for item in BUILTIN_PROMPTS if item["id"] == "i2i_failed_imag
 
 
 @pytest.mark.parametrize("customized", [False, True])
-def test_legacy_repair_migrates_only_the_unmodified_prompt(tmp_path, customized):
+@pytest.mark.parametrize("revision", ["legacy", "1.9.2"])
+def test_legacy_repair_migrates_only_the_unmodified_prompt(tmp_path, customized, revision):
     prompt = LEGACY_BUILTIN_PROMPT_REPLACEMENTS["废图修复"]
+    if revision == "1.9.2":
+        # The two released anatomy presets shared the same face-repair paragraph.
+        paragraphs = REPAIR["prompt"].split("\n\n")
+        paragraphs[4] = prompt.split("\n\n")[2]
+        prompt = "\n\n".join(paragraphs)
     if customized:
         prompt += "\n用户追加的修复要求"
     original = {
@@ -79,5 +85,7 @@ def test_fresh_repair_is_global_and_keeps_control_of_staging(tmp_path):
     )
     assert name == REPAIR["title"]
     assert expanded == REPAIR["prompt"]
+    assert "脸或双眼朝向与目标冲突" in expanded
+    assert "保留有意的侧视、回眸或闭眼" in expanded
     assert prompt_owns_staging(expanded)
     assert any(item["id"] == REPAIR["id"] for item in global_prompt_presets())

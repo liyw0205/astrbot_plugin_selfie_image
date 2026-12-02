@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 import random
 import threading
@@ -64,6 +65,7 @@ def preset_row_display_sort_key(row: object) -> tuple[int, int, str]:
 
 
 # Upgrade only the exact old built-in value. User-customized presets remain untouched.
+_PREVIOUS_REPAIR_SHA256 = "c844522e3c9155a08c8814f4864ebe6303596a9fe6afc2e251ef32d10bcbc116"
 LEGACY_BUILTIN_PROMPT_REPLACEMENTS = {
     "废图修复": (
         "以输入图片为底图进行纠错修复。先检查实际存在的生成异常，仅针对异常区域及必要的衔接区域进行修改，正常部分尽量保持原样；不存在的问题不主动改动。\n\n"
@@ -250,7 +252,10 @@ class ImagePresetManager:
                     description=str((value or {}).get("description") or key).strip(),
                 )
                 dirty = True
-            elif existing.prompt == LEGACY_BUILTIN_PROMPT_REPLACEMENTS.get(key):
+            elif existing.prompt == LEGACY_BUILTIN_PROMPT_REPLACEMENTS.get(key) or (
+                key == "废图修复" and existing.prompt != prompt
+                and hashlib.sha256(existing.prompt.encode("utf-8")).hexdigest() == _PREVIOUS_REPAIR_SHA256
+            ):
                 existing.prompt = prompt
                 dirty = True
 

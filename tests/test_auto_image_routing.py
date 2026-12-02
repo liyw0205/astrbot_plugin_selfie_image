@@ -102,6 +102,15 @@ async def _consume(generator):
     return [value async for value in generator]
 
 
+@pytest.mark.parametrize("option,expected", [("原比例", "原比例"), ("原比例 --ar 4:5", "4:5")])
+def test_llm_paraphrase_keeps_users_canvas_option(tmp_path, option, expected):
+    plugin = make_plugin(tmp_path)
+    plugin._event_reference_images_with_stats.return_value = ([ImageReference(b"ref")], 1, 0)
+    event = make_event(f"把图改成水彩 {option}", images=["https://cdn.example/image.png"])
+    asyncio.run(plugin.tool_generate_image(event, "水彩画 1:1", aspect_ratio="1:1"))
+    assert plugin.captured["summary"]["aspect_ratio"] == expected
+
+
 @pytest.mark.parametrize("text,has_refs,mode,avatar", [
     ("用我的头像来图生图", False, "img2img", True),
     ("画一个我的版本", True, "img2img", True),
@@ -314,7 +323,7 @@ def test_avatar_meme_request_reaches_real_draw_runner_without_selfie_contract(tm
     plugin._run_image_generation = AsyncMock(return_value={"success": True, "files": ["image.png"]})
     refs = [ImageReference(b"user"), ImageReference(b"meme")]
     plugin._collect_event_references.return_value = CollectedReferences(extra=[refs[0]], quote=[refs[1]], source_count=2)
-    event = make_event("/画 画一个我的版本 -c 2", images=["https://cdn.example/meme.png"])
+    event = make_event("/画 画一个我的版本 原比例 -c 2", images=["https://cdn.example/meme.png"])
 
     async def shots(**kwargs):
         results = [
@@ -334,9 +343,12 @@ def test_avatar_meme_request_reaches_real_draw_runner_without_selfie_contract(tm
     asyncio.run(run())
     assert plugin._run_image_generation.await_count == 2
     for call in plugin._run_image_generation.call_args_list:
-        assert call.args[3] == refs
+        assert [ref.data for ref in call.args[3]] == [ref.data for ref in refs]
+        assert [ref.is_action_template for ref in call.args[3]] == [False, True]
+        assert call.args[1] == "原比例"
         assert "画一个我的版本" in call.args[0]
         assert "表情包模板" in call.args[0]
+        assert "视线落点" in call.args[0] and "侧脸朝向" in call.args[0]
         assert "自拍" not in call.args[0]
         assert "【shot:" not in call.args[0]
     plugin._ensure_daily_selfie_schedule.assert_not_called()

@@ -9,7 +9,7 @@ import os
 import re
 import threading
 from contextlib import asynccontextmanager
-from typing import Any, Callable, Iterable, List, Mapping, Optional, Tuple
+from typing import Any, Callable, Iterable, List, Optional, Tuple
 from urllib.parse import parse_qs, urlparse
 
 import aiohttp
@@ -24,7 +24,7 @@ except ImportError:  # Compatibility with older AstrBot layouts
     from astrbot.api.event.components import Image
     from astrbot.api.utils import logger
 
-from ..core.providers import ImageReference, resolve_image_resolution
+from ..core.providers import ImageReference
 from ..generation.preview_hidden import build_hidden_preview
 from .access_policy import simple_mode_enabled_for_event
 from .reference_collector import ReferenceCollector
@@ -39,32 +39,20 @@ from ..core.utils import (
 
 
 IMAGE_DELIVERY_PERSIST_BATCH_SIZE = 4
+_OUTPUT_LONG_EDGE_TIERS = ((7680, "8k"), (3840, "4k"), (1920, "2k"), (1024, "1k"))
 
 
 def _generated_image_info_text(file_path: str, record: Optional[dict]) -> str:
-    """Describe the successful request tier and the returned image's pixels."""
+    """Read both the displayed resolution tier and dimensions from the returned image."""
     lines = []
-    if record:
-        if record.get("image_code"):
-            lines.append("生图编号：" + record["image_code"])
-        request = record.get("request_data")
-        request = request if isinstance(request, Mapping) else {}
-        response = record.get("response_data")
-        response = response if isinstance(response, Mapping) else {}
-        attempts = record.get("attempts") or response.get("attempts") or []
-        successful = next((
-            item for item in reversed(attempts)
-            if isinstance(item, Mapping) and item.get("success")
-        ), {}) if isinstance(attempts, list) else {}
-        resolution = successful.get("resolution") or request.get("resolution")
-        model = record.get("used_model") or successful.get("model")
-        if resolution or model:
-            tier = resolve_image_resolution(resolution, model)
-            if tier in {"1K", "2K", "4K"}:
-                lines.append(f"画质：{tier.lower()}")
+    if record and record.get("image_code"):
+        lines.append("生图编号：" + record["image_code"])
     try:
         with PILImage.open(file_path) as image:
             width, height = image.size
+        long_edge = max(width, height)
+        tier = next((label for minimum, label in _OUTPUT_LONG_EDGE_TIERS if long_edge >= minimum), "低于1k")
+        lines.append(f"画质：{tier}")
         lines.append(f"size：{width}x{height}")
     except (OSError, ValueError, PILImage.DecompressionBombError):
         pass

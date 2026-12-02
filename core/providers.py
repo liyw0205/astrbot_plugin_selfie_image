@@ -41,7 +41,7 @@ from .provider_parser import (
     response_preview,
     resolve_response_url,
 )
-from .utils import bytes_to_data_url, normalize_image_mime
+from .utils import bytes_to_data_url, normalize_aspect_ratio_value, normalize_image_mime
 from .proxy import image_client_timeout
 from .error_classify import format_timeout_user_message
 
@@ -51,6 +51,7 @@ class ImageReference:
     data: bytes
     mime_type: str = "image/png"
     source_url: str = ""
+    is_action_template: bool = False
 
 
 @dataclass
@@ -335,22 +336,13 @@ def resolve_image_resolution(resolution: str, model: str = "") -> str:
 
 def _aspect_orientation(aspect: str) -> str:
     """Classify both preset and free-form ratios without losing orientation."""
-    raw = str(aspect or "").strip().replace("：", ":").replace("／", "/")
-    match = re.fullmatch(r"(\d{1,5})\s*[:/]\s*(\d{1,5})", raw)
-    if not match:
-        match = re.fullmatch(r"(\d{1,5})\s*[x×✕Ｘ]\s*(\d{1,5})", raw, flags=re.I)
-    if match:
-        width, height = int(match.group(1)), int(match.group(2))
+    ratio = normalize_aspect_ratio_value(aspect)
+    if ratio:
+        width, height = map(int, ratio.split(":"))
         if width == height:
             return "square"
         return "portrait" if width < height else "landscape"
-    if _is_automatic_aspect(raw):
-        return "portrait"
-    if raw in {"16:9", "3:2", "4:3", "5:4", "21:9"}:
-        return "landscape"
-    if raw in {"9:16", "2:3", "3:4", "4:5"}:
-        return "portrait"
-    return "square"
+    return "portrait" if _is_automatic_aspect(aspect) else "square"
 
 
 def map_aspect_ratio_to_openai_size(aspect: str) -> str:
@@ -362,19 +354,24 @@ def map_aspect_ratio_to_openai_size(aspect: str) -> str:
     return "1024x1792"
 
 
-def map_aspect_ratio_to_gpt_image_size(aspect: str, resolution: str = "1K") -> str:
-    """Map orientation and resolution to GPT Image pixel dimensions.
+def _fit_canvas(aspect: str, max_edge: int, step: int) -> tuple[int, int]:
+    """Fit a reduced ratio to the pixel grid without sacrificing the size tier."""
+    width, height = map(int, aspect.split(":"))
+    longest = max(width, height)
+    multiple = (max_edge // (step * longest)) * step
+    if multiple and max_edge - multiple * longest <= min(step * 3, max_edge // 6):
+        return width * multiple, height * multiple
+    # Coprime photo dimensions may not fit exactly on the provider's grid.
+    units = max_edge // step
+    scaled_width = max(1, round(units * width / longest)) * step
+    scaled_height = max(1, round(units * height / longest)) * step
+    return scaled_width, scaled_height
 
-    The default retains the standard 1K sizes. Higher tiers scale both axes
-    for compatible gateways so size cannot override the requested resolution.
 
-    Args:
-        aspect: Requested aspect ratio or automatic orientation.
-        resolution: Resolved 1K, 2K, or 4K tier.
-
-    Returns:
-        Pixel dimensions as a width-by-height string.
-    """
+def map_aspect_ratio_to_gpt_image_size(
+    aspect: str, resolution: str = "1K", *, fixed_sizes: bool = False,
+) -> str:
+    """Map the requested GPT Image canvas and tier to width x height."""
     orientation = _aspect_orientation(aspect)
     scale = {"2K": 2, "4K": 4}.get(str(resolution or "").strip().upper(), 1)
     if orientation == "square":
@@ -383,32 +380,23 @@ def map_aspect_ratio_to_gpt_image_size(aspect: str, resolution: str = "1K") -> s
         width, height = 1536, 1024
     else:
         width, height = 1024, 1536
+    ratio = normalize_aspect_ratio_value(aspect)
+    if ratio and not fixed_sizes:
+        width, height = _fit_canvas(ratio, max(width, height) * scale, 16)
+        return f"{width}x{height}"
     return f"{width * scale}x{height * scale}"
 
 
 def map_aspect_ratio_to_agnes_size(aspect: str) -> str:
-    orientation = _aspect_orientation(aspect)
-    if orientation == "square":
-        return "1024x1024"
-    if aspect == "16:9":
-        return "1024x576"
-    if aspect == "9:16":
-        return "576x1024"
-    if aspect == "3:2":
+    ratio = normalize_aspect_ratio_value(aspect) or ("9:16" if _is_automatic_aspect(aspect) else "1:1")
+    if ratio == "3:2":
         return "1024x682"
-    if aspect == "2:3":
+    if ratio == "2:3":
         return "682x1024"
-    if aspect == "4:3":
-        return "1024x768"
-    if aspect == "3:4":
-        return "768x1024"
-    if aspect == "4:5":
-        return "819x1024"
-    if aspect == "5:4":
-        return "1024x819"
-    if aspect == "21:9":
-        return "1024x439"
-    return "576x1024" if orientation == "portrait" else "1024x576"
+    width, height = map(int, ratio.split(":"))
+    longest = max(width, height)
+    width, height = max(1, round(1024 * width / longest)), max(1, round(1024 * height / longest))
+    return f"{width}x{height}"
 
 
 def _agnes_image_family(model: str) -> str:
@@ -435,6 +423,16 @@ def _agnes_image_resolution(value: str) -> str:
 
 def is_gpt_image_model(model: str) -> bool:
     return "gpt-image" in str(model or "").lower()
+
+
+def _gpt_request_size(req: ImageGenerateRequest, model: str, resolution: str) -> str:
+    fixed_sizes = str(model).lower() in {"gpt-image-1", "gpt-image-1-mini", "gpt-image-1.5"}
+    return map_aspect_ratio_to_gpt_image_size(req.aspect_ratio, resolution, fixed_sizes=fixed_sizes)
+
+
+def _prompt_with_canvas(req: ImageGenerateRequest) -> str:
+    ratio = normalize_aspect_ratio_value(req.aspect_ratio)
+    return f"{req.prompt}\n\nOutput canvas aspect ratio: {ratio}." if ratio else req.prompt
 
 
 def _looks_like_url_only_error(error: Any) -> bool:
@@ -464,7 +462,7 @@ def _gpt_image_payload_profiles(req: ImageGenerateRequest, model: str) -> List[D
     """
     base_model = model or "gpt-image-1"
     resolution = resolve_image_resolution(req.resolution, model)
-    size = map_aspect_ratio_to_gpt_image_size(req.aspect_ratio, resolution)
+    size = _gpt_request_size(req, base_model, resolution)
     standard: Dict[str, Any] = {
         "model": base_model,
         "prompt": req.prompt,
@@ -482,10 +480,15 @@ def _gpt_image_payload_profiles(req: ImageGenerateRequest, model: str) -> List[D
         # Keep the requested tier on retries instead of falling back to 1K.
         flexible = dict(standard)
         flexible.pop("size")
+        flexible["prompt"] = _prompt_with_canvas(req)
         profiles.append(flexible)
     elif req.allow_compat_retry:
         alt = dict(standard)
-        alt["response_format"] = "b64_json"
+        if size not in {"1024x1024", "1024x1536", "1536x1024"}:
+            alt.pop("size")
+            alt["prompt"] = _prompt_with_canvas(req)
+        else:
+            alt["response_format"] = "b64_json"
         if alt != standard:
             profiles.append(alt)
     return profiles
@@ -604,11 +607,11 @@ class OpenAIImageAdapter(BaseImageAdapter):
     ) -> aiohttp.FormData:
         form = aiohttp.FormData()
         form.add_field("model", self.target.model or "gpt-image-1")
-        form.add_field("prompt", req.prompt)
+        form.add_field("prompt", req.prompt if include_size else _prompt_with_canvas(req))
         form.add_field("n", "1")
         resolution = resolve_image_resolution(req.resolution, self.target.model)
         if include_size:
-            size = map_aspect_ratio_to_gpt_image_size(req.aspect_ratio, resolution)
+            size = _gpt_request_size(req, self.target.model or "gpt-image-1", resolution)
             if size:
                 form.add_field("size", size)
         if resolution in {"2K", "4K"} or (
@@ -736,10 +739,15 @@ class GeminiImageAdapter(BaseImageAdapter):
                     }
                 }
             )
-        return {
-            "contents": [{"parts": parts}],
-            "generationConfig": {"responseModalities": ["IMAGE"]},
-        }
+        config: Dict[str, Any] = {"responseModalities": ["IMAGE"]}
+        ratio = normalize_aspect_ratio_value(req.aspect_ratio)
+        if ratio == "7:3":
+            ratio = "21:9"
+        if ratio in {
+            "1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9",
+        }:
+            config["imageConfig"] = {"aspectRatio": ratio}
+        return {"contents": [{"parts": parts}], "generationConfig": config}
 
     async def generate(self, req: ImageGenerateRequest) -> ImageGenerateResult:
         base = normalize_gemini_base_url(self.target.base_url) or "https://generativelanguage.googleapis.com"
@@ -993,10 +1001,13 @@ def map_aspect_ratio_to_nai_size(aspect: str, resolution: str = "1K") -> tuple[i
     else:
         base = (1024, 1024)
     if res == "2K":
-        return (min(base[0] * 2, 2048), min(base[1] * 2, 2048))
-    if res == "4K":
+        base = (min(base[0] * 2, 2048), min(base[1] * 2, 2048))
+    elif res == "4K":
         # Official NAI rarely accepts true 4K; keep modest upscale for gateways.
-        return (min(base[0] * 2, 1536) if base[0] != base[1] else 1536, min(base[1] * 2, 1536) if base[0] != base[1] else 1536)
+        base = (1536, 1536)
+    ratio = normalize_aspect_ratio_value(aspect)
+    if ratio:
+        return _fit_canvas(ratio, max(base), 64)
     return base
 
 

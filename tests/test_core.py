@@ -4336,9 +4336,9 @@ class ProviderAdapterTests(unittest.IsolatedAsyncioTestCase):
 
     def test_freeform_portrait_ratio_keeps_portrait_provider_mapping(self) -> None:
         self.assertEqual(map_aspect_ratio_to_openai_size("9:19"), "1024x1792")
-        self.assertEqual(map_aspect_ratio_to_gpt_image_size("9:19"), "1024x1536")
-        self.assertEqual(map_aspect_ratio_to_agnes_size("9:19"), "576x1024")
-        self.assertEqual(map_aspect_ratio_to_nai_size("9:19"), (832, 1216))
+        self.assertEqual(map_aspect_ratio_to_gpt_image_size("9:19"), "720x1520")
+        self.assertEqual(map_aspect_ratio_to_agnes_size("9:19"), "485x1024")
+        self.assertEqual(map_aspect_ratio_to_nai_size("9:19"), (576, 1216))
         self.assertEqual(map_aspect_ratio_to_nai_gateway_size("9:19"), "竖图")
 
     def test_agnes_payload_builder_keeps_remote_reference_url(self) -> None:
@@ -4374,8 +4374,8 @@ class ProviderAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(payload["extra_body"]["response_format"], "url")
 
     def test_novelai_size_and_official_payload(self) -> None:
-        self.assertEqual(map_aspect_ratio_to_nai_size("9:16"), (832, 1216))
-        self.assertEqual(map_aspect_ratio_to_nai_size("16:9"), (1216, 832))
+        self.assertEqual(map_aspect_ratio_to_nai_size("9:16"), (576, 1024))
+        self.assertEqual(map_aspect_ratio_to_nai_size("16:9"), (1024, 576))
         self.assertEqual(map_aspect_ratio_to_nai_gateway_size("9:16"), "竖图")
         self.assertEqual(map_aspect_ratio_to_nai_gateway_size("1:1", "2K"), "2K方图")
         target = make_target("novelai", "nai-diffusion-4-5-full")
@@ -4386,8 +4386,8 @@ class ProviderAdapterTests(unittest.IsolatedAsyncioTestCase):
         payload = adapter.build_official_payload(ImageGenerateRequest(prompt="1girl, solo", aspect_ratio="9:16"))
         self.assertEqual(payload["model"], "nai-diffusion-4-5-full")
         self.assertEqual(payload["action"], "generate")
-        self.assertEqual(payload["parameters"]["width"], 832)
-        self.assertEqual(payload["parameters"]["height"], 1216)
+        self.assertEqual(payload["parameters"]["width"], 576)
+        self.assertEqual(payload["parameters"]["height"], 1024)
         self.assertIn("v4_prompt", payload["parameters"])
         # gateway mode
         gw = make_target("novelai", "nai-diffusion-4-5-full")

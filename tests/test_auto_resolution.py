@@ -13,10 +13,12 @@ import pytest
 from astrbot_plugin_selfie_image.core.models import AICatConfig, ImageModelTarget
 from astrbot_plugin_selfie_image.core.providers import (
     AgnesImageAdapter,
+    GeminiImageAdapter,
     GrokImageAdapter,
     ImageGenerateRequest,
     ImageGenerateResult,
     ImageReference,
+    NovelAIImageAdapter,
     OpenAIImageAdapter,
     resolve_image_resolution,
 )
@@ -99,6 +101,30 @@ def test_resolution_fields_after_chinese_punctuation_and_non_resolution_names():
 def test_current_resolution_overrides_quoted_resolution(inline):
     prompt = merge_quoted_prompt(inline, "a portrait --res 1K 2K")
     assert parse_prompt_options(prompt) == ("a portrait", "9:16", "4K")
+
+
+@pytest.mark.parametrize("field", ["原比例", "比例：原比例", "比例: 原比例", "画面比例：原比例"])
+def test_reference_aspect_field_with_quotes_flags_and_presets(tmp_path, field):
+    from astrbot_plugin_selfie_image.prompts.preset import ImagePresetManager
+
+    assert parse_prompt_options(f"重绘\n{field}")[:2] == ("重绘", "原比例")
+    assert parse_prompt_options(f"重绘 {field} --ar 1:1")[:2] == ("重绘", "1:1")
+    assert parse_prompt_options(merge_quoted_prompt(field, "改成素描 --ar 1:1"))[:2] == ("改成素描", "原比例")
+    assert parse_prompt_options(merge_quoted_prompt("--ar 1:1", f"改成素描 {field}"))[:2] == ("改成素描", "1:1")
+    presets = ImagePresetManager(str(tmp_path))
+    presets.add("素描预设", "铅笔素描 16:9")
+    presets.add("沿用画幅", f"曝光稍亮 {field}")
+    service = ImagePromptService(SimpleNamespace(config=AICatConfig.from_dict({}), presets=presets))
+    for parse in (service.expand_user_text_with_preset, service.resolve_image_preset):
+        assert parse(f"素描预设 {field}")[1] == "原比例"
+        assert parse("沿用画幅")[1] == "原比例"
+        assert parse("沿用画幅 --ar 4:5")[1] == "4:5"
+
+
+def test_original_aspect_is_only_consumed_as_a_separate_option():
+    assert parse_prompt_options("保留原比例的标志")[:2] == ("保留原比例的标志", "9:16")
+    prompt, ratio, _ = parse_prompt_options("去掉背景，原比例。")
+    assert ratio == "原比例" and "去掉背景" in prompt and "原比例" not in prompt
 
 
 @pytest.mark.parametrize("raw,expected", [
@@ -200,6 +226,37 @@ def target_for(model, provider="openai"):
     )
 
 
+def test_measured_aspect_is_encoded_in_provider_specific_fields():
+    req = ImageGenerateRequest(prompt="sketch", images=[ImageReference(b"ref")], aspect_ratio="4:3")
+    gemini = GeminiImageAdapter(target_for("gemini-image", "gemini"), None)
+    assert gemini.build_payload(req)["generationConfig"]["imageConfig"]["aspectRatio"] == "4:3"
+    agnes = AgnesImageAdapter(target_for("agnes-image-2.0", "agnes"), None)
+    assert agnes.build_payload(req)["size"] == "1024x768"
+    nai = NovelAIImageAdapter(target_for("nai-diffusion-4-5-full", "novelai"), None)
+    params = nai.build_official_payload(req)["parameters"]
+    assert (params["width"], params["height"]) == (1024, 768)
+
+    req.aspect_ratio = "4031:3023"
+    assert "imageConfig" not in gemini.build_payload(req)["generationConfig"]
+    gpt = OpenAIImageAdapter(target_for("gpt-image-2"), None)
+    assert gpt.build_image_payload(req)["size"] == "1536x1152"
+
+
+@pytest.mark.parametrize("ratio,expected", [
+    ("16:9", "3072x1728"), ("9／16", "1728x3072"), ("1920x1080", "3072x1728"),
+    ("自动", "2048x3072"), ("0:3", "2048x2048"),
+])
+def test_configured_aspect_reaches_gpt_generation_and_edit(ratio, expected):
+    config = AICatConfig.from_dict({"image": {"default_aspect_ratio": ratio, "default_resolution": "2K"}})
+    service = ImagePromptService(SimpleNamespace(config=config))
+    prompt, aspect, resolution = service.parse_prompt_options("水彩风景")
+    req = ImageGenerateRequest(prompt=prompt, aspect_ratio=aspect, resolution=resolution)
+    adapter = OpenAIImageAdapter(target_for("gpt-image-2"), None)
+    assert adapter.build_image_payload(req)["size"] == expected
+    fields = {options["name"]: value for options, _, value in adapter._build_edit_form(req, "image[]")._fields}
+    assert fields["size"] == expected
+
+
 @pytest.mark.parametrize("use_factory", [False, True])
 @pytest.mark.parametrize("resolution,expected", [
     ("自动", ["4K", "2K", "1K"]),
@@ -258,7 +315,7 @@ def test_resolved_request_reaches_supported_provider_payload(monkeypatch, provid
     elif provider == "agnes":
         assert payload["size"] == "2K"
     else:
-        assert payload["size"] == "4096x6144"
+        assert payload["size"] == "3456x6144"
         assert payload["resolution"] == "4k"
 
 
@@ -271,7 +328,7 @@ def test_resolved_request_reaches_supported_provider_payload(monkeypatch, provid
     ("gpt-image-2.6-sunburst-4k", "自动", "4k", ("4096x4096", "4096x6144", "6144x4096")),
     ("gpt-image-2.6-sunburst-2k", "auto", "2k", ("2048x2048", "2048x3072", "3072x2048")),
 ])
-@pytest.mark.parametrize("aspect,size_index", [("1:1", 0), ("9:16", 1), ("自动", 1), ("3:2", 2)])
+@pytest.mark.parametrize("aspect,size_index", [("1:1", 0), ("2:3", 1), ("自动", 1), ("3:2", 2)])
 def test_gpt_image_tiers_reach_both_generation_and_edit_requests(
     monkeypatch, model, resolution, expected, sizes, aspect, size_index,
 ):
@@ -310,11 +367,12 @@ def test_high_resolution_generation_retry_never_drops_tier(monkeypatch, allow_re
     generated = asyncio.run(adapter.generate(ImageGenerateRequest(
         prompt="portrait", resolution="自动", allow_compat_retry=allow_retry,
     )))
-    assert payloads[0]["size"] == "4096x6144"
+    assert payloads[0]["size"] == "3456x6144"
     assert all(payload["resolution"] == "4k" for payload in payloads)
     assert len(payloads) == (2 if allow_retry else 1)
     if allow_retry:
         assert "size" not in payloads[-1]
+        assert "9:16" in payloads[-1]["prompt"]
         assert generated.images == [b"generated"]
     else:
         assert generated.error == "HTTP 400: unsupported size"
@@ -351,8 +409,9 @@ def test_auto_4k_edit_keeps_tier_through_generator_and_compatibility_retries(mon
     assert generated.attempts[0]["resolution"] == "4K"
     assert len(fields) == 4
     assert all(form["resolution"] == "4k" for form in fields)
-    assert all(form["size"] == "4096x6144" for form in fields[:-1])
+    assert all(form["size"] == "3456x6144" for form in fields[:-1])
     assert "size" not in fields[-1]
+    assert "9:16" in fields[-1]["prompt"]
 
 
 def test_dashboard_auto_selection_can_be_loaded_changed_and_saved():
