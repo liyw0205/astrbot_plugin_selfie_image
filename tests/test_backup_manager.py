@@ -142,6 +142,48 @@ def test_restore_upload_selection_skips_options_absent_from_archive(manager_fact
     assert finished["result"]["restore_selected"] == ["config"]
 
 
+@pytest.mark.parametrize("path_style", ["linux", "windows", "portable"])
+def test_persona_backup_restores_into_another_root(tmp_path, manager_factory, path_style):
+    from astrbot_plugin_selfie_image.features.persona import PersonaManager
+
+    source_root = tmp_path / "source"
+    source_root.mkdir()
+    _root(source_root)
+    image_dir = source_root / "image-persona"
+    image_dir.mkdir()
+    (image_dir / "one.png").write_bytes(b"image-one")
+    (image_dir / "two.png").write_bytes(b"image-two")
+    prefix = {
+        "linux": str(image_dir) + "/",
+        "windows": "C:\\AstrBot\\data\\image-persona\\",
+        "portable": "image-persona/",
+    }[path_style]
+    (source_root / "image_persona.json").write_text(json.dumps({
+        "image_pool": [{"slot": slot, "path": prefix + name} for slot, name in ((2, "one.png"), (8, "two.png"))],
+        "active_image_slot": 8,
+        "ref_image_path": prefix + "two.png",
+    }), encoding="utf-8")
+    source = manager_factory(root=source_root)
+    backup = _wait(source, source.start_backup(["config", "persona"])["task_id"])
+    assert backup["status"] == "completed", backup
+    archive = (source.backup_root / backup["result"]["filename"]).read_bytes()
+    target_root = tmp_path / "restored"
+    target = manager_factory(root=target_root, defer_restore=True)
+    request = target.upload_backup("portable.zip", archive, ["persona"])
+    assert _wait(target, request["task_id"])["status"] == "completed"
+    assert target.apply_pending_restore()
+
+    persona = PersonaManager(target_root)
+    assert persona.get_reference_image()["data"] == b"image-two"
+    assert persona.get_reference_path() == str(target_root / "image-persona" / "two.png")
+    assert [item["slot"] for item in persona.list_image_pool()] == [2, 8]
+    assert all(item["available"] for item in persona.identity_pool_payload()["image_pool"])
+    persisted = json.loads((target_root / "image_persona.json").read_text(encoding="utf-8"))
+    assert persisted["ref_image_path"] == "image-persona/two.png"
+    persona.remove_reference_image(8)
+    assert (image_dir / "two.png").read_bytes() == b"image-two"
+
+
 def test_backup_uses_actual_cos_pool_storage_path(tmp_path):
     root = _root(tmp_path)
     (root / "cos_pools.json").write_text('{"favorites": ["miku"]}', encoding="utf-8")

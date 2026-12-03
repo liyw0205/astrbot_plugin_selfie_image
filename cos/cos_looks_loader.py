@@ -368,6 +368,20 @@ def validate_json_catalog() -> List[str]:
         ):
             issues.append(f"scene {scene_id}: invalid style_weights")
     for pose_id, pose in COS_JSON_POSES.items():
+        if "face_out_of_frame" in pose and not isinstance(pose["face_out_of_frame"], bool):
+            issues.append(f"pose {pose_id}: face_out_of_frame must be a boolean")
+        if "lighting_ids" in pose:
+            pose_lights = pose["lighting_ids"]
+            if not isinstance(pose_lights, list) or not pose_lights or any(
+                not isinstance(value, str) or value not in COS_JSON_LIGHTINGS for value in pose_lights
+            ):
+                issues.append(f"pose {pose_id}: invalid lighting_ids")
+            else:
+                for scene_id, scene in COS_JSON_SCENES.items():
+                    if pose_id in (scene.get("pose_ids") or ()) and not set(pose_lights).intersection(
+                        scene.get("lighting_ids") or (),
+                    ):
+                        issues.append(f"pose {pose_id}: no compatible lighting in scene {scene_id}")
         if "scene_ids" in pose:
             pose_scenes = pose["scene_ids"]
             if not isinstance(pose_scenes, list) or not pose_scenes or any(

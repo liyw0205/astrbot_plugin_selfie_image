@@ -97,7 +97,7 @@ async function main() {
   let recordRows=[];
   const recordFields={original_prompt:'Original fixture '.repeat(1200),request_prompt:'Request fixture',final_prompt:'Final fixture',request_prompt_en:'',request_data:{model:modelName},response_data:{result:'ok'}};
   const recordFixture=(id,overrides={})=>({id,image_code:id,time:'2026-11-26 12:00:00',source:'web-test',success:true,elapsed_seconds:12.5,model:modelName,request_data:{model:modelName},generated_image_paths:[],...overrides});
-  const assetRows=['asset-one','asset-two'].map(id=>({...recordFixture(id),used_model:modelName,original_prompt:'Asset prompt',generated_image_paths:[id+'.png']}));
+  const assetRows=['asset-one','asset-two','asset-three','asset-four','asset-five','asset-six'].map(id=>({...recordFixture(id),used_model:modelName,original_prompt:'Asset prompt',generated_image_paths:[id+'.png']}));
   const previewData=fs.readFileSync(path.join(ROOT,'logo.png')).toString('base64');
   let galleryPreviews={};
   const server=http.createServer(async (request,response)=>{
@@ -692,23 +692,29 @@ async function main() {
       await check(label+' asset actions are simplified',"!$('assetStudioPreset')&&!$('assetImportFile')&&!$('assetMedia')&&!document.querySelector('#assets [onclick*=\"exportAssets\"]')");
       await evaluate('window.scrollTo(0,0);');
       await screenshot(label+'-asset-filters');
-      await until("$('assetGrid').querySelectorAll('.asset-card').length===2");
+      await until("$('assetGrid').querySelectorAll('.asset-card').length===6");
       await evaluate("$('assetGrid').scrollIntoView({block:'start'});");
-      await until("[...$('assetGrid').querySelectorAll('img')].every(img=>img.naturalWidth>0)");
+      const assetColumns=width>980?5:width>760?3:2;
+      await until(`[...$('assetGrid').querySelectorAll('img')].slice(0,${assetColumns}).every(img=>img.naturalWidth>0)`);
       await check(label+' asset cards only offer download and detail',"[...$('assetGrid').querySelectorAll('.asset-card')].every(card=>[...card.querySelectorAll('.asset-card-actions button')].map(button=>button.dataset.assetAction).join(',')==='download,detail')");
-      await check(label+' assets have two image columns and actions underneath',`(()=>{
-        const cards=[...$('assetGrid').querySelectorAll('.asset-card')],a=cards[0].getBoundingClientRect(),b=cards[1].getBoundingClientRect();
-        return Math.abs(a.top-b.top)<1&&a.right<=b.left&&!$('assetGrid').querySelector('.asset-card-body,.asset-card-prompt,.asset-card-context')
-          &&cards.every(card=>card.querySelector('.asset-card-actions').getBoundingClientRect().top>=card.querySelector('.asset-thumb').getBoundingClientRect().bottom-1);
+      await check(label+' assets have '+assetColumns+' image columns and fitted actions underneath',`(()=>{
+        const cards=[...$('assetGrid').querySelectorAll('.asset-card')],rects=cards.map(card=>card.getBoundingClientRect()),a=rects[0];
+        return rects.filter(rect=>Math.abs(a.top-rect.top)<1).length===${assetColumns}
+          &&rects.slice(0,${assetColumns}).every((rect,i)=>!i||rects[i-1].right<=rect.left)
+          &&rects[${assetColumns}].top>=a.bottom-1&&!$('assetGrid').querySelector('.asset-card-body,.asset-card-prompt,.asset-card-context')
+          &&cards.every(card=>card.scrollWidth<=card.clientWidth+1&&card.querySelector('.asset-card-actions').getBoundingClientRect().top>=card.querySelector('.asset-thumb').getBoundingClientRect().bottom-1
+            &&[...card.querySelectorAll('button')].every(button=>button.scrollWidth<=button.clientWidth+1&&button.getBoundingClientRect().right<=card.getBoundingClientRect().right));
       })()`);
-      await evaluate("window.assetNodes=[...$('assetGrid').querySelectorAll('.asset-card,img')];window.assetMutations=0;window.assetObserver=new MutationObserver(records=>{window.assetMutations+=records.length;});window.assetObserver.observe($('assetGrid'),{childList:true,subtree:true});");
+      await evaluate("$('assetGrid').lastElementChild.scrollIntoView({block:'end'});");
+      await until("[...$('assetGrid').querySelectorAll('img')].every(img=>img.naturalWidth>0)");
+      await evaluate("$('assetGrid').scrollIntoView({block:'start'});window.assetNodes=[...$('assetGrid').querySelectorAll('.asset-card,img')];window.assetMutations=0;window.assetObserver=new MutationObserver(records=>{window.assetMutations+=records.length;});window.assetObserver.observe($('assetGrid'),{childList:true,subtree:true});");
       const assetCallsBefore=assetCalls.length;
       await evaluate("$('assetGrid').querySelector('input[data-asset-select]').scrollIntoView({block:'end'});");
       const selectedScroll=await evaluate('scrollY');
       await click('#assetGrid input[data-asset-select]','end');
       await check(label+' selecting assets preserves cards thumbnails and scroll',`ASSET_SELECTION.has('asset-one')&&$('assetSelectionStatus').textContent.includes('1')&&assetNodes.every(node=>node.isConnected)&&assetMutations===0&&scrollY===${selectedScroll}`);
       await evaluate('selectAllAssets();');
-      await check(label+' select all checks both without rerender',"ASSET_SELECTION.size===2&&[...$('assetGrid').querySelectorAll('input')].every(input=>input.checked)&&assetNodes.every(node=>node.isConnected)&&assetMutations===0");
+      await check(label+' select all checks every asset without rerender',"ASSET_SELECTION.size===6&&[...$('assetGrid').querySelectorAll('input')].every(input=>input.checked)&&assetNodes.every(node=>node.isConnected)&&assetMutations===0");
       await evaluate('clearAssetSelection();');
       await check(label+' clearing selection preserves media',"ASSET_SELECTION.size===0&&[...$('assetGrid').querySelectorAll('input')].every(input=>!input.checked)&&assetNodes.every(node=>node.isConnected)&&assetMutations===0");
       assert.equal(assetCalls.length,assetCallsBefore,'selection must not reload assets or thumbnails');

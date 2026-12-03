@@ -10,6 +10,7 @@ import inspect
 import json
 import math
 import mimetypes
+import ntpath
 import os
 import re
 import secrets
@@ -415,6 +416,33 @@ def save_image_bytes(data: bytes, save_dir: str, prefix: str = "img", mime: str 
     return path
 
 
+def normalize_cache_path(value: Any) -> str:
+    """Use the same separators for cache references from either platform."""
+    return str(value or "").strip().replace("\\", "/")
+
+
+def resolve_cache_path(base_dir: str, value: Any) -> str:
+    """Resolve a cache reference without allowing foreign roots or escapes."""
+    raw = normalize_cache_path(value)
+    if not raw:
+        raise ValueError("图片路径不能为空")
+    drive, _ = ntpath.splitdrive(raw)
+    if (
+        not base_dir or "\x00" in raw or "://" in raw
+        or (drive and (os.name != "nt" or not ntpath.isabs(raw)))
+    ):
+        raise ValueError("非法图片路径")
+    base = os.path.abspath(base_dir)
+    path = os.path.abspath(os.path.join(base, raw))
+    if path == base or not path.startswith(base + os.sep):
+        raise ValueError("非法图片路径")
+    real_base = os.path.realpath(base)
+    real_path = os.path.realpath(path)
+    if real_path == real_base or not real_path.startswith(real_base + os.sep):
+        raise ValueError("非法图片路径")
+    return path
+
+
 def collect_record_cache_paths(records: Any) -> List[str]:
     result: List[str] = []
     seen = set()
@@ -428,7 +456,7 @@ def collect_record_cache_paths(records: Any) -> List[str]:
         else:
             return
         for item in values:
-            text = str(item or "").strip()
+            text = normalize_cache_path(item)
             if text and text not in seen:
                 seen.add(text)
                 result.append(text)
@@ -466,17 +494,13 @@ def safe_delete_relative_files(base_dir: str, rel_paths: Iterable[Any]) -> List[
     raw_base = str(base_dir or "").strip()
     if not raw_base:
         return deleted
-    base = os.path.abspath(raw_base)
-    real_base = os.path.realpath(base)
     for item in rel_paths:
-        rel_path = str(item or "").strip()
-        if not rel_path or os.path.isabs(rel_path):
+        rel_path = normalize_cache_path(item)
+        if not rel_path or os.path.isabs(rel_path) or ntpath.splitdrive(rel_path)[0]:
             continue
-        path = os.path.abspath(os.path.join(base, rel_path))
-        if path == base or not path.startswith(base + os.sep):
-            continue
-        real_path = os.path.realpath(path)
-        if real_path == real_base or not real_path.startswith(real_base + os.sep):
+        try:
+            path = resolve_cache_path(raw_base, rel_path)
+        except ValueError:
             continue
         try:
             if os.path.isfile(path):
@@ -503,11 +527,10 @@ def collect_cache_cleanup_candidates(
         return path != base and path.startswith(base + os.sep)
 
     def normalize_to_abs(value: Any) -> str:
-        text = str(value or "").strip()
-        if not text:
+        try:
+            return resolve_cache_path(base, value)
+        except ValueError:
             return ""
-        path = os.path.abspath(text if os.path.isabs(text) else os.path.join(base, text))
-        return path if inside_cache(path) else ""
 
     protected = {path for path in (normalize_to_abs(item) for item in protected_paths or []) if path}
     referenced = {path for path in (normalize_to_abs(item) for item in referenced_paths or []) if path}
@@ -1885,6 +1908,11 @@ def extract_command_mention_ids(event: Any, command: Any = REFERENCE_IMAGE_COMMA
                 for mention in _COMMAND_MENTION_RE.finditer(match.group("arguments"))
             ]
     return None
+
+
+def is_image_generation_command(event: Any) -> bool:
+    """Recognize current image commands, excluding quoted/forwarded bodies."""
+    return any(_command_text_match(text, REFERENCE_IMAGE_COMMANDS) for text in _current_message_texts(event))
 
 
 def _command_inline_text(event: Any, command: Any, fallback: str = "") -> str:

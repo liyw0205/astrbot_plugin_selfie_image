@@ -438,6 +438,90 @@
       "camera_ids": ["third", "selfie"],
       "random_camera_ids": ["third", "selfie"]
     },
+    "hanging_basket_front_gentle_high_medium": {
+      "title": "网编吊椅正前略俯近中景",
+      "prompt": "画外相机在人物正前方、接近坐姿胸口高度，略微向下拍摄近中景；保留头肩、双膝、软垫和大部分圆形椅框，腿部在前、躯干在后，脚部可自然位于下缘画外。不俯视头顶、不贴地仰拍，不为完整脚部拉成远景，不强调脚掌。",
+      "scene_ids": ["window_woven_hanging_chair"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
+    },
+    "hanging_cushion_front_low_full_seated": {
+      "title": "软垫吊椅正前轻仰完整坐姿",
+      "prompt": "画外相机在人物正前方、略低于坐姿胸口的高度轻微向上拍；完整保留头部、双膝、小腿、双脚与座前缘，左右两条悬绳在身体两侧形成框景。脚部有自然近大远小透视，不夸张放大，不改成侧前强仰拍或俯拍。",
+      "scene_ids": ["window_cushioned_hanging_chair"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
+    },
+    "hanging_basket_oblique_low_staggered_knees": {
+      "title": "网编吊椅侧前低位错膝近景",
+      "prompt": "画外相机位于人物侧前方，明显低于吊椅座面，从下向上近距离拍摄；近侧小腿位于下方前景，头肩位于画面上部，必须看得到部分座椅底沿与外侧网编，椅框斜向围住身体。脚部可在下缘局部出画，膝部、小腿与踝部连接连贯；保留明显仰拍，不改成平视或俯拍，不使用鱼眼畸变。",
+      "scene_ids": ["window_woven_hanging_chair"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
+    },
+    "hanging_basket_low_diagonal_bent_legs": {
+      "title": "网编吊椅低位曲腿对角线",
+      "prompt": "画外相机位于侧前方、低于座面的近处向上拍；头肩和曲腿分别处于画面对角线两端，近侧脚部在下方一角形成前景，可局部出画。保留膝部与小腿连接、臀部和厚软垫的承托关系，以及分开可辨的网编椅背与软垫。不改成正前对称坐姿或高位俯拍，不大幅歪斜相机。",
+      "scene_ids": ["window_woven_hanging_chair"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
+    },
+    "gaming_chair_low_staggered_leg_directions": {
+      "title": "电竞椅侧前轻仰错膝外伸",
+      "prompt": "画外相机从侧前方、略低于坐姿胸口的位置轻微仰拍；保留头部、高椅背、近侧扶手、两膝与脚部的不同方向，外伸腿与回收腿形成非对称构图。外伸脚位于画面一侧，另一脚在较近下方；不把双脚统一垂直朝下，不改为纯侧面或高位俯拍，身体与扶手不穿插。",
+      "scene_ids": ["cartoon_gaming_chair_room"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
+    },
+    "wide_sofa_front_low_feet_foreground": {
+      "title": "宽座沙发椅正前低位腿脚前景",
+      "prompt": "画外相机在人物正前方、低于坐姿胸口的位置近距离轻仰拍摄；腿脚是下方前景，人物坐靠关系是中景，扶手与靠垫在后侧形成层次。保留头部、双膝、连续腿脚与沙发承托面，脚部自然略大但不是唯一主体；不改成高位斜俯或只有腿脚的局部，不为全身拉成远景。",
+      "scene_ids": ["window_wide_sofa_chair"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
+    },
+    "sofa_rear_high_left_armrest_medium": {
+      "title": "沙发左扶手斜后俯拍背身",
+      "prompt": "画外相机在人物斜后上方近距离向下拍摄；保留后侧头发、肩背、腰部、部分坐垫与画面左侧扶手。看清可见一侧手与左扶手顶面的接触，以及扶手和后右侧靠背的不同位置；不为露出被遮挡手臂改变身体朝向。头发与衣装背面为主体，画面不出现正脸，不只裁成后脑勺特写。",
+      "scene_ids": ["gray_sofa_left_armrest_room"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
+    },
+    "old_alley_front_high_supported_lean": {
+      "title": "旧巷扶边站姿斜前俯拍",
+      "prompt": "画外相机位于人物斜前上方，近距离向下拍摄；脸部在画面上部，双臂沿前景向下延伸，保留上身、双手、低墙沿与膝部附近，旧墙和巷道沿人物侧后形成纵深。不是垂直顶拍，不把主角伸出的手当成摄影者的手，不增加第二人物。",
+      "scene_ids": ["old_brick_alley_low_wall"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
+    },
+    "upper_body_high_oblique_neck_to_waist": {
+      "title": "颈下至腰侧衣装斜俯局部",
+      "prompt": "画外相机位于身体斜前上方，向下近距离拍摄衣装局部；上缘从颈下进入，下缘取到腰侧与原有服装下缘，保留肩部、领口剪裁、腰前一条前臂与腰侧的连续关系。头脸、膝盖和脚部留在画外，不为露脸拉远或补全全身，不延伸到大腿上段，不只拍领口特写。",
+      "scene_ids": ["dark_stone_detail_room"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
+    },
+    "bench_rear_high_folded_leg_hanger_contact": {
+      "title": "长凳斜后略高折腿扶衣架",
+      "prompt": "画外相机位于人物斜后方略高位置；保留后侧头发、肩背、腰部、近侧屈膝小腿与座缘接触，同时保留握扶的手和黑色衣架杆身，不裁掉接触点。可见回折脚部与膝踝连续，不把脚复制到另一侧。服装背面和折腿轮廓为主体，不拉成正脸全身照或低位腿部特写，不为露脸回头。",
+      "scene_ids": ["dark_bench_hanger_corner"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
+    },
+    "stone_floor_high_oblique_chin_to_knees": {
+      "title": "灰石跪坐斜俯颈肩至膝局部",
+      "prompt": "画外相机在人物斜前上方近距离向下拍摄局部；上缘可带少量下巴，颈部、肩部与躯干连续入画，下缘保留双膝和部分回折小腿，头部和脸部主体留在画外。躯干到膝部有明确俯视关系，近处膝部与远处脚部透视连贯；不扩展到完整正脸，不改成正前平视或垂直顶拍，不只拍双脚。",
+      "scene_ids": ["dry_gray_stone_floor"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
+    },
+    "bathroom_round_mirror_seated_medium": {
+      "title": "卫浴圆镜唯一倒影坐姿近中景",
+      "prompt": "画外相机从圆镜一侧取近中景，镜中坐姿接近正前方，只呈现同一人物的一处正常倒影；保留上身、腰部、双膝和少量凳面，画面上方或边缘带到圆镜灯缘，脚部可留在画外。相机与摄影者均在取景范围之外，不同时添加镜外另一具身体，镜中手部仍分别停在腰侧与膝面，不持握设备、不遮脸。",
+      "scene_ids": ["bathroom_round_mirror_stool"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
+    },
     "chair_low_full_body": {
       "title": "低机位椅上全身仰拍",
       "prompt": "相机位于人物膝部以下的近地高度，以克制的低机位向上拍摄全身；人物从头顶到双脚完整入画，并带到当前场景中实际存在的座椅。拍摄距离足够，使用正常焦段保持头身、腿部和座椅比例自然；保留人物与座面的承托关系，不贴近腿部，不使用夸张广角或极端仰角，不裁切抬起的手臂或脚部",

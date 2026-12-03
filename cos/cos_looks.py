@@ -1450,6 +1450,9 @@ def _pick_scene_lighting(
     """Keep one scene light source while adapting visible faces and contacts."""
     scene = COS_RANDOM_SCENE_CLASSES.get(scene_id) or {}
     allowed_ids = scene.get("lighting_ids") or ()
+    pose_lighting_ids = COS_RANDOM_POSE_CLASSES.get(pose_id, {}).get("lighting_ids")
+    if pose_lighting_ids:
+        allowed_ids = [item for item in allowed_ids if item in pose_lighting_ids]
     residual = _strip_parsed_cos_request_terms(
         extra_request, requested_scene=scene_id, requested_pose=pose_id,
     )
@@ -1504,7 +1507,7 @@ def _pick_scene_expression(pose_id: str, extra_request: str = "", *, covered_eye
             (item for item in allowed if item in COS_JSON_EXPRESSIONS and item not in incompatible)
         )
     expression = COS_JSON_EXPRESSIONS.get(expression_id) or {}
-    if pose.get("orientation") == "back":
+    if pose.get("orientation") == "back" or pose.get("face_out_of_frame"):
         return expression_id, ""
     prompt_key = (
         "covered_eyes_prompt" if covered_eyes
@@ -1525,7 +1528,8 @@ def _pick_scene_makeup(
     )
     makeup_id = requested if requested in COS_JSON_MAKEUPS else _pick_weighted_cos_id(allowed)
     makeup = COS_JSON_MAKEUPS.get(makeup_id) or {}
-    if COS_RANDOM_POSE_CLASSES.get(pose_id, {}).get("orientation") == "back":
+    pose = COS_RANDOM_POSE_CLASSES.get(pose_id, {})
+    if pose.get("orientation") == "back" or pose.get("face_out_of_frame"):
         return makeup_id, ""
     return makeup_id, str(makeup.get("covered_eyes_prompt" if covered_eyes else "prompt") or "").strip()
 
@@ -3181,7 +3185,9 @@ def build_cos_look_action(
         base += adapt_cos_outfit_for_camera(
             variation["prompt"],
             camera_kind,
-            preserve_mirror=variation.get("scene_id") == "bedroom_mirror",
+            preserve_mirror="mirror" in COS_RANDOM_SCENE_CLASSES.get(
+                variation.get("scene_id"), {},
+            ).get("tags", ()),
         )
     if has_refs:
         base = "用户提供的引用图片作为本次主角身份来源，服装、场景和构图按本次已锁定的 COS 规则执行；" + base

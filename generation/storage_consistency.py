@@ -12,12 +12,12 @@ import time
 from collections.abc import Iterable, Mapping
 from typing import Any, Dict, List
 
-from ..core.utils import collect_record_cache_paths
+from ..core.utils import collect_record_cache_paths, normalize_cache_path, resolve_cache_path
 
 
 def _safe_rel(path: str, root: str) -> str:
     try:
-        return os.path.relpath(path, root)
+        return normalize_cache_path(os.path.relpath(path, root))
     except (TypeError, ValueError):
         return str(path or "")
 
@@ -65,10 +65,7 @@ def inspect_storage_consistency(
         if not cache_root:
             return
         try:
-            raw = str(raw_path or "").strip()
-            absolute = os.path.abspath(raw if os.path.isabs(raw) else os.path.join(cache_root, raw))
-            if absolute == cache_root or not absolute.startswith(cache_root + os.sep):
-                raise ValueError("path escapes cache root")
+            absolute = resolve_cache_path(cache_root, raw_path)
         except (TypeError, ValueError):
             issue = {"kind": "invalid_path", "path": str(raw_path or ""), "repairable": False}
             if record_id:

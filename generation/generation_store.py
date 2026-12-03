@@ -38,9 +38,11 @@ from ..core.utils import (
     group_cache_cleanup_candidates,
     load_json_file,
     looks_like_image_bytes,
+    normalize_cache_path,
     redact_generation_record,
     redact_sensitive_text,
     redact_sensitive_data,
+    resolve_cache_path,
     safe_delete_relative_files,
     save_image_bytes,
     save_json_file,
@@ -1191,11 +1193,7 @@ class GenerationStoreMixin(PromptLookupMixin):
             if not text:
                 continue
             try:
-                path_filter.add(
-                    self._cache_relative_path(text)
-                    if os.path.isabs(text)
-                    else os.path.normpath(text)
-                )
+                path_filter.add(self._cache_reference_key(text))
             except Exception:
                 path_filter.add(text)
         normalized_outcomes: Dict[str, Tuple[str, str]] = {}
@@ -1204,7 +1202,7 @@ class GenerationStoreMixin(PromptLookupMixin):
             if not text or not isinstance(raw_outcome, (tuple, list)) or not raw_outcome:
                 continue
             try:
-                path = self._cache_relative_path(text) if os.path.isabs(text) else os.path.normpath(text)
+                path = self._cache_reference_key(text)
             except Exception:
                 path = text
             state_value = raw_outcome[0]
@@ -1229,7 +1227,7 @@ class GenerationStoreMixin(PromptLookupMixin):
                     or bool(
                         path_filter.intersection(
                             {
-                                str(item).strip()
+                                self._cache_reference_key(item)
                                 for key in ("generated_image_paths",)
                                 for item in (record.get(key) if isinstance(record.get(key), list) else [])
                                 if str(item).strip()
@@ -1250,14 +1248,22 @@ class GenerationStoreMixin(PromptLookupMixin):
                 )
                 image_paths = list(record.get("generated_image_paths") or [])
                 stored_states = record.get("image_delivery")
-                states = {path: stored_states[path] for path in image_paths
-                          if isinstance(stored_states, Mapping) and stored_states.get(path) in {"sent", "failed", "unknown"}}
+                previous_states = {
+                    self._cache_reference_key(path): state for path, state in stored_states.items()
+                    if state in {"sent", "failed", "unknown"}
+                } if isinstance(stored_states, Mapping) else {}
+                states = {}
+                for path in image_paths:
+                    state = previous_states.get(self._cache_reference_key(path))
+                    if state:
+                        states[path] = state
                 outcome = "sent" if delivered is True else "failed" if delivered is False else "unknown"
                 record_errors = []
                 for path in image_paths:
-                    if path_filter and path not in path_filter:
+                    key = self._cache_reference_key(path)
+                    if path_filter and key not in path_filter:
                         continue
-                    explicit_outcome = normalized_outcomes.get(path)
+                    explicit_outcome = normalized_outcomes.get(key)
                     if explicit_outcome is not None:
                         state, path_error = explicit_outcome
                         states[path] = state
@@ -1404,11 +1410,7 @@ class GenerationStoreMixin(PromptLookupMixin):
             if not text:
                 continue
             try:
-                path_filter.add(
-                    self._cache_relative_path(text)
-                    if os.path.isabs(text)
-                    else os.path.normpath(text)
-                )
+                path_filter.add(self._cache_reference_key(text))
             except Exception:
                 path_filter.add(text)
         records_lock = getattr(self, "_records_lock", None)
@@ -1421,7 +1423,7 @@ class GenerationStoreMixin(PromptLookupMixin):
                 if not isinstance(record, dict) or str(record.get("task_id") or "").strip() != tid:
                     continue
                 image_paths = {
-                    str(item).strip()
+                    self._cache_reference_key(item)
                     for item in (record.get("generated_image_paths") if isinstance(record.get("generated_image_paths"), list) else [])
                     if str(item).strip()
                 }
@@ -2034,23 +2036,17 @@ class GenerationStoreMixin(PromptLookupMixin):
 
     def _cache_relative_path(self, path: str) -> str:
         try:
-            return os.path.relpath(os.path.abspath(path), os.path.abspath(self.generated_dir))
+            return normalize_cache_path(os.path.relpath(os.path.abspath(path), os.path.abspath(self.generated_dir)))
         except Exception:
             return str(path or "")
 
     def _cache_absolute_path(self, rel_path: str) -> str:
-        base = os.path.abspath(self.generated_dir)
-        raw_path = str(rel_path or "").strip()
-        if not raw_path:
-            raise ValueError("图片路径不能为空")
-        path = os.path.abspath(os.path.join(base, raw_path))
-        if path == base or not path.startswith(base + os.sep):
-            raise ValueError("非法图片路径")
-        real_base = os.path.realpath(base)
-        real_path = os.path.realpath(path)
-        if real_path == real_base or not real_path.startswith(real_base + os.sep):
-            raise ValueError("非法图片路径")
-        return path
+        return resolve_cache_path(self.generated_dir, rel_path)
+
+    def _cache_reference_key(self, path: Any) -> str:
+        text = normalize_cache_path(path)
+        key = self._cache_relative_path(text) if os.path.isabs(text) else os.path.normpath(text)
+        return normalize_cache_path(key)
 
     def get_cached_image_info(self, rel_path: str) -> Dict[str, Any]:
         abs_path = self._cache_absolute_path(rel_path)
@@ -2415,7 +2411,7 @@ class GenerationStoreMixin(PromptLookupMixin):
         state = self._inflight_media_state()
         now = time.time()
         for raw_key, raw_ts in entries.items():
-            key = str(raw_key or "").strip()
+            key = normalize_cache_path(raw_key)
             if not key:
                 continue
             try:
@@ -2439,14 +2435,10 @@ class GenerationStoreMixin(PromptLookupMixin):
             pass
 
     def _inflight_media_absolute_path(self, rel_path: str) -> str:
-        base = os.path.abspath(str(getattr(self, "generated_dir", "") or ""))
-        raw = str(rel_path or "").strip()
-        if not base or not raw:
+        try:
+            return resolve_cache_path(getattr(self, "generated_dir", ""), rel_path)
+        except ValueError:
             return ""
-        path = os.path.abspath(raw if os.path.isabs(raw) else os.path.join(base, raw))
-        if path == base or not path.startswith(base + os.sep):
-            return ""
-        return path
 
     def _inflight_media_paths(self) -> List[str]:
         """Return cache paths reserved by a request that has no record yet."""
@@ -2470,7 +2462,7 @@ class GenerationStoreMixin(PromptLookupMixin):
 
     def _register_inflight_media(self, paths: Iterable[Any]) -> List[str]:
         """Reserve freshly written cache media until its record is committed."""
-        items = [str(item or "").strip() for item in (paths or [])]
+        items = [normalize_cache_path(item) for item in (paths or [])]
         items = [item for item in items if item]
         if not items:
             return []
@@ -2485,7 +2477,7 @@ class GenerationStoreMixin(PromptLookupMixin):
 
     def _release_inflight_media(self, paths: Iterable[Any]) -> None:
         """Drop reservations once a record references the media."""
-        items = [str(item or "").strip() for item in (paths or [])]
+        items = [normalize_cache_path(item) for item in (paths or [])]
         items = [item for item in items if item]
         if not items:
             return
@@ -2576,17 +2568,14 @@ class GenerationStoreMixin(PromptLookupMixin):
 
     def _cache_group_keys(self, raw_groups: Mapping[str, Any]) -> Dict[str, str]:
         """Map absolute cache paths to the record group that owns them."""
-        base = os.path.abspath(str(getattr(self, "generated_dir", "") or ""))
         result: Dict[str, str] = {}
-        if not base:
-            return result
         for raw_path, raw_group in (raw_groups or {}).items():
-            text = str(raw_path or "").strip()
             group = str(raw_group or "").strip()
-            if not text or not group:
+            if not group:
                 continue
-            absolute = os.path.abspath(text if os.path.isabs(text) else os.path.join(base, text))
-            if absolute == base or not absolute.startswith(base + os.sep):
+            try:
+                absolute = resolve_cache_path(getattr(self, "generated_dir", ""), raw_path)
+            except ValueError:
                 continue
             result[absolute] = group
         return result
@@ -2646,17 +2635,13 @@ class GenerationStoreMixin(PromptLookupMixin):
             file_entries=file_entries,
         )
         groups = group_cache_cleanup_candidates(candidates, self._cache_group_keys(raw_groups))
-        base = os.path.abspath(str(getattr(self, "generated_dir", "") or ""))
-
         def cache_paths(values: Iterable[Any]) -> set[str]:
             result = set()
             for value in values:
-                text = str(value or "").strip()
-                if not text:
+                try:
+                    result.add(resolve_cache_path(self.generated_dir, value))
+                except ValueError:
                     continue
-                path = os.path.abspath(text if os.path.isabs(text) else os.path.join(base, text))
-                if path != base and path.startswith(base + os.sep):
-                    result.add(path)
             return result
 
         actual_paths = cache_paths(path for path, _, _ in file_entries)

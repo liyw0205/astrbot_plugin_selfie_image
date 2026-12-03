@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+from pathlib import PureWindowsPath
 import threading
 import time
 from typing import Any, Dict, Optional
@@ -92,6 +93,32 @@ class IdentityPoolMixin:
         except (OSError, ValueError):
             return False
 
+    def _resolve_identity_image_path(self, path: Any) -> str:
+        raw = str(path or "").strip()
+        # Parse both separator styles even when restoring on the other OS.
+        parts = PureWindowsPath(raw).parts
+        try:
+            marker = parts.index("image-persona")
+        except ValueError:
+            return raw
+        tail = parts[marker + 1:]
+        if not tail or ".." in tail:
+            return raw
+        candidate = os.path.abspath(os.path.join(self.image_dir, *tail))
+        if not self._managed_image_path(candidate):
+            return raw
+        if marker == 0 or os.path.isfile(candidate) or not os.path.isfile(raw):
+            return candidate
+        return raw
+
+    def _portable_identity_image_path(self, path: Any) -> str:
+        raw = str(path or "").strip()
+        if not self._managed_image_path(raw):
+            return raw
+        return os.path.relpath(
+            os.path.realpath(raw), os.path.realpath(self.data_dir),
+        ).replace(os.sep, "/")
+
     def _find_image(self, slot: int) -> Optional[Dict[str, Any]]:
         return next(
             (item for item in self.data.get("image_pool", []) if item.get("slot") == slot),
@@ -146,14 +173,14 @@ class IdentityPoolMixin:
                 seen.add(slot)
                 image_pool.append({
                     "slot": slot,
-                    "path": path,
+                    "path": self._resolve_identity_image_path(path),
                     "mime_type": str(item.get("mime_type") or "image/png").strip() or "image/png",
                     "created_at": str(item.get("created_at") or "").strip(),
                 })
         elif "ref_image_path" in raw and str(raw.get("ref_image_path") or "").strip():
             image_pool.append({
                 "slot": 1,
-                "path": str(raw.get("ref_image_path") or "").strip(),
+                "path": self._resolve_identity_image_path(raw.get("ref_image_path")),
                 "mime_type": str(raw.get("ref_mime_type") or "image/png").strip() or "image/png",
                 "created_at": "",
             })

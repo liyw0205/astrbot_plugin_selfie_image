@@ -121,6 +121,75 @@ def test_legacy_single_image_migrates_to_slot_one(tmp_path):
     assert manager.get_reference_image()["data"] == PNG
 
 
+@pytest.mark.parametrize("prefix", [
+    "/old/linux/data/image-persona/",
+    "C:\\old\\windows\\data\\image-persona\\",
+    "\\\\server\\share\\data\\image-persona\\",
+    "image-persona/",
+    "image-persona\\",
+])
+def test_restored_image_pool_relocates_paths_and_preserves_slots(tmp_path, prefix):
+    image_dir = tmp_path / "image-persona"
+    image_dir.mkdir()
+    for slot in (2, 7):
+        (image_dir / f"ref{slot}.png").write_bytes(PNG + bytes([slot]))
+    state = {
+        "image_pool": [{"slot": slot, "path": prefix + f"ref{slot}.png"} for slot in (2, 7)],
+        "active_image_slot": 7,
+        "ref_image_path": prefix + "ref7.png",
+        "persona_pool": [],
+        "builtin_persona_catalog_version": 2,
+    }
+    (tmp_path / "image_persona.json").write_text(json.dumps(state), encoding="utf-8")
+    manager = PersonaManager(tmp_path)
+    assert manager.get_reference_image()["data"] == PNG + bytes([7])
+    assert all(item["available"] for item in manager.identity_pool_payload()["image_pool"])
+    assert [item["slot"] for item in manager.list_image_pool()] == [2, 7]
+    persisted = json.loads(Path(manager.file_path).read_text(encoding="utf-8"))
+    assert [item["path"] for item in persisted["image_pool"]] == [
+        "image-persona/ref2.png", "image-persona/ref7.png",
+    ]
+    assert persisted["ref_image_path"] == "image-persona/ref7.png"
+    manager.select_reference_image(2)
+    assert manager.get_reference_image()["data"] == PNG + bytes([2])
+    manager.remove_reference_image(7)
+    assert not (image_dir / "ref7.png").exists()
+
+
+def test_new_image_paths_are_portable_but_runtime_paths_remain_resolved(tmp_path):
+    manager = PersonaManager(tmp_path)
+    manager.save_reference_image(PNG)
+    path = Path(manager.get_reference_path())
+    persisted = json.loads(Path(manager.file_path).read_text(encoding="utf-8"))
+    assert persisted["image_pool"][0]["path"] == f"image-persona/{path.name}"
+    assert persisted["ref_image_path"] == f"image-persona/{path.name}"
+    assert PersonaManager(tmp_path).get_reference_image()["data"] == PNG
+
+
+def test_legacy_foreign_single_image_path_relocates(tmp_path):
+    image_dir = tmp_path / "image-persona"
+    image_dir.mkdir()
+    (image_dir / "legacy.png").write_bytes(PNG)
+    (tmp_path / "image_persona.json").write_text(json.dumps({
+        "ref_image_path": "D:\\old\\data\\image-persona\\legacy.png",
+    }), encoding="utf-8")
+    manager = PersonaManager(tmp_path)
+    assert manager.data["active_image_slot"] == 1
+    assert manager.get_reference_image()["data"] == PNG
+
+
+def test_external_image_path_is_not_relocated_or_deleted(tmp_path):
+    external = tmp_path / "external.png"
+    external.write_bytes(PNG)
+    (tmp_path / "image_persona.json").write_text(json.dumps({
+        "ref_image_path": str(external),
+    }), encoding="utf-8")
+    manager = PersonaManager(tmp_path)
+    assert manager.get_reference_path() == str(external)
+    manager.remove_reference_image(1)
+    assert external.read_bytes() == PNG
+
+
 def test_full_image_pool_retains_numbers_and_reuses_three_after_reload(tmp_path):
     manager = PersonaManager(tmp_path)
     for slot in range(1, 11):

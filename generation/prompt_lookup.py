@@ -13,7 +13,7 @@ from typing import Any, Iterable, Mapping
 
 from PIL import Image, ImageOps, ImageStat
 
-from ..core.utils import event_group_id, event_user_id, extract_quote_text, load_json_file, save_json_file
+from ..core.utils import event_group_id, event_user_id, extract_quote_text, load_json_file, normalize_cache_path, save_json_file
 
 
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -200,13 +200,15 @@ class PromptLookupMixin:
     def _prompt_record_for_file(self, file_path: str) -> dict[str, Any] | None:
         relative = self._cache_relative_path(file_path)
         with self._records_lock:
-            return next((copy.deepcopy(r) for r in self._records if relative in (r.get("generated_image_paths") or [])), None)
+            return next((copy.deepcopy(r) for r in self._records
+                         if relative in {normalize_cache_path(path) for path in r.get("generated_image_paths") or []}), None)
 
     def _redelivery_record_for_file(self, event: Any, file_path: str) -> dict[str, Any] | None:
         relative = self._cache_relative_path(file_path)
         scope = self._context_session_key(event)
         with self._records_lock:
-            matches = [r for r in self._records if relative in (r.get("generated_image_paths") or [])]
+            matches = [r for r in self._records
+                       if relative in {normalize_cache_path(path) for path in r.get("generated_image_paths") or []}]
             scoped = [r for r in matches if r.get("lookup_scope") == scope or any(
                 item.get("scope") == scope for item in r.get("delivery_messages", [])
                 if isinstance(item, Mapping)

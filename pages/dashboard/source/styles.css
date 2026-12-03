@@ -552,7 +552,7 @@
     .record-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px 12px; }
     .record-detail-grid > div { min-width: 0; }
     .record-detail-grid .status { margin-top: 4px; }
-    .asset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .asset-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
     .asset-collection-panel { margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel-soft); }
     .asset-collection-panel h3 { margin: 0; }
     .asset-collection-form { display: grid; grid-template-columns: minmax(140px, .8fr) minmax(160px, 1fr) auto minmax(160px, .9fr) auto auto; gap: 6px; align-items: center; margin-top: 10px; }
@@ -576,15 +576,15 @@
     .asset-select { position: absolute; z-index: 2; top: 8px; left: 8px; width: 20px; height: 20px; margin: 0; accent-color: var(--primary); }
     .asset-flag { position: absolute; z-index: 2; top: 8px; right: 8px; display: flex; gap: 4px; }
     .asset-flag span { padding: 3px 6px; border-radius: 6px; color: #fff; background: rgba(27,28,29,.72); font-size: 11px; font-weight: 650; }
-    .asset-card-actions { display: flex; gap: 8px; justify-content: center; padding: 8px; }
+    .asset-card-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 8px; }
     .asset-card-actions button { padding: 4px 7px; font-size: 11px; }
     .asset-card-actions button.busy { opacity: .62; cursor: wait; }
     .asset-card-actions .asset-action { display: inline-flex; align-items: center; gap: 4px; }
     .asset-card-actions .asset-action svg { width: 14px; height: 14px; }
     .asset-empty { grid-column: 1 / -1; padding: 28px 10px; text-align: center; }
-    @media (max-width: 760px) {
-      .asset-grid { gap: 10px; }
-    }
+    @media (max-width: 980px) { .asset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 760px) { .asset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+    @media (max-width: 360px) { .asset-card-actions { gap: 4px; padding: 6px; } }
     .test-panel { display: none; margin-top: 12px; }
     .test-panel.active { display: block; }
     .studio-slots { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-top:10px; }

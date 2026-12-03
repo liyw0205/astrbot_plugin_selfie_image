@@ -245,6 +245,7 @@ from .core.utils import (
     event_user_id,
     extract_command_message,
     extract_command_mention_ids,
+    is_image_generation_command,
     extract_event_text,
     extract_quote_text,
     extract_image_sources_from_event,
@@ -5049,12 +5050,14 @@ class SelfieImagePlugin(
 
     @_event_message_handler(_ALL_EVENT_MESSAGES, priority=1000)
     async def route_natural_image_retry(self, event: AstrMessageEvent) -> None:
+        if is_image_generation_command(event):
+            return
         text = extract_event_text(event)
         if not self._is_retry_generation_request(text):
             return
         if not event.is_private_chat() and not bool(getattr(event, "is_at_or_wake_command", False)):
             return
-        if text.lstrip().startswith(("/", "!")):
+        if text.lstrip().startswith(("/", "!", "！", ".")):
             return
         stopped = getattr(event, "is_stopped", None)
         if callable(stopped) and stopped():

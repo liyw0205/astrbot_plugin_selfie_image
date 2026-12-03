@@ -7,7 +7,9 @@ import copy
 import hashlib
 import json
 import math
+import ntpath
 import os
+import posixpath
 import shutil
 import stat
 import threading
@@ -21,6 +23,7 @@ from ..core.async_compat import mark_task_cancelling
 from ..core.utils import (
     collect_record_cache_paths,
     new_trace_id,
+    normalize_cache_path,
     normalize_generation_duration,
     normalize_generation_stage_timings,
     redact_sensitive_data,
@@ -304,7 +307,10 @@ class WebTaskMixin:
         for task_id, raw in raw_tasks.items():
             if not isinstance(raw, dict):
                 return self._reject_loaded_task_snapshot("任务快照任务条目结构无效")
-            task = copy.deepcopy(raw)
+            portable = self._portable_task_media_paths(raw)
+            if portable is not raw:
+                changed_on_start = True
+            task = copy.deepcopy(portable)
             task["task_id"] = str(task.get("task_id") or task_id)
             for key, value in self._task_runtime_defaults().items():
                 task.setdefault(key, value)
@@ -544,6 +550,54 @@ class WebTaskMixin:
         with lock:
             return self._snapshot_health_locked()
 
+    def _portable_task_media_path(self, value: str) -> str:
+        path = normalize_cache_path(value)
+        if not path or "\x00" in path or "://" in path or ".." in path.split("/"):
+            return value
+        path = posixpath.normpath(path)
+        drive, _ = ntpath.splitdrive(path)
+        if drive and not ntpath.isabs(path):
+            return value
+        if not drive and not path.startswith("/"):
+            return posixpath.normpath(path)
+        root = str(getattr(self, "generated_dir", "") or "")
+        if root:
+            base = normalize_cache_path(os.path.abspath(root)).rstrip("/")
+            if os.path.normcase(path).startswith(os.path.normcase(base + "/")):
+                relative = posixpath.normpath(path[len(base) + 1:])
+                return relative if relative != "." else value
+        # Only the managed cache directory identifies a relocatable legacy root.
+        parts = path.split("/")
+        markers = [index for index, part in enumerate(parts) if part == "image_cache"]
+        if len(markers) == 1:
+            relative = posixpath.normpath("/".join(parts[markers[0] + 1:]))
+            if relative != ".":
+                return relative
+        return value
+
+    def _portable_task_media_paths(self, task: Dict[str, Any]) -> Dict[str, Any]:
+        """Copy changed media containers, leaving prompts and live files intact."""
+        path_fields = {"files", "image_paths", "generated_image_paths", "request_image_paths"}
+
+        def walk(node: Any, *, media: bool = False) -> Any:
+            if isinstance(node, str):
+                portable = self._portable_task_media_path(node) if media else node
+                return node if portable == node else portable
+            if isinstance(node, dict):
+                changed = {}
+                for key, value in node.items():
+                    portable = walk(value, media=key in path_fields)
+                    if portable is not value:
+                        changed[key] = portable
+                return {**node, **changed} if changed else node
+            if isinstance(node, (list, tuple)):
+                items = [walk(value, media=media) for value in node]
+                if any(item is not original for item, original in zip(items, node)):
+                    return tuple(items) if isinstance(node, tuple) else items
+            return node
+
+        return walk(task)
+
     def _persistent_web_tasks_locked(
         self, tasks: Optional[Mapping[str, Dict[str, Any]]] = None,
     ) -> Dict[str, Dict[str, Any]]:
@@ -552,7 +606,7 @@ class WebTaskMixin:
         for task_id, task in (self._web_tasks if tasks is None else tasks).items():
             if not isinstance(task, dict):
                 continue
-            row = dict(task)
+            row = dict(self._portable_task_media_paths(task))
             if str(row.get("status") or "").strip().lower() in {"queued", "running"}:
                 for key in self._TASK_VOLATILE_FIELDS:
                     row.pop(key, None)
@@ -1409,10 +1463,13 @@ class WebTaskMixin:
             image_states = {}
             for record in records:
                 fallback = "failed" if record.get("delivery_failed") else "sent" if record.get("delivery_success") else "unknown"
+                delivery = {self._portable_task_media_path(path): state
+                            for path, state in (record.get("image_delivery") or {}).items()}
                 for path in record.get("generated_image_paths") or []:
-                    image_states[path] = (record.get("image_delivery") or {}).get(path, fallback)
+                    key = self._portable_task_media_path(path)
+                    image_states[key] = delivery.get(key, fallback)
             expected = {
-                self._cache_relative_path(path) if os.path.isabs(path) else path
+                self._portable_task_media_path(path)
                 for path in (result.get("files") or result.get("image_paths") or result.get("generated_image_paths") or [])
             }
             known_ids = {str(r.get("id") or "") for r in records}

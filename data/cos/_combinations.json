@@ -35,6 +35,18 @@
     "studio_forward_hands": {"title": "影棚轻微前倾", "scene_id": "photo_studio", "pose_id": "lean_forward_hands", "family": "editorial_portrait", "weight": 3},
     "window_back_raised_arms": {"title": "窗边背影抬臂", "scene_id": "bedroom_window", "pose_id": "window_back_raised_arms", "family": "domestic_lifestyle", "weight": 4},
     "studio_topdown_look_up": {"title": "影棚顶拍抬眼站姿", "scene_id": "photo_studio", "pose_id": "topdown_look_up_stand", "family": "editorial_portrait", "weight": 4},
-    "atelier_chair_low_stretch": {"title": "试衣角低机位椅上舒展", "scene_id": "costume_atelier", "pose_id": "chair_low_seated_stretch", "family": "editorial_portrait", "weight": 4}
+    "atelier_chair_low_stretch": {"title": "试衣角低机位椅上舒展", "scene_id": "costume_atelier", "pose_id": "chair_low_seated_stretch", "family": "editorial_portrait", "weight": 4},
+    "hanging_basket_relaxed_knees_up": {"title": "网编吊椅·松收双膝", "scene_id": "window_woven_hanging_chair", "pose_id": "hanging_basket_relaxed_knees_up", "family": "domestic_lifestyle", "weight": 4},
+    "hanging_cushion_compact_knees_together": {"title": "软垫吊椅·并膝蜷坐", "scene_id": "window_cushioned_hanging_chair", "pose_id": "hanging_cushion_compact_knees_together", "family": "domestic_lifestyle", "weight": 4},
+    "hanging_basket_staggered_knees_low_view": {"title": "网编吊椅·错膝低拍", "scene_id": "window_woven_hanging_chair", "pose_id": "hanging_basket_staggered_knees_low_view", "family": "domestic_lifestyle", "weight": 3},
+    "hanging_cushion_diagonal_recline_bent_legs": {"title": "网编吊椅·斜倚曲腿", "scene_id": "window_woven_hanging_chair", "pose_id": "hanging_cushion_diagonal_recline_bent_legs", "family": "domestic_lifestyle", "weight": 3},
+    "gaming_chair_staggered_knees_one_leg_out": {"title": "电竞椅·错膝外伸", "scene_id": "cartoon_gaming_chair_room", "pose_id": "gaming_chair_staggered_knees_one_leg_out", "family": "domestic_lifestyle", "weight": 4},
+    "wide_sofa_supported_sit_legs_forward": {"title": "宽座沙发椅·靠坐前伸", "scene_id": "window_wide_sofa_chair", "pose_id": "wide_sofa_supported_sit_legs_forward", "family": "domestic_lifestyle", "weight": 5},
+    "sofa_rear_supported_forward_lean": {"title": "沙发左扶手·背身前靠", "scene_id": "gray_sofa_left_armrest_room", "pose_id": "sofa_rear_supported_forward_lean", "family": "domestic_lifestyle", "weight": 4},
+    "old_alley_standing_forward_edge_support": {"title": "旧巷低墙·站姿前倾", "scene_id": "old_brick_alley_low_wall", "pose_id": "old_alley_standing_forward_edge_support", "family": "urban_lifestyle", "weight": 4},
+    "upper_body_high_oblique_waist_hand_crop": {"title": "暗室衣装·颈下斜俯", "scene_id": "dark_stone_detail_room", "pose_id": "upper_body_high_oblique_waist_hand_crop", "family": "editorial_portrait", "weight": 3},
+    "rear_oblique_folded_leg_seat_hanger_hold": {"title": "深色长凳·背侧折腿扶衣架", "scene_id": "dark_bench_hanger_corner", "pose_id": "rear_oblique_folded_leg_seat_hanger_hold", "family": "editorial_portrait", "weight": 3},
+    "stone_floor_kneel_high_oblique_crop": {"title": "灰石地面·跪坐斜俯", "scene_id": "dry_gray_stone_floor", "pose_id": "stone_floor_kneel_high_oblique_crop", "family": "editorial_portrait", "weight": 3},
+    "bathroom_mirror_seated_knees_together": {"title": "卫浴镜前·并膝坐姿", "scene_id": "bathroom_round_mirror_stool", "pose_id": "bathroom_mirror_seated_knees_together", "family": "domestic_lifestyle", "weight": 4}
   }
 }

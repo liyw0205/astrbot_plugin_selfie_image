@@ -4,7 +4,7 @@
     {
       "cos_type": "Fate",
       "file": "Fate.json",
-      "count": 21
+      "count": 19
     },
     {
       "cos_type": "Hololive",
@@ -69,7 +69,7 @@
     {
       "cos_type": "崩坏3",
       "file": "崩坏3.json",
-      "count": 20
+      "count": 19
     },
     {
       "cos_type": "崩坏：星穹铁道",
@@ -99,7 +99,7 @@
     {
       "cos_type": "明日方舟",
       "file": "明日方舟.json",
-      "count": 20
+      "count": 19
     },
     {
       "cos_type": "永劫无间",
@@ -119,7 +119,7 @@
     {
       "cos_type": "王者荣耀",
       "file": "王者荣耀.json",
-      "count": 223
+      "count": 221
     },
     {
       "cos_type": "碧蓝航线",
@@ -432,7 +432,6 @@
     "rezero_elsa_black_gala",
     "prsk_shizuku_mmj",
     "ark_kalstit_researcher",
-    "ark_nearl_gleaming",
     "ark_dusk_ink_painter",
     "ark_nightingale_ivory",
     "ark_siege_navy_regalia",
@@ -584,8 +583,6 @@
     "fate_medusa_black_violet",
     "fate_eris_black_crimson",
     "fate_nero_opera_regalia",
-    "fate_jeanne_white_blue",
-    "fate_jeanne_alter_black_red",
     "fate_morgan_silver_black",
     "fate_semiramis_black_violet",
     "fate_cleopatra_white_gold",
@@ -663,7 +660,6 @@
     "prsk_an_vbs",
     "ark_texas_urban",
     "hi3_bronya_techwear",
-    "hi3_durandal_white_knight",
     "clorinde_shadow_hunter",
     "xilonen_blazing_gold",
     "jane_doe_crimson_infiltration",
@@ -678,7 +674,6 @@
     "hok_charlotte_yongzhou",
     "hok_daji_shizhibianduan",
     "hok_sunshangxiang_shashou_butaileng",
-    "hok_sunshangxiang_mori_jijia",
     "hok_a_ke_anye_maoniang",
     "hok_a_ke_mizong_liying",
     "hok_anjila_xinling_heike",
@@ -689,7 +684,6 @@
     "hok_jing_chiyang_shenguang",
     "hok_jing_zhenwo_hez",
     "hok_charlotte_fushengwang",
-    "hok_diaochan_zumengzhiyin",
     "hok_luna_yueguang_zhinv",
     "hok_sunshangxiang_huopao_qianjin",
     "guqinghan_frost_drift",

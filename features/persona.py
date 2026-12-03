@@ -1209,6 +1209,15 @@ class PersonaManager(IdentityPoolMixin):
         self.data.update(self._normalize_identity_pools(raw))
         catalog_changed = self._migrate_builtin_personas(raw)
         self._sync_legacy_image_fields()
+        raw_image_paths = {
+            item.get("slot"): item.get("path")
+            for item in raw.get("image_pool", [])
+            if isinstance(item, dict) and type(item.get("slot")) is int
+        } if isinstance(raw.get("image_pool"), list) else {}
+        image_paths_changed = any(
+            raw_image_paths.get(item["slot"]) != self._portable_identity_image_path(item["path"])
+            for item in self.data["image_pool"]
+        ) or str(raw.get("ref_image_path") or "") != self._portable_identity_image_path(self.data["ref_image_path"])
         # Persist default personas, catalog upgrades, and legacy image migration.
         if (
             result.status == "missing"
@@ -1216,6 +1225,7 @@ class PersonaManager(IdentityPoolMixin):
             or "image_pool" not in raw
             or "auxiliary_identity_refs" in raw
             or catalog_changed
+            or image_paths_changed
         ):
             try:
                 self.save()
@@ -1247,6 +1257,9 @@ class PersonaManager(IdentityPoolMixin):
         if self._storage_blocked:
             raise RuntimeError("形象资料存储读取失败，已停止覆盖原文件")
         payload = copy.deepcopy(self.data)
+        for item in payload.get("image_pool", []):
+            item["path"] = self._portable_identity_image_path(item["path"])
+        payload["ref_image_path"] = self._portable_identity_image_path(payload.get("ref_image_path"))
         payload["builtin_persona_catalog_version"] = self._builtin_persona_catalog_version
         save_json_file(self.file_path, payload)
         self._storage_status = {"ok": True, "status": "ok", "error": "", "source": self.file_path}
