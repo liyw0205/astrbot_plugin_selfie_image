@@ -193,6 +193,7 @@ class ImageModelTarget:
     proxy: str = ""
     extra: Dict[str, Any] = field(default_factory=dict)
     api_keys: List[str] = field(default_factory=list)
+    channel_id: str = ""
 
     @property
     def label(self) -> str:
@@ -240,6 +241,7 @@ class ImageChannelConfig:
     # the global image prompt translation switch.
     prompt_en_models: List[str] = field(default_factory=list)
     model_provider_types: Dict[str, str] = field(default_factory=dict)
+    model_concurrency_limits: Dict[str, int] = field(default_factory=dict)
     model_download_proxy_ids: Dict[str, str] = field(default_factory=dict)
     models_cache: List[str] = field(default_factory=list)
     proxy: str = ""  # runtime resolved URL only; prefer proxy_id
@@ -247,6 +249,7 @@ class ImageChannelConfig:
     protocol_lock: bool = False
     extra: Dict[str, Any] = field(default_factory=dict)
     api_keys: List[str] = field(default_factory=list)
+    channel_id: str = ""
 
     def resolved_api_keys(self) -> List[str]:
         keys = usable_api_keys(self.api_keys)
@@ -273,6 +276,9 @@ class ImageChannelConfig:
                 protocol_lock=lock,
             )
             extra = copy.deepcopy(self.extra)
+            extra["model_concurrency_limit"] = int(
+                (self.model_concurrency_limits or {}).get(model, 10) or 10
+            )
             if ptype == "novelai" and self.provider_type in {"openai", "openai_chat", "gemini_openai"}:
                 extra["novelai_transport"] = "relay"
             extra["image_to_text_enabled"] = model in self.image_to_text_models
@@ -292,6 +298,7 @@ class ImageChannelConfig:
                     proxy=self.proxy,
                     extra=extra,
                     api_keys=list(keys),
+                    channel_id=self.channel_id,
                 )
             )
         return result
@@ -1065,6 +1072,27 @@ def _build_image_channel(raw: Any) -> ImageChannelConfig:
             if name and pid and name in enabled_set:
                 download_proxy_ids[name] = pid
 
+    model_concurrency_limits: Dict[str, int] = {}
+    raw_concurrency_limits = (
+        raw.get("model_concurrency_limits")
+        or raw.get("modelConcurrencyLimits")
+        or {}
+    )
+    if isinstance(raw_concurrency_limits, dict):
+        enabled_set = set(enabled_models)
+        for model_name, configured_limit in raw_concurrency_limits.items():
+            name = str(model_name or "").strip()
+            if not name or name not in enabled_set or isinstance(configured_limit, bool):
+                continue
+            try:
+                numeric_limit = float(configured_limit)
+            except (TypeError, ValueError, OverflowError):
+                continue
+            if not math.isfinite(numeric_limit) or not numeric_limit.is_integer():
+                continue
+            limit = int(numeric_limit)
+            model_concurrency_limits[name] = max(1, min(100, limit))
+
     from .provider_parser import normalize_image_base_url
 
     base_url = str(raw.get("base_url") or raw.get("baseUrl") or "").strip()
@@ -1080,6 +1108,7 @@ def _build_image_channel(raw: Any) -> ImageChannelConfig:
         image_to_text_models=image_to_text_models,
         prompt_en_models=prompt_en_models,
         model_provider_types={model: provider for model, provider in model_provider_types.items() if model in set(enabled_models)},
+        model_concurrency_limits=model_concurrency_limits,
         model_download_proxy_ids=download_proxy_ids,
         models_cache=split_values(raw.get("models_cache") or raw.get("modelsCache") or raw.get("available_models")),
         proxy=str(raw.get("proxy") or "").strip(),  # legacy; resolved later via proxy_id
@@ -1087,6 +1116,7 @@ def _build_image_channel(raw: Any) -> ImageChannelConfig:
         protocol_lock=to_bool(raw.get("protocol_lock") or raw.get("protocolLock") or raw.get("disable_model_infer"), False),
         extra=copy.deepcopy(raw.get("extra") if isinstance(raw.get("extra"), dict) else {}),
         api_keys=api_keys,
+        channel_id=str(raw.get("id") or raw.get("channel_id") or raw.get("channelId") or "").strip(),
     )
 
 

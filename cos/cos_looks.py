@@ -364,6 +364,43 @@ def _has_positive_request(text: str, term: str) -> bool:
     return False
 
 
+def _requests_omit_cos_scene_details(text: str) -> bool:
+    raw = re.sub(r"\s+", "", str(text or ""))
+    explicit_backgrounds = (
+        "纯色背景", "纯色的背景", "纯白背景", "纯白色背景", "纯背景", "空背景",
+        "空白背景", "背景空白", "背景留白", "背景空无一物", "背景清空",
+        "背景保持纯色", "背景要纯色", "背景为纯色", "背景保持空白", "背景保持留白",
+        "背景极简", "背景保持极简", "极简背景", "极简布景", "纯色布景",
+    )
+    negative_prefix = re.compile(
+        r"(?:不要|别|不需要|不必|不想(?:要)?|不喜欢|不希望|不要用|不想用|"
+        r"避免|禁止|不能|不准|去掉)(?:给我|再|在|做成|做|弄成|弄|设置为|添加|放置|使用|用)?$"
+    )
+    for term in explicit_backgrounds:
+        for match in re.finditer(re.escape(term), raw):
+            prefix = raw[max(0, match.start() - 10):match.start()]
+            if not _is_negated_request(raw, match.start()) and not negative_prefix.search(prefix):
+                return True
+
+    clauses = re.split(r"[，,。；;！？!?\n]+", raw)
+    scopes = r"背景|桌面|桌上|桌角|窗台|台面|边柜|床头柜|柜面|墙边|地面|画面边缘|周围"
+    items = r"咖啡|饮料|杯子?|书本?|花盆?|植物|绿植|家具|道具|杂物|摆件|装饰物|桌椅|衣架|玩偶|手机|相机|摄影设备|设备|人台|茶具|毛巾|运动包|遥控器|电线|线缆|物件|陈设|灯具|屏幕"
+    negation = r"不要|别|不需要|不必|不想|不希望|不加|不放|不摆|不留|不出现|不添加|不能有|不能出现|避免|禁止|没有|无"
+    optional = r"(?:出现|添加|放置|摆放|摆|放|有|留|任何|额外|其他|新增|一切|背景|在|上|里的|边的)*"
+    generic_items = r"杂物|道具|摆件|陈设|装饰物|家具|物件|背景陈设|背景道具"
+    blanket_exclusion = re.compile(rf"(?:{negation}){optional}(?:{generic_items})")
+    scoped_exclusion = re.compile(
+        rf"(?:{scopes}).{{0,14}}(?:{negation}).{{0,10}}(?:{items})|"
+        rf"(?:{negation}).{{0,14}}(?:{scopes}).{{0,10}}(?:{items})|"
+        rf"(?:{scopes}).{{0,10}}(?:{items}).{{0,8}}(?:{negation})|"
+        rf"(?:{negation}).{{0,10}}(?:{items}).{{0,10}}(?:{scopes})"
+    )
+    for clause in clauses:
+        if blanket_exclusion.search(clause) or scoped_exclusion.search(clause):
+            return True
+    return False
+
+
 def _cos_orientation_term_pattern(term: str) -> str:
     lighting_terms = "|".join(re.escape(value) for value in COS_JSON_LIGHTING_REQUEST_TERMS)
     # Direction words in lighting requests, such as 正面闪光灯, are not poses.
@@ -1302,6 +1339,33 @@ def _pick_cos_combination(
         candidates.append((combination_id, combination))
     if not candidates:
         return None
+
+    # Select the scene before its bundle so multiple variants do not increase
+    # that scene's global share. Apply the same exclusions as the bundle pool;
+    # a scene without a surviving bundle then falls back to ordinary sampling.
+    available_scenes = [
+        scene_id
+        for scene_id, scene in COS_RANDOM_SCENE_CLASSES.items()
+        if scene_id in scene_set
+        and scene_id not in avoided_scenes
+        and any(
+            pose_id in pose_set
+            and pose_id not in avoided_poses
+            and pose_id not in COS_EXPLICIT_ONLY_POSE_IDS
+            and pose_id in _poses_for_camera((pose_id,), camera)
+            and not _cos_unsafe_random_pair(cos_id, scene_id, pose_id, camera)
+            for pose_id in _scene_pose_ids(scene)
+        )
+    ]
+    weighted_scenes = _weighted_compatible_scene_ids(available_scenes, cos_id)
+    scene_id = random.choice(weighted_scenes or available_scenes)
+    candidates = [
+        item for item in candidates
+        if str(item[1].get("scene_id") or "") == scene_id
+    ]
+    if not candidates:
+        return None
+
     weights = [
         max(1, int(combination.get("weight") or 1))
         * (0.1 if combination.get("risk") == "high" or COS_RANDOM_POSE_CLASSES.get(
@@ -1413,10 +1477,8 @@ def _pick_scene_style(scene_id: str, extra_request: str = "") -> tuple[str, str]
     variant = str(style.get("prompt") or "").strip()
     label = str(style.get("title") or style.get("label") or style_id).strip()
     context_line = (
-        "室内背景保持简单，只保留与姿势有关的墙面、窗边、椅子、床边或少量结构线条，"
-        "其余陈设适度景深柔化，避免复杂布景抢走 COS 主体。"
-        if "indoor" in COS_SCENE_THEME_TAGS.get(str(scene_id or ""), frozenset())
-        else "环境只作为氛围层次，人物仍占据画面主要区域，远处与细小背景适度柔化，不喧宾夺主。"
+        "场景中已指定的结构、材质与现场细节在原有取景范围内自然可辨，远处允许适度景深柔化；"
+        "人物和衣装仍是主体，不为展示环境拉远镜头、补出画外空间或额外增添未指定陈设。"
     )
     prompt = base
     if variant:
@@ -1839,6 +1901,9 @@ def pick_cos_variation(
             )
             + scene["prompt"]
         )
+        detail_prompt = str(scene.get("detail_prompt") or "").strip()
+        if detail_prompt and not _requests_omit_cos_scene_details(extra_request):
+            prompt_parts.append("场景可选现场细节：" + detail_prompt)
     if scene_style_prompt:
         prompt_parts.append("本次场景影像风格族保持与环境一致：" + scene_style_prompt)
     prompt_parts.append("本次场景光照：" + lighting_prompt)

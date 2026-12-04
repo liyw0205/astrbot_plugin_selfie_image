@@ -152,7 +152,7 @@ def format_qq_markdown(text: str, *, task_cancel_ids: Mapping[int, str] | None =
             previous = spaced_lines[-1] if spaced_lines else ""
             if (
                 _TASK_ITEM_RE.fullmatch(lines[index])
-                or stripped.startswith(("提示词：", "查看：", "查看详情：", "当前并发："))
+                or stripped.startswith(("提示词：", "查看：", "查看详情：", "渠道并发：", "生图并发："))
                 or "进行中的任务：" in stripped
                 or "最近的任务：" in stripped
             ) and previous:

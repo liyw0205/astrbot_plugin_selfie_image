@@ -96,6 +96,27 @@
       ch.model_download_proxy_ids = out;
       return ch;
     }
+    function collectModelConcurrencyLimits(ch, enabled) {
+      const enabledSet = new Set(enabled || []);
+      const out = {};
+      const sources = [ch.model_concurrency_limits, ch.modelConcurrencyLimits];
+      for (const source of sources) {
+        if (!source || typeof source !== 'object' || Array.isArray(source)) continue;
+        for (const [model, value] of Object.entries(source)) {
+          const name = String(model || '').trim();
+          const limit = Number(value);
+          if (name && enabledSet.has(name) && Number.isInteger(limit)) {
+            const normalizedLimit = Math.max(1, Math.min(100, limit));
+            if (normalizedLimit !== 10) out[name] = normalizedLimit;
+          }
+        }
+      }
+      return out;
+    }
+    function compactModelConcurrencyLimits(ch) {
+      ch.model_concurrency_limits = collectModelConcurrencyLimits(ch, ch.enabled_models || []);
+      return ch;
+    }
     function collectModelImageToTextModels(ch, enabled) {
       const enabledSet = new Set(enabled || []);
       const out = new Set();
@@ -200,6 +221,7 @@
         enabled_models: enabled,
         image_to_text_models: collectModelImageToTextModels(ch, enabled),
         prompt_en_models: collectModelPromptEnModels(ch, enabled),
+        model_concurrency_limits: collectModelConcurrencyLimits(ch, enabled),
         model_download_proxy_ids: collectModelDownloadProxyIds(ch, enabled),
         model_provider_types: collectModelProviderTypes(Object.assign({}, ch, {provider_type: providerType}), enabled),
         models_cache: cache,
@@ -211,7 +233,7 @@
       // and saving; the server restores the original secret for existing rows.
       if (ch.api_key === '******' || ch.api_key === '[REDACTED]') normalized.api_key = ch.api_key;
       if (Array.isArray(ch.api_keys)) normalized.api_keys = ch.api_keys.slice();
-      return compactModelPromptEnModels(compactModelProviderTypes(applyProviderDefaults(normalized)));
+      return compactModelConcurrencyLimits(compactModelPromptEnModels(compactModelProviderTypes(applyProviderDefaults(normalized))));
     }
     function normalizeChannels() {
       CONFIG.image_channels = (CONFIG.image_channels || []).map(normalizeChannel);
@@ -227,6 +249,7 @@
       ch.model = ch.enabled_models[0] || '';
       compactModelImageToTextModels(ch);
       compactModelProviderTypes(ch);
+      compactModelConcurrencyLimits(ch);
       softDisableChannelIfNoModels(ch);
     }
     function softDisableChannelIfNoModels(ch) {
@@ -434,6 +457,7 @@
         enabled_models: enabled,
         image_to_text_models: source.image_to_text_models,
         prompt_en_models: source.prompt_en_models,
+        model_concurrency_limits: source.model_concurrency_limits,
         model_provider_types: source.model_provider_types,
         model_download_proxy_ids: source.model_download_proxy_ids,
         models_cache: source.models_cache || [],
@@ -642,6 +666,7 @@
         <div class="grid">
           <label>模型类型${modelProviderSelectHtml(ch, model, index)}</label>
           <label>模型代理${modelDownloadProxySelectHtml(ch, model, index)}</label>
+          ${EDITING_CHANNEL_KIND === 'image' ? `<label>模型并发上限（默认 10）<input class="model-concurrency-limit" type="number" min="1" max="100" step="1" value="${Number((ch.model_concurrency_limits || {})[model] || 10)}" aria-label="模型并发上限" oninput="setModelConcurrencyLimit(${index}, this.value, this)"></label>` : ''}
         </div>`;
       $('modelSettingsModal').classList.add('show');
       $('channelModal').inert = true;
@@ -649,6 +674,11 @@
     }
     function closeModelSettings() {
       const wasOpen = $('modelSettingsModal').classList.contains('show');
+      const limitInput = $('modelSettingsBody').querySelector('.model-concurrency-limit');
+      if (wasOpen && limitInput && !setModelConcurrencyLimit(MODEL_SETTINGS_INDEX, limitInput.value, limitInput)) {
+        limitInput.reportValidity();
+        return;
+      }
       $('modelSettingsModal').classList.remove('show');
       $('modelSettingsBody').replaceChildren();
       if (wasOpen) {
@@ -656,6 +686,24 @@
         $('enabledModels').querySelectorAll('.model-edit')[MODEL_SETTINGS_INDEX]?.focus();
       }
       MODEL_SETTINGS_INDEX = -1;
+    }
+    function setModelConcurrencyLimit(index, value, input) {
+      const limit = Number(value);
+      if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+        input?.setCustomValidity('请输入 1 到 100 之间的整数');
+        return false;
+      }
+      input?.setCustomValidity('');
+      const ch = currentModalChannel();
+      const model = (ch.enabled_models || [])[index] || '';
+      if (!model) return false;
+      ch.model_concurrency_limits ||= {};
+      if (limit === 10) delete ch.model_concurrency_limits[model];
+      else ch.model_concurrency_limits[model] = limit;
+      compactModelConcurrencyLimits(ch);
+      storeModalChannel(ch);
+      CHANNEL_MODAL_DIRTY = true;
+      return true;
     }
     function setModelImageToText(index, enabled) {
       const ch = currentModalChannel();

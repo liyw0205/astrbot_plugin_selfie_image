@@ -242,6 +242,8 @@ async def generate_image_with_fallback(
     max_attempts: Optional[int] = None,
     global_timeout: Optional[int] = None,
     request_factory: Optional[Callable[[ImageModelTarget], ImageGenerateRequest]] = None,
+    target_slot_acquire: Optional[Callable[[ImageModelTarget], bool]] = None,
+    target_slot_release: Optional[Callable[[ImageModelTarget], None]] = None,
 ) -> ImageGenerateResult:
     if not targets:
         return ImageGenerateResult(error="未配置生图模型")
@@ -253,6 +255,7 @@ async def generate_image_with_fallback(
     limit = len(targets)
     if max_attempts is not None:
         limit = max(1, min(len(targets), int(max_attempts)))
+    slot_admission_enabled = callable(target_slot_acquire) and callable(target_slot_release)
 
     for index, target in enumerate(targets[:limit], start=1):
         remain = deadline - time.monotonic()
@@ -267,6 +270,7 @@ async def generate_image_with_fallback(
         if not api_keys:
             api_keys = [""]
 
+        target_slot_denied = False
         for key_index, api_key in enumerate(api_keys):
             remain = deadline - time.monotonic()
             if remain <= 1:
@@ -274,6 +278,27 @@ async def generate_image_with_fallback(
                     error=redact_sensitive_text(format_timeout_user_message("global", chain_timeout)),
                     attempts=redact_channel_attempts(attempts),
                 )
+            if slot_admission_enabled and not target_slot_acquire(target):
+                attempt_info = _target_attempt_base(
+                    target, index, key_index=key_index, multi_key=len(api_keys) > 1
+                )
+                reason = "模型并发已达上限，已跳过"
+                attempt_info.update({
+                    "elapsed_seconds": 0.0,
+                    "success": False,
+                    "error": reason,
+                    "error_user_message": reason,
+                    "error_category": "model_concurrency",
+                    "retryable": True,
+                    "image_count": 0,
+                    "retry_count": sum(1 for item in attempts if not item.get("success")),
+                    "retry_action": NEXT_MODEL if index < limit else STOP,
+                    "retry_reason": "model_concurrency",
+                })
+                attempts.append(attempt_info)
+                last_error = f"{label}: {reason}"
+                target_slot_denied = True
+                break
             # The global deadline limits the whole fallback chain. A single
             # image-model request is hard-capped at 180s even if a caller
             # supplies a target that still carries the global timeout.
@@ -292,7 +317,11 @@ async def generate_image_with_fallback(
                 resolution=resolve_image_resolution(active_req.resolution, target.model),
             )
             attempt_info["resolution"] = active_req.resolution
-            result = await _try_model(active, active_req, budget, session)
+            try:
+                result = await _try_model(active, active_req, budget, session)
+            finally:
+                if slot_admission_enabled:
+                    target_slot_release(target)
             wall = time.monotonic() - started
             elapsed = round(min(wall, float(budget)), 2)
             attempt_info["elapsed_seconds"] = elapsed
@@ -363,6 +392,8 @@ async def generate_image_with_fallback(
                     await asyncio.sleep(delay)
                 continue
             break
+        if target_slot_denied:
+            continue
 
     if time.monotonic() >= deadline:
         return ImageGenerateResult(

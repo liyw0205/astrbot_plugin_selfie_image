@@ -3217,6 +3217,15 @@ class SelfieImagePlugin(
     def _image_scheduler_snapshot(self) -> Dict[str, int]:
         return _generation_runtime_service_for(self).image_scheduler_snapshot()
 
+    def _try_acquire_model_concurrency_slot(self, target: ImageModelTarget) -> bool:
+        return _generation_runtime_service_for(self).try_acquire_model_slot(target)
+
+    def _release_model_concurrency_slot(self, target: ImageModelTarget) -> None:
+        _generation_runtime_service_for(self).release_model_slot(target)
+
+    def _model_concurrency_snapshot(self) -> Dict[str, int]:
+        return _generation_runtime_service_for(self).model_concurrency_snapshot()
+
     def _image_batch_queue_expected(self, total: int = 1) -> bool:
         """Whether the shared scheduler already has no physical image slot."""
         return _generation_runtime_service_for(self).image_batch_queue_expected(total)

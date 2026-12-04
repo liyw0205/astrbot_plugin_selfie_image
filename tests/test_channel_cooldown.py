@@ -126,3 +126,22 @@ def test_request_that_triggers_last_channel_cooldown_signals_batch_stop(plugin, 
     assert [item.channel_name for item in generate.call_args.args[0]] == expected
     assert plugin.get_channel_health()["channel"]["attempts"] == 3
     assert "attempts" not in plugin.get_channel_health().get("other", {})
+
+
+def test_all_model_concurrency_limits_signal_batch_stop_without_marking_channel_unhealthy(plugin):
+    generate = AsyncMock(return_value=ImageGenerateResult(
+        error="模型并发已达上限，已跳过",
+        attempts=[{
+            "channel": "channel", "model": "model", "label": "channel/model",
+            "success": False, "error_category": "model_concurrency",
+        }],
+    ))
+
+    result = asyncio.run(run_image_generation_workflow(
+        plugin, "test prompt", "9:16", "1K", [],
+        targets=[target()], generate_images=generate,
+    ))
+
+    assert result["all_targets_model_concurrency_limited"] is True
+    assert result["response_data"]["all_targets_model_concurrency_limited"] is True
+    assert "attempts" not in plugin.get_channel_health().get("channel", {})

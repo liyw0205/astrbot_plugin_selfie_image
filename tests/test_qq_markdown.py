@@ -196,7 +196,11 @@ def test_task_commands_keep_the_selected_sequence():
 
 
 def test_active_task_sequence_cancels_hidden_task_id_and_separates_paragraphs():
-    text = "请跟列表里的序号。\n进行中的任务：\n1. [绘制中/合影] /合影\n提示词：雨夜窗边\n查看：/生图任务 序号；取消：/生图取消 序号"
+    text = (
+        "请跟列表里的序号。\n进行中的任务：\n1. [绘制中/合影] /合影\n"
+        "提示词：雨夜窗边\n查看：/生图任务 序号；取消：/生图取消 序号\n"
+        "渠道并发：2/13\n生图并发：1/5"
+    )
     plugin = SimpleNamespace(config=AICatConfig.from_dict({}))
     formatted = reply_result(plugin, Event(), text, task_cancel_ids={1: "cmd-private-task-id"}).text
 
@@ -206,6 +210,8 @@ def test_active_task_sequence_cancels_hidden_task_id_and_separates_paragraphs():
     assert "\n\n**进行中的任务：**" in formatted
     assert "\n\n提示词：雨夜窗边" in formatted
     assert "\n\n查看：/生图任务 序号；取消：/生图取消 序号" in formatted
+    assert "\n\n渠道并发：2/13" in formatted
+    assert "\n\n生图并发：1/5" in formatted
     assert 'text="/生图任务"' not in formatted
     assert 'text="/生图取消"' not in formatted
 

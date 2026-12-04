@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import contextvars
+import threading
 import time
 from collections.abc import Mapping
 from typing import Any, Dict, List, Optional
@@ -23,6 +24,63 @@ class GenerationRuntimeService:
 
     def __init__(self, plugin: Any) -> None:
         self.plugin = plugin
+        self._model_slots_lock = threading.RLock()
+        self._model_slots_active: Dict[tuple[str, str], int] = {}
+
+    @staticmethod
+    def _model_slot_key(target: ImageModelTarget) -> tuple[str, str]:
+        return (
+            str(
+                getattr(target, "channel_id", "")
+                or getattr(target, "channel_name", "")
+                or ""
+            ).strip(),
+            str(getattr(target, "model", "") or "").strip(),
+        )
+
+    @staticmethod
+    def _model_slot_limit(target: ImageModelTarget) -> int:
+        extra = getattr(target, "extra", {}) or {}
+        try:
+            value = int(extra.get("model_concurrency_limit", 10))
+        except (AttributeError, TypeError, ValueError, OverflowError):
+            value = 10
+        return max(1, min(100, value))
+
+    def try_acquire_model_slot(self, target: ImageModelTarget) -> bool:
+        key = self._model_slot_key(target)
+        if not all(key):
+            return True
+        limit = self._model_slot_limit(target)
+        with self._model_slots_lock:
+            active = self._model_slots_active.get(key, 0)
+            if active >= limit:
+                return False
+            self._model_slots_active[key] = active + 1
+            return True
+
+    def release_model_slot(self, target: ImageModelTarget) -> None:
+        key = self._model_slot_key(target)
+        if not all(key):
+            return
+        with self._model_slots_lock:
+            active = self._model_slots_active.get(key, 0)
+            if active <= 1:
+                self._model_slots_active.pop(key, None)
+            else:
+                self._model_slots_active[key] = active - 1
+
+    def model_concurrency_snapshot(self) -> Dict[str, int]:
+        config = getattr(self.plugin, "config", None)
+        getter = getattr(config, "get_enabled_image_targets", None)
+        try:
+            targets = getter() if callable(getter) else []
+        except Exception:
+            targets = []
+        limit = sum(self._model_slot_limit(target) for target in targets)
+        with self._model_slots_lock:
+            active = sum(self._model_slots_active.values())
+        return {"active": active, "limit": limit}
 
     def set_generation_stage(
         self,
@@ -140,17 +198,23 @@ class GenerationRuntimeService:
             limit = plugin._image_inflight_limit()
             gate = getattr(plugin, "_image_batch_gate", None)
             active = max(0, limit - int(gate._value)) if gate is not None else 0
+            channel_concurrency = self.model_concurrency_snapshot()
             return {
                 "limit": limit,
                 "active": active,
                 "pending": 0,
                 "queued_tasks": 0,
+                "channel_active": channel_concurrency["active"],
+                "channel_limit": channel_concurrency["limit"],
             }
+        channel_concurrency = self.model_concurrency_snapshot()
         return {
             "limit": int(getattr(scheduler, "_limit", plugin._image_inflight_limit()) or 1),
             "active": int(getattr(scheduler, "_active", 0) or 0),
             "pending": sum(len(queue) for queue in getattr(scheduler, "_pending", {}).values()),
             "queued_tasks": len(getattr(scheduler, "_round_robin", ())),
+            "channel_active": channel_concurrency["active"],
+            "channel_limit": channel_concurrency["limit"],
         }
 
     def image_batch_queue_expected(self, total: int = 1) -> bool:

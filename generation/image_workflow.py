@@ -31,7 +31,7 @@ from ..core.utils import (
 
 
 _LOG_ERROR_CATEGORIES = frozenset({
-    "auth", "cooldown", "fatal", "network", "not_found", "param", "quota",
+    "auth", "cooldown", "fatal", "model_concurrency", "network", "not_found", "param", "quota",
     "rate_limit", "safety", "server", "timeout", "unknown",
 })
 _LOG_RETRY_ACTIONS = frozenset({"next_key", "next_model", "stop"})
@@ -860,6 +860,8 @@ async def run_image_generation_workflow(
         max_attempts=max_attempts,
         global_timeout=self.config.image_global_timeout,
         request_factory=request_for_target,
+        target_slot_acquire=getattr(self, "_try_acquire_model_concurrency_slot", None),
+        target_slot_release=getattr(self, "_release_model_concurrency_slot", None),
     )
     if cooldown_attempts:
         result.attempts = [*cooldown_attempts, *(result.attempts or [])]
@@ -938,6 +940,24 @@ async def run_image_generation_workflow(
                     item["cooldown_remaining_seconds"] for item in cooling_now
                 ),
             }
+        attempts = result.attempts if isinstance(result.attempts, list) else []
+        model_concurrency_skips = [
+            item for item in attempts
+            if isinstance(item, Mapping)
+            and item.get("error_category") == "model_concurrency"
+        ]
+        contacted_provider = any(
+            isinstance(item, Mapping)
+            and item.get("error_category") != "model_concurrency"
+            and item.get("error_category") != "cooldown"
+            for item in attempts
+        )
+        if (
+            model_concurrency_skips
+            and not contacted_provider
+            and len(model_concurrency_skips) >= len(selected_targets)
+        ):
+            cooldown_state = {"all_targets_model_concurrency_limited": True}
         response_data = {
             "success": False,
             "stage": "generate",

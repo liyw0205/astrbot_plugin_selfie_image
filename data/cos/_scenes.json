@@ -48,7 +48,8 @@
         "床边地毯",
         "卧室"
       ],
-      "prompt": "温馨整洁的卧室，木地板上铺柔软浅色地毯，床侧有一面干净墙面或门框，床、床头柜和一张简洁矮凳作为背景，不遮挡人物。",
+      "prompt": "木地板上铺着浅色柔软地毯，床、床头柜与矮凳交代卧室空间；保留稳定墙面或门框以及足够宽的地毯承托区域，不遮挡人物。",
+      "detail_prompt": "床尾织物留有自然褶皱，侧后床头柜上放着一个发圈和叠好的薄外套，地毯细绒带轻微绒向差；小物不进入人物承重和伸腿区域。",
       "style_prompt": "暖灰与浅木色形成自然生活背景，陈设保持适度层次。",
       "lighting_ids": ["room_side_soft", "room_diffuse"],
       "style_weights": {"natural_snapshot": 5},
@@ -208,7 +209,8 @@
         "窗前",
         "窗户旁"
       ],
-      "prompt": "明亮整洁的室内窗边，柔和自然光进入房间，窗边有简洁坐凳，背景不出现杂乱家具或额外人物。",
+      "prompt": "白天的室内窗边，原有窗户与坐凳位置清楚，窗台、侧墙和窗帘构成自然空间；保留坐凳及人物周围的站坐空间，不出现额外人物。",
+      "detail_prompt": "窗框接缝与窗帘下摆自然可辨，窗台边一盆绿植的叶片疏密不齐，窗帘保留柔软褶皱；植物不遮挡人物轮廓。",
       "style_prompt": "浅色室内与窗外背景保留自然层次，画面清透。",
       "lighting_ids": ["window_lateral", "window_diffuse"],
       "style_weights": {"natural_snapshot": 5},
@@ -332,7 +334,8 @@
         "沙发旁",
         "客厅里"
       ],
-      "prompt": "整洁温暖的客厅一角，浅色地毯和沙发作为简洁背景，不遮挡人物主体。",
+      "prompt": "普通居家客厅的一角，浅色地毯与织物沙发交代空间；留出连续平整的地毯承托区和人物活动空间，背景不遮挡主体。",
+      "detail_prompt": "沙发坐垫留有轻微使用褶皱，薄毯搭在远侧靠背，侧后边柜上放着遥控器；近处地毯绒向略有深浅差，不在人物前方放茶几或杂物。",
       "style_prompt": "客厅家具和地毯保留自然生活色彩，不抢人物主体。",
       "lighting_ids": ["room_side_soft", "room_diffuse"],
       "style_weights": {"natural_snapshot": 5},
@@ -394,7 +397,8 @@
         "庭院小路",
         "树下"
       ],
-      "prompt": "安静整洁的庭院小径，少量绿植作为自然背景，人物仍是画面主体。",
+      "prompt": "安静庭院中的石板小径，两侧绿植、低矮花盆与院墙形成自然前后层次；路径中央平整通畅，人物仍是画面主体，不出现额外人物。",
+      "detail_prompt": "石板有轻微色差，边缝长出细草，墙根散着几片干叶；远侧花盆深浅错开，细节留在路径两侧，不遮挡身体与衣装。",
       "style_prompt": "浅绿与灰白环境保留自然色彩区分，植物只作背景层次。",
       "lighting_ids": ["outdoor_diffuse", "outdoor_slant"],
       "style_weights": {"natural_snapshot": 5},
@@ -445,7 +449,8 @@
         "竹林石径",
         "竹林里"
       ],
-      "prompt": "清晨的竹林石径，疏朗竹影和自然绿意形成纵深，光线清透，背景不出现其他人物。",
+      "prompt": "清晨竹林中的石径，竹竿与疏朗竹叶沿小路前后延伸，路面连续可通行；保留竹林与石材的自然层次，不出现额外人物。",
+      "detail_prompt": "石板接缝与路边稀疏苔痕可辨，几片枯竹叶落在小径两侧，近处竹节有自然色差；不额外摆放人工装饰。",
       "style_prompt": "竹叶冷绿与石径灰色形成清爽层次，保留服装本色。",
       "lighting_ids": ["outdoor_diffuse"],
       "style_weights": {"natural_snapshot": 5},
@@ -491,7 +496,8 @@
         "樱花小径",
         "樱花林"
       ],
-      "prompt": "春日樱花步道，少量花瓣随风飘落，远处花树形成柔和纵深，画面清新自然。",
+      "prompt": "春日樱花步道，近处树干与后方疏密不同的花树形成纵深，石板路径保持清楚，不用满屏花瓣遮挡人物。",
+      "detail_prompt": "树根旁和步道边积着薄薄落花，石板表面有轻微磨痕，枝头花簇并不完全均匀；空中只保留零星飘落的花瓣。",
       "style_prompt": "淡粉樱花、深色树干与石板步道保持自然色彩层次，白色服装保留本色。",
       "lighting_ids": ["outdoor_diffuse", "outdoor_slant"],
       "style_weights": {"natural_snapshot": 5},
@@ -538,7 +544,8 @@
         "海滨",
         "沙滩"
       ],
-      "prompt": "开阔海边木栈道，远处海平线和轻柔浪花作为背景，带自然海风感，不出现游客或船只主体。",
+      "prompt": "开阔海边木栈道，木板、护栏与远处海平线交代空间，海面保留自然浪纹；栈道连续稳固，不出现游客或船只主体。",
+      "detail_prompt": "木板拼缝、轻微褪色和护栏连接处的风化痕迹自然可辨，板边留有少量细沙；近处结构可辨，远海适度柔化，不增加装饰道具。",
       "style_prompt": "海天蓝色与木栈道自然区分，远处海面只作环境层次。",
       "lighting_ids": ["coastal_daylight"],
       "style_weights": {"natural_snapshot": 5},
@@ -581,7 +588,8 @@
         "城市屋顶",
         "屋顶夜景"
       ],
-      "prompt": "日落时分的城市屋顶露台，远处楼群被暖色夕光勾勒，栏杆和天际线保持简洁。",
+      "prompt": "日落时分的城市屋顶露台，水泥地面、稳定栏杆和远处楼群形成自然空间关系；保留露台活动空间，不出现额外人物。",
+      "detail_prompt": "栏杆接点、水泥细纹与沿墙排水槽可辨，远楼窗格有疏密差异；不放设备堆，不把楼群处理成统一发光色块，不新增另一方向的逆光。",
       "style_prompt": "日落楼群保持自然暖色，人物肤色与服装本色不被整体染橙。",
       "lighting_ids": ["sunset_rim"],
       "style_weights": {"natural_snapshot": 5},
@@ -631,6 +639,7 @@
         "古镇街道"
       ],
       "prompt": "安静的古街石板巷口，木窗、灰瓦和浅色墙面构成有层次的环境人像背景，不出现招牌文字或路人。",
+      "detail_prompt": "石板有轻微磨痕和浅淡色差，墙脚留少量苔痕，木窗漆面局部褪色；细节沿巷道两侧分布，保留古街层次，不新增招牌、路人或现代设备。",
       "style_prompt": "灰蓝石板与旧木色保持自然区分，古街背景有克制纵深。",
       "lighting_ids": ["outdoor_diffuse", "outdoor_slant"],
       "style_weights": {"natural_snapshot": 5},
@@ -683,7 +692,8 @@
         "雨夜街道",
         "霓虹雨夜"
       ],
-      "prompt": "雨后的夜间街巷，地面映出克制的青蓝与玫红霓虹反光，背景虚化且无可读文字、车辆或路人。",
+      "prompt": "雨后的夜间街巷，已有青蓝与少量玫红霓虹在湿地上形成局部反光，街面和侧后建筑仍可辨认；不出现可读文字、车辆或路人。",
+      "detail_prompt": "路面砖缝、靠边排水口和侧后卷帘门轮廓形成街道层次，积水反光断续且深浅不一，不把整条街铺成均匀高亮镜面。",
       "style_prompt": "夜间街巷保留青蓝与少量玫红的环境色彩，背景不喧宾夺主。",
       "lighting_ids": ["neon_ambient"],
       "style_weights": {"natural_snapshot": 5},
@@ -725,6 +735,7 @@
         "木质书房"
       ],
       "prompt": "安静的木质阅览室，靠墙的整齐书架、阅读桌和木椅形成温暖纵深，书本不出现可辨识文字或其他人物。",
+      "detail_prompt": "书脊高低厚薄略有差异，几本书边角有轻微使用痕迹；阅览桌边合着一本无可辨识文字的书，木椅边缘有自然磨痕。细节留在人物后方，不让人物自动阅读或拿书。",
       "style_prompt": "深木色书架保持自然材质与克制层次，不抢人物主体。",
       "lighting_ids": ["room_side_soft", "room_diffuse"],
       "style_weights": {"natural_snapshot": 5},
@@ -770,6 +781,7 @@
         "古典大厅"
       ],
       "prompt": "挑高的古典展厅，石柱、拱门与柔和天光形成庄重空间感，展品简洁且不出现文字或其他参观者。",
+      "detail_prompt": "石地板拼缝与柱脚轻微磨痕可辨，展台边缘错落形成前后层次，远端拱廊明暗不完全均匀；不新增展品特写、文字展牌、人形雕像或参观者。",
       "style_prompt": "石材灰白与古典建筑结构保持自然层次，环境质感克制。",
       "lighting_ids": ["skylight_soft"],
       "style_weights": {"natural_snapshot": 5},
@@ -812,7 +824,8 @@
         "咖啡厅",
         "餐厅窗边"
       ],
-      "prompt": "有大窗和木质桌椅的安静咖啡馆角落，窗外光线柔和，桌面干净，不出现餐饮道具、文字或其他顾客。",
+      "prompt": "大窗旁的安静咖啡馆角落，木质桌椅、窗框与桌面关系清楚；保留人物活动空间，不出现可读文字或其他顾客。",
+      "detail_prompt": "桌角放着一只无字普通咖啡杯和一张折起的纸巾，木桌边缘有轻微使用痕迹；杯子留在侧后方，不进入手部动作区，也不让人物自动端杯。",
       "style_prompt": "木质桌椅和室内背景保留自然暖色，肤色不过度橙黄。",
       "lighting_ids": ["window_lateral", "window_diffuse"],
       "style_weights": {"natural_snapshot": 5},
@@ -868,6 +881,7 @@
         "红灯笼街"
       ],
       "prompt": "夜色中的传统灯会长廊，暖色灯笼层层延伸形成纵深，灯面不含文字，背景不出现人群。",
+      "detail_prompt": "灯笼纸面有细微纤维与自然褶皱，木梁接头和灯笼悬挂高度略有差异，石路缝隙清楚可辨；灯光保持克制，不铺满光点，不新增人群、文字或额外光源。",
       "style_prompt": "灯会红金色保持克制，与夜色自然区分，服装保留自身色彩。",
       "lighting_ids": ["lantern_warm"],
       "style_weights": {"natural_snapshot": 5},
@@ -915,6 +929,7 @@
         "台阶"
       ],
       "prompt": "宽阔整洁的石阶回廊，台阶线条形成明显纵深，侧面有柔和自然光，不出现栏杆杂物或其他人物。",
+      "detail_prompt": "石阶边缘有细微磨圆和颜色变化，接缝与回廊墙脚纹理可辨；保留宽阔连续的踏面和既有阶梯方向，不新增栏杆、台阶物件或改变空间几何。",
       "style_prompt": "石阶灰色与服装本色自然区分，保留回廊的几何纵深。",
       "lighting_ids": ["outdoor_diffuse"],
       "style_weights": {"natural_snapshot": 5},
@@ -957,6 +972,7 @@
         "花房"
       ],
       "prompt": "通透的玻璃花房，层次分明的绿植、玻璃顶棚和一张简洁长椅引入自然光，植物只作背景，不遮挡人物。",
+      "detail_prompt": "花盆尺寸略有差异，玻璃框接缝与叶片疏密自然可辨，长椅木纹带轻微使用痕迹；枝叶留在人物轮廓之后，不遮脸或伸入动作空间，不新增喷水雾气。",
       "style_prompt": "花房绿植与玻璃结构保持自然层次，绿色环境不覆盖人物肤色。",
       "lighting_ids": ["skylight_soft"],
       "style_weights": {"natural_snapshot": 5},
@@ -1001,6 +1017,7 @@
         "雪景"
       ],
       "prompt": "雪后安静庭院，薄雪覆在石路和枝头，冷冽天光与少量暖色窗光形成清晰对比，背景无其他人物。",
+      "detail_prompt": "薄雪分布不完全均匀，石路边缘与墙根露出少量原有材质，檐边可见轻微融雪痕；保留安静雪后状态，不新增暴雪、明显脚印叙事或其他人物。",
       "style_prompt": "白雪与深色檐廊自然区分，冬日冷色环境中保留服装本色。",
       "lighting_ids": ["snow_daylight"],
       "style_weights": {"natural_snapshot": 5},
@@ -1039,6 +1056,7 @@
       "title": "竹帘窗边茶室",
       "aliases": ["竹帘窗边茶室", "竹帘茶室", "窗边茶室", "茶室窗前", "茶室"],
       "prompt": "安静的浅木色茶室窗边，竹帘过滤窗外柔和天光，窗前有简洁茶案与少量陶瓷茶具；茶案、竹帘和窗格作为可辨认的环境线索，留出人物站立空间，不堆叠装饰，不出现文字、额外人物或拍摄设备。",
+      "detail_prompt": "陶器釉面有细微深浅变化，竹帘编织纹和茶案轻微使用痕迹可辨；茶具留在案侧，不扩充器物数量，不挡人物站立区，也不让人物自动端茶。",
       "style_prompt": "浅木色、竹帘与陶瓷保持自然的材质层次，茶案与茶具不遮挡人物和服装。",
       "lighting_ids": ["window_lateral", "room_side_soft"],
       "style_weights": {"natural_snapshot": 5},
@@ -1052,6 +1070,7 @@
       "title": "日式缘侧扶手",
       "aliases": ["日式缘侧", "缘侧廊檐", "缘侧扶手", "缘侧"],
       "prompt": "安静的日式住宅缘侧，木质廊檐下有平整的木地板、木格拉门和稳固的腰高木扶手，外侧可见少量庭院绿植。扶手位于人物身侧，留出自然站立和搭手空间；白天柔和天光照入廊下，不出现路人、文字或拍摄设备。",
+      "detail_prompt": "木地板拼缝和廊沿边缘有轻微磨痕，扶手表面保留自然使用色差，拉门导轨与庭院石面纹理可辨；不改变扶手高度、人物搭手区或站立空间。",
       "style_prompt": "木质扶手与拉门保持清楚的空间关系，庭院绿植作为自然背景，服装本色与环境区分。",
       "lighting_ids": ["window_lateral", "room_diffuse"],
       "style_weights": {"natural_snapshot": 5},
@@ -1071,6 +1090,7 @@
         "墨花屏风"
       ],
       "prompt": "简洁的和风室内，木格门、榻榻米或素色屏风形成安静背景，点缀一幅水墨花枝装饰，不出现文字或额外人物。",
+      "detail_prompt": "木格接缝与纸门纤维自然可辨，榻榻米边线或素色屏风织面保持克制质感，仅保留原有一幅水墨花枝装饰；不新增文字书法、第二幅装饰或茶席。",
       "style_prompt": "木格、榻榻米与素色屏风保持安静自然的色彩层次，背景适度柔化。",
       "lighting_ids": ["room_side_soft", "room_diffuse"],
       "style_weights": {"natural_snapshot": 5},
@@ -1121,6 +1141,7 @@
         "城市高处天台"
       ],
       "prompt": "城市高处的旧楼天台，远处密密层叠的老旧楼群清晰形成纵深，近处是朴素水泥栏杆，环境不出现路人或杂乱设备。",
+      "detail_prompt": "栏杆接点与水泥细纹可辨，墙根有少量修补色差，远处楼群的窗格分布不完全一致；保留楼群纵深，不新增设备堆、招牌或路人。",
       "style_prompt": "旧楼群与水泥栏杆保持自然暖灰层次，人物衣装有明确色彩区分。",
       "lighting_ids": ["outdoor_slant"],
       "style_weights": {"natural_snapshot": 5},
@@ -1174,6 +1195,7 @@
         "衣装工作室"
       ],
       "prompt": "安静的服装工作室一角，浅色墙面旁有木质衣架、少量布料、一把木质试衣凳和一盏暖色试衣灯，形成有层次但不拥挤的背景；不出现其他人物、文字、摄影设备或杂乱堆物。",
+      "detail_prompt": "原有布料保留自然垂折与不同厚薄，衣架木纹和试衣凳边缘有轻微使用痕迹；背景布料不与人物衣装融合，不新增人台、灯具或堆放物。",
       "style_prompt": "暖灰墙面与少量布料形成自然背景，服装本色与材质层次明确。",
       "lighting_ids": ["atelier_lamp"],
       "style_weights": {"natural_snapshot": 5},
@@ -1235,6 +1257,7 @@
         "木格内殿"
       ],
       "prompt": "安静的传统神社内殿，深色木格门、红漆柱和一两盏纸灯笼形成纵深，地面整洁并保留稳定墙面或门框支撑；不出现游客、文字、神像特写或额外道具。",
+      "detail_prompt": "红漆柱局部色泽有细微变化，木格门纹理与纸灯笼纸面质感可辨，灯光保持柔和稳定；保留墙面或门框支撑关系，不新增神像特写、文字或器物。",
       "style_prompt": "暖红与深木色保持传统室内的自然层次，人物衣装与环境有清楚区分。",
       "lighting_ids": ["lantern_warm"],
       "style_weights": {"natural_snapshot": 5},
@@ -1335,7 +1358,6 @@
       "lighting_ids": ["room_diffuse"],
       "style_family": "domestic_snapshot",
       "style_ids": ["natural_snapshot"],
-      "style_weights": {"natural_snapshot": 5},
       "pose_ids": ["standing_support_leg_other_knee_high_bent", "kneeling_upright_front_hem_level_lift", "standing_staggered_front_hem_side_lift", "front_oblique_chest_waist_upper_thigh_crop", "standing_support_other_knee_up_foot_down"],
       "tags": ["indoor", "domestic", "soft_ground"],
       "makeup_ids": ["natural_clean"]
@@ -1347,7 +1369,6 @@
       "lighting_ids": ["warm_room_diffuse"],
       "style_family": "traditional_portrait",
       "style_ids": ["natural_snapshot"],
-      "style_weights": {"natural_snapshot": 5},
       "pose_ids": ["ancient_room_table_supine_head_over_edge_legs_up"],
       "tags": ["indoor", "traditional", "table"],
       "makeup_ids": ["ancient_elegant"]
@@ -1359,7 +1380,6 @@
       "lighting_ids": ["warm_room_diffuse"],
       "style_family": "traditional_portrait",
       "style_ids": ["natural_snapshot"],
-      "style_weights": {"natural_snapshot": 5},
       "pose_ids": ["ancient_style_face_close_high_angle_portrait"],
       "tags": ["indoor", "traditional", "portrait"],
       "makeup_ids": ["soft_feminine"]
@@ -1371,7 +1391,6 @@
       "lighting_ids": ["warm_room_top"],
       "style_family": "domestic_snapshot",
       "style_ids": ["natural_snapshot"],
-      "style_weights": {"natural_snapshot": 5},
       "pose_ids": ["hallway_wall_lean_palm_support_tiptoe_stance"],
       "tags": ["indoor", "hallway", "wall"],
       "makeup_ids": ["natural_clean"]
@@ -1383,7 +1402,6 @@
       "lighting_ids": ["warm_room_diffuse", "window_lateral"],
       "style_family": "domestic_snapshot",
       "style_ids": ["natural_snapshot"],
-      "style_weights": {"natural_snapshot": 5},
       "pose_ids": ["home_gaming_chair_side_sit_crossed_leg_feet_suspended", "gaming_chair_staggered_knees_one_leg_out"],
       "tags": ["indoor", "domestic", "chair"],
       "makeup_ids": ["natural_clean"]
@@ -1395,7 +1413,6 @@
       "lighting_ids": ["clear_pool_soft"],
       "style_family": "water_portrait",
       "style_ids": ["natural_snapshot"],
-      "style_weights": {"natural_snapshot": 5},
       "pose_ids": ["blue_pool_upper_body_float_ancient_style_close_portrait"],
       "tags": ["water", "pool", "portrait"],
       "makeup_ids": ["natural_clean"]
@@ -1407,7 +1424,6 @@
       "lighting_ids": ["golden_water_backlight"],
       "style_family": "water_portrait",
       "style_ids": ["natural_snapshot"],
-      "style_weights": {"natural_snapshot": 5},
       "pose_ids": ["shallow_water_standing_both_hands_hem_lift_low_waist_leg_crop"],
       "tags": ["water", "shallow", "backlight"],
       "makeup_ids": ["natural_clean"]
@@ -1419,7 +1435,6 @@
       "lighting_ids": ["misty_water_soft"],
       "style_family": "traditional_water_portrait",
       "style_ids": ["natural_snapshot"],
-      "style_weights": {"natural_snapshot": 5},
       "pose_ids": ["ancient_hot_spring_seated_lean_forward_overlapped_hands"],
       "tags": ["water", "traditional", "hot_spring"],
       "makeup_ids": ["ancient_elegant"]
@@ -1431,7 +1446,6 @@
       "lighting_ids": ["window_lateral", "window_diffuse", "window_direct_daylight"],
       "style_family": "domestic_snapshot",
       "style_ids": ["natural_snapshot"],
-      "style_weights": {"natural_snapshot": 5},
       "pose_ids": ["hanging_basket_relaxed_knees_up", "hanging_basket_staggered_knees_low_view", "hanging_cushion_diagonal_recline_bent_legs"],
       "tags": ["indoor", "domestic", "chair", "daylight"],
       "makeup_ids": ["natural_clean"]
@@ -1443,7 +1457,6 @@
       "lighting_ids": ["window_diffuse"],
       "style_family": "domestic_snapshot",
       "style_ids": ["natural_snapshot"],
-      "style_weights": {"natural_snapshot": 5},
       "pose_ids": ["hanging_cushion_compact_knees_together"],
       "tags": ["indoor", "domestic", "chair", "daylight"],
       "makeup_ids": ["natural_clean"]
@@ -1455,7 +1468,6 @@
       "lighting_ids": ["window_direct_daylight"],
       "style_family": "domestic_snapshot",
       "style_ids": ["natural_snapshot"],
-      "style_weights": {"natural_snapshot": 5},
       "pose_ids": ["wide_sofa_supported_sit_legs_forward"],
       "tags": ["indoor", "domestic", "chair", "daylight"],
       "makeup_ids": ["natural_clean"]
@@ -1467,7 +1479,6 @@
       "lighting_ids": ["room_side_soft"],
       "style_family": "domestic_snapshot",
       "style_ids": ["natural_snapshot"],
-      "style_weights": {"natural_snapshot": 5},
       "pose_ids": ["sofa_rear_supported_forward_lean"],
       "tags": ["indoor", "domestic", "seated"],
       "makeup_ids": ["natural_clean"]
@@ -1479,7 +1490,6 @@
       "lighting_ids": ["outdoor_diffuse"],
       "style_family": "urban_snapshot",
       "style_ids": ["natural_snapshot"],
-      "style_weights": {"natural_snapshot": 5},
       "pose_ids": ["old_alley_standing_forward_edge_support"],
       "tags": ["outdoor", "urban", "daylight", "wall"],
       "makeup_ids": ["natural_clean"]
@@ -1491,7 +1501,6 @@
       "lighting_ids": ["room_side_soft"],
       "style_family": "minimal_room",
       "style_ids": ["natural_snapshot"],
-      "style_weights": {"natural_snapshot": 5},
       "pose_ids": ["upper_body_high_oblique_waist_hand_crop"],
       "tags": ["indoor", "stone", "detail"],
       "makeup_ids": ["natural_clean"]
@@ -1503,7 +1512,6 @@
       "lighting_ids": ["room_side_soft"],
       "style_family": "minimal_room",
       "style_ids": ["natural_snapshot"],
-      "style_weights": {"natural_snapshot": 5},
       "pose_ids": ["rear_oblique_folded_leg_seat_hanger_hold"],
       "tags": ["indoor", "seated", "bench"],
       "makeup_ids": ["natural_clean"]
@@ -1515,7 +1523,6 @@
       "lighting_ids": ["room_side_soft"],
       "style_family": "minimal_room",
       "style_ids": ["natural_snapshot"],
-      "style_weights": {"natural_snapshot": 5},
       "pose_ids": ["stone_floor_kneel_high_oblique_crop"],
       "tags": ["indoor", "stone", "ground", "detail"],
       "makeup_ids": ["natural_clean"]
@@ -1527,7 +1534,6 @@
       "lighting_ids": ["bathroom_round_mirror_soft"],
       "style_family": "minimal_room",
       "style_ids": ["natural_snapshot"],
-      "style_weights": {"natural_snapshot": 5},
       "pose_ids": ["bathroom_mirror_seated_knees_together"],
       "tags": ["indoor", "bathroom", "mirror", "seated"],
       "makeup_ids": ["natural_clean", "soft_feminine"]
@@ -1541,6 +1547,7 @@
         "剧院后台室内"
       ],
       "prompt": "老剧院后台的换装间，暗红幕布、木质门框、一把带靠背的化妆椅和一侧柔和化妆灯形成戏剧氛围；只保留少量衣架或梳妆台边缘，不出现镜面倒影、其他人物或摄影设备。",
+      "detail_prompt": "暗红幕布褶皱疏密自然，木门框有轻微磨痕，化妆椅坐垫留浅浅压痕；只保留少量已有衣架或梳妆台边缘，不新增镜面倒影、人物或光源。",
       "style_prompt": "暗酒红幕布与木质门框形成克制层次，服装保持自身材质与色彩。",
       "lighting_ids": ["dressing_lamp"],
       "style_weights": {"natural_snapshot": 5},

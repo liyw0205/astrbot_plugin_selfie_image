@@ -70,7 +70,18 @@ def _user_prompt(task: Mapping[str, Any], *, limit: int) -> str:
 def _concurrency_text(concurrency: Mapping[str, Any] | None) -> str:
     if concurrency is None:
         return ""
-    return f"当前并发：{max(0, int(concurrency.get('active') or 0))}/{max(1, int(concurrency.get('limit') or 1))}"
+    try:
+        channel_limit = max(0, int(concurrency.get("channel_limit") or 0))
+        channel_active = max(0, int(concurrency.get("channel_active") or 0))
+    except (TypeError, ValueError):
+        channel_limit = channel_active = 0
+    lines = []
+    if channel_limit:
+        lines.append(f"渠道并发：{channel_active}/{channel_limit}")
+    lines.append(
+        f"生图并发：{max(0, int(concurrency.get('active') or 0))}/{max(1, int(concurrency.get('limit') or 1))}"
+    )
+    return "\n".join(lines)
 
 
 def task_media_type(task: Mapping[str, Any]) -> str:

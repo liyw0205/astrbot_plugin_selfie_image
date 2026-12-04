@@ -637,7 +637,8 @@ def build_generation_metrics(
             for item in attempts
             if isinstance(item, Mapping)
             and "success" in item
-            and str(item.get("error_category") or "").strip().lower() != "cooldown"
+            and str(item.get("error_category") or "").strip().lower()
+            not in {"cooldown", "model_concurrency"}
             and not item.get("cooldown_remaining_seconds")
         ]
         if actual_attempts:

@@ -363,6 +363,11 @@ class PromptPoolJsonTests(unittest.TestCase):
         self.assertNotIn("AI 若自然面向镜头", action)
         self.assertNotIn("默认多数人看向镜头", action)
 
+    def test_group_compositions_use_equal_base_weights(self) -> None:
+        from astrbot_plugin_selfie_image.prompts.group_prompt_pool import GROUP_COMPOSITIONS
+
+        self.assertEqual({item["weight"] for item in GROUP_COMPOSITIONS}, {1})
+
     def test_current_event_outfit_resolves_the_complete_schedule_look(self) -> None:
         from astrbot_plugin_selfie_image.features.daily_schedule import (
             DailySchedule,
@@ -1328,6 +1333,14 @@ class PromptPoolJsonTests(unittest.TestCase):
         self.assertTrue(next(item for item in LEGFOCUS_RANDOM_LEG_DETAILS if item["id"] == "barefoot")["explicit_only"])
         self.assertTrue(all(style.get("category") for style in LEGFOCUS_HOSIERY_STYLES))
         self.assertTrue(all(outfit.get("risk") and outfit.get("category") for outfit in LEGFOCUS_OUTFIT_POOL))
+        random_categories = [item for item in LEGFOCUS_RANDOM_LEG_DETAILS if not item.get("explicit_only")]
+        self.assertEqual({item["weight"] for item in random_categories}, {1})
+        category_weights = {
+            item["category"]: item["category_weight"] for item in random_categories
+        }
+        self.assertEqual(category_weights["bare_legs"], 2)
+        self.assertEqual(sum(weight for category, weight in category_weights.items() if category != "bare_legs"), 6)
+        self.assertAlmostEqual(category_weights["bare_legs"] / sum(category_weights.values()), 0.25)
         for outfit in LEGFOCUS_OUTFIT_POOL:
             for wear in ("黑丝", "白丝"):
                 with self.subTest(outfit=outfit["id"], wear=wear):

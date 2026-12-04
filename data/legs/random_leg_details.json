@@ -127,9 +127,9 @@
       "wear": "光腿",
       "category": "bare_legs",
       "risk": "normal",
-      "category_weight": 6,
+      "category_weight": 2,
       "prompt": "人物腿部呈现自然裸露皮肤，肤色与本人一致，保留皮肤纹理与自然明暗；简洁鞋履按当前服饰与姿势自然保留，脚部不是画面主体。",
-      "weight": 2
+      "weight": 1
     },
     {
       "id": "barefoot",

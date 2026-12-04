@@ -333,6 +333,8 @@ def validate_json_catalog() -> List[str]:
     ):
         issues.append("scene face risk prompts must map tags to non-empty prompts")
     for scene_id, scene in COS_JSON_SCENES.items():
+        if "detail_prompt" in scene and not isinstance(scene["detail_prompt"], str):
+            issues.append(f"scene {scene_id}: detail_prompt must be a string")
         unknown_risks = [value for value in scene.get("face_risk_tags") or [] if value not in COS_JSON_FACE_RISK_PROMPTS]
         if unknown_risks:
             issues.append(f"scene {scene_id}: face risk prompts missing {','.join(unknown_risks[:8])}")

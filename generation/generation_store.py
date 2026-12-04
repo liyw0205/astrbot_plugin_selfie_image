@@ -2916,7 +2916,7 @@ class GenerationStoreMixin(PromptLookupMixin):
                 category = str(attempt.get("error_category") or "").strip()
                 # A cooldown skip never contacted the provider and must not
                 # alter failure streaks or count as a real health sample.
-                if category == "cooldown":
+                if category in {"cooldown", "model_concurrency"}:
                     continue
                 success = bool(attempt.get("success"))
                 with self._channel_health_lock:

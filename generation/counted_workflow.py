@@ -43,6 +43,7 @@ class CountedGenerationWorkflow:
         self.failed_at = 0
         self.last_failure_error = ""
         self.all_targets_cooling_down = False
+        self.all_targets_model_concurrency_limited = False
         self.cancelled = False
         self.succeeded_shots = 0
         self.cancelled_shots = 0
@@ -61,11 +62,15 @@ class CountedGenerationWorkflow:
         await asyncio.gather(*(self._one(index) for index in range(self.total)))
         result = self._summarize_result()
         if (
-            self.all_targets_cooling_down
+            (self.all_targets_cooling_down or self.all_targets_model_concurrency_limited)
             and not self.cancelled
             and not self.plugin._task_cancel_requested(self.task_id)
         ):
-            message = "所有可用出图渠道均已进入冷却。"
+            message = (
+                "所有可用模型的并发均已达到上限。"
+                if self.all_targets_model_concurrency_limited
+                else "所有可用出图渠道均已进入冷却。"
+            )
             if not self._simple_mode():
                 message = (
                     "任务已结束：" + message + "\n"
@@ -136,6 +141,11 @@ class CountedGenerationWorkflow:
                     self.stop = True
                     if not self.failed_at:
                         self.failed_at = index + 1
+                elif result.get("all_targets_model_concurrency_limited"):
+                    self.all_targets_model_concurrency_limited = True
+                    self.stop = True
+                    if not self.failed_at:
+                        self.failed_at = index + 1
             finally:
                 if legacy_slot is not None:
                     legacy_slot.release()
@@ -178,7 +188,7 @@ class CountedGenerationWorkflow:
         error = plugin._friendly_user_error_message(raw_error, self.fail_label)
         self.skipped_shots += 1
         self._persist_progress(index + 1)
-        if self.all_targets_cooling_down:
+        if self.all_targets_cooling_down or self.all_targets_model_concurrency_limited:
             return
         mode, skip_max = plugin._batch_failure_policy()
         # Completion order can differ from shot index. Count terminal shots to
@@ -307,6 +317,8 @@ class CountedGenerationWorkflow:
             error = "任务已取消"
         elif self.all_targets_cooling_down:
             error = "所有可用出图渠道均已进入冷却，任务提前结束"
+        elif self.all_targets_model_concurrency_limited:
+            error = "所有可用模型的并发均已达到上限，任务提前结束"
         elif self.failed_at:
             error = self.last_failure_error or self.fail_label or "生图没有完成"
         elif delivery_failed:
@@ -344,5 +356,8 @@ class CountedGenerationWorkflow:
             result["batch_failed_at"] = self.failed_at
         if self.all_targets_cooling_down:
             result["all_targets_cooling_down"] = True
+            result["batch_unstarted"] = max(0, self.total - result["completed_count"])
+        if self.all_targets_model_concurrency_limited:
+            result["all_targets_model_concurrency_limited"] = True
             result["batch_unstarted"] = max(0, self.total - result["completed_count"])
         return self.plugin._normalize_generation_result(result, self.total)

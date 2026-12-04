@@ -423,8 +423,14 @@ def test_veranda_side_pose_is_reachable_without_naming_the_pose():
 )
 def test_new_random_poses_are_reachable_through_curated_picker(pose_id, combination_id):
     combo = COS_COMBINATION_PRESETS[combination_id]
+
+    def choose_combo_scene(values):
+        values = list(values)
+        return combo["scene_id"] if combo["scene_id"] in values else values[0]
+
     with (
         patch.object(cos_looks.random, "random", return_value=0.0),
+        patch.object(cos_looks.random, "choice", side_effect=choose_combo_scene),
         patch.dict(cos_looks.COS_COMBINATION_PRESETS, {combination_id: combo}, clear=True),
     ):
         variation = pick_cos_variation(
@@ -697,8 +703,16 @@ def test_side_edge_bend_can_randomize_compatible_camera_views():
 def test_curated_combination_keeps_scene_and_pose_but_not_a_fixed_framing():
     assert COS_COMBINATION_PRESETS
     assert all("framing_id" not in preset for preset in COS_COMBINATION_PRESETS.values())
+    first_combo = next(iter(COS_COMBINATION_PRESETS.values()))
 
-    with patch.object(cos_looks.random, "random", return_value=0.0):
+    def choose_combo_scene(values):
+        values = list(values)
+        return first_combo["scene_id"] if first_combo["scene_id"] in values else values[0]
+
+    with (
+        patch.object(cos_looks.random, "random", return_value=0.0),
+        patch.object(cos_looks.random, "choice", side_effect=choose_combo_scene),
+    ):
         variation = pick_cos_variation(
             "roxy_cream",
             camera="third",
@@ -709,6 +723,55 @@ def test_curated_combination_keeps_scene_and_pose_but_not_a_fixed_framing():
     assert variation["scene_id"] == COS_COMBINATION_PRESETS[variation["combination_id"]]["scene_id"]
     assert variation["pose_id"] == COS_COMBINATION_PRESETS[variation["combination_id"]]["pose_id"]
     assert "framing_id" not in variation
+
+
+def test_curated_combination_selection_keeps_scene_theme_priority(monkeypatch):
+    look_id = "rem_white_floral_swimsuit"
+    look_themes = cos_looks._cos_look_theme_tags(look_id)
+    chosen_scenes = []
+
+    def choose_first(values):
+        values = list(values)
+        chosen_scenes.append(values)
+        return values[0]
+
+    monkeypatch.setattr(cos_looks.random, "choice", choose_first)
+    monkeypatch.setattr(cos_looks.random, "choices", lambda values, **_: [values[0]])
+    monkeypatch.setattr(cos_looks.random, "random", lambda: 0.0)
+
+    variation = pick_cos_variation(look_id, camera="third", use_combinations=True)
+
+    assert variation["combination_id"] in COS_COMBINATION_PRESETS
+    assert look_themes & cos_looks.COS_SCENE_THEME_TAGS[variation["scene_id"]]
+    scene_candidates = chosen_scenes[0]
+    assert scene_candidates.count("cherry_blossom_path") > 1
+    assert scene_candidates.count("seaside_boardwalk") > 1
+
+
+def test_curated_combination_falls_back_when_no_theme_scene_has_a_bundle(monkeypatch):
+    monkeypatch.setattr(cos_looks.random, "random", lambda: 0.0)
+    monkeypatch.setattr(cos_looks.random, "choice", lambda values: list(values)[0])
+    monkeypatch.setattr(cos_looks.random, "choices", lambda values, **_: [values[0]])
+
+    variation = pick_cos_variation(
+        "guqinghan_glacial_cascade", camera="third", use_combinations=True,
+    )
+
+    assert variation["scene_id"] == "snowy_courtyard"
+    assert "combination_id" not in variation
+
+
+def test_combination_weights_only_distinguish_bundles_in_the_same_scene():
+    scene_counts = {}
+    for combination in COS_COMBINATION_PRESETS.values():
+        scene_id = combination["scene_id"]
+        scene_counts[scene_id] = scene_counts.get(scene_id, 0) + 1
+
+    for combination in COS_COMBINATION_PRESETS.values():
+        if scene_counts[combination["scene_id"]] == 1:
+            assert "weight" not in combination
+        else:
+            assert combination["weight"] >= 1
 
 
 def test_build_action_does_not_pass_combination_framing_as_forced_view():

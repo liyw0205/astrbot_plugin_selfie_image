@@ -81,8 +81,15 @@ def test_prompt_preview_collapses_newlines_and_whitespace():
 @pytest.mark.parametrize("tasks", [[], [task_row(user_prompt="")]])
 def test_live_concurrency_is_the_last_line_for_active_history_and_empty_lists(history, tasks):
     text = format_task_list_text(tasks, include_finished=history, concurrency={"active": 1, "limit": 10})
-    assert text.splitlines()[-1] == "当前并发：1/10"
+    assert text.splitlines()[-1] == "生图并发：1/10"
     assert "private-task-id" not in text
+
+
+def test_channel_concurrency_is_aggregated_after_global_task_concurrency():
+    text = format_task_list_text(
+        [], concurrency={"active": 1, "limit": 5, "channel_active": 2, "channel_limit": 13}
+    )
+    assert text.splitlines()[-2:] == ["渠道并发：2/13", "生图并发：1/5"]
 
 
 def test_task_cancel_ids_follow_the_displayed_sequence_without_changing_task_text():
@@ -161,7 +168,7 @@ def test_real_command_task_creation_preserves_only_original_user_prompt(tmp_path
     text = plugin._format_task_list_text([task])
     assert f"/{label}" in text
     assert ("提示词：" in text) is bool(extra)
-    assert text.splitlines()[-1] == "当前并发：0/2"
+    assert text.splitlines()[-1] == "生图并发：0/2"
     assert task["task_id"] not in text
     # Display metadata must survive the normal persisted task snapshot.
     import json
@@ -224,7 +231,7 @@ def test_task_query_uses_sequence_and_preserves_session_filtering(tmp_path, quer
     assert "本会话提示词" in output[0]
     assert "OTHER_SESSION_PRIVATE" not in output[0]
     assert "own-task" not in output[0]
-    assert output[0].endswith("当前并发：0/2")
+    assert output[0].endswith("生图并发：0/2")
 
 
 def test_runtime_snapshot_distinguishes_running_slots_from_queued_tasks(tmp_path):
@@ -241,7 +248,7 @@ def test_runtime_snapshot_distinguishes_running_slots_from_queued_tasks(tmp_path
         first = asyncio.create_task(scheduler.submit("first", job))
         await started.wait()
         await asyncio.sleep(0)
-        assert plugin._format_task_list_text([]).endswith("当前并发：1/2")
+        assert plugin._format_task_list_text([]).endswith("生图并发：1/2")
         second = asyncio.create_task(scheduler.submit("second", job))
         third = asyncio.create_task(scheduler.submit("third", job))
         for _ in range(10):
@@ -251,11 +258,11 @@ def test_runtime_snapshot_distinguishes_running_slots_from_queued_tasks(tmp_path
         snapshot = plugin._image_scheduler_snapshot()
         assert snapshot["active"] == 2
         assert snapshot["pending"] == 1
-        assert plugin._format_task_list_text([]).endswith("当前并发：2/2")
+        assert plugin._format_task_list_text([]).endswith("生图并发：2/2")
         release.set()
         await asyncio.gather(first, second, third)
         await scheduler.aclose()
-        assert plugin._format_task_list_text([]).endswith("当前并发：0/2")
+        assert plugin._format_task_list_text([]).endswith("生图并发：0/2")
 
     asyncio.run(run())
 
@@ -266,8 +273,8 @@ def test_legacy_semaphore_snapshot_counts_actual_slots():
         plugin.config = SimpleNamespace(image_max_concurrent_tasks=3)
         plugin._image_batch_gate = asyncio.Semaphore(3)
         await plugin._image_batch_gate.acquire()
-        assert plugin._format_task_list_text([]).endswith("当前并发：1/3")
+        assert plugin._format_task_list_text([]).endswith("生图并发：1/3")
         plugin._image_batch_gate.release()
-        assert plugin._format_task_list_text([]).endswith("当前并发：0/3")
+        assert plugin._format_task_list_text([]).endswith("生图并发：0/3")
 
     asyncio.run(run())

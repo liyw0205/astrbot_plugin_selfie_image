@@ -107,6 +107,16 @@ def test_novelai_parameters_only_show_for_novelai_image_channels():
     assert "EDITING_CHANNEL_KIND === 'image' && ch.provider_type === 'novelai' ? '' : 'none'" in channel_source
 
 
+def test_model_editor_exposes_per_model_concurrency_limit():
+    root = Path(__file__).resolve().parents[1]
+    channel_source = (root / "pages/dashboard/source/channel_editor.js").read_text(encoding="utf-8")
+
+    assert "model_concurrency_limits: collectModelConcurrencyLimits(ch, enabled)" in channel_source
+    assert "模型并发上限（默认 10）" in channel_source
+    assert 'type="number" min="1" max="100" step="1"' in channel_source
+    assert "setModelConcurrencyLimit(index, value, input)" in channel_source
+
+
 def test_group_fixed_model_is_conditional_and_preview_mode_is_tristate():
     root = Path(__file__).resolve().parents[1]
     template = (root / "pages/dashboard/index.source.html").read_text(encoding="utf-8")

@@ -43,7 +43,10 @@ def test_each_scene_emits_one_compatible_light_and_one_natural_style(tmp_path, s
     assert selected_id(final, "style") == "natural_snapshot"
     assert "高光泛白" not in final
     assert "胶片颗粒" not in final
-    assert scene["style_weights"]["natural_snapshot"] > 1
+    if len(scene["style_ids"]) > 1:
+        assert scene["style_weights"]["natural_snapshot"] > 1
+    else:
+        assert "style_weights" not in scene
 
 
 @pytest.mark.parametrize("pose_id,alias,shadow_id", [
