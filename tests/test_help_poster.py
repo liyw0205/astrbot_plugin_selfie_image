@@ -136,7 +136,7 @@ def test_help_commands_use_cached_image_or_fallback_without_rendering(tmp_path, 
         assert "/生图help" in results[0]
 
 
-def test_full_help_and_readme_cover_registered_chat_commands():
+def test_full_help_and_documentation_cover_registered_chat_commands():
     tree = ast.parse((ROOT / "main.py").read_text(encoding="utf-8"))
     commands = set()
     for node in ast.walk(tree):
@@ -152,7 +152,10 @@ def test_full_help_and_readme_cover_registered_chat_commands():
     help_content = "\n".join(
         command + " " + body for _, items in poster.FULL_SECTIONS for command, body in items
     )
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    documentation = "\n".join(
+        (ROOT / path).read_text(encoding="utf-8")
+        for path in ("README.md", "docs/COMMANDS.md", "docs/APPEARANCE.md", "docs/MODELS.md")
+    )
     pattern = r"/([\w]+)"
     assert commands <= set(re.findall(pattern, help_content))
-    assert commands <= set(re.findall(pattern, readme))
+    assert commands <= set(re.findall(pattern, documentation))

@@ -25,9 +25,14 @@ ROOT_FILES = frozenset({
 })
 PAGE_FILES = frozenset({"pages/dashboard/index.html", "pages/dashboard/_page.json"})
 CHANGELOG_ARCHIVES = frozenset({"data/CHANGELOG_1.8.md", "data/CHANGELOG_1.7.md", "data/CHANGELOG_HISTORY.md"})
+DOCUMENTATION_FILES = frozenset({
+    "docs/README.md", "docs/COMMANDS.md", "docs/APPEARANCE.md",
+    "docs/DASHBOARD.md", "docs/MODELS.md",
+})
 # Deliberately adopted runtime sources may be checked before their first commit.
 # No other untracked file is eligible for a release archive.
 APPROVED_RUNTIME_ADDITIONS = frozenset({
+    *DOCUMENTATION_FILES,
     "generation/recent_image_records.py",
     "generation/record_metrics.py",
     "generation/web_test_workflow.py",
@@ -103,7 +108,7 @@ def runtime_path(name: str) -> bool:
         return False
     if any(part.startswith(".") or part in {"__pycache__", "research", "status-preview"} for part in path.parts):
         return False
-    if name in ROOT_FILES or name in PAGE_FILES or name in CHANGELOG_ARCHIVES:
+    if name in ROOT_FILES or name in PAGE_FILES or name in CHANGELOG_ARCHIVES or name in DOCUMENTATION_FILES:
         return True
     if path.parts[0] in MODULE_DIRS:
         return path.suffix == ".py"

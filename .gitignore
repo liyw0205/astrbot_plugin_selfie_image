@@ -19,8 +19,7 @@ cos/.review_stage/
 .pytest_cache/
 
 # Local development notes, benchmarks, and design previews stay on-device.
-docs/*
-!docs/market-and-repository-review-20261130.md
+/doc/
 pages/dashboard/logo.png
 /data/studio/research/
 

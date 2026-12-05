@@ -61,8 +61,9 @@ def test_git_archive_omits_developer_tools_and_keeps_entire_runtime(tmp_path):
     runtime = checks.release_files()
     development = [
         "scripts/verify_release.py", "tests/test_release_gates.py", "requirements-dev.txt",
-        ".github/workflows/ci.yml", ".gitignore", "pages/dashboard/README.md",
-        "pages/dashboard/source/runtime.js", "docs/market-and-repository-review-20261130.md",
+        ".github/workflows/ci.yml", ".gitignore", "doc/DASHBOARD_DEVELOPMENT.md",
+        "pages/dashboard/source/runtime.js", "doc/market-and-repository-review-20261130.md",
+        "doc/RELEASE.md", "doc/COS_DATA.md",
     ]
     for name in [*runtime, *development, ".gitattributes"]:
         source = checks.ROOT / name
@@ -238,7 +239,7 @@ def test_release_selection_excludes_research_runtime_data_and_arbitrary_untracke
     files = {
         "main.py": "print('runtime')\n",
         "features/unreviewed.py": "API_KEY = 'untracked'\n",
-        "docs/local-notes.md": "local notes\n",
+        "doc/local-notes.md": "local notes\n",
         "data/cos/research/capture.json": "{}\n",
         "image_cache/generated.png": "generated\n",
         "selfie_image_config.json": "{}\n",
@@ -251,6 +252,19 @@ def test_release_selection_excludes_research_runtime_data_and_arbitrary_untracke
         write(tmp_path, name, content)
     tracked = set(files).difference({"features/unreviewed.py"})
     assert checks.release_files(tmp_path, tracked=tracked) == ["main.py"]
+
+
+def test_release_includes_public_guides_but_excludes_local_development_documents(tmp_path, monkeypatch):
+    monkeypatch.setattr(checks, "REQUIRED_FILES", frozenset({"main.py"}))
+    files = {
+        "main.py": "print('runtime')\n",
+        "docs/COMMANDS.md": "# Chat commands\n",
+        "doc/DEVELOPMENT.md": "# Local development\n",
+        "doc/RELEASE.md": "# Local release checks\n",
+    }
+    for name, content in files.items():
+        write(tmp_path, name, content)
+    assert checks.release_files(tmp_path, tracked=files) == ["docs/COMMANDS.md", "main.py"]
 
 
 def test_release_requires_new_local_import_to_be_explicitly_adopted(tmp_path, monkeypatch):
