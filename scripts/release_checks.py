@@ -18,7 +18,14 @@ MAX_FILE_BYTES = 2 * 1024 * 1024
 MAX_UNCOMPRESSED_BYTES = 12 * 1024 * 1024
 MAX_ARCHIVE_BYTES = 6 * 1024 * 1024
 MODULE_DIRS = frozenset({"core", "cos", "features", "generation", "nai", "prompts", "studio", "tasks", "webui"})
-DATA_DIRS = frozenset({"common", "cos", "group", "legs", "nai", "persona", "schedule", "studio"})
+DATA_DIRS = frozenset({"common", "cos", "group", "legs", "nai", "persona", "schedule", "studio", "random_image"})
+RANDOM_IMAGE_DATA_FILES = frozenset({
+    "data/random_image/README.md", "data/random_image/index.json",
+    *(f"data/random_image/{category}.json" for category in (
+        "photography", "character", "scene", "historical", "illustration", "anime",
+        "3d", "poster", "infographic", "product", "brand", "architecture", "ui", "document", "other",
+    )),
+})
 ROOT_FILES = frozenset({
     "__init__.py", "main.py", "metadata.yaml", "_conf_schema.json", "requirements.txt",
     "README.md", "CHANGELOG.md", "LICENSE", "LICENSE.md", "LICENSE.txt", "logo.png",
@@ -33,6 +40,8 @@ DOCUMENTATION_FILES = frozenset({
 # No other untracked file is eligible for a release archive.
 APPROVED_RUNTIME_ADDITIONS = frozenset({
     *DOCUMENTATION_FILES,
+    *RANDOM_IMAGE_DATA_FILES,
+    "prompts/random_image_pool.py",
     "generation/recent_image_records.py",
     "generation/record_metrics.py",
     "generation/web_test_workflow.py",
@@ -85,6 +94,7 @@ REQUIRED_FILES = frozenset({
     "data/nai/artist_presets.json", "data/nai/reference.json", "data/schedule/prompt_pools.json",
     "data/studio/builtin_prompts.json",
     "features/identity_pool.py", "data/persona/builtin_personas.json",
+    "prompts/random_image_pool.py", *RANDOM_IMAGE_DATA_FILES,
     *(f"{name}/__init__.py" for name in MODULE_DIRS),
     *PAGE_FILES,
 })

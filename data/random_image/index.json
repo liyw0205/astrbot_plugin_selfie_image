@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "source": {
+    "name": "ImagePromptHub",
+    "repository": "https://github.com/Sxuan-Coder/ImagePromptHub",
+    "revision": "8e8dc9ed19af552956cb9d139ee1e3721f6b7000",
+    "path": "src/data/prompts.json",
+    "sha256": "eb7ffcab97a91ed0bec17843eccb3a24d3d40f31f63755ec43b8606292964e28"
+  },
+  "categories": [
+    {
+      "id": "photography",
+      "title": "摄影与写实",
+      "aliases": [
+        "摄影",
+        "写实",
+        "照片",
+        "photo"
+      ],
+      "file": "photography.json",
+      "count": 408
+    },
+    {
+      "id": "character",
+      "title": "人物与角色",
+      "aliases": [
+        "人物",
+        "角色",
+        "人像",
+        "头像",
+        "portrait"
+      ],
+      "file": "character.json",
+      "count": 585
+    },
+    {
+      "id": "scene",
+      "title": "场景与叙事",
+      "aliases": [
+        "场景",
+        "叙事",
+        "风景",
+        "scene"
+      ],
+      "file": "scene.json",
+      "count": 107
+    },
+    {
+      "id": "historical",
+      "title": "历史与国风",
+      "aliases": [
+        "古风",
+        "国风",
+        "历史",
+        "ancient"
+      ],
+      "file": "historical.json",
+      "count": 33
+    },
+    {
+      "id": "illustration",
+      "title": "插画与艺术",
+      "aliases": [
+        "插画",
+        "艺术",
+        "绘画",
+        "illustration",
+        "art"
+      ],
+      "file": "illustration.json",
+      "count": 155
+    },
+    {
+      "id": "anime",
+      "title": "动漫",
+      "aliases": [
+        "二次元",
+        "动画",
+        "漫画",
+        "anime"
+      ],
+      "file": "anime.json",
+      "count": 149
+    },
+    {
+      "id": "3d",
+      "title": "3D与玩具",
+      "aliases": [
+        "3D",
+        "手办",
+        "玩具",
+        "潮玩",
+        "3d toy"
+      ],
+      "file": "3d.json",
+      "count": 116
+    },
+    {
+      "id": "poster",
+      "title": "海报与排版",
+      "aliases": [
+        "海报",
+        "排版",
+        "字体",
+        "poster"
+      ],
+      "file": "poster.json",
+      "count": 219
+    },
+    {
+      "id": "infographic",
+      "title": "图表与信息图",
+      "aliases": [
+        "信息图",
+        "图表",
+        "教育",
+        "infographic"
+      ],
+      "file": "infographic.json",
+      "count": 83
+    },
+    {
+      "id": "product",
+      "title": "产品与电商",
+      "aliases": [
+        "产品",
+        "电商",
+        "商品",
+        "广告",
+        "product"
+      ],
+      "file": "product.json",
+      "count": 124
+    },
+    {
+      "id": "brand",
+      "title": "品牌与标志",
+      "aliases": [
+        "品牌",
+        "标志",
+        "Logo",
+        "logo",
+        "brand"
+      ],
+      "file": "brand.json",
+      "count": 78
+    },
+    {
+      "id": "architecture",
+      "title": "建筑与空间",
+      "aliases": [
+        "建筑",
+        "空间",
+        "室内",
+        "architecture"
+      ],
+      "file": "architecture.json",
+      "count": 38
+    },
+    {
+      "id": "ui",
+      "title": "UI与界面",
+      "aliases": [
+        "UI",
+        "界面",
+        "网页",
+        "UX",
+        "ui ux"
+      ],
+      "file": "ui.json",
+      "count": 199
+    },
+    {
+      "id": "document",
+      "title": "文档与出版",
+      "aliases": [
+        "文档",
+        "出版",
+        "书籍",
+        "杂志",
+        "document"
+      ],
+      "file": "document.json",
+      "count": 95
+    },
+    {
+      "id": "other",
+      "title": "其他",
+      "aliases": [
+        "其它",
+        "other"
+      ],
+      "file": "other.json",
+      "count": 96
+    }
+  ],
+  "total": 2485
+}

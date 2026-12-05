@@ -1,0 +1,755 @@
+{
+  "version": 1,
+  "category": "scene",
+  "items": [
+    {
+      "author": "open-design",
+      "prompt": "Global Intent: Quiet Luxury with an aggressive edge. A stylish man with Dobermans and a classic dark blue vintage supercar journeys through misty mountains to an epic coast. Deep, saturated color palette: dark blue, matte black, foggy gray. The pacing is driven by a slow, heavy trap beat with deep 808 bass, featuring rhythmic cinematic cuts.\nSEQUENCE LIST:\nSHOT 1 (0-1.5s) Medium Shot\n• camera_motion: push in\n• core_action: Front of a modern matte black house. A stylish man in effortlessly expensive dark clothing stands motionless, holding three perfect Dobermans on thick leather leashes. Behind them sits a classic dark blue vintage supercar. confident movement, grounded interaction, authentic human behavior patterns. Audio: Quiet engine idling, trap beat intro.\n(CUT TO)\nSHOT 2 (1.5-2.5s) Extreme Close-Up\n• camera_motion: static shot\n• core_action: Macro of the man's face. He slowly lowers his sunglasses, staring directly into the lens with absolute confidence, revealing diamond grillz catching the light. confident movement, slow and deliberate movement. Audio: First heavy 808 bass hit.\n(CUT TO)\nSHOT 3 (2.5-4s) Close-Up\n• camera_motion: static shot\n• core_action: The head of one Doberman. The dog aggressively barks and bares its teeth in slight slow motion, saliva flying. energetic movement, realistic physics. Audio: Muffled, bass-heavy dog bark syncing seamlessly with the beat.\n(CUT TO)\nSHOT 4 (4-5s) Medium Shot\n• camera_motion: static shot\n• core_action: Next to the supercar. The man pulls open the heavy car door. A Doberman elegantly and quickly leaps onto the vibrant red leather passenger seat. fluid movement, authentic momentum conservation. Audio: Heavy car door CLICK-CLUNK.\n(CUT TO)\nSHOT 5 (5-6.5s) Macro Shot\n• camera_motion: push in\n• core_action: The supercar's hood. The pop-up headlights sharply snap open, instantly illuminating the frame with a piercing, bright yellow beam. mechanical precision, rigid body movement. Audio: Mechanical WHIRR and explosive engine roar on startup.\n(CUT TO)\nSHOT 6 (6.5-8s) Wide Shot\n• camera_motion: tracking shot\n• core_action: Winding mountain road engulfed in dense fog. The dark blue supercar aggressively drifts through a sharp hairpin turn, leaving a thick trail of tire smoke. realistic physics governing all actions, volumetric smoke flow, authentic momentum conservation. Audio: Tire SCREECH perfectly pitched to the track's high frequencies.\n(CUT TO)\nSHOT 7 (8-9.5s) Medium Shot\n• camera_motion: static shot\n• core_action: Interior of the supercar. The man calmly steers with one hand. The Doberman sits in the passenger seat, its head sticking out the window, ears violently flapping in the rushing wind. wind interaction dynamics, natural movement. Audio: Heavy wind noise, muffled interior engine roar.\n(CUT TO)\nSHOT 8 (9.5-11.5s) Wide Shot\n• camera_motion: tracking shot",
+      "title_en": "Luxury Supercar Cinematic Narrative",
+      "id": "p0069122899ff",
+      "title": "视频模板 - 电影叙事"
+    },
+    {
+      "author": "Soaima",
+      "prompt": "Cinematic Pepsi energy drink commercial, ultra-realistic product photography style. A sleek blue and silver Pepsi can standing upright on a reflective dark surface with a soft gradient grey background. Condensation water droplets cover the can. A strong male hand reaches in and pulls the ice-cold Pepsi can out of a metal ice bucket filled with clear ice cubes. Extreme close-up of water droplets on the metallic surface of the can. The pull-tab opens with a burst of cold mist and vapor rising from the top. Golden amber liquid pours from the can into a clear glass filled with ice cubes, creating bubbles and fizz. A shirtless, extremely muscular, fit young man with sharp jawline and short brown hair drinks from the Red Bull can, eyes closed in satisfaction, then smiles confidently while holding the can. Dynamic action shot of the Red Bull can floating in mid-air surrounded by exploding ice cubes, water splash, and light rays. Final shot: Pepsi logo (two red Pepsi and yellow sun) appears above the cold, wet Pepsi can on a reflective surface. High-end commercial lighting, sharp details, cold blue and silver color grading, steam and condensation effects, 8K, photorealistic.",
+      "title_en": "",
+      "id": "p02062425c12b",
+      "title": "电商主图 - Cinematic Pepsi Energy Drink Video Sequence"
+    },
+    {
+      "author": "Arzoo Ai",
+      "prompt": "Create a cinematic vertical 3D cartoon scene on a realistic forest floor, framed like a mobile video still. In the center foreground, show one cute miniature bearded man, {argument name=\"character name\" default=\"Montaser\"}, with an oversized caricature head and worried expression, standing stiffly with arms slightly out while trapped in a large white spider web behind him. He has short dark brown hair, a trimmed beard, raised sad eyebrows, and big anxious eyes. Dress him in exactly four main outfit pieces: a dark denim jacket, a gray T-shirt, black pants, and white sneakers. To his right, show one giant glossy black cartoon ant with large expressive eyes, two antennae, six thin legs, and bent forearms, leaning toward him with a curious intimidating look. Behind them, the spider web radiates clearly across green leaves and stems. At the top center, add a game-style scoreboard overlay: a dark rounded rectangle with exactly two circular avatar icons, the left icon showing the man on a blue background, the right icon showing the ant on an orange background, and large white score text {argument name=\"score text\" default=\"2 - 1\"} between them. The environment is a macro-scale forest floor with dirt, small pebbles, tiny plants, blurred green foliage, warm daylight, shallow depth of field, and cinematic bokeh. Use polished Pixar-like 3D rendering, soft realistic lighting, detailed textures, playful comedy tension, and a vertical 9:16 composition. Add a small white stylized logo watermark at the bottom right reading {argument name=\"watermark text\" default=\"MONTASER\"}.",
+      "title_en": "",
+      "id": "p02ad3e555d8b",
+      "title": "YouTube 缩略图 - Tiny Man vs Giant Ant Scoreboard Scene"
+    },
+    {
+      "author": "Dua Fatima",
+      "prompt": "创建一个温馨感人的 3D 动画电影场景，背景设定在一个舒适的复古走廊内。一位留着白色短发、戴着圆框眼镜的老年女性身穿芥末黄宽松上衣、米色裤子和拖鞋，俏皮地摆姿势跳舞；旁边一位身穿浅蓝色衬衫和米色裤子的老年男性蹲在地上，用手机记录她的舞姿。室内采用温暖的金色灯光照明，木质墙壁上挂着装裱好的艺术品，地上铺着图案精美的波斯地毯，头顶悬挂着一盏吊灯，营造出温馨的居家氛围。这位女性自然地变换着俏皮的姿势——张开双臂、指向某处、微笑、举起双手——而男性在拍摄过程中也轻微移动身体。人物表情生动，充满迷人的喜剧节奏感，肢体动作流畅自然，角色形象保持一致。画面呈现类似皮克斯风格的精细 3D 动画效果，具有电影级的景深、逼真的光照、暖色调分级、平滑的镜头运动以及高细节表现，分辨率为 4K。",
+      "title_en": "",
+      "id": "p05942e65bdf8",
+      "title": "YouTube 缩略图 - 温馨复古走廊舞蹈场景"
+    },
+    {
+      "author": "KeorUnreal",
+      "prompt": "A private villa pool terrace, walled in rustic old masonry and overlooked by a quaint European village under a clear cobalt sky, frames this peaceful afternoon. An {argument name=\"subject\" default=\"american woman Deborah ann woll\"} in her twenties sits on the stone coping, her face tilted serenely upward, eyes gently open watching in camera in authentic surrender to the high midday sun. She wears a {argument name=\"swimsuit color\" default=\"neon yellow\"} ribbed-knit swimsuit and a zebra tan bucket hat with a small sign '{argument name=\"hat text\" default=\"Keor\"}' embroidered on it, the wet fabric and hat textures catching the light with a subtle sheen after a swim. Unfiltered summer sunlight arrives from high on the right side, transitioning smoothly from bright to shadow with clear directionality across her skin and shoulders. The background stacks in sunlit layers of terracotta rooftops, a tall leafy green tree, and the gentle turquoise ripple of the swimming pool. The scene captures a private, stolen moment of unguarded leisure, where comfort is expressed through the perfect intersection of light, heat, and privacy.",
+      "title_en": "",
+      "id": "p065294edcaf6",
+      "title": "产品营销 - Woman in Neon Yellow Swimsuit at Villa Pool"
+    },
+    {
+      "author": "open-design",
+      "prompt": "INK INDUSTRIES : GAME TRAILER\nCHARACTERYoung athletic male, dark curly hair, shirtless, full chest and back tattoos, gold hoop earring, cigarette in mouth, black cybernetic prosthetic arms with cyan LED nodes at joints. Black shorts with white stripe, white socks, beige chunky sneakers. Seated cross-legged on white void floor.\nCINEMATIC SETUPOpens on clean white void environment with minimal game UI. Camera high angle looking down at character. Hyper-realistic CGI rendering, clean white background transitioning to dense cyberpunk favela environment.\nSEQUENCE [0s–15s]\n[0s–2s] High angle shot looking down. Character seated on white floor, looking up at camera with cigarette smoke rising. Game menu UI on left: START NEW GAME, CONTINUE highlighted, SETTINGS, EXIT GAME. Player profile top right showing INK_NOMAD LVL 23. A cursor clicks CONTINUE. The button pulses. Subtle bass hit.\n[2s–4s] Smooth zoom-in toward his left arm. UI panels slide in from left LEFT ARM EQUIPMENT panel appears. Selection highlights PHANTOM GRIP, then slides to CHRONOS CLAW. His left hand mechanically reconfigures fingers split apart, new claw-like digits lock into place, cyan LEDs pulse brighter. Stats bars animate on right panel. Servo click sounds.\n[4s–7s] Camera orbits smoothly around to his right side. New UI slides in ARMAMENT CUSTOMIZATION grid showing HAND, FOREARM, ELBOW, UPPER ARM components. Selection cycles through parts rapidly. His right arm disassembles section by section forearm plates detach, new plating slides on, elbow joint swaps, hand reconfigures with exposed wiring and pistons visible mid-swap. Each component locks with a mechanical snap. Tech Points counter ticks up.\n[7s–8.5s] Camera pulls back to medium shot. CONFIRM CONFIG button pulses. Click. All UI panels collapse inward. Character uncrosses legs, shifts position, now sitting relaxed, one knee up, cybernetic hand bringing cigarette to mouth. Smoke curls.\n[8.5s–10s] LOADING bar appears at bottom. Fills rapidly 0 to 100%. White environment begins darkening shadows creep in from edges, warm golden light bleeds through. The white void dissolves like fog burning off. Character starts standing up in one fluid motion.\n[10s–15s] Full environment loads around him as he rises to his feet. Dense cyberpunk favela materializes, neon signs flickering on, wet streets reflecting light, crowds populating, motorcycles, tangled power lines, stacked buildings climbing toward futuristic skyscrapers in the distance. Camera settles into third-person view behind him, showing his full tattooed back. HUD elements fade in, minimap top left, health bar, ammo counter bottom right. Quest marker appears. He takes a step forward into the street, puddle splashing under his shoe. Golden hour light cuts through the alley. Ambient city noise floods in, chatter, distant music, neon buzz.\nSTYLEHyper-realistic CGI. White void sections: clean, mini",
+      "title_en": "Cyberpunk Game Trailer Script",
+      "id": "p0bc000633591",
+      "title": "视频模板 - 游戏/科幻"
+    },
+    {
+      "author": "Viki",
+      "prompt": "A vibrant colored-pencil illustration in portrait orientation. A young couple walks hand in hand away from the viewer along a narrow winding path through a vast field of vivid blue cornflowers (Centaurea cyanus) in the foreground, among tall golden-yellow grass, with stems and buds interspersed. The woman wears a flowing white dress, the man a white shirt with rolled-up sleeves and dark trousers, their heads tilted gently toward each other. Gentle rolling hills stretch toward the horizon. A soft summer breeze bends the grass and flowers as the evening light falls across the scene. In the distance, sunlight peeks over warm amber fields. The sky fills the upper third and is colored from deep dusky blue at the top down to warm shades of orange, gold, and pale yellow near the low sun, with soft wispy backlit clouds. The perspective is wide and slightly elevated, showcasing the detailed cornflowers, the couple, and the expansive sunlit meadow. The style is reminiscent of colored pencil art, with visible textures creating a soft, serene mood. The overall atmosphere is peaceful, romantic, and nostalgic, with warm golden tones contrasting against the cool electric blue of the flowers. A vibrant colored-pencil illustration in portrait orientation. A vast field of vivid blue cornflowers (Centaurea cyanus) blanketing the foreground, among tall golden-yellow grass, with stems and buds interspersed. A narrow winding dirt path meanders through the flowers toward the distance. A soft layer of morning mist and light haze drifts gently over the field and the far shore, softening the horizon. Beyond the field, a serene ocean stretches to the horizon, where a single sailboat drifts gently on the still water. The water reflects the warm glow of the sky. The sky fills the upper third and is colored from deep dusky blue at the top down to warm shades of orange, gold, and pale yellow near the low sun, with soft wispy backlit clouds. The perspective is wide and slightly elevated, showcasing the detailed cornflowers, the misty meadow, and the expansive calm seascape with the distant sailboat. The style is reminiscent of colored pencil art, with visible textures creating a soft, serene mood. The overall atmosphere is peaceful, dreamy, and nostalgic, with warm golden tones contrasting against the cool electric blue of the flowers.",
+      "title_en": "",
+      "id": "p0e80c32d1050",
+      "title": "社交媒体帖子 - Colored Pencil Meadow Landscape"
+    },
+    {
+      "author": "やちすけ＠AIイラスト",
+      "prompt": "{argument name=\"version\" default=\"最终话顿悟版本\"}。 {argument name=\"additions\" default=\"伴随着压制着强大力量的朋友们\"}。",
+      "title_en": "",
+      "id": "p149babceb8dc",
+      "title": "漫画 / 故事板 - 最终话顿悟场景"
+    },
+    {
+      "author": "open-design",
+      "prompt": "A ~12 second in-engine cinematic ARPG action sequence, photoreal, Unreal-Engine-5-grade render quality, desaturated filmic color grading, shallow depth of field on the background. Strict in-game camera discipline — one continuous beat, no cuts, no whip-pans.\n# Scene (reference image: {argument name=\"reference_image\" default=\"game-screenshot-three-kingdoms-zhaoyun-cradle-escape\"})\n- Setting: {argument name=\"environment\" default=\"the Changban (长坂坡) battlefield in the late afternoon, a broken rural road cutting across rolling yellow-earth hills, overturned wooden war-chariots and broken shield walls scattered across the ground, thick drifts of battlefield smoke and dust, Cao Cao's distant cavalry visible as a dark wave of spears and banners on the far ridge, low amber sun cutting through the haze\"}.\n- Hero (center of frame, stays identical from first to last frame): {argument name=\"hero\" default=\"Zhao Yun (赵云), a young handsome Shu general in white-and-silver lacquered lamellar armor with a silver lion pauldron, long black hair tied back under a silver-winged helmet, determined steady eyes, blue sash, blood-smudged cheek but not wounded\"}.\n- Mount: {argument name=\"mount\" default=\"a tall white warhorse with a dark mane, silver-studded tack, full gallop\"}.\n- Left-arm cradle: {argument name=\"infant\" default=\"the infant heir A Dou (阿斗) wrapped tight in a red silk sling across Zhao Yun's chest, small head resting safely under his left shoulder armor, peacefully asleep\"}.\n- Weapon (right hand): {argument name=\"weapon\" default=\"a long steel spear with a phoenix-tassel just below the blade, held in a one-handed mid guard\"}.\n- Enemy in the near ground (mid-shot): {argument name=\"attacker\" default=\"a single Cao Cao cavalry officer in black-iron armor swinging a saber at Zhao Yun from the right side\"}.\n# Action (three micro-beats across ~12s, single continuous shot)\n1. 0.0 - 4.5s  Escort gallop. Hero rides straight toward camera-left on his white warhorse through the smoke; his left arm is clearly visible cradling the infant sling against his chest (the red silk is unmistakable); his right hand holds the spear low and trailing; hooves kick up dust and small embers drift past; the background cavalry remains a soft out-of-focus threat; camera tracks alongside on a smooth lateral dolly matching horse speed.\n2. 4.5 - 8.0s  Single PERFECT DODGE parry. The enemy officer enters hard from the right swinging a saber at Zhao Yun's head; Zhao Yun leans his torso subtly left to shield the infant sling with his shoulder, snaps the spear up one-handed into a perfect diagonal parry, and deflects the saber upward in a single sharp metal-on-metal sparkle — {argument name=\"parry_color\" default=\"cold silver-blue\"} qi briefly flashes along the spear shaft; the infant stays peacefully asleep, unharmed, unshaken; camera holds steady and does NOT zoom in.\n3. 8.0 - 12.0s  Clear the path. Hero redirects the spear back to a low trailing guard; the warhorse vaults cleanly over an overturned war-chariot blocking the road; dust and embers stream upward past the frame; hero lands smoothly on the far side, silhouette briefly rimmed by the low amber sun, eyes still locked forward; the enemy officer falls out of frame behind; end on the hero galloping away from camera into the smoke haze with the red silk cradle still clearly visible at his chest.\n# Technical direction\n- Framing: hero and horse occupy the center-left two-thirds of the frame for the entire shot; the infant cradle at his chest is always readable; horizon low; never cut to a close-up.\n- Camera: smooth lateral + gentle trailing dolly matching horse speed, zero handheld shake, focus stays on the hero throughout, background stays bokeh.\n- Lighting: cold haze-ambient from above, warm amber rim from the low sun behind/left, volumetric smoke + dust drifting, subtle bloom only on the parry qi flash and on the silver armor highlights.\n- Motion: photoreal horse gallop, 4-beat gait, plausible one-handed spearwork, the parry is one decisive contact (not a multi-strike combo), real-time speed — NO slow-motion ramp anywhere.\n- Color: desaturated filmic grade, warm amber + cool teal split, slight filmic grain, subtle chromatic aberration at frame edges only.\n- HUD: none rendered in this shot (the companion image template carries the HUD; this video is a pure in-engine action beat that can be overlaid with HUD in post).\n- Safety: the infant must remain visible, peaceful, and obviously unharmed in every frame. No visible blood, no visible wounds, no hit on the sling, no dropping the infant, no expression of distress from the baby.\n# Negative prompt\nno harm to the infant, no dropped baby, no blood on the sling, no crying baby, no visible wounds on the hero, no gore, no anime cel-shading, no comic speed lines, no slow-motion ramp, no whip-pan, no rack-focus, no lens flare, no particle fireworks, no explosion, no watermark, no on-screen text or UI, no warped Chinese characters or garbled glyphs on banners, no modern clothing, no firearms, no Western medieval armor, no duplicated hero, no crowd extras wandering into the foreground, no extra fingers on the hero, no broken horse geometry, no weightless spear, no jump cut.",
+      "title_en": "Video - Three Kingdoms ARPG - Zhao Yun Cradle Escape (Seedance 2.0)",
+      "id": "p14a4379b66a3",
+      "title": "视频模板 - 电影叙事"
+    },
+    {
+      "author": "Compound Learning - Tech | Science",
+      "prompt": "{\n\"title\": \"{argument name=\\\"title\\\" default=\\\"80 岁的哈利·波特\\\"}\",\n\"scene\": \"乡村小屋内一个宁静的冬夜。窗外大雪纷飞，霜花覆盖在窗棂上，温暖的壁炉柔和地照亮了整个房间。\",\n\"subject\": \"80 岁的哈利·波特独自坐在破旧的皮椅上，阅读着他一生中收集的一叠褪色的信件。他的脸上写满了智慧、沧桑与历经冒险后的平静。\",\n\"detail\": \"他那根著名的魔杖挂在壁炉上方，无人触碰，落满了灰尘。罗恩、赫敏、海格以及霍格沃茨时期的旧照片装饰着房间。一副圆框眼镜放在茶杯旁。旁边的架子上放着一本写着“霍格沃茨”字样的陈旧相册。\",\n\"atmosphere\": \"深沉的怀旧感，情感丰富，苦乐参半，宁静，反思\",\n\"lighting\": \"温暖的炉火，柔和的阴影，金色光辉，电影般的冬日氛围\",\n\"composition\": \"亲密的电影镜头，哈利坐在壁炉旁，背景可见覆盖着积雪的窗户\",\n\"style\": \"照片级真实感，电影杰作，好莱坞电影结尾场景，超高细节，胶片颗粒感，浅景深，8K\",\n\"mood\": \"大难不死的男孩，终成了铭记往事的老人。\",\n\"image_text\": \"有些魔法永不消逝。\"\n}",
+      "title_en": "",
+      "id": "p151dd9fb1fbf",
+      "title": "漫画 / 故事板 - 80 岁哈利·波特的冬日场景"
+    },
+    {
+      "author": "@dotey",
+      "prompt": "35mm film-style photo: Moscow floating on a flying island in the sky.",
+      "title_en": "35mm Film-Style Floating Island",
+      "id": "p1abbd69c0a58",
+      "title": "35mm胶片风飞行岛"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成一张动画分镜生成器 [English] Generate an animation storyboard generator",
+      "title_en": "智能动画分镜生成器",
+      "id": "p1fcb60321424",
+      "title": "场景/叙事"
+    },
+    {
+      "author": "Engr Shahzaib Malik",
+      "prompt": "{argument name=\"number of scenes\" default=\"12\"} 个场景。泰姬陵拔地而起，{argument name=\"time period\" default=\"1632-1653\"}。风格：{argument name=\"style\" default=\"cinematic documentary\"}，{argument name=\"lighting\" default=\"warm light\"}，{argument name=\"material focus\" default=\"white marble\"}。",
+      "title_en": "",
+      "id": "p21d9f4fe3a81",
+      "title": "信息图 / 教育视觉图 - 泰姬陵建造过程电影级纪录片场景"
+    },
+    {
+      "author": "open-design",
+      "prompt": "Based on the three characters in the reference images. High definition, Unreal Engine rendering, cinematic quality, candy-colored palette, Japanese-style aesthetics, artistic, with strong sense of rhythm.\n0–2s: Empty scene, a small dot at the center, thin-line UI frame, subtle particles. Text: “STATUS: STANDBY” “SYSTEM: INIT”.\n2–4s: The fox on the left from image2 appears, riding a hovering skateboard, waves toward the camera. Curved motion trails behind. Text: “ID: 01” “CODENAME: RED” “ROLE: TACTICIAN”.\n4–6s: The rabbit on the right from image1 appears, swings a carrot weapon and takes a combat stance. Circular motion trails. Text: “ID: 02” “CODENAME: KANA” “ROLE: EXECUTIONER” “WEAPON: CARROT”.\n6–8s: The corgi from image3 appears, looks left and right, showing a simple, friendly smile. Concentric circle UI under its feet. Text: “ID: 03” “CODENAME: Arthur” “ROLE: COMMANDER”.\n8–15s: The three characters align horizontally, from left to right: FIREBIRD, SAGE, MAD RABBIT. Snap alignment, unified circular platform beneath. Text: “SYSTEM SYNC COMPLETE” “UNIT READY”. Add UI overlay to each character: tracking frames, data bars, simplified charts. Text: “TRACKING” “ANALYSIS” “LOCKED”.\nLarge title “CHAOS UNIT” appears, breaking into geometric fragments that expand outward. Text: “SYSTEM ERROR” “DATA BREAK”. The fragments then reassemble into “CHAOS UNIT”, centered layout with subtle circular guide lines. Text: “REBUILD COMPLETE” “SYSTEM ONLINE” “KANAWORKS_AI”.\nFinal frame: “CHAOS UNIT” at the top, the three characters standing side by side below, with a clean circular platform at the bottom. Text: “STATUS: LOCKED” “UNIT: ACTIVE”.",
+      "title_en": "Character Intro Motion Graphics Sequence",
+      "id": "p23d04e5f5285",
+      "title": "视频模板 - 短视频/影像"
+    },
+    {
+      "author": "open-design",
+      "prompt": "Draev stands in the center of the neon-lit alley, surrounded by multiple vampires positioned on rooftops and street level.\nThe vampires attack simultaneously.\nDraev reacts instantly with superhuman speed.\nHe dodges the first attacker with a fast sidestep and counters with a brutal punch, sending the vampire crashing into a wall.\nSecond vampire lunges from above Draev jumps unnaturally high, grabs him mid-air, and slams him into the ground.\nImpact creates a small shockwave on the wet street.\nThe defeated vampire rapidly disintegrates into ash and particles.\nCamera moves dynamically:\nstarts frontal wide shot transitions into fast tracking side movement then switches to over-the-shoulder following Draev More vampires rush in.\nDraev performs a fast acrobatic kick hitting two enemies at once.\nOne vampire is thrown into neon signs, sparks and electricity burst.\nAnother gets grabbed by the throat — Draev lifts him with one hand and crushes him, turning him into ash.\nRain reacts to movement, splashes intensify with impacts.\nFinal moment:\nDraev stands still in the center, surrounded by falling ash, breathing slightly, eyes glowing red.\nRemaining vampires hesitate, stepping back in fear. No music",
+      "title_en": "Cinematic vampire alley fight sequence",
+      "id": "p2408aa1bdfa3",
+      "title": "视频模板 - 电影叙事"
+    },
+    {
+      "author": "Prompt アトリエ｜AI画像プロンプト",
+      "prompt": "主题：\n夏日浴衣与水声。\n主要主体：\n在画面右侧，一位年轻女子跪坐在面向木制日式房屋的小庭院白砾石上。她用指尖轻触前景左侧黑色石制水钵的水面。左侧是竹制出水口；背景中有绿竹、庭石和盆栽植物；右侧是木格门。\n人物与表情：\n深棕色头发梳成低圆髻，点缀着粉白色小花发饰，额前和脸颊留有细碎散发。长睫毛，自然眉形，淡腮红和唇色。脸朝向左下方的水面，目光低垂，带着平静的神情温柔微笑。\n服装与姿态：\n身穿传统单层浴衣，如连衣裙般包裹全身。浴衣以半透明白色为底，散布着蓝色、天蓝色和粉色的牵牛花与绣球花大花纹。领口和下摆呈淡青绿色，腰间系着厚实的桃色腰带。她低位而坐，右膝在前，左膝在后，上身倾向水钵，伸出右臂用指尖触碰水面，左手放在膝盖附近。\n背景与光线：\n背景由宁静的日本庭院组成：右侧的木格窗，中间的竹子和庭石，左侧的绿植和黑色水钵，以及前景的白砾石。柔和的斑驳阳光从左上方透过树木洒下，作为主光源，在头发、肩膀、浴衣花纹和水面上形成细碎光斑。景深使背景呈现柔和的绿色虚化效果。\n构图与相机：\n3:4 竖版构图。使用标准镜头，机位略高于坐姿人物，捕捉从头顶到裙摆及水钵的全身画面。人物位于右侧，黑色水钵占据左侧大部分前景，通过伸出的手臂连接。焦点集中在面部和指尖；水钵前缘和远处庭院具有浅景深效果。\n质感与风格：\n写实真人摄影风格。高清晰度展现盘起的头发和花饰、轻薄浴衣面料、鲜艳花卉图案、腰带、湿润黑石、水面涟漪、竹子和树叶。冷色调夏日色彩。\n负面提示：\n改变浴衣的白色底色和蓝/桃色花卉图案；指尖未接触水面。",
+      "title_en": "",
+      "id": "p25922d144402",
+      "title": "个人资料 / 头像 - 夏日和服庭院场景提示词"
+    },
+    {
+      "author": "open-design",
+      "prompt": "1 0-3s Extreme close-up of the face, exquisite and three-dimensional features, cold and elegant eyes locked on the lens, sword dance opening pose: hands quickly swipe from both sides of the cheeks to a fixed point in front of the chest, clean fingertip movements. 15-second vertical screen 9:16, 24fps, 8K ultra-high definition, realistic movie texture, stable screen without flicker. Top-tier East Asian young female, exquisite features, delicate and transparent skin with natural luster, clear and bright atmosphere makeup, distinct hair strands. Cold and confident gaze locked on the lens throughout, hands quickly swiping from cheeks to chest, clean sword dance hand gestures, clear fingertip details. Soft ring light, soft facial light and shadow without dead blacks, clear and bright eye light, camera moves forward slightly at a uniform speed, subject always in the center of the frame, first-person interaction, natural color saturation, full of details. Cold impact, strong freeze frame at the first heavy drum beat, hand gestures perfectly match the beat.\n2 3-6s Medium close-up of the upper body, showing shoulder and neck lines and smooth arms, core sword dance cutting hand gestures, combined with shoulder rhythmic beats, body swaying slightly left and right, eyes never leaving the lens. Vertical screen 9:16, 24fps, 8K, realistic texture, stable screen. Young woman with smooth and tight body lines, superior shoulder and neck lines, wearing a slim black short top, coherent and smooth movements, core sword dance hand gestures, matching shoulder rhythmic beats, body swaying slightly with the rhythm, eyes always locked on the lens. Warm atmosphere light, distinct levels of light and dark, camera moves horizontally slowly, subject in the center throughout, no distortion, no lag in movement. Sharp beats, rhythmic progression with 3 consecutive light drum beats, each hand movement precisely hitting the beat.\n3 6-9s Full-body wide shot, fully displaying superior body proportions and dance rhythm, iconic sword dance double-hand circling + body wave combination, small steps matching the beat, movements stretched and powerful. Vertical screen 9:16, 24fps, 8K, realistic movie texture, stable screen without shaking. Female with superior head-to-body ratio, tight waist and abdominal lines, long legs, wearing slim high-waisted black pants, smooth and coherent movements without lag, iconic sword dance circling + body wave, small footsteps matching the rhythm, stretched and powerful movements. Modern minimalist luxury white background wall, soft top light + side light compensation, rich light and shadow layers, camera slowly and uniformly pulls back, subject remains in the center throughout, no clipping or deformation. Grand and elegant, full of rhythm at the heavy drum burst point, wave movement peak precisely hits the heavy drum.\n4 9-12s Local close-up of hands + waist and hips, sword dance fingertip fixed-point details, matching slight waist and hip swaying, highlighting body curves and gesture details, clean and precise movements. Vertical screen 9:16, 24fps, 8K, realistic texture, stable screen. Fingertip detail movements, long and slender fingers, clean and exquisite nails, matching rhythmic waist and hip swaying, tight and smooth waist and abdominal lines, precise and sharp movements. Soft side light outlines the body, camera moves slightly following hand movements, focus always on gestures and body lines, clear picture without blurring. Detailed and high-end texture with consecutive light drum beats, each fingertip movement hitting the beat.\n5 12-15s Quick zoom from full body back to upper body + face close-up, sword dance closing pose, eyebrow raise + confident smile, eyes locked on the lens throughout, clean ending. Vertical screen 9:16, 24fps, 8K, realistic movie texture, stable screen without flicker. Top-tier beauty and figure, closing sword dance pose, hands sharply fixed in front of the chest, confident smile, eyes locked on the lens, clean ending. Soft ring light, soft facial light and shadow, camera quickly and uniformly zooms from full body to face close-up, final frame frozen on the face, subject always in the center, no distortion, coherent movement. Explosive ending with full memory points at the last heavy drum beat, pose synchronized with the drum, frozen for 3 frames.",
+      "title_en": "Cinematic East Asian Woman Hand Dance",
+      "id": "p2872a9aacb98",
+      "title": "视频模板 - 电影叙事"
+    },
+    {
+      "author": "Arzoo Ai",
+      "prompt": "创建一个电影感垂直 3D 卡通场景，呈现真实的森林地面，构图如同手机视频截图。在前景中央，展示一个可爱的微型留胡子男人，{argument name=\"character name\" default=\"Montaser\"}，他有着夸张的卡通大头和焦虑的表情，僵硬地站着，双臂微微张开，被困在身后的巨大白色蜘蛛网中。他留着深棕色短发，修剪整齐的胡须，眉头紧锁，眼神充满不安。他穿着四件套服装：深色牛仔夹克、灰色 T 恤、黑色长裤和白色运动鞋。在他的右侧，展示一只巨大的亮黑色卡通蚂蚁，它有着大而有神的眼睛、两根触角、六条细腿和弯曲的前臂，正带着好奇且具有威胁感的表情向他倾斜。在他们身后，蜘蛛网清晰地放射状覆盖在绿叶和茎秆上。在顶部中央，添加一个游戏风格的记分牌叠加层：一个深色圆角矩形，内有两个圆形头像图标，左侧图标显示蓝色背景下的男人，右侧图标显示橙色背景下的蚂蚁，中间是巨大的白色分数文本 {argument name=\"score text\" default=\"2 - 1\"}。环境为宏观视角下的森林地面，包含泥土、小石子、微型植物、模糊的绿色叶片、温暖的日光、浅景深和电影级光斑效果。采用精致的 Pixar 风格 3D 渲染、柔和写实的灯光、细腻的纹理、俏皮的喜剧张力以及 9:16 的垂直构图。在右下角添加一个白色的小型风格化标志水印，文字为 {argument name=\"watermark text\" default=\"MONTASER\"}。",
+      "title_en": "",
+      "id": "p28f0fc3b1678",
+      "title": "YouTube 缩略图 - 小人与巨蚁记分牌场景"
+    },
+    {
+      "author": "AlexAImaginator",
+      "prompt": "一张照片级逼真的 {argument name=\"location\" default=\"酒店大堂\"} 夜景。在 {argument name=\"furniture\" default=\"高背扶手椅\"} 上坐着一小片天气：一朵 {argument name=\"weather element\" default=\"浓密的白云\"}，大到足以溢出两个扶手；上方一个小小的金色太阳向下照耀，清晰的光束穿透云层；下方，座椅变成了一片绿色的草地，细雨从云底落下，雨水在扶手处停止。椅子扶手上有一块小铜牌，写着：\"{argument name=\"sign text\" default=\"SIT\"}\"。大理石地面映照出云朵；配有一盏台灯和一盆植物。2:3 纵横比。",
+      "title_en": "",
+      "id": "p2a6a3d630e96",
+      "title": "漫画 / 故事板 - 酒店大堂里的超现实天气景观"
+    },
+    {
+      "author": "Everett World",
+      "prompt": "重现该图像，但她的脸部略微隐藏在藤蔓和花朵之后，她站在海洋中的一个平台上，周围环绕着装饰性灯具。采用多种相机角度，强烈的紫色和蓝色霓虹灯光，夜间场景",
+      "title_en": "",
+      "id": "p2ae7fd212425",
+      "title": "社交媒体帖子 - 用藤蔓和霓虹灯重现图像"
+    },
+    {
+      "author": "open-design",
+      "prompt": "A marine biologist in a sleek wetsuit swims through the vibrant coral reefs of the Great Barrier Reef. At the 3-second mark, he dives deeper to approach an ancient shipwreck. The camera follows him as schools of colorful fish dart around. He retrieves a mysterious artifact from the wreck just as a curious shark glides by.\nUnderwater ruins, coral reef exploration, ancient artifact retrieval, marine life encounter, cinematic underwater lighting, 4K.",
+      "title_en": "Cinematic Marine Biologist Exploration",
+      "id": "p3024c03b5777",
+      "title": "视频模板 - 电影叙事"
+    },
+    {
+      "author": "open-design",
+      "prompt": "0s – 4s (Opening Mystery)\nA hidden magical kingdom under heavy rain at night. The girl stands beside a glowing water mirror in an ancient palace courtyard. Blue magical fog surrounds her. The water reflects faint glowing runes. She slowly reaches toward the reflection.\nCamera: Slow push-in close-up, cinematic depth of field\nMood: Mysterious, calm tension, soft rain sounds\n4s – 8s (Soul Switch Event)\nHer fingers touch the water reflection suddenly the surface shatters into glowing blue energy. A magical pulse spreads. Her eyes flash with light as her soul violently switches with the crown prince.\nCamera: Fast magical shockwave transition, close-up eye zoom\nVFX: Soul transfer glow, water turning into floating light particles\nMood: Intense, dramatic awakening\n8s – 12s (Living as the Prince)\nNow inside the crown prince’s body (her consciousness), she stands in a royal throne room. Nobles bow before her, unaware of the switch. She struggles to act like him while hiding panic. Subtle expressions of confusion and fear.\nCamera: Slow tracking shot through palace hall\nLighting: Cold golden royal lighting with shadows\nMood: Suspense, identity tension, hidden fear\n12s – 16s (Hidden Truth + Cliffhanger)\nBack in the courtyard mirror, the prince (in her body) looks back at her real form from the reflection. The magical water starts cracking again, suggesting unstable soul connection. Blue energy rises violently.",
+      "title_en": "Soul-Switching Mirror Magic Sequence",
+      "id": "p3161030efe9f",
+      "title": "视频模板 - 特效/奇幻"
+    },
+    {
+      "author": "@TheRelianceAI",
+      "prompt": "A hyper-realistic overhead photograph showing a 3D-printed diorama inside a beige cardboard box, with the lid held open by two human hands. The interior of the box reveals a miniature landscape of [Country Name], featuring iconic landmarks, terrain, architecture, rivers, vegetation, and numerous tiny detailed figurines. The diorama is filled with vivid, geographically accurate elements, all crafted in a tactile, toy-like style using matte 3D-printed textures with visible print layer lines. At the top, the inside of the box lid displays \"[Country Name]\" in large, colorful raised plastic letters — each letter a different bright color. The lighting is warm and cinematic, highlighting textures and shadows, creating a sense of realism and charm, as if the viewer is opening a magical miniature version of a country.",
+      "title_en": "Country Diorama in Toy Box",
+      "id": "p3381db68d404",
+      "title": "国家微缩玩具箱"
+    },
+    {
+      "author": "Mr.AI",
+      "prompt": "一名男孩（第一张参考图像）是主要主体。他身穿白蓝条纹连帽衫，佩戴墨镜。他的位置略微偏左，头部向下倾斜，神情若有所思地凝视着。右手抬起，食指轻触眼部。背景呈现柔和的蓝色虚化效果，展示了一个失焦的户外场景，光线温暖。请确保面部与参考图像完全一致，保留 100% 原始真实面容。",
+      "title_en": "",
+      "id": "p33fd68680cdf",
+      "title": "个人资料 / 头像 - 连帽衫男孩参考图像提示词"
+    },
+    {
+      "author": "Compound Learning - Tech | Science",
+      "prompt": "{\n  \"title\": \"The Last Train Home\",\n  \"image_description\": \"一个令人惊叹的电影感场景，地点位于 {argument name=\\\"location\\\" default=\\\"深山中一座被遗弃的火车站\\\"}。浓雾在空荡的站台上翻涌，复古灯具在雾气中投射出温暖的金色光芒。一位身穿深色羊毛大衣的孤独旅人站在旧皮箱旁。一列古老的火车从浓雾中缓缓驶出，每一扇车窗都散发着柔和的光芒。雪花在车站周围静静飘落。站台上悬挂着一块饱经风霜的牌子，上面写着：HOME。当旅人意识到这列火车本不该存在时，他的眼中充满了复杂的情绪。\",\n  \"story_element\": {\n    \"twist\": \"这列火车只会出现一次，且恰好在一个人去世前的一小时出现。\"\n  },\n  \"environment\": {\n    \"location\": \"被遗忘的山区火车站\",\n    \"weather\": \"降雪与浓雾\",\n    \"time\": \"午夜\"\n  },\n  \"cinematography\": {\n    \"shot_type\": \"宽银幕电影镜头\",\n    \"camera\": \"ARRI Alexa 65\",\n    \"lens\": \"50mm 变形镜头\",\n    \"composition\": \"对称式叙事构图\"\n  },\n  \"lighting\": {\n    \"type\": \"温暖的复古灯光与清冷的月光交织\",\n    \"effects\": [\n      \"体积雾\",\n      \"雪花颗粒\",\n      \"氛围光晕\"\n    ]\n  },\n  \"mood\": [\n    \"感性\",\n    \"神秘\",\n    \"苦乐参半\",\n    \"怀旧\"\n  ],\n  \"quality\": {\n    \"style\": \"获奖级电影杰作\",\n    \"realism\": \"超写实主义\",\n    \"resolution\": \"8K\",\n    \"IMAX_quality\": true,\n    \"film_grain\": true\n  }\n}",
+      "title_en": "",
+      "id": "p3b29125e2be8",
+      "title": "漫画 / 故事板 - 《The Last Train Home》电影感场景"
+    },
+    {
+      "author": "Dilshad Hussain",
+      "prompt": "仅使用上传的图片作为面部参考，并 100% 保留面部特征、发型、胡须、肤色和自然的皮肤纹理。使用我的照片面部。该图像描绘了一位 {argument name=\"subject\" default=\"深色头发的年轻男子\"} 自信地坐在 {argument name=\"setting\" default=\"户外用餐区\"}，时间为夜晚，单手拿着饮料杯。他身穿 {argument name=\"clothing\" default=\"黑色库尔塔睡衣并搭配时尚的白沙瓦鞋\"}，面部表情冷静而从容。在他身后，有几个人坐在桌旁交谈，享受着夜晚的时光。场景采用了装饰性照明，包括从天花板垂下的两盏醒目的暖色调吊灯，以及照亮背景的蓝色装饰灯。栏杆旁有茂盛的植物和叶子，悬挂的花卉装饰营造出舒适、时尚的氛围。背景中，一些人穿着传统或正式服装，还有人在使用水烟，展现出一种社交休闲的氛围。地面铺设了图案瓷砖，增加了场地的美感。",
+      "title_en": "",
+      "id": "p3b5270ff6e40",
+      "title": "个人资料 / 头像 - 保持面部特征的户外用餐场景"
+    },
+    {
+      "author": "Saki H. 咲希",
+      "prompt": "清晨白良浜海滩，身穿海军蓝泳衣，刚完成潜水，仅头部露出水面，张口呼吸，双手向后撩起头发，展示上半身序列，晴朗蓝天，极致特写，1x3，16:9",
+      "title_en": "",
+      "id": "p3d2fbbf34b3d",
+      "title": "个人资料 / 头像 - 清晨白良浜海滩潜水场景"
+    },
+    {
+      "author": "open-design",
+      "prompt": "A realistic shot of an old man in a cozy kitchen being jumpscared when his toaster launches the bread five feet into the air like a rocket. Handheld \"home video\" style capturing his genuine look of shock and the bread hitting the ceiling.A realistic shot of an old man in a cozy kitchen being jumpscared when his toaster launches the bread five feet into the air like a rocket. Handheld \"home video\" style capturing his genuine look of shock and the bread hitting the ceiling.",
+      "title_en": "Toaster Rocket Jumpscare",
+      "id": "p3ea0040efae0",
+      "title": "视频模板 - 短视频/影像"
+    },
+    {
+      "author": "open-design",
+      "prompt": "A realistic human face with highly detailed skin texture, pores, and micro-musculature. Scene: Tight portrait close-up against a dark, void-like background. Style: Cinematic realism, 35mm film aesthetic, shallow depth of field with soft bokeh, moody and introspective. Lighting: Dynamic emotional lighting that shifts in color temperature and direction to match the internal state. Audio: Ambient atmospheric drone, soft rhythmic breathing, subtle emotional orchestral swells. Avoid: Identity drift, jitter, distorted limbs, unnatural morphing artifacts. [0-3s] Camera: Slow, imperceptible push-in. Action: The face breaks into a genuine, soft smile; eyes crinkle at the corners and the cheeks lift. Lighting: Warm golden-hour glow, soft and frontal. Vfx: Subtle lens flare. [3-6s] Camera: Static extreme close-up. Action: The smile dissolves into a heavy, downward curve; eyes well up with glistening tears that catch the light, and the lower lip trembles. Lighting: Transition to a cool, melancholy blue wash from above. [6-9s] Camera: Controlled lateral pan. Action: The brow furrows deeply into a sharp V-shape; the jaw clenches visibly, and nostrils flare with rhythmic, heavy breathing. Lighting: Harsh, high-contrast red and orange side-lighting creating deep shadows. [9-12s] Camera: Subtle handheld micro-shake for tension. Action: The eyes snap wide, pupils dilating; the face pales as the muscles go taut, and the mouth hangs slightly open in a shallow gasp. Lighting: Dim, desaturated, flickering low-key light. [12-15s] Camera: Gentle pull-out to a medium close-up. Action: All tension drains from the face; the eyes slowly close, and the features settle into a mask of perfect, serene stillness. Lighting: Soft, diffused white light enveloping the subject like a halo.",
+      "title_en": "Cinematic Emotional Face Close-up",
+      "id": "p3f2e6df569aa",
+      "title": "视频模板 - 电影叙事"
+    },
+    {
+      "author": "Lily Collins",
+      "prompt": "一个电影感十足、细节丰富的场景，主角为 {argument name=\"subject\" default=\"一位 27 岁、身材精干、留着柔软棕色头发、表情羞涩纯真的男性\"}。他身着简约的职场装束，反映出朝九晚五枯燥乏味的办公生活。傍晚高峰期，他静静地站在 {argument name=\"location\" default=\"拥挤的城市公交车站\"}，周围是数十名显得疏离且冷漠的通勤者。整个世界呈现为黑白色调，强调了他日常生活的沉闷与重复。乌云在头顶聚集，大雨倾盆而下。当周围的人纷纷撑开雨伞或寻找避雨处时，他只是低下头，默默地承受着雨水。就在那一刻，一位 {argument name=\"stranger\" default=\"25 岁、皮肤白皙、气质优雅、笑容温暖真诚的女性\"} 走到他身边。她轻轻地撑开雨伞，将两人都遮在伞下。当他抬头与她目光交汇时，两人交换了一个安静而真挚的微笑。就在他们对视的瞬间，黑白世界开始转变为鲜艳的色彩。雨水泛起柔和的光芒，城市灯光变得温暖而生动，周围的一切细节都鲜活了起来。人群在背景中变得模糊且不再重要，而两人站在伞下，共享着一种静谧而奇妙的连接。整个场景充满情感、浪漫且充满希望，象征着一个微小的善举如何为他人的生活带来色彩。",
+      "title_en": "",
+      "id": "p3f71391bba87",
+      "title": "漫画 / 故事板 - 电影感分镜：色彩中的善意"
+    },
+    {
+      "author": "open-design",
+      "prompt": "[Style]\nModern Rural Aesthetics, Cinematic Commercial quality, shot with Sony A7S3/cinema camera, 4K/8K ultra-clear, Extreme Macro, natural transparent lighting, healing ASMR, no historical costume drama feel.\n[Scene]\nA well-maintained modern farmhouse open kitchen, background is a lush vegetable garden, bright sunshine.\n[Character]\nModern Rural Creator, black long hair casually tied up with a wooden hairpin, wearing a dark blue comfortable linen outfit, clear makeup, focused and peaceful eyes.\n[Shot Details]\n[00:00-00:05] Shot 1: Morning Harvest (The Freshness)\nVisuals: High-definition close-up. Morning sunlight hits the plants with side backlighting.\nAction: The Creator's bare hands (long, clean fingers) pick a bright red tomato with glistening dew drops from the vine.\nDetails: Extremely sharp focus, clearly showing the fuzz on the tomato surface and the trajectory of sliding water droplets. Background is blurred high-quality green.\n[00:05-00:10] Shot 2: Extreme Craftsmanship (The Craft)\nVisuals: Indoor stove area, full of life but spotless.\nAction: The Creator is cutting vegetables, movements are skilled and precise (non-performance nature).\nDetails: Macro lens captures the moment the knife blade slices through the ingredients, juice splattering. Then switches to the orange flame flickering in the earthen stove, light and shadow are warm and real.\n[00:10-00:15] Shot 3: Tranquil Time (The Moment)\nVisuals: Full shot/Medium shot.\nAction: A delicate home-cooked dish is placed on the wooden long table in the yard. The Creator sits down quietly, gently tidies a stray hair, and picks up a bite of food.\nAtmosphere: Steam slowly rises against the backlight, the scene is so quiet you can almost hear the wind, showcasing the ultimate sense of relaxation modern people yearn for.",
+      "title_en": "Modern Rural Aesthetics Healing Short Film Video Prompt",
+      "id": "p3fe312ae6138",
+      "title": "视频模板 - 电影叙事"
+    },
+    {
+      "author": "AI设计钟师傅",
+      "prompt": "Theme:\n{argument name=\"theme\" default=\"Tang Dynasty rain under the eaves\"}\nSubject:\n1:1 square aspect ratio. A {argument name=\"dynasty\" default=\"Tang Dynasty\"} courtyard in the morning after rain. Water is still dripping from the eaves, there are shallow puddles on the ground, and wooden doors and flower branches are covered with water droplets. A character stands under the eaves, reaching out to catch a falling raindrop, with only part of her face visible as she looks at her palm. Only one adult woman appears in the frame.\nCharacter and Expression:\nThe main character from the attached image is translated into a young woman from the Tang Dynasty market, in her twenties, with black hair partially pinned up, wearing a light gray narrow-sleeved short jacket and a light-colored long skirt with slightly rolled-up cuffs. The expression is quiet and soft, as if feeling the morning moisture.\nClothing and Pose:\nLight gray narrow-sleeved short jacket, light-colored long skirt. The character stands under the eaves, reaching out one hand to catch the rain, while the other hand hangs naturally at her side. The movement is captured mid-action, not posed, and does not overtly showcase the body.\nCamera and Composition:\nEye-level slightly high angle, shallow depth of field close to the hand; close-up to medium shot, where the palm, water droplets, eaves, and the character's profile form the main visual. The subject is slightly off-center to the bottom right, leaving ample negative space at the top and left; the reflection of the water droplets serves as continuous soft light, avoiding point highlights on the face.\nBackground and Lighting:\nWooden doors, flower branches, water droplets, and shallow puddles. Morning light from outside the eaves forms single-direction soft light, with continuous highlights on the face, no point light sources, and no random scattered spots.\nTexture and Style:\n{argument name=\"style\" default=\"Rinko Kawauchi style low-light daily lyricism\"}. Soft high-key, pale colors, slight overexposure, fine film grain, low contrast, shallow depth of field, and lingering light. Prohibit commercial-style centered headshots and high-contrast advertising lighting.\nNegative:\nDo not include male characters, no multiple subjects, no studio shots, no modern elements, no perfect retouching, no point light sources on the face, no multi-directional light cutting the facial features, no complex gestures, no extra fingers, no deformed hands, no text watermarks.",
+      "title_en": "",
+      "id": "p4dae1bd76cb9",
+      "title": "漫画 / 故事板 - Tang Dynasty Courtyard Rain Scene"
+    },
+    {
+      "author": "宝玉",
+      "prompt": "微型立体场景呈现，运用移轴摄影的技法，呈现出Q版《水浒传》电视剧里面潘金莲洗澡的场景",
+      "title_en": "",
+      "id": "p52e6e8c81b3d",
+      "title": "微型立体场景呈现"
+    },
+    {
+      "author": "Ege",
+      "prompt": "A photorealistic ESC keycap scene shows a miniature cozy living room setup. Inside: a glowing red Netflix screen, a plush red couch, popcorn bowl, and throw blanket. A small figure lounges with feet up, watching content. The red “N” logo glows from behind like mood lighting. Outside: cool tech-blue reflections on F1, Shift, and Q keys. The word “ESC” is subtly present in a glassy fog on top of the cap.",
+      "title_en": "",
+      "id": "p54159866fabb",
+      "title": "keycap scene"
+    },
+    {
+      "author": "Heather Green",
+      "prompt": "A felt frog wearing {argument name=\"clothing\" default=\"blue polka-dot swim trunks\"} stands on a {argument name=\"setting\" default=\"sandy beach\"}. The frog is in the center of the frame, facing forward with a wide smile. The ocean with blue and white waves is behind the frog, and a {argument name=\"background object\" default=\"small red boat\"} is visible in the distance. The sky is a bright blue with fluffy white felt clouds. To the right of the frog, there are palm trees, a beach umbrella, a striped towel, and various shells and driftwood scattered on the sand. The overall scene is a whimsical, handmade diorama of a frog enjoying a day at the beach.",
+      "title_en": "",
+      "id": "p54ad283f77fd",
+      "title": "漫画 / 故事板 - Felt Frog Diorama Beach"
+    },
+    {
+      "author": "VoxcatAI",
+      "prompt": "一幅日本江户时代的浮世绘木版画。整体感觉是葛饰北斋和歌川广重等大师的超现实合作，通过古老的视角重新构想现代科技。\n**场景：** {argument name=\"modern scene\" default=\"繁忙的涩谷十字路口\"}\n**江户时代转换逻辑：**\n人物身着江户时代的和服，但进行着现代活动。所有科技都被转化为超现实的江户时代等效物：\n* 智能手机是发光的、精心绘制的纸质卷轴，人们正聚精会神地阅读。\n* 地铁站和火车是巨大的铰接式木制蜈蚣车厢，在人群中穿梭。\n* 摩天大楼被重新构想成无尽的、高耸入云的木制宝塔，直插戏剧性的云层。\n* 机器人和机甲则以巨大的、身披盔甲的木版傀儡形象出现。\n构图采用扁平透视，带有粗大、醒目的手刻墨线轮廓。背景是高度风格化的浮世绘波浪图案和戏剧性的漩涡状云朵，远处地平线上可见富士山。\n图像必须看起来像一幅实物版画，而非数字绘画。\n* 纹理：整个作品中都有清晰可见的木纹纹理和粗糙的纸纤维。\n* 印刷缺陷：颜料渗色明显。模拟手工压制版画，带有轻微的颜色错位，以增加真实感。\n* 色彩调色板：严格限于传统的矿物颜料，主要使用普鲁士蓝、朱红色和柔和的赭黄色。\n* 光照：柔和、平坦、无阴影的光照，没有数字渐变。\n宽高比为 3:4 的竖向海报。包含描述场景的竖排日文书法，并在一个角落有一个传统的红色艺术家印章。",
+      "title_en": "",
+      "id": "p5bf83bfaf636",
+      "title": "江户时代浮世绘风格的现代场景再现"
+    },
+    {
+      "author": "Yeti Images",
+      "prompt": "A cinematic {argument name=\"art style\" default=\"Ralph McQuarrie–inspired\"} scene on the {argument name=\"location\" default=\"storm-lashed ridges of a volcanic planet\"}, where a massive, {argument name=\"structure\" default=\"half-buried Imperial research bunker with Brutalist concrete fin\"}",
+      "title_en": "",
+      "id": "p5e86525c69bb",
+      "title": "YouTube 缩略图 - Imperial Research Bunker on Volcanic Planet"
+    },
+    {
+      "author": "@dotey",
+      "prompt": "From a clear 45-degree overhead angle, display an isometric miniature model scene featuring iconic city buildings such as [Shanghai Oriental Pearl Tower, the Bund]. Weather effects are cleverly integrated into the scene, with soft cloudy weather gently interacting with the city. Use physically-based rendering (PBR) and realistic lighting effects, solid background, clean and concise. The image uses centered composition to highlight the precise and delicate beauty of the 3D model. Display \"[Shanghai Cloudy 20°C]\" at the top of the image, with a cloudy weather icon.",
+      "title_en": "City-Themed Weather Forecast",
+      "id": "p5ffc0bf7ac29",
+      "title": "城市主题天气预报"
+    },
+    {
+      "author": "fofr",
+      "prompt": "first person pov of {argument name=\"subject\" default=\"你平时看不到的事物\"}",
+      "title_en": "",
+      "id": "p603ce1bd97b8",
+      "title": "社交媒体帖子 - 第一人称视角下的奇特场景"
+    },
+    {
+      "author": "Nagarjuna Creates",
+      "prompt": "Create an ultra-realistic cinematic 9:16 portrait set on a rain-soaked Manhattan avenue at night.\nA stunning, {argument name=\"subject\" default=\"elegant woman in a flowing black evening gown\"} walks confidently toward the camera, her long dark hair and dress moving naturally in the wind. She holds a luxury car key casually in one hand.\nBehind her, position a {argument name=\"car\" default=\"sleek matte-black Lamborghini supercar\"} facing the camera, its sharp LED headlights glowing through light mist.\nSurround the scene with {argument name=\"city background\" default=\"towering New York skyscrapers, illuminated billboards, yellow taxis, distant traffic lights, pedestrians softly blurred in the background, rising street steam, subtle falling rain, and dramatic reflections across the wet asphalt\"}.\nUse a low cinematic camera angle so the woman dominates the foreground while the Lamborghini remains clearly visible behind her.\nLuxury fashion editorial meets neo-noir blockbuster movie scene. Photorealistic skin, realistic fabric textures, dramatic depth of field, volumetric lighting, glossy rain reflections, rich blacks, warm city lights, subtle cool highlights, atmospheric mist, premium cinematic color grading, extremely detailed, sophisticated and visually striking.\nMake the frame feel like a frozen moment from a high-budget luxury film rather than a posed car photoshoot.\nNo text, no watermark, no added graphics, no collage.",
+      "title_en": "",
+      "id": "p61cef43469b6",
+      "title": "YouTube 缩略图 - Midnight Manhattan Luxury Scene"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "create a minecraft skin inspired by {argument name=\"reference\" default=\"my look\"}",
+      "title_en": "综合应用场景图",
+      "id": "p625007f04c00",
+      "title": "场景/叙事"
+    },
+    {
+      "author": "",
+      "prompt": "生成一个《黑神话：悟空》的游戏场景，画面中悟空被二郎神击飞",
+      "title_en": "",
+      "id": "p635ec94eb017",
+      "title": "《黑神话：悟空》游戏场景"
+    },
+    {
+      "author": "open-design",
+      "prompt": "STORY FORMAT: 15s / 150 BPM / MULTI-CUT / American dark comedy with exaggerated imperial satire / slapstick timing and punchline ending\nTONE: tense accusation → rising absurdity → chaotic reveal → shameless comedic payoff\nSETTING: Grand hall of the Forbidden City, massive golden throne room, rich red and gold tones, dramatic lighting, echoing atmosphere, ceremonial yet absurd\nCHARACTERS:\nOrange cat official: wearing Qing dynasty court robes and an official hat, a long orange queue braid trailing behind, belly comically round as if hiding something, cautious and visibly nervous\nHyena emperor: dressed in extravagant Qing imperial robes with a golden crown, domineering presence, easily irritated, dramatic temper\nWhite rabbit maids: wearing Qing palace maid outfits, purple eyeshadow, bright red lips, each holding feather fans, fanning the emperor in synchronized rhythm\nGray rabbit guards: standing on both sides of the hall, stern expressions, wearing palace guard uniforms, holding long wooden staffs\nCAMERA STYLE: dramatic push-ins, snap zooms, symmetrical wide shots, rapid reaction cuts, exaggerated sound cues, slight handheld shake for comedic tension\nSCENE\n0–2s\nWide symmetrical shot: The massive throne hall\nThe hyena emperor sits high on the throne, being fanned by rows of white rabbit maids\nA plate of apples rests beside him\nGuards line both sides like statues\nThe orange cat carefully walks in, tiny footsteps echoing loudly\n2–4s\nSudden snap zoom to emperor\nHyena SLAMS armrest\nHyena (furious):\n“Speak! Why did you sneak into the imperial harem?!”\nEcho effect fills the hall\n4–6s\nCut to orange cat\nHe instantly drops to his knees, trembling\nOrange cat (panicked):\n“I heard someone screaming for help!”\n6–7s\nBeat\nCut to emperor’s face slowly twisting in rage\nHyena (shouting):\n“That is an obvious lie!”\n7–8s\nIn one swift motion, he grabs an apple and HURLS it\nSound: WHOOSH\n8–9s\nSlow motion: apple flying through the air\nOrange cat’s eyes widen\nHe suddenly raises one hand\nSNATCHES it cleanly\nPerfect catch\n9–11s\nSilence\nEveryone freezes\nThen\nOrange cat awkwardly smiles\nHe slowly reaches inside his robe\n11–13s\nHe pulls out\nA PARROT\nThe parrot flaps slightly, completely alive\nParrot (loud, repetitive):\n“Help! Help! Help!”\nBeat\n13–15s FINAL PAYOFF\nCut to wide shot\nThe entire hall ERUPTS in laughter\nWhite rabbit maids bend over laughing, fans shaking\nGray guards struggle to stay serious but break\nEven the emperor leans back laughing uncontrollably\nHyena (laughing hard):\n“You smuggled THAT into the harem?!”\nOrange cat turns to camera, dead serious\nOrange cat:\n“I told you… I wasn’t lying.”\nFreeze-frame energy\nBackground laughter echoes as the scene ends",
+      "title_en": "Forbidden City Cat Satire",
+      "id": "p63d9cdc23269",
+      "title": "视频模板 - 短视频/影像"
+    },
+    {
+      "author": "Mainstream Madness",
+      "prompt": "古老的莱兰诺——帝皇之子军团的仪典古战士，在伊斯特凡 III 号那颗焦土世界的地底深处，迎来了他的最后一战。他面对的，正是色孽的恶魔原体福格瑞姆。\n他遍体鳞伤，半个身躯被掩埋在地下墓穴的废墟之中，却依然傲然挺立；残存的高洁灵魂里，燃烧着对叛徒的刻骨仇恨。在他四周，散落着早已逝去的忠诚派兄弟们的累累白骨。",
+      "title_en": "",
+      "id": "p6ba490f31dae",
+      "title": "游戏素材 - Warhammer 场景：Rylanor 对决 Fulgrim"
+    },
+    {
+      "author": "Nagarjuna Creates",
+      "prompt": "Create an ultra-cinematic 9:16 cyberpunk movie still titled “The Neon Dragon Awakens.” Nighttime in a vast futuristic metropolis during heavy rain. Towering glass skyscrapers disappear into the dark clouds, surrounded by glowing neon advertisements, holographic signs, flying vehicles, atmospheric fog and steam rising from the streets. In the foreground, show a {argument name=\"biker\" default=\"lone female biker\"} stopped on a {argument name=\"motorcycle\" default=\"sleek futuristic black superbike\"}. She is viewed mostly from behind, wearing a stylish black cyberpunk jacket and boots, staring upward toward an enormous curved digital billboard wrapped around a skyscraper. The billboard displays a {argument name=\"creature\" default=\"gigantic holographic Chinese-style dragon\"} made from brilliant crimson, magenta, electric blue and white energy. Capture the exact moment when something impossible begins happening: the dragon’s head and front claws are emerging beyond the flat surface of the billboard, as though the digital creature is becoming physically real. Parts of its body should still remain inside the screen, breaking apart into glowing pixels and holographic fragments where the digital world transitions into reality. The dragon looks directly toward the biker with intensely glowing eyes. Its enormous scale should make the biker and motorcycle look tiny by comparison. Rain falls through the neon light. Wet asphalt creates beautiful mirror reflections across the street. Steam drifts between buildings. Small futuristic vehicles and flying cars add depth and scale. Composition should feel like the opening frame of a high-budget cyberpunk science-fiction movie, with strong foreground, middle ground and deep city background specifically designed for image-to-video animation. Photorealistic cinematic lighting, dramatic volumetric atmosphere, realistic rain, extremely detailed dragon scales, holographic particle effects, realistic motorcycle materials, deep blacks, brilliant neon reflections, strong depth, subtle motion tension, anamorphic cinematic feel, epic scale, premium VFX quality, razor-sharp subject detail. The scene must instantly make the viewer wonder: “What happens when the dragon completely escapes?” No logos, no watermark, no captions, no readable brand names, no malformed motorcycle, no extra limbs, no duplicate dragon, no cartoon appearance. Vertical 9:16 composition, cinematic poster quality, visually spectacular and scroll-stopping.",
+      "title_en": "",
+      "id": "p708b72ddd928",
+      "title": "YouTube 缩略图 - Cyberpunk Neon Dragon Awakening"
+    },
+    {
+      "author": "open-design",
+      "prompt": "15-second cinematic Japanese drama pure love ambiguous short film, ultra-realistic quality, warm golden sunlight in an empty classroom in the afternoon, spilling through the blinds onto the side-by-side desks, fine dust motes slowly floating in the light beams, old wooden desks, extremely natural subtle movements, breathing, and eye tension, characters maintain consistent faces, clothing, and hairstyles throughout without deformation, drift, or artifacts, real slight chest rise and fall synchronized with breathing, shallow depth of field, creamy blurred background, warm film grain, 8K sharp, Japanese youth restrained heart-fluttering suffocating atmosphere.\n0-4 seconds: Extremely slow push-in shot from a medium shot of the desktop to a close-up of the two people's side profiles sitting side-by-side. A pure girl in a summer school uniform is focused on writing notes with her head down, long black hair and stray hairs by her ears are gently lifted by a slight breeze, long eyelashes cast subtle shadows, skin is naturally pink and tender, a slight, unintentional upturn of the corner of her mouth in concentration, light and even breathing.\n4-9 seconds: Switch to a close-up of the boy. His school uniform collar is slightly loose, he props his elbow on the desk and secretly turns his head to gaze at her, his eyes filled with gentle, restrained affection and tenderness, pupils slightly dilated, his Adam's apple gently rolls. Suddenly noticing her pen pause, he quickly and flusteredly turns his head to pretend to look at his own notes, his earlobes quickly turn slightly red, his fingertips tremble slightly as he grips the pen, occasionally glancing at her from under his bangs, his breathing is slightly disordered, and his lips are tightly pressed in an effort to remain calm.\n9-15 seconds: Extreme close-up of both faces in the same frame, slow-motion eyes suddenly meet: the girl slowly turns her head, first showing a dazed surprise, then quickly and shyly lowers her head for 0.3 seconds, gently biting her lower lip, her cheeks and earlobes instantly bloom with cherry blossom pink, her moist eyelashes timidly look up to meet his gaze again, while softly and shyly whispering, \"...What are you looking at?\"; the boy freezes completely, his pupils dilate, and he is stunned for 0.4 seconds, then flusteredly and quietly stutters in response, \"N-nothing...\". The girl whispers even quieter, biting her lip and peeking at him again, continuing to whisper, \"...Liar.\". The boy pauses, then gently sighs and whispers, \"...Just looking at you.\", the corner of his mouth slowly curls up into a shy, gentle, crooked smile, fine lines appear at the corners of his eyes, and his breathing noticeably deepens. An invisible current seems to pull the ambiguous tension between their faces, sharing each other's breathing temperature, the background completely melts into layers of creamy, dreamy light spots, warm halos, and fine air particles.\nLip synchronization is natural and precise, emotional micro-tremors and breathing are synchronized, dialogue is low-energy whispering with a shy tone, natural short pauses between 200-400 milliseconds, the mouth only moves slightly when speaking, without exaggeration or robotic feel, perfect natural lip-sync and emotional authenticity.\nOverall Sound Effects: Distant summer cicada chirping faintly, the soft scratching sound of the pen touching the paper, the almost inaudible low-frequency pulse of their heartbeats, finally fading into a very light, airy piano. The dialogue is completely naturally integrated into the scene as whispers, the girl's voice is soft and shy, the boy transitions from flustered stuttering to gentle.\nCharacter identity is maintained throughout, real subtle head tilts, eye movements, and breathing synchronization, no text, watermarks, or subtitles, pure Japanese style youth secret crush heart-fluttering suspense.",
+      "title_en": "Seedance 2.0: 15-Second Cinematic Japanese Romance Short Film",
+      "id": "p758d69feba6d",
+      "title": "视频模板 - 电影叙事"
+    },
+    {
+      "author": "open-design",
+      "prompt": "Have the character from Image 1 perform the dance based on the breakdown in Image 3. During the performance, include a beat-synced transformation into the character from Image 2. After the transformation, the character from Image 2 continues and completes the remaining dance steps from Image 3. Emphasize precise beat matching with the music",
+      "title_en": "Beat-Synced Outfit Transformation Dance",
+      "id": "p786c4541f38f",
+      "title": "视频模板 - 舞蹈/动作"
+    },
+    {
+      "author": "open-design",
+      "prompt": "[STYLE] Monochrome grayscale illustration, 3D-rendered character, clean instructional reference sheet, white background, comic-style cell grid layout, technical diagram aesthetic. [LAYOUT] 4×4 grid layout with a total of 16 panels. Each panel is separated by thin black border lines. Cells are numbered from 1 to 16, with consistent panel sizes. [CHARACTER] image1 (the same character appears consistently in all panels) [PANEL STRUCTURE – per cell] Top-left: bold number badge + English title text Center: full-body character pose illustration Bottom-left: English description text (3–4 lines) Overlay: directional arrows indicating movement [ARROWS / MOTION INDICATORS] Curved arrows, straight arrows, and circular rotation indicators placed around the character to show motion flow and direction. [RENDERING STYLE] Highly detailed 3D sculpted style, soft studio lighting, subtle shadows, no color, grayscale shading, clean linework, game concept art quality. [NEGATIVE] No background scenery, no color tones, no additional characters, no complex background. Create img2 that follows the exact sequence and movements from steps 1–16 shown in img1. The music should be aud1. There should be no dialogue, text, or narration.",
+      "title_en": "Sequence and Movement Instruction for Martial Arts Video",
+      "id": "p7c8ab7b219eb",
+      "title": "视频模板 - 短视频/影像"
+    },
+    {
+      "author": "open-design",
+      "prompt": "viral kpop dance. Monochrome grayscale illustration, 3D-rendered character, clean instructional reference sheet, white background, comic-style cell grid layout, technical diagram aesthetic. [LAYOUT] 4×4 grid layout with a total of 16 panels. Each panel is separated by thin black border lines. Cells are numbered from 1 to 16, with consistent panel sizes. [CHARACTER] image1 (the same character appears consistently in all panels) [PANEL STRUCTURE – per cell] Top-left: bold number badge + English title text Center: full-body character pose illustration Bottom-left: English description text (3–4 lines) Overlay: directional arrows indicating movement [ARROWS / MOTION INDICATORS] Curved arrows, straight arrows, and circular rotation indicators placed around the character to show motion flow and direction. [RENDERING STYLE] Highly detailed 3D sculpted style, soft studio lighting, subtle shadows, no color, grayscale shading, clean linework, game concept art quality. [NEGATIVE] No background scenery, no color tones, no additional characters, no complex background. Use the attached image as reference. Use the attached image as reference. Create a dance video that follows the exact sequence and movements from steps 1–16 shown in the attached image. The music should be a trending tiktok song. There should be no dialogue, text, or narration. she is wearing a casual tank top with sweatpants and sneakers.",
+      "title_en": "Viral K-pop Dance Choreography",
+      "id": "p7dbeee68baeb",
+      "title": "视频模板 - 社交/舞蹈"
+    },
+    {
+      "author": "Nagarjuna Creates",
+      "prompt": "Create a breathtaking cinematic fantasy scene titled “{argument name=\"scene title\" default=\"The Painter Who Finished the Sky\"}.” At sunset, a {argument name=\"artist description\" default=\"lone artist\"} stands high on the rooftop of an {argument name=\"location\" default=\"old European city\"}, viewed mostly from behind, holding a wooden painter’s palette in one hand and a fine paintbrush raised toward the sky in the other. Beside him rises an enormous antique wooden canvas frame, several times taller than the artist. But there is no ordinary canvas inside it—the frame is mysteriously connected directly to reality itself. Create a dramatic visual transformation across the scene. On the left side, the world is unfinished: cold, desaturated and rainy. Heavy charcoal storm clouds cover the sky, rain falls over monochrome historic buildings, wet rooftops reflect dim light, balconies are empty and the entire city feels quiet and lifeless. Exactly where the artist’s brush touches the sky, reality begins transforming. A luminous burst of golden paint-like energy spreads naturally outward from the brushstroke. Dark clouds gradually become magnificent glowing sunset clouds in gold, amber, peach and soft blue. Color flows from the sky down through the city as though reality itself is being painted. Historic buildings regain warm natural colors. Windows begin glowing. Flowers bloom across balconies. Green vines appear along old stone walls. Birds emerge naturally from the painted sky and fly into the real world. Warm sunlight pours dramatically through the streets below and reflects across rain-soaked cobblestones. The right half of the city is now completely transformed into an extraordinary golden-hour world filled with warmth, life and beauty, while the far left remains cold and monochrome. The boundary between the two worlds should feel magical and organic—not like a simple split-screen effect. Individual brushstrokes, particles of light and subtle trails of pigment should visibly transition into real clouds, architecture, flowers and sunlight. Far below, small groups of people have stopped in the streets and on balconies, looking upward in wonder as they realize the sky and city are being transformed above them. The artist is carefully painting one final tiny unfinished patch of darkness near the top of the sky. Composition: epic vertical cinematic framing, artist prominent in the foreground, enormous frame creating strong visual geometry, sprawling European city extending deep into the background, dramatic sense of scale and atmospheric perspective. Lighting: spectacular golden-hour sunlight contrasted against cool storm light, volumetric rays, wet reflections, subtle mist, realistic atmospheric haze. Style: sophisticated cinematic fantasy realism, photorealistic textures, emotionally powerful visual style.",
+      "title_en": "",
+      "id": "p8022ffb43688",
+      "title": "YouTube 缩略图 - The Painter Who Finished the Sky"
+    },
+    {
+      "author": "Aynelle",
+      "prompt": "创建一个写实电影感的夜间卧室场景，画面中一位成年女性舒适地坐在奢华的床上，正平静地阅读一本打开的精装小说。她拥有精致自然的面部特征、逼真的皮肤纹理和淡雅的妆容，金发随意挽成一个低松髻，几缕柔和的发丝垂落在脸颊旁。\n她身穿优雅的香槟奶油色缎面睡衣，配有经典缺口领、黑色滚边、长袖和精致的纽扣。她的姿态放松自然，低头看着书本，神情宁静温柔。\n卧室氛围温暖、精致且舒适：柔软的奶油色床品、超大枕头、米色软包床头板、优雅的镶框艺术品，以及一盏投射出柔和金色光线的温馨床头灯。在她身旁，一只毛茸茸的白猫正安详地在床上睡觉。\n透过大窗户，可以看到深蓝色的夜空、明亮的满月以及远处隐约可见的城市灯光。添加一个小床头柜，上面放着一杯精致的茶和一束新鲜的白色花朵。\n光照：温暖的电影感床头灯光与来自窗户的冷色调月光交织，柔和的阴影，自然的高光，真实的肤色，温馨的夜晚氛围。\n摄影风格：写实主义，奢华生活方式编辑摄影，50mm 镜头，浅景深，自然散景，柔和胶片颗粒，逼真的织物纹理，细致的发丝，真实的皮肤毛孔，平衡的曝光，电影构图，高细节，8K。\n负面提示词：CGI，卡通，插画，塑料皮肤，过度化妆，扭曲的手，多余的手指，变形的脸，模糊的细节，人造光线，过饱和色彩，文字，字幕，标志，水印。",
+      "title_en": "",
+      "id": "p84bdef74a49a",
+      "title": "产品营销 - 夜间卧室阅读场景"
+    },
+    {
+      "author": "open-design",
+      "prompt": "STYLE Handheld + aerial camera blend Soft motion blur (only during fast transitions) Teal–orange cinematic grade Cool tones during dragon moments, warm tones at emotional peak ⏱ TIMELINE (15s) 0–2s (HOOK) Close-up on woman standing at a cliff Wind moving through hair A giant shadow passes over her → she slowly turns Low rumble builds tension 2–5s (CONNECTION) Dragon lands behind her with heavy presence It lowers its head slowly She hesitates, then touches its face Wind + dust particles react subtly Quiet emotional moment (no aggression) 5–8s (TAKEOFF) She climbs onto its back Dragon launches powerfully into the sky Camera follows upward, slight rotation Clouds rush past, strong sense of speed 8–12s (FLIGHT SEQUENCE) Fast but controlled cuts: Flying through clouds Passing mountain peaks Close-up of wings moving Her expression shifting to awe Wide aerial shot showing scale 12–15s (FINAL MOMENT) Above the clouds in golden light Dragon slows and stabilizes She stands confidently on its back Wide cinematic shot → calm, powerful ending",
+      "title_en": "Cinematic Dragon Interaction & Flight",
+      "id": "p8521d98b09fa",
+      "title": "视频模板 - 电影叙事"
+    },
+    {
+      "author": "terry623",
+      "prompt": "An ultra-detailed miniature 【Cyberpunk】 landscape viewed from above, using a tilt-shift lens effect. The scene is filled with toy-like elements, all rendered in high-resolution CG. The lighting is dramatic, creating a cinematic atmosphere, with vivid colors, strong contrast, emphasizing depth of field effects and realistic micro-perspective, making viewers feel as if they are looking down at a toy-world-like miniature reality. The scene contains numerous visual gags and details with high rewatch value.",
+      "title_en": "Mini Cyberpunk Tilt-Shift Landscape",
+      "id": "p8637e5703032",
+      "title": "赛博朋克微缩移轴景观"
+    },
+    {
+      "author": "Yeti Images",
+      "prompt": "一个电影感的 {argument name=\"art style\" default=\"受 Ralph McQuarrie 启发\"} 场景，位于 {argument name=\"location\" default=\"火山行星上风暴肆虐的山脊\"}，其中有一座宏伟的 {argument name=\"structure\" default=\"半埋在地下、带有粗野主义混凝土鳍状结构的帝国研究地堡\"}",
+      "title_en": "",
+      "id": "p877e3a6e2336",
+      "title": "YouTube 缩略图 - 火山行星上的帝国研究地堡"
+    },
+    {
+      "author": "open-design",
+      "prompt": "Ultra-realistic desert horizon. A gigantic industrial factory moving on mechanical legs crosses the wasteland like a living city. Female rebel riding a fast bike toward it. Scrap armor forms from metal debris. Defense drones launch from the machine. Camera chases beside hoverbike at high speed. She jumps from bike onto a drone, smashes it, lands on the walking factory. Final frame: towering machine blocks the sun.",
+      "title_en": "Wasteland Factory Chase",
+      "id": "p8950e11753ab",
+      "title": "视频模板 - 短视频/影像"
+    },
+    {
+      "author": "Jesse Lau 遁一子",
+      "prompt": "Goal: Create a single aged martial-arts manual page for {argument name=\"martial art title\" default=\"降龍十八掌\"}, styled like an ancient Chinese kung fu secret manuscript with Traditional Chinese calligraphy and ink diagrams.\nCanvas: Square 1:1 image, full-page scan of a yellowed parchment sheet with dark burnt edges, stains, creases, foxing, vertical center fold, worn corners, thin double-line border, and subtle ink smudges.\nLayout: Large brush-calligraphy title across the upper left reading 「降龍十八掌」. Directly below it, a small decorative divider and subtitle reading 「總綱・心法・動作要領」. Upper right has a vertical red seal box reading 「本門秘傳」 and a short vertical note beside it. The page is split into two main columns: left column contains explanatory text and numbered principles; right column contains action diagrams. Bottom left has a boxed practice-notes panel; bottom center/right has a small ink landscape of mountains, rocks, water, and bamboo. Footer text appears along the bottom edge.\nText content: Use mostly Traditional Chinese characters. Include the main title 「降龍十八掌」 prominently. In the left column, add a short introductory paragraph about posture, breath, mind, and force. Add a section heading 「心法要訣：」 with exactly 8 numbered items in dark circular number markers, written as compact Traditional Chinese practice principles. Add a bottom-left boxed section titled 「習練須知••」 with exactly 4 bullet points about beginning with loose shoulders, practicing daily, not forcing internal breath, and using the method cautiously. Footer should include small text like 「第壹頁」 on the left and 「本門秘笈・非傳人勿閱」 on the right.\nAction diagram section: Heading reads 「動作要領圖示」. Create exactly 6 bordered diagram panels arranged in a 2-column by 3-row grid. Each panel contains a black ink line drawing of the same male martial artist in robe and sash demonstrating a kung fu stance, with hand-drawn motion arrows and small stance marks. Panel labels must be: 1) 「第一掌 龍騰勢」, 2) 「第二掌 潛龍勢」, 3) 「第三掌 飛龍勢」, 4) 「第四掌 神龍擺尾」, 5) 「第五掌 龍戰於野」, 6) 「第六掌 龍吟九天」.\nVisual style: Monochrome black ink on warm parchment, antique book illustration, rough hand-drawn line art, authentic brush lettering, slightly uneven print registration, worn archival texture, no modern fonts, no color except the muted red seal.\nConstraints: Keep the page flat and readable like a scanned manuscript page. Use exactly 6 action panels, exactly 8 numbered principles, and exactly 4 practice-note bullets. Avoid modern UI elements, glossy effects, photorealistic people, or extra panels.",
+      "title_en": "",
+      "id": "p89810994ba7a",
+      "title": "信息图 / 教育视觉图 - Ancient Dragon Palm Kung Fu Manual"
+    },
+    {
+      "author": "宝玉",
+      "prompt": "微型立体场景呈现，运用移轴摄影的技法，呈现出Q版【孙悟空大闹天宫】场景",
+      "title_en": "",
+      "id": "p8bf51a1e97b8",
+      "title": "微型立体场景"
+    },
+    {
+      "author": "Spectro",
+      "prompt": "创作一张电影级、逼真的动作静态图，场景设定在夜晚灯火通明的便利店内部。画面展示了 {argument name=\"main character\" default=\"一位皮肤黝黑、留着长黑发并扎着高马尾的运动型年轻女性\"}，穿着 {argument name=\"hero outfit\" default=\"红色短款背心和黑色长裤\"}，定格在打斗瞬间：她单手撑在玻璃展示柜上，身体侧向跃过收银台，一条腿伸展出强有力的飞踢。画面中需包含四个人物：1) 位于中左侧的女英雄，神情专注且激烈；2) 最左侧的一名蒙面劫匪，戴着黑色滑雪面罩，身穿深灰色连帽衫，双手举起向后退缩；3) 前景中右侧的第二名蒙面劫匪，背对镜头，戴着黑色滑雪面罩，身穿黑色连帽衫，正面对着女英雄；4) 右侧一名衣着邋遢的男性旁观者，穿着 {argument name=\"bystander outfit\" default=\"橄榄绿 T 恤和米色工装裤\"}，站在零食货架旁，手里拿着一瓶饮料，神情焦虑地注视着。便利店内部应包括一个装满彩色小包装商品的玻璃收银台、左侧的收银机、收银台后方的滑动玻璃门和深色窗户、天花板的荧光灯反射、砖红色瓷砖地面，以及右侧和后墙上摆满明亮薯片袋和零食的多个货架。使用 16:9 宽银幕电影画幅、平视视角、动态定格、逼真的解剖结构、硬核现代犯罪惊悚片氛围、自然荧光灯与夜间反射混合的照明、浅景深、细腻的纹理，呈现出高预算电影剧照的质感。避免出现文字叠加、标志、标题、水印、多余角色、血腥内容或卡通风格。",
+      "title_en": "",
+      "id": "p8c92541887b7",
+      "title": "漫画 / 故事板 - 便利店打斗场景"
+    },
+    {
+      "author": "たんぐすけん | シニアの知見をAIで加速！",
+      "prompt": "伊斯坦布尔，奥斯曼帝国，17 世纪早期。一位富家女子度过的宁静午后。",
+      "title_en": "",
+      "id": "p8cf0549545e0",
+      "title": "漫画 / 故事板 - 17 世纪奥斯曼帝国伊斯坦布尔室内场景"
+    },
+    {
+      "author": "Hunter R Customs",
+      "prompt": "创建一个电影感的超变形（SD）收藏级人偶场景，将 {argument name=\"character name\" default=\"Spawn\"} 重构为一个身材矮小、大头造型的暗黑反英雄，置身于受损的科幻走廊中。角色位于 16:9 宽画幅中心，呈现出极具攻击性的战斗姿态：穿着超大号靴子，拥有紧凑的肌肉线条，左手呈利爪状，右手向下持有一把大口径手枪。角色设计包括：骷髅般的黑色面具、发光的绿色眼睛、苍白条纹的头发或头部标记、红黑相间的尖刺盔甲、肩刺、带肋的弹药带细节、骷髅腰带扣、光泽感的黑色紧身衣以及风化磨损的深红色装甲板。环境设定为金属飞船或工业地堡走廊，墙壁带有铆钉面板、裸露的管道和裂开的金属，左侧有一扇厚重的圆形舷窗舱门，角色身后是一道密封的舱壁，上方有红色警报灯，右侧有小型红/绿控制面板。画面中应包含漂浮在空中的混凝土或金属碎片，地面附近有烟雾，墙壁和地面迸发出火花，橙色的曳光弹轨迹横穿场景，暗示枪战或爆炸。采用戏剧性的电影灯光，结合冷蓝灰色的金属色调、强烈的红色警报光、温暖的橙色火花、浅景深效果、高细节的 3D 玩具渲染质感、逼真的材质、地面上的光泽反射、体积烟雾以及动态的动作构图。画面中无可见文字、无 Logo、无水印。",
+      "title_en": "",
+      "id": "p8ef7ace62e09",
+      "title": "产品营销 - SD 风格 Spawn 科幻走廊动作场景"
+    },
+    {
+      "author": "Human.exe",
+      "prompt": "两幅黄昏火车站场景的分屏对比图，中间由一条细垂直线分隔。左侧面板：一座名为“RIVERDALE”的安静且维护良好的火车站，站台雨棚下亮着温暖的黄色灯光，有一张木制长椅，墙上挂着一个圆形时钟，干净的混凝土站台边缘铺有黄色盲道砖，弯曲的铁轨延伸至远方，信号灯发出红光，远处山丘上空是橙色和紫色交织的绚丽晚霞。右侧面板：一座名为“RAVENSBROOK”的废弃破败火车站，油漆剥落，窗户破碎，开裂的混凝土站台间杂草丛生，铁轨生锈，风化的木质支撑梁，氛围阴暗诡异，类似的晚霞天空但色调更暗淡多云。底部标签：左图下方深色背景上的白色文字“QUIET”，右图下方深色背景上的白色文字“ABANDONED”。",
+      "title_en": "",
+      "id": "p8f6943cac5a6",
+      "title": "信息图 / 教育视觉图 - 安静与废弃火车站对比"
+    },
+    {
+      "author": "@dotey",
+      "prompt": "Miniature diorama scene presentation, using tilt-shift photography techniques, depicting a chibi scene of [Sun Wukong's Three Battles with the White Bone Demon]",
+      "title_en": "Micro Diorama Scene",
+      "id": "p91abdd4bd0f1",
+      "title": "微缩场景模型"
+    },
+    {
+      "author": "open-design",
+      "prompt": "A ~10 second in-engine cinematic ARPG action sequence, photoreal, Unreal-Engine-5-grade render quality, desaturated filmic color grading, shallow depth of field on the background. Strict in-game camera discipline — one continuous beat, no cuts, no swish pans.\n# Scene (reference image: {argument name=\"reference_image\" default=\"game-screenshot-three-kingdoms-guanyu-slaying-yanliang\"})\n- Setting: {argument name=\"environment\" default=\"a broad open battlefield at dawn, dry yellow earth churned by thousands of hooves, low ground mist clinging to the field, distant spear forests on both sides, tattered war banners fluttering, a cold teal sky with warm amber sunrise light from the left\"}.\n- Hero (center-left of frame, stays identical from first to last frame): {argument name=\"hero\" default=\"Guan Yu (关羽), a towering red-faced general in ornate green-lacquered lamellar armor with a long flowing beard, phoenix-eye expression, silk headband under a ridged helmet, red-green battle robe fluttering behind him\"}.\n- Mount: {argument name=\"mount\" default=\"Red Hare (赤兔), a massive crimson-chestnut warhorse with a long mane, bronze-studded tack, full gallop\"}.\n- Weapon: {argument name=\"weapon\" default=\"the Green Dragon Crescent Blade (青龙偃月刀), a long polearm with a heavy curved blade and a dragon-head socket, held in his right hand\"}.\n- Opposing general (mid-ground, center-right): {argument name=\"target\" default=\"Yan Liang, an enemy general in dark iron armor on his own black warhorse, turning late to face the charge\"}.\n# Action (three micro-beats across ~10s, single continuous shot)\n1. 0.0 - 4.0s  Charge. Hero rides Red Hare full gallop directly toward camera-right; beard and robe stream backwards; hooves kick up dust trails; the polearm is held low and trailing so the crescent blade only catches a single glint of sunrise; camera tracks alongside on a smooth lateral dolly matching the horse's speed, framing the hero and horse in a clean center-left third.\n2. 4.0 - 7.0s  Raise + lock on. Hero rises slightly in the saddle and swings the Green Dragon Crescent Blade up into a shoulder-high guard; the blade catches a long sharp highlight; a faint {argument name=\"qi_color\" default=\"cold jade-green\"} qi glow builds along the edge; the enemy general is now fully in the mid-ground turning; their horses begin to cross paths; the background armies blur to a soft bokeh.\n3. 7.0 - 10.0s  Single clean cleave. Hero swings the blade in one decisive diagonal arc from high-right down to low-left as the two riders cross; a single bright gold-into-jade qi flash briefly blooms along the arc; the enemy general's helmet flies off-frame; his horse rears back; no blood, no gore, no on-screen text; hero's blade recovers smoothly to a trailing low guard; camera continues its lateral track and gently decelerates as the cleave finishes, ending on the hero's stoic profile riding past.\n# Technical direction\n- Framing: hero + Red Hare occupy the center-left third for the full shot; the enemy enters from the right third around the 4s mark; horizon low; never cut to a closeup.\n- Camera: smooth lateral dolly matching horse speed, zero handheld shake, zero rack-focus; focus stays on the hero throughout.\n- Lighting: cinematic cold-sunrise key from the left, warm amber rim on the armor, volumetric ground mist drifting left-to-right, subtle bloom on the qi glow only.\n- Motion: photoreal horse gallop, 4-beat gait, plausible saddle bounce on the hero, blade weight feels real. The cleave is in real time — no slow-motion ramp. The qi flash lasts less than 0.2s.\n- Color: desaturated filmic grade, cold teal + warm amber split, slight filmic grain, subtle chromatic aberration at frame edges only.\n- HUD: none rendered in this shot (the companion image template carries the HUD; this video is a pure in-engine action beat).\n# Negative prompt\nno blood, no gore, no decapitated head shown on-screen, no severed limbs, no red splatter, no anime cel-shading, no comic speed lines, no slow-motion ramp, no whip-pan, no lens flare, no particle fireworks, no explosion, no watermark, no on-screen text or UI, no warped Chinese characters or garbled glyphs on banners, no modern clothing, no firearms, no Western medieval armor, no duplicated hero, no wandering crowd extras in the foreground, no extra fingers on the hero, no broken horse geometry, no weightless polearm, no jump cut.",
+      "title_en": "Video - Three Kingdoms ARPG - Guan Yu Slays Yan Liang (Seedance 2.0)",
+      "id": "p927eb48ac784",
+      "title": "视频模板 - 电影叙事"
+    },
+    {
+      "author": "HeisenLegacy",
+      "prompt": "超写实，电影感 8K HDR，高级时尚编辑摄影作品。画面中是一位英俊的年轻男子，二十岁出头，拥有浓密自然的波浪状乌黑头发，粗犷阳刚的眉毛，深邃迷人的深棕色眼睛，轮廓分明的雕塑般下颌线，淡淡的自然胡茬，以及带有可见毛孔的真实皮肤质感。\n概念与构图：\n一幅令人叹为观止的超现实电影感场景，展示了一位英俊的年轻男子自信地站在一座巨大而神秘的大厅中央，周围环绕着数十扇形状、尺寸、材质和建筑风格各异的宏伟之门。每一扇门都通向一个完全不同的世界，在现实、奇幻与未知之间营造出壮观的视觉对比。\n年轻男子身穿一套完美剪裁的黑色服装，包括奢华的黑色高领衬衫、长款优雅黑色大衣、定制黑色长裤和擦得锃亮的黑色靴子。他浓密自然的波浪发略显凌乱，深邃的目光直视镜头，神情冷静、自信且神秘。一只手轻轻搭在一扇半开的门把手上，仿佛即将踏入另一个维度。\n门及其世界：\n在他周围是数十扇巨大且细节精美的门洞，每一扇都揭示了一个独特而令人惊叹的环境：\n🌌 宇宙维度：一个发光的星系，充满彩色星云、遥远的行星、星星和旋转的宇宙能量。\n🏔️ 冰封王国：一个神奇的冬季景观，有雪山、冰冻瀑布和轻柔飘落的雪花。\n🔥 火焰王国：一个戏剧性的火山世界，有流动的熔岩河、燃烧的天空和发光的余烬。\n🌸 樱花天堂：一个宁静的日本景观，满是粉色樱花、传统日本寺庙和美丽的红桥。\n🏰 黑暗奇幻领域：一座神秘的哥特式城堡，被黑暗的魔法森林环绕，天空被闪电照亮。\n🌆 赛博朋克未来：一座未来主义城市，有高耸的摩天大楼、发光的霓虹灯招牌、飞行车辆以及充满活力的蓝色和紫色灯光。\n🌿 魔法森林：一片非凡的魔法森林，有巨大的古树、发光的花朵、漂浮的金色粒子和神秘的瀑布。\n☁️ 天堂维度：一个云层之上的壮丽世界，有金色的宫殿、 radiant 的阳光和无边的白云。\n🏜️ 失落沙漠文明：一座古老的黄金城市，被沙漠沙丘环绕。",
+      "title_en": "",
+      "id": "p93d18fd09e2d",
+      "title": "YouTube 缩略图 - GPT Image 2 电影感多门奇幻场景提示词"
+    },
+    {
+      "author": "Candy",
+      "prompt": "大漠孤烟西北风光大片，黄昏时分甘肃敦煌鸣沙山边缘，清冷干燥的西北秋夜。前景为风蚀沙丘脊线与一棵枯死的胡杨树，枝干虬曲直指苍穹，沙面留有清晰的风纹；中景处一缕孤烟从沙丘后袅袅升起，在逆光中拉成一道纤细的烟柱；背景是连绵起伏的金色沙海与祁连山雪线层层交叠，地平线上低悬着一轮落日，云霞被染成淡紫与蜜金色。空气中悬浮着细密的沙粒与暖色尘雾，逆光勾勒出沙丘上光影分明的明暗对比。光线：低角度暖金色侧逆光，色温约 3200K，沙丘向阳面呈蜜金色，背阴面为冷灰蓝色，形成强烈的冷暖对比。相机参数：24mm 广角镜头，贴近沙面的低机位，f/8 大景深，三分法构图，地平线压至画面下三分之一处，天空留白占据三分之二。调色风格：Eastmancolor 胶片模拟，暖金与灰蓝撞色，轻微胶片颗粒感，轻度暗角。超精细细节，照片级真实风景摄影，《国家地理》风格。无人物，非油画，非动漫，非 3D 渲染，无文字，无水印。",
+      "title_en": "",
+      "id": "p94cc91a58623",
+      "title": "社交媒体帖子 - 大漠孤烟景观对比"
+    },
+    {
+      "author": "むぎ@AIアートのセカイ",
+      "prompt": "请描绘附图中角色获得决定世界命运的传说级装备的那一刻。\n保留角色的面部特征、发型、基础配色以及身份设定。\n这件传说级装备的真面目，必须是从原本并非用于战斗的日常物品中全新构思出来的。不要指定具体的候选物品，也不要局限于适合该角色的物件。\n请分别构思该物品的真实身份、它为何被视为传说、存放地点以及获取仪式，并将这些元素融合到同一个场景中。\n让物品保持能一眼认出日常用途的形态。不要用华丽的装饰掩盖它的本来面目，也不要把它改成普通宝剑的形状。\n获取瞬间的场景调度要庄重且充满仪式感。周围的人物和环境都要表现出深信此事至关重要的样子。\n角色也要以极其严肃的态度对待这件物品，通过随意日常的物品与宏大仪式之间的反差来营造幽默感。\n不要使用文字说明；将视觉焦点集中在角色的双手和传说级装备上。不要用光效遮挡面部或物品轮廓；创作一幅帅气与荒诞并存的动漫插画。",
+      "title_en": "",
+      "id": "p96431ba92b7e",
+      "title": "漫画 / 故事板 - 传奇武器获取场景"
+    },
+    {
+      "author": "KeorUnreal",
+      "prompt": "电影质感的韩式动作序列，场景位于一条阳光明媚的狭窄城市小巷，两旁是砖墙建筑、空调外机、木托盘，以及一家显眼的 GS25 便利店。一位年轻健美的女性留着长金发，扎着高马尾，身穿修身的粉色长袖运动短款上衣，领口为深方领，搭配同色系的粉色紧身运动裤和干净的粉色运动鞋。她的脸部、颈部和上胸部带着一层淡淡的汗水，突显出她刚刚结束训练，但神情依然冷静、专注且坚定。她面对着一群身穿黑色运动服和连帽衫的挑衅青年。她毫不犹豫地冲上前去，运用精准、强力的武术技巧，以迅雷不及掩耳之势打出直拳、旋踢、肘击、膝撞、扫腿和完美的过肩摔，动作流畅且写实，将每名攻击者逐一击倒。手持摄像机在狭窄的小巷中紧密跟随，通过动态移动、细微的镜头抖动、逼真的运动模糊以及快速的视角切换，增强了每一次撞击的紧张感。随着战斗升级，身体撞击地面的声音与电影般的节奏感交织在一起。背景中，三名穿着整洁校服的韩国女学生站在 GS25 入口附近，惊愕地注视着这场对峙。明亮的自然光在砖墙和堆叠的木托盘上投下清晰的阴影，突显出灰尘、碎片和逼真的环境细节。序列结束时，最后一名攻击者倒在堆叠的木托盘旁。女子停下脚步，冷静地调整战斗姿态，整理了一下粉色运动短款上衣，随后自信地沿着阳光明媚的小巷走远。超写实真人电影风格，韩式动作片美学，高能量动作编排，清晰的面部细节，符合物理规律的动作，电影级手持摄影，自然光照明，逼真的纹理，具备长篇电影的质量。",
+      "title_en": "",
+      "id": "p98eed8792304",
+      "title": "YouTube 缩略图 - Aria Monroe 城市动作场景"
+    },
+    {
+      "author": "Prompt アトリエ｜AI画像プロンプト",
+      "prompt": "主题：\n烘干机中弥漫的静谧氛围。\n主体：\n画面中央，一位女性的全身照，她坐在木质长椅上，透过几扇打开的大型烘干机圆形门可见。\n人物与表情：\n小巧的鹅蛋脸，深邃的大棕色眼睛，细眉，轮廓分明的鼻子，光泽感淡粉色嘴唇。脸部微微转向右下方，目光低垂看向地面，神情忧郁而安静。深棕色头发在头顶扎成凌乱的发髻，额前有稀疏刘海，脸颊两侧有散落的碎发。\n服装与姿势：\n米色罗纹吊带背心，黑色宽松阔腿裤，厚底凉鞋配黑色脚踝绑带。侧身坐在木质长椅上，左腿交叉搭在右腿上，右手轻放在大腿上，左臂自然垂于身后。\n背景与光线：\n前景为三个大型金属圆形门；左侧有公告板和木质长椅；右侧是白色烘干机和日文招牌。顶部强烈的荧光灯和后方窗户透入的柔和光线照亮了人物和金属圆环。\n构图与相机：\n2:3 竖幅构图，正面相机位置略高于地面，透过圆形门框捕捉从头部到脚底的全身像。人物位于画面下方中央，显得较小。大型圆形框架被屏幕边缘裁剪；焦点集中在人物和同心圆门上，背景轻微虚化。\n纹理与风格：\n写实真人照片风格。高清呈现皮肤、头发、衣物材质及周围道具细节。保持复古室内照明效果，色调以银色、白色、黑色和木色为主。\n负面提示：\n缺失烘干机同心圆结构；改变长椅座位或黑色裤子样式",
+      "title_en": "",
+      "id": "p99366615af98",
+      "title": "个人资料 / 头像 - 洗衣店等待场景提示词"
+    },
+    {
+      "author": "Macaroni",
+      "prompt": "将参考白模渲染为一部 {argument name=\"movie style\" default=\"哆啦 A 梦\"} 电影中的场景。确保所有环境元素与电影的世界观、场景设定、氛围及视觉风格保持高度一致。",
+      "title_en": "",
+      "id": "p99599aa9d448",
+      "title": "漫画 / 故事板 - 哆啦 A 梦电影风格场景渲染"
+    },
+    {
+      "author": "EZZOU AI",
+      "prompt": "Create an ultra-photorealistic cinematic miniature advertising scene for {argument name=\"brand name\" default=\"Spotify\"}: a glossy black vintage convertible toy car driving on a rain-soaked miniature city street at night, with neon green branding accents. The car has exactly 3 visible brand marks: one large green circular Spotify logo on the front grille, one green Spotify icon plus the word “Spotify” on the left door, and one small green Spotify icon on the visible wheel hub. Show exactly 2 glowing round headlights, 2 visible wheels with green tire rims, chrome mirrors and bumper details, and a black leather interior. A small realistic male driver sits in the car, with short dark hair, glasses, and a trimmed beard, wearing a dark jacket and holding the steering wheel while looking forward. In the background, place one enormous out-of-focus circular green Spotify logo towering like a billboard, plus soft bokeh city lights and miniature greenery. The road should be wet and highly reflective, with green and warm gold reflections on the asphalt, shallow depth of field, macro lens perspective, dramatic low-angle composition, cinematic lighting, realistic reflections, tilt-shift miniature scale, premium commercial photography look, no extra text besides the brand word on the car.",
+      "title_en": "",
+      "id": "p9a0a67dadd58",
+      "title": "产品营销 - Spotify Miniature Car Ad Scene"
+    },
+    {
+      "author": "Noor",
+      "prompt": "一段电影感十足、写实的短视频。画面中，一位留着棕色长波浪卷发和刘海的时髦年轻女性，身穿米色风衣，内搭白色上衣和浅色长裤，背着一个棕色皮质单肩包。她从一栋经典欧式建筑优雅的蓝色大门走出，步入阳光明媚、种满绿植和花箱的鹅卵石街道。她自信地走在迷人的巴黎风情小巷中。她走向并进入一家温馨的咖啡馆，咖啡馆有着木门和玻璃窗，上面标有类似“CHANEL ALEX”的字样。在温暖舒适、配有露梁、吊灯和大理石吧台的咖啡馆内，她向一位戴着围裙、留着胡须的咖啡师点了一杯“冰香草拿铁”。特写镜头展示了白色盘子上一块金黄酥脆的牛角面包和一把叉子。她坐在窗边，开心地从透明玻璃杯中啜饮分层的拿铁，闭上眼睛享受着，并说道：“这味道真棒。”随后，她咬了一大口牛角面包，说道：“完美的一天开始了。”最后一个镜头是她走在晨光熹微、熙熙攘攘的鹅卵石街道上，手里拿着咖啡和咬了一半的牛角面包，对着镜头微笑。柔和的自然光，暖色调，浅景深，高细节，生活方式美学。",
+      "title_en": "",
+      "id": "p9a7f4a60f8ab",
+      "title": "YouTube 缩略图 - 巴黎清晨咖啡生活方式场景"
+    },
+    {
+      "author": "kuripon",
+      "prompt": "Create a cinematic photorealistic still from a live talk show or interview on a dark studio stage. The main subject is a young East Asian woman, about early 20s, seated or standing center-right, facing slightly left but looking toward the camera with a calm, neutral, attentive expression. She has {argument name=\"hair color\" default=\"dark brown\"} shoulder-length softly wavy hair with wispy bangs, natural makeup, clear skin, and large expressive eyes. She wears a {argument name=\"jacket color\" default=\"camel beige\"} blazer over a beige V-neck knit vest and a crisp white button-up shirt. In the extreme left foreground, include exactly 1 blurred male host in profile, an East Asian man in a dark navy suit and white shirt, holding exactly 1 handheld microphone close to his mouth while speaking; keep him intentionally out of focus with shallow depth of field. The woman should be sharply focused while the host, microphone, and foreground are blurred. Background: a deep navy-black studio backdrop with subtle blue lighting, a vertical silver stage truss behind the host, faint purple-blue accent lights, and a few soft rectangular bokeh lights on the right. Composition: widescreen 16:9, medium shot, woman occupying the right half of frame, host cropped on the left, realistic event lighting, soft key light on the woman’s face, professional broadcast photography, no visible text, no logos, no watermark.",
+      "title_en": "",
+      "id": "p9f7df6d0d00c",
+      "title": "YouTube 缩略图 - Cinematic Studio Interview Scene"
+    },
+    {
+      "author": "open-design",
+      "prompt": "**Cinematic Truth Source & Setup**\nProfessional music podcast video production, shot on Sony FX6 cinema camera in 4K DCI, anamorphic lenses with natural breathing and subtle flare, controlled studio lighting using ARRI Skypanels and practical LED backlights, clean broadcast color science with warm highlights and rich mid-tones exactly like high-end Netflix music documentaries. Realistic 24fps motion, light film grain, zero stylization.\n** Image Reference & Legend**\nNo external image reference supplied. Original generation locked to user character tagged @character on frame 0. Exact black electric guitar (Stratocaster style with whammy bar) must remain 100% consistent in shape, color, and wear. Back wall behind character locked with large professional podcast branding text “StudioName\" in bold modern sans-serif font, subtly backlit with soft neon glow. No deviation allowed on character identity @character , guitar model/design/colors, or background text.\n** Timeline (Second-by-Second)**\n0-3s: Medium close-up handheld camera on guitarist seated in modern podcast studio, microphone visible stage left. Left hand frets high note on 3rd string while right hand picks aggressively; camera slowly pushes in toward guitar neck. Pinch harmonic executed at 2.2s — thumb edge lightly touches string node creating exact “nguik” squealing overtone with natural string vibration and slight whammy bar dive. Back wall clearly shows large “StudioName” podcast name text. Studio monitors in background show faint reflection of hands.\n3-7s: Cut to tighter ECU on right hand performing rapid pinch-harmonic technique; strings visibly bend and ring with realistic metallic sustain and micro-vibrato. Left hand shifts positions smoothly, forearm muscles tensing naturally. Camera dollies left in slow arc revealing podcast microphone and back wall “StudioName” branding.\n7-11s: Camera pulls back to medium shot as guitarist sustains final high-pitched “nguik” harmonic, letting it feedback naturally through amp. Head nods slightly in time. Background podcast setup with “StudioName” wall text stays in soft focus.\n11-15s: Final wide push-in as guitarist releases note, right hand lifts off strings cleanly, left hand relaxes on fretboard. Guitarist glances toward camera with professional nod. Full back wall “StudioName” podcast branding remains visible. Natural string decay and light body movement throughout.\n** Style, Quality Boosters & Negative Prompts**\nUltra-realistic guitar physics with accurate string tension, pinch-harmonic squeal, and natural sustain; perfect finger synchronization and skin texture; natural motion blur on picking hand; professional color grading with high dynamic range and subtle lens breathing. Strict negatives: no extra limbs, no deformed fingers or hands, no rubbe",
+      "title_en": "Cinematic Music Podcast and Guitar Technique",
+      "id": "pa6ea272178dd",
+      "title": "视频模板 - 电影叙事"
+    },
+    {
+      "author": "open-design",
+      "prompt": "16:9 horizontal screen, street rap MV style, neon purple and blue cool tones, explosive cool and fierce atmosphere. 0-3 seconds: Medium shot push-in, city street night scene with flashing neon lights, an 80-year-old silver-haired woman stands in front of a graffiti wall, short silver-white hair styled in a neat slick-back, distinct square face contour, sword-like eyebrows slanting towards the temples, eyes sharp like electricity, wrinkles at the corners of her eyes like badges of time, a confident smile on the corner of her mouth, wearing a black leather jacket over a white printed T-shirt (large black letters \"YOLO\" on the chest) + black cargo pants + white high-top sneakers, a thick gold chain necklace around her neck, silver bracelet on her wrist, holding up a microphone with both hands, strong drum beats of the BGM start, the old woman's eyes sharpen, and her lips open to start Rap. 3-7 seconds: Medium shot + close-up switch, the old woman starts rapping, with an extremely strong sense of rhythm, her silver hair flying with her head-nodding movements, one hand holding the microphone, the other hand making gestures to match the rhythm—index finger pointing at the camera, palm cutting the rhythm up and down, making hip-hop gestures, movements are smooth and flowing, eyes sharp and looking directly at the camera, wrinkles vividly jumping with her expression, lips opening and closing rapidly to spit out lyrics: [Rap Lyrics] \"Eighty-year-old legs, can jump better than you! Silver hair flowing, this is my pride! Don't call me old, my Flow is better than yours, when you were playing rap, I was listening to disco!\" (Fast speed, strong rhythm, fierce attitude) Quick cuts: facial close-ups, hand movements, full-body swaying, side silhouettes, synchronized with the BGM beat. 7-11 seconds: Dance segment, the camera pulls back to show the full body, the old woman starts dancing—first the classic hip-hop bounce, then a neat street dance freeze, followed by a body wave transmitting from the shoulders to the toes, and then a quick footwork workout, movements are clean and sharp, silver hair flies under the neon lights, the leather jacket flutters in the air, she continues to Rap while dancing: [Rap Lyrics] \"Legs and feet are nimble, speed is not slow, my lyrics are carved in time! You play with phones, I play with beats, eighty years of life, written into this verse!\" (Faster rhythm, stronger tone) Low-angle upward shot + 360-degree surrounding shot, capturing the old woman's cool and fierce dance moves. 11-15 seconds: Climax ending, the old woman makes a cool turn, her silver hair arcs in the air, she faces the camera and makes a \"shush\" gesture with her finger, then her lips move closer to the microphone, singing the last line in a low, magnetic voice: [Reality Lyrics] \"Time never defeats a beauty, I just changed the way I experience youth...\" (Slow rhythm, deep emotion, lingering finish) The camera slowly pushes in for a close-up of the old woman's eyes, the wrinkles at the corners of her eyes are all stories, her gaze is still sharp yet with a hint of kindness, the BGM abruptly stops at the climax, the frame freezes on the old woman's cool yet slightly gentle smile, vignetting + neon purple light halo.",
+      "title_en": "Seedance 2.0: 80-Year-Old Rapper MV",
+      "id": "paa4ab5103526",
+      "title": "视频模板 - 舞蹈/动作"
+    },
+    {
+      "author": "Mehwish kiran",
+      "prompt": "创作一幅超写实、细节丰富的电影感竖屏 4:5 人像，展现名为 “Tiny Chefs” 的魔法温馨微型烘焙坊，画面充满温暖、甜蜜、创意与欢乐的能量。在场景中央，展示一位开朗的年轻女面包师，她身穿白色长袖衬衫，系着印有 “Tiny Chefs” 字样和小爱心图案的棕色围裙，穿着黑白格纹裤子，戴着红色领巾，头发梳成凌乱的丸子头。她右手高举金属打蛋器，张大嘴巴开怀大笑，正向前奔跑。在她周围是五个幼儿大小的迷你厨师（Q 版婴儿），每位都戴着印有爱心和 “Tiny Chef” 字样的超大蓬松厨师帽，身着粉色或蓝色的围兜/围裙搭配格纹服装，脸颊上沾着面粉，笑容灿烂，手持巨大的烘焙道具：一个拿着巨型草莓，一个拿着大块巧克力，一个拿着擀面杖，一个拿着裱花袋，一个拿着装满彩色糖珠的玻璃罐。地板上散落着溢出的面粉，形成手写文字 “Sweet People Make a Brighter World ♡”，此外还有糖果球、鸡蛋、巧克力块和碗。\n背景细节：\n- 顶部中央：悬挂的木制招牌写着 “Tiny Chefs – Bake a Happier World ♡”，配有厨师帽图标。\n- 左侧：黑板标题为 “Ingredients for Today:”，复选框列出 Love, Creativity, Kindness, Sweet Treats, Happy People，末尾有一个爱心；下方是标有 FLOUR, SUGAR, COCOA 的玻璃罐和一个倾倒出面粉的麻布袋。\n- 右侧：第二块黑板列出 Small Bites / Big Happiness / Sweet People / Brighter Days / Same Team / Bigger Dreams，配有一个爱心；旁边是一个标有 SPRINKLES 且装满多彩糖果的玻璃罐。\n- 远景透过拱形门廊：温暖的阳光、悬挂的吊灯、摆满烘焙食品的架子，以及架子上一个撒满糖珠的巨大粉色糖霜甜甜圈，还有一个小招牌写着 “Donut Happiness Lives Here ♡”。\n光影与风格：来自后方的黄金时刻暖光倾泻而下，柔和的背景虚化，色彩浓郁饱和，浅景深聚焦于面包师，木材、织物、面粉尘埃和光泽糖果具有超精细纹理。营造童话绘本与电影现实主义相结合的奇幻氛围。",
+      "title_en": "",
+      "id": "pab6c554112b8",
+      "title": "产品营销 - Tiny Chefs 魔法微型烘焙坊场景"
+    },
+    {
+      "author": "@umesh_ai",
+      "prompt": "Generate a photo: capturing a daytime scene where scattered clouds in the sky form the shape of [SUBJECT/OBJECT], positioned above [LOCATION].",
+      "title_en": "Cloud Art",
+      "id": "pabe8d36aa76b",
+      "title": "云朵艺术"
+    },
+    {
+      "author": "Saki H. 咲希",
+      "prompt": "日本大阪 JR 车站，随机秘密场景，白色婚纱，站在上行自动扶梯上，张开双臂，双手握住两侧扶手，身体前倾，目光背离镜头，凌乱的低位盘发，主体清晰对焦，背景虚化，极度特写，荷兰角",
+      "title_en": "",
+      "id": "paf168fcbcb57",
+      "title": "个人资料 / 头像 - 大阪车站扶梯上的梦幻新娘"
+    },
+    {
+      "author": "Mirochill",
+      "prompt": "Create a cinematic wide-angle superhero action scene at sunset over a dense modern city skyline, with {argument name=\"superhero appearance\" default=\"a muscular speedster in a sleek dark red armored suit with glowing orange-red lightning veins\"} running vertically along the reflective glass facade of a skyscraper on the right side of the frame. Show his body in dynamic mid-stride, back and side view, one knee raised, fists clenched, surrounded by crackling red-orange electrical arcs that wrap around his limbs and trail behind him; include his reflection in the dark window panels beside him. In the sky to the left-center, place {argument name=\"main threat\" default=\"a huge flaming meteor breaking through smoke clouds\"} descending toward the city, with a bright molten core, fiery debris, black smoke plume, and sparks. Add exactly 4 smaller meteor streaks in the sky: one near the upper center, one near the left horizon, one near the central skyline, and one small glowing impact trail near the main meteor. The city below should contain many high-rise buildings with warm lit windows, silhouetted towers, a recognizable financial-district feel, and glowing orange street grids fading into haze. Use dramatic golden-hour lighting, stormy blue-gray clouds mixed with orange sunset, intense rim light on the hero, volumetric smoke, reflections on glass, high contrast, epic scale, motion blur, ultra-detailed realistic digital art, 16:9 composition, no text, no logo, no watermark.",
+      "title_en": "",
+      "id": "pb1954b27f156",
+      "title": "YouTube 缩略图 - Speedster vs Meteor Cityscape"
+    },
+    {
+      "author": "Viki",
+      "prompt": "一幅充满活力的竖构图彩色铅笔插画。前景中，一对年轻情侣手牵手，沿着一条蜿蜒的窄路，背对着观众走在广阔的鲜艳蓝色矢车菊（Centaurea cyanus）花海中，周围点缀着高高的金黄色草丛、茎秆和花蕾。女子身穿飘逸的白裙，男子穿着卷起袖口的白衬衫和深色长裤，两人的头轻轻靠向彼此。起伏的丘陵向地平线延伸。傍晚的阳光洒在场景上，柔和的夏日微风吹拂着草丛和花朵。远处，阳光从温暖的琥珀色田野上方探出。天空占据了画面的上三分之一，色彩从顶部的深暗蓝色过渡到低垂太阳附近的温暖橙色、金色和淡黄色，并伴有柔和的背光云层。视角宽广且略微抬高，展示了细节丰富的矢车菊、情侣和广阔的阳光草地。画风让人联想到彩色铅笔画，可见的纹理营造出柔和、宁静的氛围。整体基调平和、浪漫且怀旧，温暖的金色调与冷艳的电光蓝花朵形成鲜明对比。一幅充满活力的竖构图彩色铅笔插画。广阔的鲜艳蓝色矢车菊（Centaurea cyanus）花海覆盖了前景，间杂着高高的金黄色草丛、茎秆和花蕾。一条蜿蜒的泥土小径穿过花丛向远处延伸。一层柔和的晨雾和轻微的薄雾在田野和远岸上空轻轻飘荡，柔化了地平线。田野之外，宁静的海洋延伸至地平线，一艘帆船在平静的水面上缓缓漂浮。水面映照着天空的暖光。天空占据了画面的上三分之一，色彩从顶部的深暗蓝色过渡到低垂太阳附近的温暖橙色、金色和淡黄色，并伴有柔和的背光云层。视角宽广且略微抬高，展示了细节丰富的矢车菊、朦胧的草地以及带有远方帆船的广阔平静海景。画风让人联想到彩色铅笔画，可见的纹理营造出柔和、宁静的氛围。整体基调平和、梦幻且怀旧，温暖的金色调与冷艳的电光蓝花朵形成鲜明对比。",
+      "title_en": "",
+      "id": "pb697dca532b5",
+      "title": "漫画 / 故事板 - 彩色铅笔画：草地风景"
+    },
+    {
+      "author": "のいす@ship⑤",
+      "prompt": "使用提供的参考图像（包含五条由白色间隙分隔的复古像素艺术游戏地图垂直条带），将其转换为单个无缝方形瓦片。移除所有白色分隔线，并水平延伸地形特征（绿色森林、蓝色水域、橙色道路和灰色城堡结构）以填充条带之间的空白区域。确保每个条带的边缘与相邻条带自然融合，从而创建连续、统一的景观纹理，无可见接缝或缺失数据。",
+      "title_en": "",
+      "id": "pb77af5b395d7",
+      "title": "游戏素材 - 无缝复古游戏地图纹理生成器"
+    },
+    {
+      "author": "Durk",
+      "prompt": "基于提供的霓虹灯照亮街机角落的参考图像，通过添加逼真的环境叙事元素来改造场景。具体而言，请在墙面与地面交接处生成一堆垃圾和污垢堆积物。包括一根从墙壁伸出的生锈金属管、一个被丢弃的压扁铝制易拉罐、皱巴巴的塑料包装纸以及散落的枯叶。增加一个风化的电气插座盒，上面插着一根黑色电线。确保新添加的物体表面湿润且具有反射效果，以匹配开裂沥青地面上现有的水坑倒影。",
+      "title_en": "",
+      "id": "pba35b567746c",
+      "title": "游戏素材 - 为霓虹街机场景添加垃圾与污垢"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 2000 年代面向中学生的日剧喜剧场景 [English] 2000s Japanese TV drama comedy scene aimed at middle school students",
+      "title_en": "千禧年日系校园喜剧场景",
+      "id": "pbb7d797729b9",
+      "title": "场景/叙事"
+    },
+    {
+      "author": "Aryan v",
+      "prompt": "一个具有电影感的 4K 超写实场景，描绘了一位时尚的年轻男子随意地坐在一辆光滑黑色豪华跑车的引擎盖上，背景是壮丽的山顶观景台。他身穿全黑街头服饰搭配干净的白色运动鞋，姿态放松而自信，目光望向远处灯火辉煌的城市天际线。令人惊叹的黄金时刻夕阳将天空染成丰富的橙色、琥珀色和深紫色云层，并在光泽的车身上形成美丽的反射。蜿蜒的山路、远处的群山、大气雾霭、微妙路灯、逼真的反射效果、戏剧性的轮廓光、浅景深、高端汽车广告美学、精致的色彩分级、高度详细的纹理、照片级真实的皮肤和织物细节、电影构图、85mm 镜头、HDR、超锐利、4K Ultra HD，无文字，无水印。",
+      "title_en": "",
+      "id": "pbd2ff174a31c",
+      "title": "产品营销 - Nano Banana Pro 豪华轿车日落场景提示词"
+    },
+    {
+      "author": "Saki H. 咲希",
+      "prompt": "特写、高细节肖像：一位美丽的年轻日本女性，发型略显凌乱，直视镜头，表情温柔且嘴唇微抿。她部分浸没在传统的日本户外温泉中，水质清澈，色调温暖。温泉直接建在石岸上，俯瞰一片火红、琥珀色和金色的枫叶树冠，视野开阔无遮挡，可全景式观赏连绵起伏的山脊和深邃山谷。几片叶子轻轻飘落并浮在水面上。背景柔和模糊以营造浅景深效果。光线柔和自然且温暖，突显她光滑的皮肤质感和富有表现力的眼睛。照片采用专业摄影风格拍摄，类似高质量肖像或宣传剧照，面部焦点清晰，肤色自然，曝光平衡，氛围宁静而亲密。",
+      "title_en": "",
+      "id": "pc1880a0f48d0",
+      "title": "社交媒体帖子 - 秋日枫叶景观中的温泉日本女性"
+    },
+    {
+      "author": "open-design",
+      "prompt": "0s–4s\nClose-up of a young girl waking up in a softly lit bedroom, warm golden sunlight through curtains, she gently smiles while checking her phone filled with birthday wishes, natural makeup, SAME facial features as reference image, cinematic lighting, shallow depth of field, ultra-realistic, 4K\n4s–8s\nCut to a cozy, beautifully decorated room with balloons and fairy lights, her friends surprise her with a birthday cake, everyone cheering, she laughs happily, SAME face as reference image, joyful expressions, cinematic camera movement, vibrant colors, soft glow, high detail\n8s–12s\nHer boyfriend enters — a well-dressed young man with neatly styled dark hair, sharp jawline, warm expressive eyes, wearing a clean elegant outfit (white shirt with a fitted blazer), minimal accessories, charming and calm presence ,he presents a beautiful bouquet of fresh flowers, she looks surprised and emotional, soft eye contact, SAME facial features maintained, romantic cinematic tone, warm lighting, slight slow motion, realistic textures, elegant framing\n12s–16s\nFinal scene: she stands surrounded by friends, holding the bouquet and cake, boyfriend beside her smiling softly, candles glowing, she closes her eyes to make a wish, SAME face consistency, cinematic wide shot, dreamy atmosphere, soft bokeh lights, high-end film look",
+      "title_en": "Cinematic Birthday Celebration Sequence",
+      "id": "pc47700366a36",
+      "title": "视频模板 - 电影叙事"
+    },
+    {
+      "author": "open-design",
+      "prompt": "core_style: 80s-90s Shaw Brothers film style, early Hong Kong Wuxia drama aesthetics, nostalgic Chinese Wuxia movies, vintage TV quality, warm tones with high saturation palette, retro film grain texture, slight Technicolor chromatic aberration, classic studio backdrop feel, soft stage lighting. visual_quality: 35mm film photography, physical film defects, vintage film texture, subtle chromatic dispersion, soft focus effect, slight light flicker, strong bloom on highlight surfaces. character_modeling: female_character - classic 80s period drama makeup, black eyeliner, peach-pink lip balm, exquisite braids with pink ribbons and flower accessories, traditional light blue and white Hanfu with floral embroidery and silk texture. male_character - classic Wuxia young scholar appearance, long hair tied with a white ribbon at the waist, signature sideburns, clean-shaven face, pure white scholar/knight robe. script_and_storyboard: logic - sitcom editing logic with early physical transition effects. scenes: shot_1, [Close-up, a young woman looks affectionately at a black and white cow cat on a wooden table. Dialogue: 'If only you could turn into a handsome guy.'] shot_2, [Medium shot, the cow cat is licking its paws, then a burst of retro white physical smoke effect erupts in the center of the screen.] shot_3, [Transformation, smoke clears, a handsome man in white robes appears where the cat was.] shot_4, [Over-the-shoulder shot, the woman looks surprised and happy, reaching out to touch the man's shoulder or chest. Dialogue: 'Wow, you really became a handsome guy!'] shot_5, [Medium shot, the man has a serious expression, gesturing with orchid fingers and speaking in a charming tone. Dialogue: 'Did you forget you already neutered me? I've changed now, I'm your sister!'] shot_6, [Close-up, the woman is stunned in place, expression shocked. Dialogue: 'Ah!?'] audio_and_post_production: 'Puff' transformation sound effect, nostalgic Hong Kong background music, AI voiceover with 'old movie' or 'TVB dubbing style' accent, duration 00:30.",
+      "title_en": "Retro HK Wuxia Film Aesthetic",
+      "id": "pca45fec5ea22",
+      "title": "视频模板 - 电影叙事"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "{argument name=\"subject\" default=\"A beautiful internet celebrity\"} is live-streaming a {argument name=\"activity\" default=\"game\"}.",
+      "title_en": "综合应用场景图",
+      "id": "pcab7ae5075ee",
+      "title": "场景/叙事"
+    },
+    {
+      "author": "Light Sekkuchi",
+      "prompt": "目标：制作一张垂直社交媒体对比图，展示同一科幻场景的两个电影级 AI 生成图像，强调版本之间艺术指导的提升。\n画布：2:3 纵向比例，黑色背景，高对比度电影级呈现，带有宽屏遮幅图像条。采用堆叠布局，包含 2 个由粗黑色带分隔的宽屏科幻图像面板。\n布局：顶部面板：占据上方的宽屏电影级太空景观。下方的中心带包含大号白色标签“{argument name=\"top label\" default=\"GPT IMAGE 2\"}”。底部面板：占据中下方的第二个宽屏电影级太空景观。底部带包含大号白色标签“{argument name=\"bottom label\" default=\"GPT IMAGE 2.5\"}”。排版需居中，使用高挑的压缩无衬线字体，全大写，白色，简洁，并在黑色背景下略带发光效果。\n各面板场景内容：两个面板展示相同的构图：一名男子背对镜头，站在类似月球的岩石表面，望向占据天空右侧的一颗巨大的绿色类地行星。男子位于中左侧，身穿白色短袖衬衫、黑色马甲、深色长裤和白色运动鞋。地形为灰色，布满陨石坑和参差不齐的岩石。背景是深邃的外太空，点缀着恒星、星云、小卫星和零星的陨石。明亮的太阳耀斑出现在巨大绿色行星的右边缘附近。\n面板差异：顶部面板应看起来稍暗、更粗糙、精细度较低，带有绿色调，氛围更混乱、打磨感较弱。底部面板应看起来更精致、更锐利、更平衡，具有更丰富的蓝色太空色调、更好的光线方向、更清晰的构图、更锐利的岩石、更强的行星细节以及更具电影感的镜头光晕。\n需包含的独立可见元素：共 2 个图像面板；共 2 个文本标签；每个面板 1 个人物，共 2 个人物；每个面板 1 颗大型绿色行星，共 2 颗大型行星；每个面板 2 个社交媒体图标，共 4 个图标。在两个面板中，将两个图标放置在男子左侧：一个红色的 YouTube 播放按钮图标和一个粉紫色 Instagram 相机图标，图标需在太空中略微发光并悬浮。\n视觉风格：超宽电影级科幻概念艺术，照片级数字绘景，戏剧性轮廓光，高细节，强景深，黑色遮幅，海报式对比布局，无水印，除两个版本标签外无额外说明文字。使用 {argument name=\"main color palette\" default=\"翡翠绿行星、蓝黑色太空、灰色月球岩石、白色排版\"}。",
+      "title_en": "",
+      "id": "pd151c75e6872",
+      "title": "个人资料 / 头像 - GPT Image 2 与 2.5 太空场景对比"
+    },
+    {
+      "author": "WeWant Mars",
+      "prompt": "超写实电影感冬季公路场景，后视图，一辆 {argument name=\"car style\" default=\"落满灰尘的蓝银色 1990 年代四门轿车\"} 独自行驶在蜿蜒的积雪森林公路上，两侧是高耸的挂满霜雪的桦树和松树，树枝覆盖着厚厚的白雪，冰冷的柏油路面上留有清晰的轮胎痕迹，冷紫色调的暮色天空，没有阳光，淡淡的冬季薄雾，远处有大气雾气，宁静的北欧荒野，孤独而忧郁的氛围，超细节纹理，车窗上的真实反射，自然的积雪堆积，低位摄像机位于车辆后方，居中构图，24mm 广角镜头，体积光，带有薰衣草色和蓝色电影感调色的柔和色彩，HDR，光线追踪全局光照，景深，电影级对比度，8K，Unreal Engine 5，照片级真实感，杰作，高细节，清晰对焦，无人物，无交通，竖屏 9:16。",
+      "title_en": "",
+      "id": "pd68e49ee967a",
+      "title": "游戏素材 - 电影感冬季公路景观"
+    },
+    {
+      "author": "open-design",
+      "prompt": "SHOT 1: Cinematic wide angle format — rocket launching into night sky, city lights below, clouds parting, stars above. Dark, dramatic, photorealistic.\nSHOT 2: Medium two-shot format — man and woman in astronaut suits inside a dark capsule, Mars glowing red through the porthole behind them. Cinematic, intimate.\nSHOT 3: Dramatic aerial format — descent capsule burning through Mars atmosphere, heat shield glowing orange, red desert surface rushing up below. Hyperrealistic.\nSHOT 4: Ultra wide low angle format — two astronauts standing with backs to camera on Mars surface, vast red desert and amber sky stretching before them. Empty, eerie.\nSHOT 5: Extreme close-up format — female astronaut's gloved hand tracing ancient carved symbols on a canyon wall, helmet lamp lighting the carvings, her eyes wide with fear.\nSHOT 6: Tight close-up format — male astronaut's arm display glowing red reading \"UNKNOWN\", a massive dark shape looming behind him in the dust haze. Tense, cinematic.\nSHOT 7: Extreme wide format — colossal dark horned creature emerging from a dust storm, violet glowing eyes, two tiny astronauts dwarfed at the bottom of the frame. Cinematic horror.\nSHOT 8: Locked macro format — creature's enormous purple glowing eye filling the entire frame, two astronaut silhouettes reflected in the iris. Pure black background. Photorealistic.\nSHOT 9: Title card format — pure black background, bold cracked text reads CRIMSON HORIZON, tagline below: \"They came searching for life. Life was already waiting.\"",
+      "title_en": "Crimson Horizon Sci-Fi Cinematic Sequence",
+      "id": "pd974e4c3cd2e",
+      "title": "视频模板 - 电影叙事"
+    },
+    {
+      "author": "Compound Learning - Tech | Science",
+      "prompt": "{\n  \"title\": \"遗失明日博物馆\",\n  \"image_description\": \"一座宏大的 {argument name=\\\"location\\\" default=\\\"隐藏在被遗忘城市之下的地下博物馆\\\"}。建筑令人叹为观止，无尽的大理石走廊被透过巨大玻璃天花板洒下的温暖金光照亮。成千上万个玻璃展柜向远方无限延伸。每个展柜里都装着一个从未发生的未来。其中一个装着一件从未穿过的婚纱。另一个装着一枚从未获得的诺贝尔奖章。还有一个展示着一把布满灰尘的吉他，旁边是一张属于一位过早放弃的音乐家的售罄世界巡演海报。参观者们在博物馆中沉默地行走，眼中含泪地注视着这些展品。\",\n  \"main_subject\": {\n    \"character\": \"一个独自站立的年轻人\",\n    \"appearance\": \"深色大衣，略显磨损的鞋子，疲惫的双眼\",\n    \"expression\": \"震惊且充满情感\",\n    \"focus\": \"清晰对焦\"\n  },\n  \"story_element\": {\n    \"twist\": \"在博物馆的尽头，他发现了一个专门陈列他自己被遗弃梦想的房间。\",\n    \"question\": \"如果你能看到你本可能拥有的生活，你会怎么做？\"\n  },\n  \"environment\": {\n    \"location\": \"地下博物馆\",\n    \"lighting\": \"金色电影级灯光\",\n    \"atmosphere\": \"静谧、感人、神圣\"\n  },\n  \"cinematography\": {\n    \"camera\": \"ARRI Alexa 65\",\n    \"lens\": \"50mm 变形镜头\",\n    \"shot_type\": \"广角电影镜头\",\n    \"depth_of_field\": \"浅景深\",\n    \"composition\": \"获奖级叙事构图\"\n  },\n  \"mood\": [\n    \"令人心碎\",\n    \"发人深省\",\n    \"忧郁\",\n    \"唯美\"\n  ],\n  \"style\": {\n    \"reference\": \"Christopher Nolan 与 Denis Villeneuve 的风格融合\",\n    \"quality\": \"超写实\",\n    \"resolution\": \"8K\",\n    \"film_grain\": true,\n    \"volumetric_lighting\": true\n  }\n}",
+      "title_en": "",
+      "id": "pdbbf91268971",
+      "title": "漫画 / 故事板 - “遗失明日博物馆”概念场景"
+    },
+    {
+      "author": "sotab",
+      "prompt": "创建一个电影级照片写实风格的广角镜头，画面主体为 {argument name=\"character name\" default=\"一名日本女高中生\"}，她站在雨后蓝调时刻潮湿的海滨道路左侧。全身镜头，身体微向镜头侧转，面带温柔微笑，留着黑色长直发并带有刘海，身穿海军蓝校服西装外套、白衬衫、红色领结、蓝色格纹百褶裙、海军蓝过膝袜和黑色乐福鞋。背景是一条向右弯曲的宁静海岸公路，左侧金属护栏外是海洋，地平线附近有一座巨大的深色海蚀柱，画面中恰好有 2 盏路灯，将温暖的橙色光影投射在雨后湿滑的沥青路面上。添加远处的电线杆、右侧远处的一个小型深色路边遮雨棚、路边的低矮绿植、深蓝色的多云黄昏天空，营造出平静而忧郁的氛围。采用写实风格的日本真人剧摄影质感，16:9 横向构图，浅而自然的景深，柔和的电影级布光，湿润路面的倒影，冷蓝色调与温暖灯光形成对比，无文字，无水印，画面中无其他人物或车辆。",
+      "title_en": "",
+      "id": "pe029717da0dc",
+      "title": "社交媒体帖子 - 雨中海岸女学生场景"
+    },
+    {
+      "author": "@dotey",
+      "prompt": "Create a highly detailed and vibrantly colored LEGO version of the Shanghai Bund scene. The foreground features the classic historic Bund buildings, exquisitely recreated with LEGO bricks in Western and Neoclassical architectural facades, including details such as clock towers, domes, and colonnades. LEGO minifigures are strolling along the riverbank, taking photos, and sightseeing, with classic-style LEGO cars parked along the streets. The background features the spectacular Huangpu River, constructed with blue translucent LEGO bricks, with LEGO ferries and sightseeing boats on the river surface. On the opposite bank, the Pudong Lujiazui area is lined with skyscrapers, including the Oriental Pearl Tower, Shanghai Tower, Jin Mao Tower, and the World Financial Center—these ultra-modern LEGO skyscrapers are richly colored and realistically shaped. The sky is bright LEGO blue, dotted with a few white LEGO brick clouds, presenting an overall vibrant and modern visual effect.",
+      "title_en": "LEGO Cityscape",
+      "id": "pe1db89d15d8d",
+      "title": "乐高城市景观"
+    },
+    {
+      "author": "open-design",
+      "prompt": "Create a 5-second cinematic route-guide clip for a walking navigation video.\nContinuity:\nThis is scene {N} of 5 in a route from North Avenue MARTA Station to Coda Tech Square in Atlanta.\nThe guide is the same stylish female tour guide in every scene: black sunglasses, sleeveless cream belted dress, brown leather belt, tour lanyard, small shoulder bag, brown hair tied back, confident warm expression.\nShe appears on the sidewalk or plaza only, never in traffic lanes.\nScene role:\n{route_step}\nStarting frame:\nUse the supplied Street View image as the real-world location reference. Preserve the recognizable street layout, building massing, sidewalk direction, signage, and lighting.\nAction:\nThe guide is already in frame, slightly ahead of the viewer. She turns toward the camera, gestures toward the next walking direction, then begins to lead the viewer forward.\nCamera:\nSmooth handheld walking pace, slight forward push-in, no jumpy zooms, no orbit. Keep horizon stable. The final second should frame the direction of the next scene so the edit can cut naturally.\nEnd frame:\nEnd with the camera facing {next_direction_or_landmark}, with the guide near the edge of frame pointing forward.\nRestrictions:\nDo not invent a different city, indoor location, parking lot, or tourist group. Do not place the guide in the road. Do not block crosswalks, street signs, building entrances, or the Coda facade.",
+      "title_en": "Cinematic Route Navigation Guide",
+      "id": "pe9e7b8bcf719",
+      "title": "视频模板 - 电影叙事"
+    },
+    {
+      "author": "@berryxia_ai",
+      "prompt": "A close-up selfie photo of three [animal type] in front of the iconic [landmark], each with a different expression, shot during golden hour with cinematic lighting. The animals are close to the camera, heads together, mimicking a selfie pose, displaying expressions of joy, surprise, and calm. The background shows the full architectural details of [landmark] with soft light and a warm atmosphere. Shot in a photographic, realistic cartoon style, high detail, 1:1 aspect ratio.",
+      "title_en": "Three Animals Selfie at Landmark",
+      "id": "peb986335b03e",
+      "title": "三只动物地标自拍"
+    },
+    {
+      "author": "Denis Skripnik (blind) (✱,✱)",
+      "prompt": "场景：我在溪边工作。鸟儿在歌唱。我的妻子加入我，我们一起走到水边，游到一个小岛上休息。对我来说，这种项目工作、科技与日常生活的融合就是梦想。\n创建一个图像序列，展示：在溪边工作、行走、水面、小岛和休息的画面。确保画面中的人物保持一致（像用户本人）。在所有镜头中保持自然的光线和透视效果。",
+      "title_en": "",
+      "id": "pec301e774d50",
+      "title": "漫画 / 故事板 - 带音频和图片轮播的溪边梦境场景"
+    },
+    {
+      "author": "White",
+      "prompt": "Goal: Create a friendly square educational promo illustration introducing {argument name=\"character name\" default=\"ChatGPT\"} as a cute AI assistant robot made by {argument name=\"company name\" default=\"OpenAI\"}, with a warm desk scene and hand-drawn annotation style.\nCanvas: Square 1:1 composition, high-resolution, cozy modern office lighting, shallow depth of field. The scene is centered on a glossy white robot mascot sitting behind a wooden desk, facing the viewer and waving.\nMain subject: A small rounded humanoid robot with a white plastic body, black glossy face screen, glowing happy crescent eyes, rounded ear-like side panels, black joint details, and a teal OpenAI-style knot logo on its chest. The robot holds a white placard in its left hand and raises its right hand in a friendly wave with five black-and-white segmented fingers. Add a handwritten arrow above the robot reading “That’s me!” pointing to its head.\nPlacard text: The placard should show a teal knot logo at the top, then large bold text “OpenAI”, with handwritten text above it reading “I was created by”. Below the logo and company name, add “An AI research and deployment company”, then a teal handwritten slogan: {argument name=\"slogan\" default=\"Better AI. A brighter future.\"}\nLeft annotation panel: Add large chalk-like handwritten text in the upper left: “Hi there!” and beneath it “I’m” followed by the large mint-green underlined word “ChatGPT”. Under this are exactly 3 icon-and-text facts: 1) a speech bubble icon with “A large language model (AI assistant)”; 2) a lightbulb icon with “I can answer questions, explain things, help you create, solve problems, and much more!”; 3) a heart icon with “I’m here to be helpful, honest, and friendly.”\nRight background board: On a dark navy vertical board in the background, place a pale OpenAI-style knot icon and the word “OpenAI”. Below it, add exactly 4 stacked handwritten lines: “Research”, “Safety”, “Useful AI”, “for everyone”, plus small decorative underline marks.\nDesk objects: Include exactly 4 stacked books on the left side of the desk with readable spine titles, from top to bottom: “BETTER QUESTIONS”, “CLEARER ANSWERS”, “A MORE HELPFUL TOMORROW”, and a fourth dark book with a small heart mark. Put a partially visible silver laptop in the lower left foreground with a small handwritten sticker-like note: “Curiosity builds a better world” and a heart. Put one white coffee mug on the right with handwritten text: {argument name=\"mug text\" default=\"Same team. A brighter future.\"} and a small smiley face.\nBottom caption: Along the lower edge of the wooden desk, add a thin hand-drawn line and small handwritten text: “OpenAI × ChatGPT = More possibilities for everyone” followed by a heart.\nVisual style: A polished 3D-rendered mascot scene combined with whiteboard/chalk marker doodles, soft bokeh background, warm natural light, crisp readable typography, teal accent color, navy and wood tones, friendly optimistic tech branding. Use hand-drawn white and mint text overlays as if written on glass in front of the scene.\nConstraints: Keep all visible text in English and legible. Use exactly 3 left-side fact icons, exactly 4 books, exactly 1 laptop, exactly 1 mug, and exactly 1 robot. Avoid photorealistic humans, avoid clutter, avoid extra logos beyond the OpenAI-style knot marks, and do not add watermarks.",
+      "title_en": "",
+      "id": "ped9daaa0afb0",
+      "title": "信息图 / 教育视觉图 - Friendly ChatGPT Robot Intro Scene"
+    },
+    {
+      "author": "码农暖爸",
+      "prompt": "Create a square 1:1 photorealistic top-down tabletop scene on a pale gray wood-grain desk. Arrange exactly {argument name=\"apple count\" default=\"7\"} glossy red apples in two neat rows: exactly 4 apples in the upper row and exactly 3 apples in the lower row, evenly spaced, with realistic stems, yellow-red striping, soft shadows, and no extra apples. Place one blue hardcover book partially visible in the upper-left corner, angled slightly, with the spine facing inward and the Chinese title text {argument name=\"book spine text\" default=\"算法导论\"} printed in white on the spine. Place exactly one black fountain pen horizontally in the exact center of the composition between the two apple rows, with gold trim and the metal nib pointing to the right. Place exactly one transparent cylindrical glass in the lower-right corner, filled halfway with clear water, showing refraction, rim highlights, and a soft shadow. Use clean natural studio lighting, realistic scale, crisp focus, overhead perspective, balanced negative space, and strict object placement. Do not add any other objects, hands, labels, plates, leaves, or decorations.",
+      "title_en": "",
+      "id": "pef9a2af5a31a",
+      "title": "社交媒体帖子 - Top-Down Apple Counting Desk Scene"
+    },
+    {
+      "author": "open-design",
+      "prompt": "[Style] Hollywood Haute Couture Fantasy blockbuster, 8K ultra-clear, Photorealistic, High-fashion Editorial Style, Unreal Engine 5 fluid rendering, visual illusion. [Duration] 15 seconds. [Scene] An endless, real-life Salar de Uyuni (Sky Mirror) salt flat. The sky is filled with oppressive dark clouds, and the ground perfectly reflects everything like a mirror, with the overall picture presenting a minimalist, cool tone. [00:00-00:05] Shot 1: Haute Couture Entrance and Porcelain Skin. Camera position: Extremely low-angle upward shot, ultra-telephoto lens zoom-in. Action: An Asian female model with a highly recognizable, high-fashion face walks coolly on the water surface. Effect: She is wearing not fabric, but a long dress made of flowing, real Liquid Blue-and-White Porcelain. As she walks, the skirt makes a crisp collision sound like real ceramic, with a flowing luster on the surface. The traditional blue-and-white patterns move across the white porcelain-textured skirt as if alive. [00:05-00:10] Shot 2: Physical Shattering and Ink-wash Descent. Camera position: Extreme close-up of the face, focus rapidly pulls back. Action: The model suddenly stops, stares coldly at the camera, and snaps her fingers crisply. Effect: The moment the fingers snap, her blue-and-white porcelain dress does not fall, but instantly explodes into thousands of extremely photorealistic Ink-wash Swallows. These swallows carry real water droplets and ink marks, dragging black fluid afterimages in the air, spinning frantically around her. [00:10-00:15] Shot 3: Dimensional Dissolution and Abyss Reflection. Camera position: High-altitude overhead shot, camera rapidly rotates and descends. Action: The swarm of ink-wash swallows plunges into the mirrored lake water beneath the model's feet. Effect: The surface tension of the originally solid salt lake instantly disappears. The entire extremely realistic world begins to violently bleed and dissolve like concentrated ink dropped into clear water. The real dark clouds and the model's figure transform entirely into an extremely grand 3D Fluid Ink Vortex, completely swallowing the camera into a black and white interwoven abyss.",
+      "title_en": "Hollywood Haute Couture Fantasy Video Prompt",
+      "id": "pefdd03ccc349",
+      "title": "视频模板 - 特效/奇幻"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "Create a high-quality Japanese {argument name=\"thumbnail type\" default=\"webinar thumbnail\"}. {argument name=\"aspect ratio\" default=\"16:9 widescreen\"}. There is a lot of text, but the main copy stands out clearly.",
+      "title_en": "综合应用场景图",
+      "id": "pf64e8ce3ac70",
+      "title": "场景/叙事"
+    },
+    {
+      "author": "open-design",
+      "prompt": "cinematic street racing sequence at night, a focused driver inside a high-performance car grips the steering wheel, intense eye focus, city lights reflecting on windshield, tension building before sudden acceleration\ncamera: rapid multi-angle system with seamless transitions, interior close-up → over-the-shoulder → exterior tracking → low ground shots, ultra dynamic camera movement, whip pans + speed ramp transitions + motion blur masking cuts, continuous flow illusion\n(0-2s) interior close-up on driver, hand tightens on gear shift, subtle breathing, dashboard lights glowing\n(2-4s) over-the-shoulder shot, road ahead stretching into neon-lit city, engine vibration building\n(4-6s) extreme close-up on finger pressing NOS button, instant ignition reaction\n(6-8s) explosive acceleration, camera snaps to exterior side tracking shot, car launches forward with violent speed surge\n(8-10s) ultra low ground shot near asphalt, wheels spinning at extreme velocity, environment streaking past\n(10-12s) high-speed chase through tight streets, sharp turns, camera whip pans between angles, reflections and light trails enhancing speed\nDense urban night environment, wet asphalt reflecting neon lights, tunnel passages, street lights streaking, high-speed city atmosphere\nUltra realistic, fast and furious inspired energy, photorealistic lighting, intense motion blur, high contrast neon reflections, cinematic depth of field, extreme sense of speed, fluid transitions, no distortion, no stretching",
+      "title_en": "Cinematic Street Racing Sequence for Seedance 2",
+      "id": "pf698549e3eac",
+      "title": "视频模板 - 电影叙事"
+    },
+    {
+      "author": "Dr. Samia",
+      "prompt": "生活方式风格的彩色街头摄影，使用 iPhone 17 拍摄，24 mm 广角镜头，写实风格，高细节，自然光效，轻微颗粒感，3:4 画幅。构图：我（一名男性）坐在前景的折叠露营椅上，背对镜头但头部回转越过肩膀直视相机，脸上带着淡淡的微笑。一只手拿着香槟杯，另一只手搭在膝盖上。椅子和躯干略微转向桌子方向。我身穿浅色宽松棉质或亚麻衬衫、浅色宽松长裤、浅色运动鞋，佩戴细框太阳镜。\n在我身后，隔着桌子对面，停着一辆白色宝马 3 系运动轿车（M 运动套装风格）。车辆位于桌子的另一侧，车头朝向我们，大灯开启并照射在桌面和我身上，营造出温暖的光线效果。黑色双肾型进气格栅，LED 大灯，黑色多辐轮毂，光泽白色车身。\n地点：一望无际的干枯黄草地，背景是朦胧的山丘和山脉，傍晚的天空布满温暖的橙色云彩，正值日落时分。我和车之间摆放着一张铺有白色桌布的桌子：桌上有一个金色烛台，插着三支蜡烛，还有香槟杯、一瓶香槟、装有汉堡和小吃的盘子、花瓶中的白花，以及紧挨着香槟瓶的一瓶机油。光线：自然的日落光线，来自车头灯和蜡烛的温暖反射，柔和的阴影，真实的色彩还原。角度：从侧后方视角拍摄，仿佛照片是从桌面高度拍摄的。色调：白色、黄色、金色、橙色、灰色。\n这张照片看起来像是用手机随手拍下的业余作品：自然光照，轻微的运动模糊，数字噪点和颗粒感，相机的不完美之处。画面具有自发性和纪实感。没有摆拍的痕迹，也没有人工后期处理。不允许出现视觉 AI 伪影，不要改变人物的外貌特征。",
+      "title_en": "",
+      "id": "pf6eafb976afd",
+      "title": "社交媒体帖子 - 日落汉堡场景提示词"
+    },
+    {
+      "author": "@ZHO_ZHO_ZHO",
+      "prompt": "Generate my room design (bed, bookshelf, sofa, plants, computer desk and computer), with paintings hanging on the wall, and a city night view outside the window. Cute 3D style, C4D rendering, isometric view.",
+      "title_en": "Personalized Room Design",
+      "id": "pfa0f1fe14d25",
+      "title": "个性化房间设计"
+    },
+    {
+      "author": "Emma",
+      "prompt": "超高细节的写实等轴测微缩比例模型立体透视画，外形完全依照 {argument name=\"club name\" default=\"[俱乐部名称]\"} 的官方徽章轮廓制作 —— 并非方形底座，而是徽章真实的精确剪影，向下挤压成厚实的板材，边缘呈现粗糙的自然悬崖质感，仿佛徽章被物理切割并提取出来。板材精确地遵循了真实徽章的每一处曲线、尖角和细节。\n整个顶面是一个细节丰富的微缩景观，仅使用俱乐部官方配色 —— {argument name=\"primary color\" default=\"[主色]\"} 和 {argument name=\"secondary color\" default=\"[辅色]\"} 进行渲染。每一处表面、建筑、道路、树木、场地和地形特征都严格限制在此调色板内。不使用真实的自然色彩 —— 所有元素均重新映射为俱乐部的配色。地形依然保留完整的物理细节：海拔变化、微型建筑、道路、树木、广场以及遍布各处的微观细节 —— 但这一切仅存在于俱乐部的配色方案中，营造出一个梦幻般的单色世界。\n风格：超写实移轴微缩摄影 —— 极其锐利，全画面聚焦，无模糊。上方采用柔和温暖的摄影棚灯光，带有轻柔的漫反射阴影。调色板严格且统一 —— 以 [主色] 为主导，[辅色] 作为贯穿始终的装饰色。\n布局：徽章形状的立体模型悬浮在画面下方三分之二处，背景为纯净的灰白色摄影棚背景，下方带有柔和的投影，四周留有清晰的边距。上方三分之一为留白的灰白色空间，配以极简主义的编辑排版，居中对齐：最上方为小号宽字距大写字母的联赛名称，下方为粗体压缩无衬线字体的 [俱乐部名称]，颜色为中炭灰色 —— 醒目且占据主导地位 —— [国家] 的小型扁平矩形旗帜位于俱乐部名称右侧，垂直居中，大小与俱乐部名称的大写字母高度一致。下方为小号宽字距大写字母标注的成立年份和所在城市。\n极简主义编辑海报美学，优质印刷品质，4:5 纵横比。",
+      "title_en": "",
+      "id": "pfbc1eb0f5b3f",
+      "title": "产品营销 - 足球队徽景观立体模型"
+    },
+    {
+      "author": "AsmatAi",
+      "prompt": "一张高度写实的电影感照片，展示了一位面容独特的衣着考究男士正进入一辆亮黑色豪华轿车的后排乘客座位。他身穿剪裁合身的炭灰色西装、白色衬衫，脚蹬黑色正装皮鞋，手腕上戴着精致的手表。后车门完全打开，他正迈步进入车内，一只脚在人行道上，另一只脚已踏入车内。这辆豪华轿车拥有抛光黑色车漆、逼真的反光、高级皮革内饰、镀铬装饰、细节丰富的合金轮毂以及真实的汽车细节。\n场景设定在一家现代高档酒店或办公楼外，背景是大面积的玻璃窗、石材建筑、树木、景观花坛以及干净的城市人行道。自然光线呈现出温暖的电影感阳光，伴有逼真的阴影，浅景深效果，低角度后侧方拍摄视角，专业汽车摄影风格，照片级真实的皮肤和织物纹理，比例精准，超高清细节，4K 分辨率，电影级调色，无文字，无水印。",
+      "title_en": "",
+      "id": "pfe1c68b8ce4e",
+      "title": "社交媒体帖子 - 电影感豪华轿车入座场景"
+    },
+    {
+      "author": "Berryxia.AI",
+      "prompt": "绘制 3D 渲染的可爱C4D质感等距视角微缩场景，呈现出一个以 【XX】场景为核心的 Q 版角色世界。  场景采用温暖的电影感光线、柔和阴影与移轴模糊效果，材质上以哑光黏土与柔软塑胶为主。  环境叙事元素丰富，搭配有【XX】相关的等标志性道具与装饰性灯光，展现出生动细致的场景氛围。16:9 HDR",
+      "title_en": "",
+      "id": "pffb7388f3b5d",
+      "title": "等距视角微缩场景"
+    },
+    {
+      "author": "HER19845",
+      "prompt": "一幅高分辨率、具有电影质感的赛博朋克美学数字插画。模特位于一个幽闭的工业走廊中，面对墙上的服务器和线缆面板。一团浓密、爆炸性的亮橙色液体从科技面板猛烈向外飞溅，蔓延至周围环境。年轻女子用手轻轻触碰这团液体。色调冷峻且昏暗——以灰色和蓝色为主——与橙色形成戏剧性的高对比效果。图像营造出一种高品质、超现实且令人不安的赛博朋克氛围。",
+      "title_en": "",
+      "id": "pffe72b7a6441",
+      "title": "游戏素材 - 赛博朋克工业走廊飞溅场景"
+    }
+  ]
+}

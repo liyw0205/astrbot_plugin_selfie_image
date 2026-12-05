@@ -1,0 +1,874 @@
+{
+  "version": 1,
+  "category": "product",
+  "items": [
+    {
+      "author": "𝐌",
+      "prompt": "{argument name=\"product\" default=\"高级绿色瓶装产品\"} 置于石质展台上，周围环绕着 {argument name=\"surroundings\" default=\"抹茶粉云雾、绿茶叶和奶油泡沫\"}，日式水疗美学，{argument name=\"composition\" default=\"极简奢华构图\"}，柔和自然光，高度逼真的护肤品广告，8K 分辨率。",
+      "title_en": "",
+      "id": "p00cb6d65dfe9",
+      "title": "电商主图 - 抹茶护肤品广告"
+    },
+    {
+      "author": "@gizakdag",
+      "prompt": "Create an image showing a colorful, hand-tufted rug in the shape of the 🦖 emoji, laid on a minimalist floor background. The rug design is bold and playful, with a soft fluffy texture and thick-lined details. Shot from above with natural lighting, the overall style has a slightly quirky DIY aesthetic. Vibrant colors, cartoonish outlines, tactile and cozy material — similar to handmade tufted art rugs.",
+      "title_en": "Emoji Tufted Rug",
+      "id": "p0196445999d9",
+      "title": "Emoji簇绒地毯"
+    },
+    {
+      "author": "$",
+      "prompt": "创作一张超写实的高端商业产品广告图，主体为一个深海军蓝哑光塑料蛋白饮料瓶。采用 3:4 竖版构图，细节极致细腻，呈现 8K 级画质。\n产品外观：\n蓝色瓶身线条流畅、微微倾斜，以四分之三侧面视角呈现。\n整个瓶身覆盖着逼真的冷凝水珠，细小的水滴在影棚灯光下折射出光泽。\n标签上需清晰显示：\"milk & yogurt\"、\"mock up\"、\"protein\" 以及 \"SEPARATED SHADOWS\"。\n动态液体效果：\n瓶身周围环绕着醇厚的乳白色牛奶与淡雅米色调交织而成的动感漩涡。打造充满张力的飞溅效果，液体自底部向上涌起，并沿着包装两侧蜿蜒卷曲。将飞溅的水珠定格在半空中，营造高速摄影的视觉冲击力。\n装饰元素：\n新鲜蓝莓（包含完整果实与切片），错落悬浮于不同景深处。\n精致的绿色薄荷叶，天然纹理清晰可见。\n悬浮的牛奶滴与微小液滴球体，为画面增添层次感与灵动感。\n场景与光影：\n背景采用高级渐变色调，由午夜蓝自然过渡至暖琥珀色。点缀柔和模糊的光斑粒子，营造电影般的氛围感。将瓶身置于哑光台面上方，台面留有少许汇聚的牛奶，并投射出自然分离的柔和阴影。\n最终品质：\n高端广告摄影质感，材质逼真，字体锐利，产品比例精准，高光富有电影感，阴影控制得当，液体物理细节丰富，画面纯净无瑕。避免出现不必要的视觉畸变、杂乱文字、噪点及失真的人工痕迹。",
+      "title_en": "",
+      "id": "p02107cb1a3f7",
+      "title": "产品营销 - 蛋白饮料创意产品摄影"
+    },
+    {
+      "author": "𝐒𝐊_𝐀𝐈",
+      "prompt": "超写实高端护肤品产品摄影，画面中央竖立着一个高挑的磨砂玻璃瓶，采用极简圆柱形设计，表面呈现光滑的缎面半透明质感，配有抛光银色金属瓶盖；瓶内含有淡淡的云雾状液体，透过玻璃可见柔和的绿色植物元素，瓶身正面印有简洁的白色垂直极简字体“{argument name=\"brand name\" default=\"AUROA\"}”。",
+      "title_en": "",
+      "id": "p03c929c2cf99",
+      "title": "电商主图 - 高端护肤品产品摄影"
+    },
+    {
+      "author": "HeyOz",
+      "prompt": "目标：创建一个宽幅对比图，展示两张为 Peptide Lip Treatment (Watermelon Slice 口味) 生成的 rhode beauty 静态广告，采用黑色背景，并将两个方形广告样机并排呈现。\n画布：16:9 横向画幅，黑色背景，高对比度，简洁的社交媒体对比布局。\n布局：将两个圆角方形广告图水平居中放置，并留出充足间距。左侧面板上方用亮橙色文字标注：“GPT-Image-2”。右侧面板上方用同样的亮橙色文字标注：“GPT-Image-2.5”。在底部中央添加一行小的斜体橙色说明文字，内容为“prompt in comments”。\n广告面板：使用 2 个方形美容广告面板。\n1. 左侧面板：柔和的粉色背景，圆角设计，优雅的编辑类美容广告构图。左上角为大号衬线字体标题“A SLICE OF GLOSS.”，下方配有较小的“Peptide Lip Treatment”文字。一支粉色的 rhode Peptide Lip Treatment 唇膏管从右上角向左下角斜向悬浮，带有垂直的白色“rhode”品牌标识。周围环绕着光泽的粉色凝胶漩涡、透明的溅射水滴和西瓜切片。西瓜元素数量：3 片可见切片或楔形块——底部一片大西瓜切片、管身背后右侧一片切片、以及右上角一片小楔形块。保持产品居中且醒目。\n2. 右侧面板：同一 rhode 广告的更具动感、更明亮、细节更丰富的版本。粉色背景，圆角设计，左上角为衬线标题“A SLICE OF GLOSS.”及较小的“Peptide Lip Treatment”。一支更大的粉色 rhode 唇膏管在中心附近斜向悬浮，周围环绕着富有戏剧性的半透明粉色光泽溅射丝带、大量气泡和水滴，以及西瓜切片。西瓜元素数量：5 片可见块——底部一条大的前景西瓜条、左中位置一片楔形块、右中位置一片楔形块、右上角一片小楔形块，以及中心溅射效果后方的一片局部切片。产品应比左侧面板看起来更清晰、更具光泽感且更高端。\n视觉风格：精致的产品广告，鲜艳的西瓜粉色和红色，光泽的液体质感，影棚灯光，高端化妆品宣传，清晰的排版，饱和的色彩，逼真的 3D 产品渲染与超现实溅射摄影相结合。\n文本与自定义：使用顶部标签 {argument name=\"left model label\" default=\"GPT-Image-2\"} 和 {argument name=\"right model label\" default=\"GPT-Image-2.5\"}。使用广告标题 {argument name=\"headline text\" default=\"A SLICE OF GLOSS.\"}。使用管身上的品牌名 {argument name=\"brand name\" default=\"rhode\"}。使用底部说明文字 {argument name=\"bottom caption\" default=\"prompt in comments\"}。\n约束：保持 2 个对比面板，2 个橙色模型标签，以及 1 个底部说明文字。不要添加额外的徽标、水印、UI 界面元素或指定标签及广告文案之外的任何额外文本。",
+      "title_en": "",
+      "id": "p0554eacecaf1",
+      "title": "产品营销 - Rhode Lip Treatment 对比广告"
+    },
+    {
+      "author": "𝐌",
+      "prompt": "Create a high-quality professional product photograph of a crispy chicken burger centered on a clean white seamless studio background. Show the burger in a straight-on close-up hero composition with no plate, props, hands, text, or branding. The burger has exactly 6 visible layers from top to bottom: 1 glossy toasted brioche top bun with a smooth golden-brown dome, 2 creamy orange speckled sauce dripping slightly beneath the bun, 3 crinkle-cut pickle slices forming a green row, 4 melted American cheese slice folded over the edges, 5 thick golden-orange crispy fried chicken fillet with highly detailed crunchy breading, and 6 shredded iceberg lettuce over more creamy orange sauce on a glossy toasted brioche bottom bun. Use bright even studio lighting, subtle soft shadow beneath the burger, ultra-sharp food photography detail, appetizing saturated colors, realistic textures, square 1:1 framing, isolated commercial advertising style.",
+      "title_en": "",
+      "id": "p0642d01e91f3",
+      "title": "产品营销 - Crispy Chicken Burger Product Photo"
+    },
+    {
+      "author": "open-design",
+      "prompt": "0s – 4s (Arrival at the Academy)\nA massive gothic magical academy appears above floating cliffs, surrounded by storm clouds and glowing runes. The girl walks through the grand iron gates. Her expression is calm but curious. Floating spell books drift around the entrance. Cinematic slow push-in shot, mist and dramatic lighting.\n4s – 8s (The Forbidden Core Reveal)\nInside a grand hall, students channel elemental magic. The girl stands still as her “sealed magical core” reacts. Dark energy briefly flickers around her chest, but she doesn’t collapse like others would. The academy masters observe in shock. Close-up on her face with glowing rune reflections in her eyes.\n8s – 12s (Soul-Binding Lesson)\nIn a floating classroom, chains of light connect students’ souls to magical entities. The girl absorbs a forbidden spell instead of being harmed. The spell dissolves into her body safely. Books levitate violently around her. Slow-motion, cinematic orbit camera around her.\n12s – 16s (Forbidden Power Awakens)\nA sudden magical duel breaks out. She steps forward and releases a silent wave of forbidden magic. Reality bends slightly around her. Runes explode into glowing fragments in the air. The academy freezes in awe as her power stabilizes. Final shot: her standing alone under floating spell books, softly glowing.",
+      "title_en": "Magical Academy Storyboard Sequence",
+      "id": "p09a27e548472",
+      "title": "视频模板 - 广告/品牌"
+    },
+    {
+      "author": "@ZHO_ZHO_ZHO",
+      "prompt": "\"Master Oats\": Based on the character features in the photo I uploaded, generate a suitable oatmeal pairing for them (such as vegetables, fruits, yogurt, whole grains, etc.) and packaging design, then generate an ad cover featuring them as the cereal box cover character along with the corresponding oatmeal pairing. The character should maintain their features, in a cute chibi 3D style with C4D rendering. The setting where the cereal is placed should also match the theme, such as a kitchen, supermarket, or minimalist design counter, etc. First establish the concept, then generate the image.",
+      "title_en": "Famous Painting Characters Cereal Ad",
+      "id": "p0b3a336f152b",
+      "title": "名画人物麦片广告"
+    },
+    {
+      "author": "Maddox",
+      "prompt": "工作室产品摄影，{argument name=\"product\" default=\"上传照片中的产品\"} 被包裹在一个超写实的超大树莓横截面内，树莓被分成两半，像保护壳一样包裹并托住产品，产品居中放置，轻微悬浮并带有柔和的接触阴影；树莓表面呈现出光泽且覆盖着露珠的独立小核果，可见果汁真实地滴落在产品上，细节处可见细小的绒毛和水珠，超写实 CGI 产品摄影风格，高端商业广告质感，柔和的漫射工作室灯光，带有微妙的轮廓光，无缝浅灰色工作室背景，带有微妙的渐变，竖构图，简洁极简，除非是产品包装本身的一部分，否则不添加任何文字覆盖。",
+      "title_en": "",
+      "id": "p0c06f779b7af",
+      "title": "电商主图 - 树莓外壳产品摄影"
+    },
+    {
+      "author": "@ZHO_ZHO_ZHO",
+      "prompt": "Create an image of a cute chibi-style silicone wrist rest, shaped based on the emoji 【🐼】, made of soft food-grade silicone material with a skin-friendly matte texture, filled with slow-rebound memory foam inside. It has an anthropomorphic cartoon style with a lively expression, arms spread open lying on the desk surface, in a pose that embraces the wrist. The overall shape is round and adorable, colored in 【🐼】 color scheme, with a healing and cute style, suitable for office use. Background is pure white, with soft lighting, product photography style, front view or 45-degree overhead angle, high-definition details, highlighting the silicone texture and comfort function.",
+      "title_en": "Animal Silicone Wrist Rest",
+      "id": "p0cf8950475a2",
+      "title": "动物硅胶腕托"
+    },
+    {
+      "author": "Ashok | AI Design",
+      "prompt": "温暖石质台面上的精品咖啡袋，柔和的清晨窗光，左上角留出干净的空白区域用于放置标题。",
+      "title_en": "",
+      "id": "p0dab52cf6cb4",
+      "title": "产品营销 - 咖啡袋产品图对比"
+    },
+    {
+      "author": "Loriel.AI",
+      "prompt": "The most critical thing for this type of air conditioner advertisement is not 'coldness', but to depict the cold air as an action with a starting point, weight, and a landing point. 🧊 fan-shaped icy airflow starting dense at the vent, widening diagonally downward, diffusing softly around the subject In this way, the cold air will 'blast' out of the machine instead of being a blue special effect floating on the screen. It should be brighter and denser near the air outlet, and then soften when it lands on people or animals, making the function more persuasive. ✨ warm desert room outside the airflow, pale blue reflections only on the sofa, fur, ice, and nearby objects It solves the problem of unrealistic contrast between cold and warm. The overall environment remains hot, but only the area blown by the wind turns blue, frosts, and reflects light. The audience will naturally understand: this is a comfort zone created by the air conditioner. Create an ultra-premium advertising poster for a fictional luxury air-conditioner brand called AEROLUNE, preserving the core visual logic of a wall-mounted air conditioner overpowering extreme desert heat in a witty, high-end lifestyle campaign. The image must feel product-led, luxurious, visually striking, and Cannes-level memorable, balancing playful surrealism with flagship appliance advertising polish. Use a vertical poster layout. Place one sleek premium wall-mounted air conditioner in the upper-right quadrant, large, clean, and clearly readable, mounted against a warm desert-toned architectural backdrop. From the vent, project a powerful fan-shaped cascade of icy blue-white cooling airflow diagonally downward, with layered pressure beams, luminous cold ribbons, sparkling frost particles, chilled vapor spirals, and subtle icy turbulence. The airflow must feel stronger, denser, and more physically convincing near the vent, then elegantly diffused as it reaches the lounging subject below. The cooling stream must become the dominant visual action in the composition. In the lower-middle area, place one elegant camel reclining comfortably on a refined luxury desert sofa, posed with aristocratic calm and subtle humor. The camel should feel heat-relieved, pampered, and quietly glamorous, with realistic camel anatomy adapted into a polished commercial style: long neck raised proudly, relaxed half-closed eyes, dignified muzzle, natural leg structure, and a composed expression of premium comfort. Add restrained accessories such as refined dark sunglasses and delicate decorative tassel accents, keeping them tasteful and premium. Upgrade the seating zone into a more elevated desert-luxury hospitality setting. The sofa should feel plush and expensive, upholstered in warm sand-beige fabric with richly patterned woven throws, elevated embroidered cushions, and a slightly more curated resort-lounge silhouette. Around the sofa base, scatter translucent ice chunks, chilled crystal fragments, and subtle frost residue as visual proof of extreme cooling performance. Beside the sofa, place a small elegant side table with a premium metal coffee pot, refined tea service, dates or fruit, and one or two carefully styled decor accents. The space should feel like an exclusive desert retreat lounge rather than a simple comedic setup. Set the environment in an open desert landscape with rolling dunes fading into the distance, but integrate a more sophisticated lifestyle atmosphere: refined architectural hints, resort-like spatial order, soft premium sand texture, and a clean horizon structure. The world must remain hot and expansive, but the cooled zone beneath the air-conditioner should visibly transform into a comfort oasis. Preserve the warm-versus-cool contrast: the environment glows in controlled amber-gold, sand beige, and muted desert ochre, while the air stream introduces icy cyan, frosted white, silver-blue, and cool luminous highlights. Lighting must be cinematic and highly controlled. Use warm desert sunlight as the environmental ambient light, but let the air-conditioner stream generate its own cool illumination, casting pale blue reflections onto the camel, sofa, fabrics, ice, metallic objects, and nearby sand. Keep the overall warmth slightly more restrained and premium, shifting the desert palette toward sophisticated amber-gold, gray-sand, and muted bronze rather than oversaturated yellow. The cool zone must feel cleaner, sharper, and more luxurious, with soft premium shadows and no muddy darkness. Render all materials with exceptional realism: matte-white air-conditioner housing, precise vent detailing, dense silky airflow, soft camel fur, woven upholstery, embroidered textile surfaces, polished metal tea set, crystalline ice, subtle sand granularity, and faint local frost where the cold air lands most strongly. The airflow must feel physically coherent and elegant, never like cheap fantasy smoke. Camel anatomy must remain correct and believable. The scene should feel surreal only in concept, not in rendering quality. Preserve the graphic logic of a bold advertisement headline on the left side of the composition, but use fully original fictional copy only. Add a large stacked headline in a strong premium display style, for example: “WHEN THE DESERT BURNS, WE STAY GLACIAL.” Then add a smaller original supporting line beneath it, such as: “AEROLUNE signature cooling for extreme climates” Keep all typography integrated, sparse, clean, and brand-level. Add a tiny original legal/disclaimer-style line near the bottom edge if needed. Do not copy any wording or brand from the reference. Color palette: amber gold, muted sand beige, desert bronze, camel tan, icy cyan, frosted white, silver-blue, soft charcoal accents. Keep the warm world broad and atmospheric, while the cool airflow becomes the sharp visual force that defines the ad. The final image must feel like a world-class appliance flagship campaign poster: product-dominant, witty, luxurious, clean, physically believable, and unforgettable. Negative prompt: real brand names, copied slogan text, copied typography, watermark, signature, broken camel anatomy, distorted legs, malformed face, extra limbs, fake airflow, messy frost, cheap cartoon look, muddy lighting, cluttered props, black blotches, low resolution, unreadable text, weak product dominance",
+      "title_en": "",
+      "id": "p0e502e745b39",
+      "title": "产品营销 - Luxury Desert Air Conditioner Advertisement"
+    },
+    {
+      "author": "Rowan",
+      "prompt": "奢华护肤品广告，以 {argument name=\"product\" default=\"化妆品洁面瓶\"} 为主体，置于 {argument name=\"surface\" default=\"蓬松的粉彩色人造毛皮表面\"} 中心，并带有光泽的镜面反射。背景应呈现梦幻般的粉彩色渐变，包含薰衣草色、柔粉色、桃色和奶油色，并配有电影级的金色光斑和体积光效果。添加优雅的梳妆台道具，包括珍珠项链、珠宝盒、香薰蜡烛、满天星花束和复古梳妆镜。使用柔和的暖色漫射光，辅以细腻的轮廓光，浅景深，奶油般虚化的背景，以及超写实的商业产品摄影风格。加入可爱的涂鸦箭头、闪光、爱心元素，以及高级的手写排版，主标题为 \"{argument name=\"headline\" default=\"瓶中焕肤，光彩照人\"}\"，副标题为 \"滋养 • 补水 • 焕亮\"，辅助文案为 \"打造柔软、光滑且透亮的肌肤\" 和 \"每日自我护理\"。照片级真实感，奢华美妆广告，高端化妆品品牌风格，高细节纹理，逼真的反射效果，HDR，85mm 微距镜头，f/2.0，专业影棚灯光，商业广告，超写实 4K，9:16 竖屏构图。",
+      "title_en": "",
+      "id": "p0e8565bd9f89",
+      "title": "电商主图 - 奢华护肤品广告"
+    },
+    {
+      "author": "Athrix ☄️",
+      "prompt": "Create a hyper-realistic macro product photograph of a single futuristic transparent earbud, centered vertically against a soft light gray studio background. The earbud has a glossy black inner body with a clear acrylic outer shell wrapping around it, shaped like a long rounded stem attached to an oval earbud head. Include one white silicone ear tip behind the head, slightly out of focus and angled to the right, and one rounded white outer disk behind the black oval face. Add two small perforated silver speaker-grille plates: one near the upper-left area of the head and one near the bottom of the stem. Add exactly one bright red circular button on the upper-right side of the black face. Cover the entire object with many realistic water droplets of varied sizes, including beads on the clear casing, black face, and white silicone parts. Lighting should be cool, diffused, and high-contrast enough to show reflections, refraction through the transparent plastic, fine ridges along the clear shell, and tiny droplets. Use shallow depth of field, premium tech product advertising style, sharp focus on the front earbud surface, no text, no logo, no hands, no extra objects.",
+      "title_en": "",
+      "id": "p1425a89768d7",
+      "title": "电商主图 - Wet Transparent Earbud Macro"
+    },
+    {
+      "author": "simeon-sanai",
+      "prompt": "一张单人微笑的工作室人像，人物手持一袋 Cheetos Crunchy 橙色薯片贴近相机，前景同时呈现薯片袋和人物头部。使用超广角鱼眼镜头拍摄，营造俏皮、年轻且充满活力的氛围。\n模特身穿一件光泽感明亮的橙色羽绒服，内搭白色 T 恤。\n背景为鲜艳的橙色渐变，点缀浅黄色调，风格大胆有趣。\n柔和的电影级布光，高光润泽，轻微提升饱和度，呈现现代零食广告的编辑风格。\n富有表现力的笑容，兼具趣味性与街头商业美学。",
+      "title_en": "",
+      "id": "p15cc36caaf04",
+      "title": "产品营销 - Cheetos 零食广告人像"
+    },
+    {
+      "author": "YUKI",
+      "prompt": "标题：高端希腊酸奶产品商业广告项目 格式：• 单页高端项目 • 3:4 竖屏比例 • 高端乳制品营销活动 • 8 个以产品为中心的电影级场景 • 产品始终是视觉核心 • 高端广告代理商演示文稿 页眉：• 优雅简洁的排版 • 信息卡片：- 时长：{argument name=\"duration\" default=\"20 秒\"} - 风格：新鲜美食商业广告 - 产品：{argument name=\"product\" default=\"希腊水果酸奶\"} - 音频：勺子 + 奶油质感 ASMR • “为何选择此风格”部分 • 白色、柔粉色和浆果红美学 • 极简水果风装饰元素 项目：1. 高端酸奶杯放置在冰镇大理石上，配以新鲜浆果 2. 酸奶盖被揭开的极致微距镜头 3. 勺子进入浓郁奶油状酸奶中 4. 勺子舀起光滑细腻的部分 5. 新鲜草莓块落入酸奶中 6. 浆果泥在奶油状酸奶中旋转 7. 展示浓郁酸奶质地和水果块的极致微距镜头 8. 最终产品展示，包含酸奶杯、浆果和优雅的勺子构图 每个面板：• 场景编号 • 时长标签 • 摄像机方向 • 视觉效果 • 动作 • 产品细节 摄像机：极致微距、慢动作水果掉落、奶油质地特写、俯视构图、平滑的勺子移动、浅景深、电影级核心构图。风格：超写实乳制品摄影、浓郁奶油质地、逼真的水果块、光泽浆果漩涡、冰镇凝露、柔和的高端光影、简洁包装、高端食品广告、8K。",
+      "title_en": "",
+      "id": "p15d06515e763",
+      "title": "漫画 / 故事板 - 希腊酸奶商业广告项目"
+    },
+    {
+      "author": "cmfba",
+      "prompt": "创建一个垂直 9:16 的电影级 3D 动画风格场景，背景为温暖阳光下的厨房，主题是脏污的农产品和肉眼不可见的细菌。在前景的乡村风木质台面上，展示 5 个拟人化的蔬菜/水果，它们有着忧虑的卡通表情：中心是一个大红苹果，有着大眼睛、上扬的棕色眉毛、张开的焦虑嘴巴，带有水珠、污垢斑点、果梗和一片绿叶；左前方是一个红番茄，有着大眼睛和震惊张开的嘴；左后方是一个浅绿色生菜/卷心菜头，有着大眼睛、惊恐的嘴、泥土飞溅和叶片褶皱；右后方是一根高大的橙色胡萝卜，带有绿叶顶端、表皮污垢、大眼睛和悲伤的皱眉；右侧远处是一个半遮掩的小西兰花头，有着担忧的眼神。在农产品上添加 7 只清晰可见的小害虫：生菜上坐着 1 只带有眼柄的可爱棕色蜗牛，苹果上爬着 1 只绿色毛毛虫，苹果/番茄/叶片区域停着 3 只带有半透明翅膀的黑蝇，番茄边缘附近有 2 只微小的蠕虫状小虫。在桌面上和农产品上散落着成团的深色土壤和碎屑。在右下角前景处，放置一个大型手持放大镜，倾斜覆盖在苹果上方，通过镜片揭示出放大的彩色卡通微生物，包括绿色、黄色、橙色和红色的圆形尖刺状细菌及杆状细菌，与场景其余部分相比细节极其锐利。背景：温馨的厨房，浅景深，阳光充足的窗台上摆放着盆栽，水槽和罐子呈现柔和的虚化效果。包含两个带框标志：左侧墙上是一张奶油色海报，上面有手写西班牙语文本 {argument name=\"left sign text\" default=\"FRUTAS Y VERDURAS MÁS LIMPIAS = UNA FAMILIA MÁS SANA\"}，下方有一个红色小爱心；右侧是一块黑色黑板，上面有白色粉笔书写的西班牙语文本 {argument name=\"right sign text\" default=\"LO QUE NO VES TAMBIÉN IMPORTA\"}。视觉风格：高质量皮克斯风格粘土/定格动画 3D，富有表现力的大眼睛，真实的蔬菜纹理，逼真的污垢和水珠，微距摄影感，温暖的金色晨光，柔和的焦外成像，清晰的前景焦点，健康的公共卫生广告氛围。使用 {argument name=\"main subject\" default=\"dirty fruits and vegetables\"} 作为场景主题，配合 {argument name=\"lighting style\" default=\"warm golden kitchen sunlight\"} 和 {argument name=\"mood\" default=\"concerned but charming and educational\"}。避免出现标志、水印、额外文字、额外的农产品角色，或超出规定数量的害虫。",
+      "title_en": "",
+      "id": "p1624e81e4f64",
+      "title": "信息图 / 教育视觉图 - 脏污农产品与细菌厨房场景"
+    },
+    {
+      "author": "𝐌",
+      "prompt": "标题：\n高端香脆薯角产品商业广告项目\n格式：\n• 单页高端项目\n• 3:4 竖屏比例\n• 美食产品营销活动\n• 8 个电影级项目场景\n• 产品始终作为核心视觉主体\n• 高端广告代理商演示风格\n页眉：\n• 醒目的奢华排版\n• 信息卡：\n  - 时长：20 秒\n  - 风格：电影级美食广告\n  - 产品：香脆薯角\n  - 音频：油炸声 + 香脆 ASMR\n• “为何这种风格有效”板块\n• 暖奶油色、金黄色与深棕色美学\n• 极简美食主题装饰元素\n项目：\n1. 高端冷冻薯角包装立于干净的深色表面上\n2. 包装开启，露出金黄的薯角\n3. 薯角慢动作落入热油中\n4. 酥脆表皮冒泡的极度微距特写\n5. 薯角带着热气从油炸锅中捞出\n6. 掰开一个薯角，露出松软的内心\n7. 香脆薯角摆放在原始产品包装旁\n8. 带有戏剧性金色食物飞溅效果的最终产品定格画面\n每个面板：\n• 场景编号\n• 时长标签\n• 运镜方向\n• 视觉画面\n• 动作描述\n• 产品细节\n摄影：\n极度微距、高速食品摄影、慢动作油炸、受控推镜头、俯视构图、电影级主体构图。\n风格：\n超写实美食广告、香脆金黄质感、逼真的油泡、蒸汽颗粒、细腻的薯角表面、戏剧性摄影棚布光、高端包装、8K 分辨率。",
+      "title_en": "",
+      "id": "p162b71ee4fff",
+      "title": "漫画 / 故事板 - 香脆薯角商业广告项目"
+    },
+    {
+      "author": "@gizakdag",
+      "prompt": "Create a high-resolution 3D render of [🥹] designed as an inflatable, puffy object. The shape should be soft, round, and air-filled — similar to a plush balloon or inflatable toy. Use a smooth matte material with subtle fabric creases and stitching to enhance the inflated effect. The overall form should be slightly irregular and softly deflated, with soft shadows and soft lighting to emphasize volume and realism. Place it on a clean, minimalist background (light gray or light blue), and the overall style should remain playful yet sculptural.",
+      "title_en": "Emoji Inflatable Cushion",
+      "id": "p182aaa21ea72",
+      "title": "Emoji充气靠垫"
+    },
+    {
+      "author": "Dmiao豆苗啊",
+      "prompt": "以提供的参考图为基础，将其扩展为一张更宽广的竖版生活方式产品照片。保留正在被喷雾的金毛寻回犬以及扶住它身体的手，但需缩小画面，以展示狗狗侧身坐着且面部可见。添加第二只手，手持一个蓝白相间的扳机式喷雾瓶对准狗狗，并呈现出细微雾气喷洒在毛发上的效果。场景设定在黄金时刻阳光明媚的森林露营地，并增加 3 个主要的背景元素：右侧 1 个橄榄绿帆布帐篷，狗狗身后 1 张小型露营桌，以及 1 片柔和虚化的高大树林。使画面呈现出户外宠物驱避喷雾广告的质感；在瓶身上添加清晰可见的标签文字：{argument name=\"product label\" default=\"Outdoor Repellent Spray\"} 以及简单的品牌标识：{argument name=\"brand name\" default=\"NIPIP\"}。采用照片级真实的浅景深效果、温暖的背光、自然的色彩、清晰的毛发细节以及逼真的水珠/雾气。不要像参考图那样进行紧凑裁剪；需清晰展现狗狗、两只人手、喷雾瓶以及露营地的环境背景。",
+      "title_en": "",
+      "id": "p18304f577ab5",
+      "title": "电商主图 - 金毛寻回犬喷雾广告"
+    },
+    {
+      "author": "Duet | AI",
+      "prompt": "影棚人像，一名微笑的人物手持一袋奇多脆脆橙味薯片贴近镜头，薯片袋和人物头部均位于前景。使用超广角鱼眼镜头拍摄，营造俏皮、年轻、充满活力的感觉。\n模特身穿一件光泽感强的亮橙色羽绒服，内搭白色 T 恤。\n背景为充满活力的橙色渐变，点缀浅黄色，风格大胆且有趣。\n柔和的电影级布光，高光润泽，轻微提升饱和度，呈现现代零食广告的编辑风格。\n表情生动的微笑，兼具趣味性与街头商业美学。",
+      "title_en": "",
+      "id": "p1b27f1374b59",
+      "title": "社交媒体帖子 - 奇多零食广告人像"
+    },
+    {
+      "author": "Tim Jayas",
+      "prompt": "{argument name=\"product\" default=\"iPhone 18 Pro\"} inside ice cube, white background",
+      "title_en": "",
+      "id": "p1d116d0a05f1",
+      "title": "产品营销 - Product in Ice Cube Minimalist"
+    },
+    {
+      "author": "Mr.pinecone",
+      "prompt": "为包装设计方案构思一套茶叶包装主视觉，核心概念为“山雾将一口茶折叠进纸盒中的微缩地形”。产品为 {argument name=\"product series\" default=\"三款不同发酵程度的高山乌龙系列\"}。画面展示了三组细长的抽屉式礼盒与小罐，陈列在如同岩层切面的灰白色基座上。包装图案并非传统的山水插画，而是由茶汤色泽、海拔等高线与雾气层叠组成的抽象地形系统。构图采用横向展示摄影，前、中、后景层次分明。主包装盒正对镜头，侧边盒与小罐形成结构上的错落变化。背景保留大面积低对比度的留白，适合包装提案展示。光线采用柔和的侧向晨雾光，不追求高对比度，而是着重表现纸张压纹、局部烫银、封口贴、锡箔内袋以及茶叶干叶的质感。{argument name=\"color scheme\" default=\"配色方案根据系列分为冷雾灰绿、焙火褐灰与浅金琥珀色\"}，整体色调需保持低饱和度、克制且成熟。材质重点描述特种纸纤维、压印等高线、局部 UV、封口铝膜、茶罐拉丝金属盖以及茶叶叶脉。画面需包含少量中文为主的文字，包括系列中文名称、单品名称、极简的英文辅助标识以及角落的海拔批次信息。文字应直接融入包装正面的设计系统中。",
+      "title_en": "",
+      "id": "p231c31cb5cb8",
+      "title": "电商主图 - 极简抽象茶叶包装视觉设计"
+    },
+    {
+      "author": "Miko",
+      "prompt": "分析这张照片，并提供一份非常详细的 JSON 提示词来描述其视觉风格。请务必详细拆解色彩分级、光照以及照片中的所有确切颜色，以便我能将这种外观应用到我自己的图像中。使用此 JSON 作为参考，生成一个手持我产品的人物。保持相同的面部特征。",
+      "title_en": "",
+      "id": "p257b3390a1d0",
+      "title": "电商主图 - 产品植入生活方式图像生成"
+    },
+    {
+      "author": "Deny",
+      "prompt": "专业产品广告照片，拍摄主体为 \"{argument name=\"product\" default=\"[产品名称]\"}\"，在 {argument name=\"background\" default=\"中性背景 [浅米色 / 蓝色渐变]\"} 下进行摄影棚拍摄，柔和的漫射光，微妙的阴影，产品置于画面中心，四分之三角度视角，材质纹理细节丰富，符合高端品牌广告的简洁现代美学，4K 分辨率，1:1 纵横比",
+      "title_en": "",
+      "id": "p2a1f58046898",
+      "title": "产品营销 - 专业产品广告摄影"
+    },
+    {
+      "author": "Romana",
+      "prompt": "Create two premium food advertising scenes in one cohesive campaign style. Scene 1: a {argument name=\"subject\" default=\"beautiful young woman in a white outfit\"} beside a giant {argument name=\"food item\" default=\"chocolate ice cream cone topped with chocolate drizzle and almonds\"}, with a rich {argument name=\"background\" default=\"brown\"} background. Scene 2: the same woman in white beside an oversized bucket of golden crispy fried chicken, with a vibrant orange background. Cinematic lighting, realistic food textures, glossy reflections, stylish commercial photography, high-end advertising aesthetic, vertical 4:5.",
+      "title_en": "",
+      "id": "p2d24f089be2e",
+      "title": "产品营销 - Premium Food Advertising Scenes"
+    },
+    {
+      "author": "𝐌",
+      "prompt": "标题：\n高端希腊酸奶产品商业广告项目\n格式：\n• 单页高端项目\n• 3:4 竖屏比例\n• 高端乳制品营销活动\n• 8 个电影级产品特写场景\n• 产品始终作为视觉核心\n• 豪华广告代理商演示风格\n页眉：\n• 优雅简洁的排版\n• 信息卡片：\n  - 时长：{argument name=\"duration\" default=\"20 秒\"}\n  - 风格：新鲜美食商业广告\n  - 产品：{argument name=\"product name\" default=\"希腊水果酸奶\"}\n  - 音频：勺子 + 奶油质感 ASMR\n• 为什么这种风格有效部分\n• {argument name=\"color aesthetic\" default=\"白色、柔粉色和浆果红美学\"}\n• 简约的水果灵感装饰元素\n项目：\n1. 高端酸奶杯放置在冰镇大理石上，配以新鲜浆果\n2. 极致微距拍摄酸奶盖被揭开的过程\n3. 勺子进入浓郁的奶油酸奶中\n4. 勺子舀起顺滑有光泽的酸奶\n5. 新鲜草莓块掉入酸奶中\n6. 浆果泥在奶油酸奶中旋转\n7. 极致微距展示浓稠的酸奶质地和水果块\n8. 最终产品定格画面，包含酸奶杯、浆果和优雅的勺子构图\n每个面板：\n• 场景编号\n• 时长标签\n• 镜头方向\n• 视觉效果\n• 动作\n• 产品细节\n镜头：\n极致微距、慢动作水果掉落、奶油质地特写、俯视构图、平滑的勺子移动、浅景深、电影级主角构图。\n风格：\n超写实乳制品美食摄影、浓郁奶油质感、逼真的水果块、光泽浆果漩涡、冰镇冷凝水珠、柔和的高端光影、简洁包装、豪华食品广告、8K 分辨率。",
+      "title_en": "",
+      "id": "p3232a5374872",
+      "title": "漫画 / 故事板 - 高端酸奶商业广告项目"
+    },
+    {
+      "author": "VoxCat",
+      "prompt": "{argument name=\"character\" default=\"Hatsune Miku\"} 成人化写实版本，真人实拍角色摄影，古怪可爱氛围 x 冷面幽默 x 极简白色背景产品照构图。\n保留 [Character] 最核心的身份识别特征：发型轮廓、发色、眼睛主色调、面部特征、角色主色、标志性配饰、服装轮廓、头饰、耳朵/角/尾巴/面部符号以及其他关键视觉锚点。整体并非普通的 Cosplay 摆拍，而是将 [Character] 转化为一张极简、干净、荒诞且带有轻微商业感的肖像产品照。人物必须明显是成年人。\n人物位于画面中下部，展示半身或四分之三身，面向镜头或略微侧身，单手或双手持握 [Prop]。如果 [Prop] 适合饮用、拥抱、展示、举起、咬住、拿持或倚靠，让 [Character] 与 [Prop] 形成简单、直接、一眼可懂的互动动作。动作要少，但必须清晰，例如：高举、捧持、递向镜头、吸吸管、拥抱、背负、支撑、举至胸前、倚靠面部。重点在于“角色认真地与物品互动”，以此产生幽默感。\n[Prop] 占据画面较大比例，接近人物头部或上半身的尺寸，形成超大道具互动效果。道具材质清晰，形状完整，轮廓分明，视觉上成为与人物并列的重要主体。人物与道具的关系应简单、直接、可爱且略带荒诞。\n人物表情以冷面（Deadpan）为核心：眼神略显空洞、冷淡、呆滞、轻微疲惫或严肃，仿佛极其认真地做着非常普通的事情。没有夸张的大笑，没有强烈的戏剧性表演。整体氛围为尴尬可爱、柔和荒诞、可爱的商业形象。\n构图采用：\n底部重心构图 x 大面积留白。\n人物和道具集中在画面下方或中下部，上方保留大量纯白空间。背景为白色或极浅灰白色的无缝影棚背景布，极简空间，类似产品广告或角色周边海报。\n摄影采用：\n高调产品摄影 x 柔和影棚灯光 x 极简影棚肖像。\n柔和的前向漫射光，略带影棚感，明亮、干净、阴影极淡。人物皮肤、衣物、头发、配饰与 [Prop] 之间的材质差异必须清晰：布料、金属、塑料、玻璃、纸张、液体、食物等，都应具有明显的质感。\n整体视觉要求：\n极简，\n干净，\n大留白，\n人物居中偏下，\n超大道具比例，\n简单清晰的动作，\n幽默感源自表情与道具比例，\n像高端但轻松的角色广告。\n成像清晰，现代商业摄影品质，但非奢华时尚大片，而是更简洁、轻松，如同“角色拿着大物件拍摄产品照”。最终效果类似极简白底真人角色海报：一个写实的 [Character] 站在纯白背景前，认真手持超大 [Prop]，神情呆滞，动作简单，画面大面积留白，笑点直接，外观既可爱又荒诞。\n竖版格式。\n右下角仅有极小的 \"voxcat\" 签名，无其他文字。",
+      "title_en": "",
+      "id": "p36406b07de44",
+      "title": "产品营销 - 冷面角色产品摄影提示词"
+    },
+    {
+      "author": "Exywuu",
+      "prompt": "为虚构饮品 {argument name=\"beverage name\" default=\"ENFLAMMER\"} 创作一张超写实的高端广告摄影作品。请使用所有附带的参考资料",
+      "title_en": "",
+      "id": "p37cc81694ddb",
+      "title": "电商主图 - 高端饮品广告摄影"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成图片: T-800机器人的淘宝商品详情页，展示: 机器人的正面侧面背面三视图， 产品价格， 产品细节， 功能和使用场景等 [English] Generate image: Taobao product detail page of a T-800 robot, showing: front, side, and back three-view drawings of the robot, product price, product details, functions and usage scenarios",
+      "title_en": "终结者机器人淘宝详情页",
+      "id": "p4146cf232a38",
+      "title": "产品展示图"
+    },
+    {
+      "author": "𝐌",
+      "prompt": "优雅的 {argument name=\"bottle color\" default=\"黄色\"} 护肤品瓶身，配有水晶泵头，周围环绕着切片的 {argument name=\"ingredient\" default=\"柠檬\"}、闪烁的水滴和透明气泡，极简奢华背景，带有 {argument name=\"lighting\" default=\"柔和的阳光射线\"}，光泽感展台，清新夏季氛围，超写实美妆广告，高端商业摄影，8K 分辨率。",
+      "title_en": "",
+      "id": "p4461130735c1",
+      "title": "电商主图 - 奢华柠檬护肤品产品摄影"
+    },
+    {
+      "author": "Maddox",
+      "prompt": "关于 {argument name=\"product\" default=\"奢侈品\"} 的三联拼贴产品摄影。左侧面板：佩戴该产品的年轻女性眼部特写微距镜头，展示复杂的纹理和工艺细节，自然肤色，浅景深，温暖的定向照明。右上方面板：产品在平坦表面上以 45 度角放置的干净影棚拍摄，无缝浅灰色背景，柔和均匀的影棚照明并带有细微阴影，焦点清晰，展示完整的设计和材质细节。右下方面板：佩戴该产品的年轻女性模特美妆特写，直视或略微侧视镜头，中性暖色调背景，柔和且修饰脸型的影棚照明，编辑类时尚摄影美学。所有三个面板保持一致的银色/金属色调和照明氛围，高分辨率商业摄影，面板之间有细黑分割线。",
+      "title_en": "",
+      "id": "p464fba239c9e",
+      "title": "电商主图 - Nano Banana Pro 产品拼贴画"
+    },
+    {
+      "author": "@azed_ai",
+      "prompt": "A photorealistic close-up image showing a gold pendant necklace held by a woman's hand. The pendant features an embossed design of [image / emoji], hanging from a polished gold chain. The background is a soft, blurred neutral beige tone, with natural lighting, realistic skin tones, product photography style, 16:9 aspect ratio.",
+      "title_en": "Golden Pendant Necklace",
+      "id": "p4717924f4592",
+      "title": "金色吊坠项链"
+    },
+    {
+      "author": "Compound Learning - Tech | Science",
+      "prompt": "{\n  \"title\": \"{argument name=\"title\" default=\"赛博朋克侦探\"}\",\n  \"image_description\": \"{argument name=\"description\" default=\"透过被雨水浸湿的车窗看到的电影级赛博朋克场景。霓虹灯的倒影在玻璃上跳动，一位英俊的未来侦探穿着厚重的深色外套坐在驾驶座上。一名身穿发光半透明黄色夹克的女性正看向他。背景中，飞行载具穿梭在雾气弥漫的未来城市里。\"}\",\n  \"characters\": [\n    {\n      \"role\": \"未来侦探\",\n      \"position\": \"驾驶座\",\n      \"appearance\": \"英俊，表情严肃，身穿厚重深色外套\",\n      \"focus\": \"清晰对焦\"\n    },\n    {\n      \"role\": \"神秘女性\",\n      \"position\": \"副驾驶座\",\n      \"appearance\": \"深色头发，身穿发光半透明黄色夹克\",\n      \"expression\": \"静静地观察着侦探\",\n      \"focus\": \"略微柔和的对焦\"\n    }\n  ],\n  \"setting\": {\n    \"location\": \"未来载具内部\",\n    \"cityscape\": \"雾气弥漫的赛博朋克大都市\",\n    \"background_elements\": [\n      \"飞行载具\",\n      \"霓虹灯广告牌\",\n      \"雨水覆盖的玻璃\",\n      \"全息灯光\"\n    ]\n  },\n  \"cinematography\": {\n    \"shot_type\": \"中近景\",\n    \"camera_angle\": \"平视角度\",\n    \"lens\": \"50mm 变形镜头\",\n    \"depth_of_field\": \"浅景深\",\n    \"composition\": \"电影剧照\"\n  },\n  \"lighting\": {\n    \"type\": \"电影级布光\",\n    \"effects\": [\n      \"霓虹倒影\",\n      \"体积光\",\n      \"雨水折射\",\n      \"柔和环境光\"\n    ]\n  },\n  \"mood\": [\n    \"忧郁\",\n    \"神秘\",\n    \"未来感\",\n    \"情感丰富\"\n  ],\n  \"color_palette\": [\n    \"蓝色\",\n    \"青色\",\n    \"黄色\"\n  ],\n  \"quality\": {\n    \"style\": \"好莱坞大片\",\n    \"realism\": \"超写实\",\n    \"resolution\": \"8K\",\n    \"details\": [\n      \"完美倒影\",\n      \"照片级真实人脸\",\n      \"胶片颗粒感\",\n      \"体积雾\",\n      \"逼真的景深效果\",\n      \"获奖级摄影\",\n      \"IMAX 品质\",\n      \"电影叙事感\",\n      \"杰作\"\n    ]\n  }\n}",
+      "title_en": "",
+      "id": "p47700b7abd22",
+      "title": "漫画 / 故事板 - 赛博朋克侦探电影剧照"
+    },
+    {
+      "author": "Tim Jayas",
+      "prompt": "{argument name=\"product\" default=\"iPhone 18 Pro\"} 在冰块中，白色背景",
+      "title_en": "",
+      "id": "p479a23654e73",
+      "title": "电商主图 - 冰块中的极简主义产品"
+    },
+    {
+      "author": "Hania Ai",
+      "prompt": "创作一个超写实、皮克斯/迪士尼风格的竖屏 3D 美食广告，场景设定在温暖且阳光明媚的家庭厨房中。画面展示了一位美丽的年轻女性，她有着大而富有表现力的棕色眼睛、柔软无瑕的皮肤、长而蓬松的波浪状 {argument name=\"hair color\" default=\"栗棕色头发\"}，脸上带着温暖友好的微笑。她站在大理石台面后，向观众展示一个大型浅口陶瓷餐盘。她身穿深酒红色针织高领毛衣，外搭一件米色亚麻围裙，围裙肩带附近别着一枚精致的金色玫瑰胸针。前景中，将食物作为主角：一块硕大的、色泽光亮的照烧三文鱼排，热气腾腾，三文鱼纹理清晰可见，深色的焦糖酱汁在周围汇聚，撒有芝麻、葱花和一小撮微型菜苗。在三文鱼周围加入 3 种清晰可见的配菜：鲜绿色的西兰花小花、橙色小胡萝卜和黄色玉米笋。采用令人垂涎的餐厅级造型，强调酱汁的丰富光泽、细微的蒸汽以及浅景深效果。背景：温馨且柔焦的厨房，左侧有明亮的窗户，洒入金色的晨光，摆放着小型盆栽香草、玻璃罐、餐具、炉灶上的锅、架子和温暖的米色墙壁。构图：竖屏 9:16，特写视角，女性居中略偏右，超大份的摆盘三文鱼占据下半部分，呈现诱人的商业广告质感，无文字、无 Logo、无水印。使用 {argument name=\"lighting mood\" default=\"金色晨光\"}，呈现高级美食摄影细节、电影级虚化效果、精致的 3D 角色写实感以及温馨的居家美食氛围。",
+      "title_en": "",
+      "id": "p4a291f6478cd",
+      "title": "电商主图 - 皮克斯风格三文鱼晚餐广告"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "A {argument name=\"platform\" default=\"Taobao\"} product detail page for {argument name=\"robot model\" default=\"T-800 robot\"}, displaying: front, side, and back three-view drawings of the robot, product price, product details, functions, and usage scenarios, etc.",
+      "title_en": "综合应用场景图",
+      "id": "p4d9d3fce0e00",
+      "title": "产品展示图"
+    },
+    {
+      "author": "Alyar AI",
+      "prompt": "A sleek, low-angle studio shot featuring a dark wood chair centered against a solid, seamless white backdrop. The composition highlights crisp craftsmanship and clean lines, grounded by a dramatic scatter of dark floral petals around the base. Soft, controlled studio lighting accentuates the natural wood grain while maintaining a high-contrast, modern aesthetic. Ideal for high-end furniture concepts, dramatic product staging, and contemporary interior design editorials.",
+      "title_en": "",
+      "id": "p4eed77c246f2",
+      "title": "电商主图 - Sleek Studio Furniture Shot"
+    },
+    {
+      "author": "MoodLock｜AI画像の惜しいを直す",
+      "prompt": "受保护的服装规则 — 最高优先级：请将以下每件衣服的描述视为不可更改的最终产品标识。请保留其结构、部件、五金件、材质、图案以及所有已注册的图形或标记（包括其表面、侧面、方向、比例、颜色、内容、拼写和数量）。最终穿着状态仅覆盖目标物品的使用方式、位置、侧面、方向、紧固件、叠穿、褶皱、塞入、打结和垂坠感。“源服装”标签代表造型前的单品，而非最终完成的轮廓。请勿重新设计、添加、删除、翻转、复制、重新排列或重绘受保护的细节。服装：上衣：轻盈柔软且带有褶皱感的象牙白棉质露肩短款上衣。特点是修身的躯干和紧密褶皱的胸部面板。褶皱领口上方有一个深 V 型蕾丝花边嵌片，两条细长的象牙白挂脖系带从两个蕾丝尖端延伸出来，形成可调节的系带。短款弹性袖子营造出柔软的荷叶边效果，前中部的抽绳通道使胸部产生褶皱，并垂下两条细长的系带。下摆采用宽大的象牙白镂空刺绣带、花卉镂空和扇形边缘装饰。背面延续了弹性上缘和镂空带，呈现出完全对称的短款轮廓。请将蕾丝嵌片、袖子、系带和镂空下摆整合为一件衣服，不要包含其他内搭、标识、标签或文字。下装：采用中深色靛蓝弹力牛仔布制成的低腰修身五袋牛仔裤。臀部和大腿处紧身，并自然过渡到利落的修身裤腿。请设计带有等距皮带环、中央拉链门襟和圆形银蓝色前扣的塑形腰带。添加弧形前袋、小零钱袋、与外侧袋角对齐的银蓝色装饰铆钉、深色金属加固铆钉、后育克和利落的贴袋。使用同色系的靛蓝缝线、前裆部微妙的猫须纹理、腿部上方的柔和纵向水洗效果以及处理整洁的裤脚。请勿包含皮带、印花图形、标识或可读文本。鞋类：一对解剖学镜像的尘埃天蓝色帆布低帮系带运动鞋。特色是局部的薄荷绿图形和象牙白橡胶。每只鞋都具有紧凑的低帮轮廓、宽大圆润的封闭式鞋头以及略微加厚且几乎水平的平台鞋底。带衬垫的低鞋口环绕着长鞋舌。鞋面结合了蓝色帆布鞋面、相对的鞋带孔面板、宽大的侧片和加固的后跟面板。象牙白橡胶鞋头盖和深象牙白侧墙边缘勾勒出下缘。外侧侧片上绘有密集的薄荷绿银莲花喷绘图案，包含锯齿状叶片、两条卷曲的茎、细致的脉络阴影和圆点装饰。“IVY ARC”大写字母单词沿着象牙白侧墙全周连续重复，以每词 3 个字母、等间距、单行单元的形式呈现，并带有宽大的字间距。银色小孔眼呈偶数列排列，平坦的象牙白鞋带以常规十字交叉方式穿过，并在中央系成紧凑的蝴蝶结。内侧侧片保持纯蓝色帆布，后部面板、象牙白内衬和深色胎面纹理在左右两侧保持一致（解剖学反转除外）。请确保帆布呈哑光质感，橡胶呈柔软质感，植物线条清晰，所有浮雕文字清晰可辨。包袋：紧凑的金属银色迷你托特包，由高光泽金属涂层皮革质感材料制成，具有光滑的连续箔面、坚固的形状保持力、圆润的边缘滚边和抛光银色五金件。包身呈短而近乎长方形的信封状，上角略圆，带有纤细的侧角撑和扁平的加固底座。手柄之间有狭窄的顶部开口。请将正面、背面、侧角撑和底座构建为一个具有连续滚边边缘的结构化包身。将两个短拱形手柄通过细缝线片固定在正面和背面的上部。添加一条细长的配套肩带，其末端夹子固定在侧缝上部的小环上，并清晰展示长方形的长度调节滑块。顶部开口处使用紧凑的拉链和不显眼的抛光滑块闭合。正面、背面、侧角撑和底座上不应包含额外的口袋或图形，肩带锚点、手柄片、滚边、拉链和底座加固件应物理结合在同一个包身上。保持清晰的结构、受控的接缝厚度、平滑的金属覆盖层以及柔和的定向反射。最终穿着状态：视角条件下的身体侧面映射：正面视图 — 穿着者的左侧为图像右侧，穿着者的右侧为图像左侧。背面视图 — 穿着者的左侧为图像左侧，穿着者的右侧为图像右侧。对于侧面视图、交叉肢体或模糊情况，请根据相应的肩部、臀部、眼睛或耳朵标记连续追踪命名的解剖侧面。此状态仅适用于指定的解剖侧面，切勿翻转、互换或复制。- 包袋背法：最终状态：一条已注册的、无扭曲的肩带或链条，两端安装在原始位置，从穿着者的右肩支撑所有重量，穿过解剖学前中心线一次，并将包袋平稳地支撑在穿着者左前方的腰部。包袋背面朝向身体，正面朝外。双手保持空闲。保持已注册的支撑和组件连接，仅允许沿选定路径产生接触和重力造成的松弛。在此操作内的自然处理：在保持选定路径和所有安装点准确的同时，允许根据材料特性产生适度的松弛和与身体的自然接触。",
+      "title_en": "",
+      "id": "p53c4c2412620",
+      "title": "电商主图 - 高级服装一致性规则"
+    },
+    {
+      "author": "@azed_ai",
+      "prompt": "A high-quality photo showcasing a cute ceramic [object/animal]-shaped planter with a smooth surface, filled with various vibrant succulents and green plants, including spiky haworthia, rosette-shaped echeveria, and delicate small white flowers. The planter has a friendly face, placed on a soft neutral background with diffused natural lighting, showcasing delicate textures and color contrasts, with a clean and highly minimalist composition.",
+      "title_en": "Creative Green Plant Pot",
+      "id": "p54682c09be66",
+      "title": "创意绿植花盆"
+    },
+    {
+      "author": "Terry",
+      "prompt": "一个高度写实、细节丰富的泡罩药片包装图，药片以 2x5 的布局排列成两列共十颗。每一颗药丸代表一个不同的｛食物｝。\n所有药丸封存在带有光泽的透明泡壳中，背景为带有细致斜纹的银色铝箔底板。整体视觉风格为极简主义的商业产品摄影风，采用柔和的环境光照，背景为中性色的米色，突出药片主体。",
+      "title_en": "",
+      "id": "p551fff40769c",
+      "title": "泡罩药片包装图"
+    },
+    {
+      "author": "@egeberkina",
+      "prompt": "A high-precision 3D render showing a metallic badge based on the emoji icon {👍}, mounted on a vertical merchandise card, with an ultra-smooth chrome finish and rounded 3D icon shape, stylized futuristic design with soft reflections and clean shadows. The paper card has a die-cut Euro-style hanging hole at the top center, with a prominent title \"{Awesome}\" above the badge, and a fun tagline \"{Smash that ⭐ if you like it!}\" below. Background is a soft gray, with soft studio lighting, overall minimalist style.",
+      "title_en": "Chrome-Plated Emoji Badge",
+      "id": "p56d56c3a849c",
+      "title": "镀铬Emoji徽章"
+    },
+    {
+      "author": "Olatunde AI",
+      "prompt": "分析产品并创建一个高分辨率、照片级真实感的专业广告参考表，包含以下四个部分，背景为干净的白色/中性摄影棚背景，采用高端商业产品摄影风格，柔和可控的灯光，逼真的材质，清晰的细节，微妙的阴影以及专业的编辑网格布局。\n1. 产品概览；名称、类别、材质、尺寸/大小、主要功能和品牌颜色。\n2. 产品用途/主视图 - 正面、背面、侧面、3/4 视角，以及相关的功能/使用视图。\n3. 产品特写 - 标志/标签、纹理/材质、关键组件、包装细节以及其他重要的识别特征。\n4. 包装 / 结构 - 适用的相关包装或结构视图。\n整个参考表必须作为 AI 图像/视频制作的视觉连续性指南。每个产品视图都必须以绝对一致的方式描绘完全相同的物理产品。不要重新设计、添加变体、更改品牌标识或改变比例。使用简洁的排版、清晰的部分标签、细分隔线、平衡的间距和精致的制作设计美学。",
+      "title_en": "",
+      "id": "p5726a2070a3a",
+      "title": "信息图 / 教育视觉图 - 产品参考表工作流"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 超写实高端时尚商业广告大片，使用上传的模特照片作为严格的身份参考。保留精确的面部特征、比例和自然皮肤纹理——无修图，无变形。场景：珊瑚色单色工作室盒，配有光泽反光棋盘格或极简抛光地板。拥有柔和光线渐变的干净几何墙壁。产品：产品放置在前景中心超大位置，因广角透视而占据画面主导地位。包装超清晰，文字完全可读，具有逼真的反射和材质纹理。较小的产品单元可对称放置在背景中。模特姿势：站在产品后方，微蹲或前倾，一只手伸向镜头以创造深度感。强烈自信的表情，时尚态度。相机：低角度 24-35mm 镜头感，戏剧性透视畸变，对产品和模特都进行深焦处理。灯光：明亮的商业影棚灯光，柔和阴影，包装上有光泽高光，高端广告成片质感。4K–8K 写实主义，无水印，无嵌入式文本。纵横比 9:13 [English] Ultra-realistic high-fashion commercial campaign using the uploaded model photo as strict identity reference. Preserve exact facial features, proportions and natural skin texture — no retouching, no reshaping. Scene: coral monochrome studio box with glossy reflective checker or minimal polished floor. Clean geometric walls with soft light gradients. Product: the product placed oversized in the center foreground, dominating the frame due to wide-angle perspective. The packaging is ultra-sharp, fully readable, realistic reflections and material texture. Smaller product units can be placed symmetrically in the background. Model pose: standing behind the product, slightly crouched or leaning forward, one hand reaching toward the camera to create depth. Strong confident expression, fashion attitude. Camera: low-angle 24–35mm lens look, dramatic perspective distortion, deep focus on both product and model. Lighting: bright commercial studio lighting, soft shadows, glossy highlights on packaging, high-end campaign finish. 4K–8K realism, no watermark, no embedded text.i ar 9:13",
+      "title_en": "珊瑚色极简影棚时尚商业大片",
+      "id": "p573f574ee3d1",
+      "title": "产品展示图"
+    },
+    {
+      "author": "Deepanshu Sharma",
+      "prompt": "创作一张照片级真实的电影感产品摄影图，展示一台置于温暖极简风格厨房中的现代台式微波炉。微波炉作为唯一的主体，位于石质台面中心偏右的位置，机身为圆角矩形的米青铜色金属材质，配有黑色玻璃前门、纤细的镀铬饰条、小巧的底座以及右侧控制面板。控制面板上有一个柔和的白色数字显示屏，显示 {argument name=\"timer display\" default=\"0:50\"}，下方是一个大型圆形金属旋钮，周围环绕着极简的刻度标记和加减号符号。透过微波炉深色的网孔视窗，可以看到内部温暖的琥珀色灯光照亮了转盘中央的一个浅口陶瓷碗。周围的厨房环境宁静且高端：左侧有一扇大窗户，窗外是模糊的绿植，阳光在台面上投下柔和的叶影；微波炉左后方摆放着一个插有枝叶的陶瓷花瓶，左前方台面上有一个空陶瓷碗；背景中有一个悬浮木质搁板，上面放着两本叠放的书、一个圆形花瓶、一叠小盘子，最右侧垂下一株植物。采用大地色系的中性色调、哑光质感、柔和的黄金时刻侧光、浅景深效果、玻璃与金属的真实反射、细腻的胶片颗粒感、高动态范围，以及高端家电广告的构图。画面中不包含人物、品牌 Logo，除数字计时器外无任何额外文字。",
+      "title_en": "",
+      "id": "p59b6f8337167",
+      "title": "电商主图 - 温暖极简风微波炉产品摄影"
+    },
+    {
+      "author": "AI Guide-Note - 実務で使えるAI活用メディア",
+      "prompt": "[品牌/产品信息]\n- 品牌名称：{argument name=\"brand name\" default=\"{brandName}\"}\n- 系列名称：{argument name=\"collection\" default=\"{collection}\"}\n- 典型商品价格：{argument name=\"item price\" default=\"{backpackPrice}\"}\n[图像质量、呈现与构图规范]\n- 风格：适用于日本时尚/生活方式品牌电商网站的极简且精致的 Lookbook 照片。\n- 构图：在自然光照射的摄影棚内，将服装单品（包袋、外套、鞋履等）整齐地平铺或有序排列在硬木地板或水泥地面上。\n- 排版布局（适用于 GPT-image / Nano Banana Pro）：在画布角落隐约呈现品牌名称 {argument name=\"brand name\" default=\"{brandName}\"}、{argument name=\"collection\" default=\"{collection}\"} 文字以及价格标注 {argument name=\"item price\" default=\"{backpackPrice}\"}，并使用超细字体。\n- 灯光/色彩：如阴天自然光般柔和，低对比度，以大地色系（米色、橄榄绿、炭灰色、灰白色）为主的沉稳色调。\n[布局与输出的严格限制（强制性）]\n- 输出成品设计本身，并填满整个画布。设计内部的背景和场景描绘（墙壁、空间、阴影）可遵循正文中的说明。\n- 禁止事项：带相框的海报照片、贴在墙上的海报照片、放置在桌子或纸张上的样机照片、纸张边缘的透视变形或投影。\n- 输出成品 2D 平面设计本身，并填满整个画布。允许包含上述描述的场景元素（墙壁、房间、阴影）。绝对禁止任何海报样机效果：不得出现相框、不得出现贴在墙上或放在桌上的照片、不得出现艺术品边缘的透视变形或投影。\n- 宽高比：\"--ar 1:1\" 或 \"--ar 4:3\"",
+      "title_en": "",
+      "id": "p59c9ef8f9e11",
+      "title": "电商主图 - 精品电商平铺网格"
+    },
+    {
+      "author": "𝐌",
+      "prompt": "标题：高端有机蜂蜜产品商业广告项目\n格式：\n• 单页高端项目\n• 3:4 竖屏比例\n• 高端食品广告活动\n• 8 个电影感项目场景\n• 产品始终作为视觉核心\n• 高端广告代理商演示风格\n页眉：\n• 优雅的衬线字体\n• 信息卡片：\n  - 时长：{argument name=\"duration\" default=\"20 秒\"}\n  - 风格：自然高端食品广告\n  - 产品：{argument name=\"product\" default=\"有机蜂蜜\"}\n  - 音频：柔和的自然 ASMR\n• 此风格的优势部分\n• {argument name=\"color theme\" default=\"奶油色、琥珀色和金色\"} 美学\n• 极简蜂巢装饰细节\n项目：\n1. 高端蜂蜜罐放置在温暖的木质表面上\n2. 罐盖在微距特写中缓慢打开\n3. 金色的蜂蜜被木质蜂蜜勺挑起\n4. 蜂蜜以极慢的丝滑流线滴落\n5. 蜂蜜质感与自然高光的微距镜头\n6. 蜂蜜滴在温热的吐司上\n7. 蜂蜜罐被蜂巢和新鲜食材环绕\n8. 带有金色蜂蜜飞溅效果的最终高端产品展示图\n每个面板：\n• 场景编号\n• 时长标签\n• 摄像机方向\n• 视觉效果\n• 动作\n• 产品细节\n摄像机：\n极致微距、慢动作液体摄影、受控推入镜头、俯视构图、浅景深、电影感主角镜头。\n风格：\n超写实蜂蜜质感、逼真的液体物理效果、温暖的自然光、高端食品摄影、光泽感玻璃罐、优雅的反射、高端有机品牌形象、8K 分辨率。",
+      "title_en": "",
+      "id": "p5f4dc7fe1b94",
+      "title": "漫画 / 故事板 - 高端有机蜂蜜商业广告项目"
+    },
+    {
+      "author": "Aaqib ali",
+      "prompt": "GOLDEN CRUNCH | 终极美食影院。\n创作一支超写实、世界级的电影感美食广告：一位年轻貌美的女子坐在灯光温馨优雅的现代餐厅里，她五官自然灵动，一头柔和的棕色微卷长发，身穿质感高级的米色针织毛衣，尽显舒适惬意。定格那令人无法抗拒的瞬间——她将一块金黄酥脆的炸鸡腿缓缓送向微启的双唇，神情中满是发自内心的兴奋与期待。前景处，一只奢华的白色陶瓷餐盘堆满了刚出锅的炸鸡，外皮粗犷酥脆、细节纤毫毕现，呈现出浓郁的金琥珀色泽，酥皮轻薄如雪片般剥落，表面还泛着淡淡的天然油脂光泽。\n**电影级画质：** 使用 ARRI Alexa 65 搭配 85mm 电影人像镜头拍摄，浅景深，精准对焦于女子的面部与作为视觉焦点的炸鸡，呈现奶油般柔滑的光学散景；采用考究的暖调钨丝实景光、柔和的方向性主光，以及勾勒发丝的精致轮廓光；肌肤毛孔自然真实，双手逼真，手指结构准确，双眼灵动传神，材质纹理栩栩如生。",
+      "title_en": "",
+      "id": "p6170efde506d",
+      "title": "YouTube 缩略图 - 电影感炸鸡食品广告"
+    },
+    {
+      "author": "Maddox",
+      "prompt": "以上传的产品作为精确参考，保留其原始形状、品牌标识、包装、标签、Logo、颜色、比例及细节。请勿以任何方式重新设计、替换或修改产品。创建一个 {argument name=\"aspect ratio\" default=\"21:9 全景\"} 格式的高级极简主义广告构图。使用与 {argument name=\"background color\" default=\"产品主色调\"} 相匹配的无缝摄影棚背景，并带有柔和的径向渐变和微妙的暗角效果。在最左侧放置一个 {argument name=\"hand gesture\" default=\"做出射网手势的红色网纹手套\"}。一道逼真的白色蜘蛛网水平横穿画面，其厚度在约 80% 的长度上保持一致。仅在靠近产品处，蜘蛛网应自然地缠绕、附着、交互或以干净且令人满意的方式融入产品，同时保持产品的原始外观。蜘蛛网在整个构图中应保持相同的宽度，并从左至右形成平滑、无缝的过渡。保持构图简洁，留出充足的负空间。奢华商业产品摄影，超逼真，高级广告美学，柔和摄影棚灯光，逼真阴影，超清晰对焦，光泽细节，8K，高细节，照片级真实感。",
+      "title_en": "",
+      "id": "p643e6bfe46fe",
+      "title": "电商主图 - 带有蜘蛛网元素的电影质感产品广告"
+    },
+    {
+      "author": "Loriel.AI",
+      "prompt": "创作一张针对虚构乳制品品牌 LUNERA 的高端垂直食品广告海报，风格需更具国际化和旗舰产品的质感。严格保留核心视觉逻辑：强烈的垂直分割背景，左侧为饱和的深红色区域，右侧为平滑的浅胡桃木色桌面区域，采用从正上方到略微倾斜的平铺视角。画面中心必须保留一片涂抹了雕塑感黄油卷的吐司和一份高端包装的黄油，并辅以一把银色黄油刀、几块黄油方块和少量克制的坚果碎。整张海报必须比标准的快速消费品（FMCG）布局更简洁、更具杂志编辑感、更具全球高端气质且更具掌控力。\n主要产品故事：\n将一片金黄色的吐司放置在右中区域附近，上面点缀着几条优雅的浅奶油色咸黄油卷。黄油卷必须是主要的食欲触发点：平滑、具有雕塑感、柔和发光，且具备可信的厚度、奶油密度和精致的高光过渡。在吐司附近，将一份高端包装的黄油放置在右下区域，略微倾斜，包装上带有简洁的原创虚构标签设计，以奶油色和红色为主，清晰易读但低调。在左侧，放置一把向内伸入的银色黄油刀，刀刃上带有一小块柔和的黄油，与吐司形成微妙的对角线呼应。仅散落极少量的黄油方块和坚果碎，以保持构图的通透感和高端感。\n食品真实感：\n以卓越的真实感和克制力呈现黄油：浅暖黄色调、柔和易涂抹的质感、清晰的切边、丝绸般的奶油感、柔和的光泽以及优美的卷曲结构。吐司必须展现出细腻的多孔组织、酥脆的焦边以及精致的烘焙真实感，避免过度纹理化。包装好的黄油块应具有质感和高级感，包含可信的包装褶皱、精确的阴影和优雅的印刷饰面。小黄油块应看起来新鲜、略微软化且排列整齐。\n排版与品牌：\n使用一套完全原创的高端排版系统。在左上角或中上方放置一个小品牌标志和简短的辅助文案。在左侧红色区域添加一个醒目的英文标题块，使用原创文案，例如“SLOW CRAFT. PURE INDULGENCE.”或“LAYERED SOFTNESS. DAILY LUXURY.”。在左下角添加一行紧凑的辅助文案，并在右上角添加一小段品牌声明。所有文案必须原创、精简且高度可控。排版应比促销广告更具编辑感和奢华感，字间距更简洁，层级更分明。\n光影与氛围：\n使用来自右上方的柔和定向高端摄影棚灯光，使黄油卷呈现精致的高光，黄油刀呈现微妙的金属光泽，包装呈现柔和的立体感，红色和木质表面呈现优雅的色调过渡。增强真实感和材质区分度，但保持阴影干净、柔和，并具有国际化质感。整张海报应显得精致、诱人且充满自信的高端感。\n风格：\n国际旗舰乳制品广告、高端 FMCG 食品品牌、编辑类商业海报、超写实食品摄影、极简道具造型、奢侈超市发布视觉、戛纳级别的产品层级。一切都应比本地零售广告更精炼、更具全球高端感。\n色彩系统：\n深红色、暖胡桃木棕色、奶油浅黄油色、金黄吐司米色、银色刀具、克制的奶油色与红色包装点缀。保持色调极简、大胆、优雅且令人印象深刻。\n负面提示词：\n无抄袭品牌名称，无抄袭标语，无杂乱道具，无到处散落的碎屑，无融化的黄油混乱，无低细节的吐司纹理，无变形的包装，无浑浊的阴影，无黑色斑点，无脏乱的桌面，无廉价的超市样机感，无水印，无现有标识。",
+      "title_en": "",
+      "id": "p66e89d1974fe",
+      "title": "电商主图 - 高端食品广告：Lunera 黄油"
+    },
+    {
+      "author": "William AI",
+      "prompt": "Ultra-realistic summer skincare product photography of a bronzing drop bottle named \"{argument name=\"product name\" default=\"Golden Glow - Bronzing Elixir\"}\", rectangular matte bottle in {argument name=\"bottle tone\" default=\"warm sun-kissed bronze tone\"} with a clean white cap, placed diagonally on wet beach sand as a gentle ocean wave washes over it, delicate sea foam and tiny bubbles surrounding the base, water partially flowing across the label, fine sand texture visible beneath shallow clear water, golden sunlight casting natural highlights and soft shadows, high-detail water ripples and realistic foam patterns, fresh summer aesthetic, minimal clean branding centered and sharp, warm golden-hour beach lighting, cinematic top-down flat lay composition, natural reflections on wet surface, editorial beauty campaign style, ultra-detailed, photorealistic 8K, soft warm color grading, luxury skincare advertisement Aspect ratio 4.5",
+      "title_en": "",
+      "id": "p675a8730d649",
+      "title": "产品营销 - Summer Skincare Product Photography"
+    },
+    {
+      "author": "𝐌",
+      "prompt": "{argument name=\"product\" default=\"优雅的腮红粉色瓶身\"} 被 {argument name=\"elements\" default=\"空中飘浮的樱花花瓣、反射着柔和粉光的肥皂泡\"} 环绕，光泽感展台，高端日系美妆广告风格，{argument name=\"mood\" default=\"梦幻电影感氛围\"}，超写实，奢华护肤品推广活动。",
+      "title_en": "",
+      "id": "p68ba6b5e4079",
+      "title": "电商主图 - 樱花美妆推广活动"
+    },
+    {
+      "author": "H A J R A",
+      "prompt": "请将上传的模特照片作为精确的人物参考。1:1 保留其外观：面部、五官、比例、皮肤、发型及整体形象。请勿改变人物特征。皮肤必须呈现出极致的自然与生动感：保留真实毛孔、自然纹理、柔和的自然光泽，拒绝塑料感修图、拒绝美颜、拒绝过度磨皮。\n请将上传的产品照片作为精确的产品参考。1:1 保留产品细节：形状、尺寸、比例、包装、瓶盖、标签、Logo、文字、材质、颜色、涂层、反光以及所有设计细节。产品必须看起来极致自然且真实，如同手中的实物，而非 CGI 渲染，严禁变形或重新演绎。\n采用现代奢华美妆广告风格的特写镜头。照片中的模特将上传照片中的产品置于一只眼睛附近，略微遮挡，并做出俏皮的表情，双唇微嘟。视线直视镜头。头发向后梳理平整。耳饰为金色圆环耳环。\n背景为简洁的极简主义白色，无多余物品。灯光采用柔和的摄影棚光，即干净的美容光，在皮肤和产品上形成细腻的高光。妆容自然清新：光泽感底妆、微亮唇妆、整洁眉形、柔和眼妆，拒绝浓妆艳抹。\n整体美学：清新护肤/美容编辑风格，高级、有质感、现代，同时保持自然与真实。画面焦点：聚焦于模特面部、自然皮肤及产品。\n避免：改变面部特征、塑料感皮肤、过度修图、CGI 产品质感、Logo 模糊不清、多余物品、手部解剖结构错误、卡通化。",
+      "title_en": "",
+      "id": "p6a0c6cb7f18d",
+      "title": "电商主图 - 奢华美妆广告人像"
+    },
+    {
+      "author": "@ZHO_ZHO_ZHO",
+      "prompt": "Title (large text): Fast-Acting Happy Capsule\nA small pill capsule with Starbucks green on top and transparent on the bottom, printed with the Starbucks logo, filled with many coffee beans inside\nDescription (small text): Take when feeling sad or upset, three times a day, two capsules per dose",
+      "title_en": "Happy Capsule Making",
+      "id": "p6d5fe91631ac",
+      "title": "快乐胶囊制作"
+    },
+    {
+      "author": "Mr.pinecone",
+      "prompt": "一张完整、连续的移动端电商人体工学办公椅详情页，纵横比为 {argument name=\"aspect ratio\" default=\"3:7\"}。产品为“{argument name=\"product name\" default=\"Axis M3 Ergonomic Chair\"}”概念模型，采用深石墨灰网面靠背、黑色框架、银灰色五星底座，清晰展示头枕、扶手、座垫及腰部支撑，确保所有视角下的结构一致性。整体设计采用垂直网格系统，结合建筑蓝图与现代办公空间风格，使用 {argument name=\"color scheme\" default=\"纸白色、石墨灰、钢蓝色及微妙的橙色\"} 进行标注，搭配清晰的窄体无衬线字体和等宽参数字体。首屏展示产品 3/4 视角形象；随后展示正面、侧面、背面及俯视辅助视角；通过人体坐姿与办公桌的比例关系展示尺寸，不推断具体的适用身高范围；以轮廓线标注头枕、靠背、扶手、座垫、腰部支撑及椅脚，不提供内部爆炸结构；展示办公、阅读及小憩场景；证据部分仅展示用户提供的结构描述与来源，缺失项标注为“待确认信息”；参数部分包含完整的椅子尺寸、座高范围、承重能力、材质及调节项，未知数值不进行猜测；包装部分展示椅身、已确认配件、安装说明及保养信息，缺失配件标注为“待确认信息”；最后以结构确认总结及“查看尺寸与安装说明”提示结尾。所有参数单位、尺寸线及信息卡片必须完整填写。严禁包含虚构的人体工学认证、承重数值、调节等级、健康改善效果、专利或测试结果。",
+      "title_en": "",
+      "id": "p6eef3550243c",
+      "title": "信息图 / 教育视觉图 - 人体工学办公椅电商移动端详情页"
+    },
+    {
+      "author": "Toshi",
+      "prompt": "双岸记忆之翼\n龙不选择世纪。\n是世纪在选择自身，\n穿过由拖延与余晖构成的躯体。\n一翼拖曳着图书馆最后一页未被焚毁的纸张，\n那是在纸张学会自己的名字之前就已陨落的文明。\n另一翼梳理着全息雨幕，\n来自那些尚未决定\n是屹立不倒还是化为传闻的高塔。\n在双翼之间，空气保留着两份历法，\n却忘记了哪一份正在运行。\n它的鳞片比“鳞”这个词本身更为古老。\n它们记得那些尚未点燃的\n熔炉的炽热，\n以及在某种叙述中\n早已熄灭的\n星辰的寒冷。\n符文如同一座城市尚未获得思考资格的念头，\n浮现又沉没。\n每一次光脉冲既是遗迹也是原型。\n下方，街道湿润，承载着已然发生之事\n以及仍在协商抵达之事。\n霓虹灯在曾是冰川耐心的水面上书写，\n而后来，那只会成为关于干渴的传闻。\n地基坐落在森林的静谧之上，\n森林仍梦见自己依然挺立。\n广告牌宣传着明天，\n却已对尚未到来的黄昏感到思乡。\n这生物的双眼承载着唯一诚实的天气：\n一只眼是记忆的翠绿，\n尚不知晓自己已然终结；\n另一只眼是疑问的湛蓝，\n尚未找到将要问出它的那张嘴。\n它们注视我们，如同时间在无人窥视时\n注视着自身——\n没有怜悯，没有判决，\n只有长久的、礼貌的凝视。\n我们生活在它掠过时短暂的气流中，\n那奇特而仁慈的间隙，\n过去尚未与我们了结，\n而未来已开始\n怀念我们尚未失去的一切。\n除了转动，别无承诺：\n那缓慢而明亮的翅膀铰链，\n同时属于每一个时刻，\n却又不完全属于其中任何一个。\n它留下的薄雾既非终结，也非开端。\n那是它们在下一个不确定性\n张开安静而必要的手掌之前，\n短暂相认的地方。",
+      "title_en": "",
+      "id": "p70b3ec0de04d",
+      "title": "漫画 / 故事板 - 错综复杂的龙之奇幻诗篇"
+    },
+    {
+      "author": "AI Guide-Note - 実務で使えるAI活用メディア",
+      "prompt": "[产品与广告信息]\n- 吸引力文案：{argument name=\"appeal copy\" default=\"精致之选\"}\n- 品牌文案：{argument name=\"brand copy\" default=\"匠心打造，相伴一生\"}\n- 目标产品：{argument name=\"products\" default=\"真皮钱包与腕表\"}\n[质量、效果与构图]\n- 风格：适用于高端奢侈品牌目录或奢侈品杂志内页的静物产品摄影。\n- 主体：将 {argument name=\"products\" default=\"真皮钱包与腕表\"} 置于深色复古皮革或高质感深色纹理之上。细腻呈现彰显匠心工艺的细节（如缝线或金属拉丝工艺）。\n- 光影与色彩：以深棕色、黑色和黄铜金为基调。采用温暖的琥珀色侧光，营造经典且厚重的阴影效果。\n- 文字排版（适用于 GPT-image / Nano Banana Pro）：使用纤细的金色字体，将文案“{argument name=\"appeal copy\" default=\"精致之选\"}”与“{argument name=\"brand copy\" default=\"匠心打造，相伴一生\"}”以排版形式巧妙地置于画面中视觉平衡的位置。\n[严格布局与输出限制（必填）]\n- 输出成品平面 2D 设计，填满整个画布。允许包含上述描述的场景元素（墙壁、房间、阴影）。严禁使用海报样机效果：不得出现相框、墙上海报或桌上海报的拍摄视角，画面边缘不得有透视变形或投影。\n- 宽高比：--ar 3:4",
+      "title_en": "",
+      "id": "p71abf5ec9d75",
+      "title": "产品营销 - 奢侈品静物广告大片"
+    },
+    {
+      "author": "Athrix ☄️",
+      "prompt": "Create a high-end minimalist product photograph of {argument name=\"product\" default=\"Nothing transparent wireless earbuds in a clear square charging case\"} balanced diagonally on top of a rough stacked stone pedestal. The scene is vertical 3:4, centered composition, with the transparent rounded-square case floating or lightly resting at a 35-degree tilt above the rock. Inside the case are exactly 2 visible earbuds, one near the upper right and one near the lower left, with glossy black and metallic internal components, clear stems, and white translucent ear tips; the case has visible hinges, seams, rounded corners, and a small subtle wordmark reading “NOTHING” on the inner surface. The pedestal consists of exactly 2 large rugged stone blocks: a taller light-gray upper rock with sharp texture and a darker wider lower rock beneath it, both dramatically lit from the upper left so the right side falls into deep shadow. Use {argument name=\"background color\" default=\"soft smoky gray\"} studio backdrop with a gentle vignette, grainy atmospheric haze, and no visible horizon line. Lighting should be cinematic and directional, emphasizing contrast between the sleek transparent electronics and the primitive stone texture, with crisp highlights on plastic edges, soft shadows, realistic reflections, shallow depth of field, and premium industrial design aesthetics inspired by Nothing. No extra objects, no hands, no packaging, no large typography, no watermark.",
+      "title_en": "",
+      "id": "p721e1740ff90",
+      "title": "电商主图 - Transparent Earbuds on Stone Pedestal"
+    },
+    {
+      "author": "@gnrlyxyz",
+      "prompt": "Convert the person in the attached image into a cute enamel pin style. Use shiny metallic outlines and vibrant enamel fill colors. Do not add any extra elements. Square mockup format, white background.",
+      "title_en": "Cute Enamel Pin",
+      "id": "p72a43b8d772e",
+      "title": "可爱珐琅别针"
+    },
+    {
+      "author": "HiAPI",
+      "prompt": "创作一张细节极其丰富的奇幻建筑产品摄影图，展现一座雕刻在单条连续弧形 {argument name=\"stone material\" default=\"半透明白色雪花石膏大理石\"} 带中的完整微缩城市。该石带呈大型开口贝壳或环形石带状，直立于深青色摄影棚背景上。城市如同从石材中生长出的奢华巴洛克式地中海微型王国：拥有平滑的白色露台、拱形长廊、微型阶梯、桥梁、柱廊、阳台、透出暖光的窗户，以及如同金缮工艺般贯穿石材的精致金脉纹理。包含 5 个核心地标元素：左上方一座带有黄铜浑天仪屋顶的大型圆形天文台宫殿、右上方一座高耸的灯塔式塔楼、右侧中部露台上一座带有黄铜星盘的小型圆塔、下方中心附近一座小型圆顶凉亭，以及左下方一条长长的拱形渡槽/长廊。在城市中融入绿松石色水景：包括 3 个可见水池和 3 处在露台间流淌的瀑布。在露台各处点缀微型柏树、小花园、开花灌木、苔藓和花盆，但建筑应保持视觉主体地位。天文仪器、精细接缝和精致装饰线条使用 {argument name=\"metal accent\" default=\"纤细抛光黄铜\"}。灯光采用电影级博物馆风格，窗户透出温暖的金色光芒，雕塑后方辅以冷青色环境光；背景为带有柔和雾气的平滑深 {argument name=\"background color\" default=\"深青色\"} 渐变色。渲染为一张超精细的收藏级建筑雕塑微距摄影，采用略微俯视的四分之三视角，呈现清晰华丽的细节、半透明石材的次表面散射光、水池上湿润的抛光倒影，具备浅景深效果，画面中无人、无文字、无水印。",
+      "title_en": "",
+      "id": "p756104878e80",
+      "title": "电商主图 - 雪花石膏微缩城市雕塑"
+    },
+    {
+      "author": "くまごろう",
+      "prompt": "{\n  \"type\": \"产品广告\",\n  \"objective\": \"{argument name=\"objective\" default=\"为奢华腕表创建电商广告\"}\",\n  \"inputs\": {\n    \"subject\": \"{argument name=\"subject\" default=\"黑金机械腕表\"}\",\n    \"scene\": \"{argument name=\"scene\" default=\"黑色石质底座\"}\",\n    \"style\": \"奢华产品摄影\",\n    \"palette\": \"黑色、金色、深灰色\"\n  },\n  \"quality_constraints\": {\n    \"aspect_ratio\": \"4:5\",\n    \"composition\": \"居中放置，顶部留有文案空间\"\n  },\n  \"output_requirements\": {\n    \"usage\": \"电商广告\",\n    \"focus\": \"表盘与金属质感\"\n  }\n}",
+      "title_en": "",
+      "id": "p766104f88902",
+      "title": "电商主图 - 奢华腕表产品广告模板"
+    },
+    {
+      "author": "Aynelle",
+      "prompt": "创作一幅逼真的豪华时尚大片，画面中一位优雅的年轻女性自信地站在一辆光泽亮丽的棕色豪华运动轿车前，车辆停靠在精致的欧式城市街道旁。她身着剪裁合体的巧克力色西装外套、配套的高腰长裤、丝滑的棕色衬衫以及尖头棕色高跟鞋。她留着柔和微卷的长发，肌肤自然无瑕，妆容低调奢华，神情自信从容。背景为暖米色的历史建筑，配有高大的拱形窗户和精品店入口，采用电影般的黄金时刻光线，景深较浅，车身反射真实细腻，呈现高端时尚广告的美学风格。构图需为全身照，竖屏比例 4:5，超细节丰富，写实摄影风格，无文字，无水印，手部及面部无畸变。",
+      "title_en": "",
+      "id": "p77096715026f",
+      "title": "社交媒体帖子 - 豪华时尚大片：运动轿车篇"
+    },
+    {
+      "author": "@umesh_ai",
+      "prompt": "Take a photo of a modern bookshelf whose design is inspired by the shape of [LOGO]. The bookshelf is made of smooth, interconnected curves forming multiple sections of varying sizes. The overall material is smooth matte black metal with wooden shelves inside the curves. Soft warm LED light strips outline the inner curve contours. The bookshelf is mounted on a neutral-toned wall, displaying colorful books, small green plants, and minimalist art pieces. The overall atmosphere is creative, elegant, and slightly futuristic.",
+      "title_en": "Logo-Shaped Creative Bookshelf",
+      "id": "p7d5bb2c09def",
+      "title": "Logo造型创意书架"
+    },
+    {
+      "author": "Sjolt",
+      "prompt": "一张高分辨率产品照片，展示了一款深橄榄绿色蜡帆布卷口双肩包。背包正面饰有两条垂直的棕褐色皮革绑带，搭配方形黄铜扣，下方设有一个横向拉链口袋，配有黄铜拉链头。顶部中央可见同材质的织物提手。背包直立放置于浅米色石材台面上，背景为素雅的奶油色纹理墙面。柔和的漫射自然光从左侧照亮整个画面，在右侧投下淡淡的阴影。",
+      "title_en": "",
+      "id": "p7deb8c743363",
+      "title": "产品营销 - 橄榄绿蜡帆布卷顶背包"
+    },
+    {
+      "author": "Abkr Sadiq",
+      "prompt": "创作一张超写实的奢华商业产品广告，用于高端护肤品牌 {argument name=\"brand name\" default=\"AUREVIA\"}，展示其“{argument name=\"product name\" default=\"VELVET HYDRATE Body Lotion\"}”。将一个精致的 250 ml 高椭圆形泵头瓶置于构图中心，以轻微的对角线角度放置，呈现出动态的杂志大片质感。使用 {argument name=\"bottle color\" default=\"哑光鼠尾草绿\"} 瓶身，表面具有平滑的亲肤触感，并配备拉丝香槟金泵头。标签设计采用优雅的拱形植物图案，灵感源自流动的叶片和细腻的等高线。采用鼠尾草绿、香槟金、暖象牙白和柔和陶土色的高级配色方案。避免复制参考图中矩形标签或橙紫色调的风格。正面标签应清晰准确地显示：AUREVIA, VELVET HYDRATE, Nourishing Body Lotion, Aloe Vera + Shea Butter, Soften • Nourish • Hydrate, 250 ml。在瓶身周围布置精心排列的新鲜芦荟切片、象牙色小花、乳木果、桉树叶及精致的植物元素。添加透明水珠和瓶后优雅的水花溅射，以传达清新与水润感。不要使用橙色调表面，将产品放置在具有细腻天然纹理的浅奶油色洞石平台上。在产品后方引入艺术感的弧形鼠尾草绿背景，营造出层次感和独特的高端布景设计。使用从左上方斜射入的柔和金色日光，在背景上投射出优雅的植物阴影。添加逼真的反射、瓶身上的细小凝露、金色泵头上的微妙高光以及产品下方的柔和阴影。构图应显得精致、清新、自然、现代且昂贵——类似于国际高端护肤品广告。摄影风格：奢华美妆广告、专业产品摄影、微距级材质细节、逼真的液体和水物理效果、清晰的排版、照片级真实的植物纹理、浅景深、高级摄影棚灯光、8K 细节。长宽比：4:5 竖构图。",
+      "title_en": "",
+      "id": "p80e7cb325f25",
+      "title": "电商主图 - 奢华护肤品广告"
+    },
+    {
+      "author": "RTST.AI",
+      "prompt": "在 {argument name=\"surface material\" default=\"湿润黑色板岩\"} 上俯拍 {argument name=\"product\" default=\"[你的产品]\"} 的摄影棚照片，单侧硬光，水滴，轻微蒸汽，85mm 微距，编辑级布光",
+      "title_en": "",
+      "id": "p82334f896167",
+      "title": "电商主图 - 湿润板岩上的编辑风格产品摄影"
+    },
+    {
+      "author": "𝐌",
+      "prompt": "标题：\n高端 {argument name=\"product\" default=\"气泡果饮\"} 产品商业广告项目\n格式：\n• 单页高端项目\n• {argument name=\"ratio\" default=\"3:4 竖屏比例\"}\n• 奢侈饮料产品营销活动\n• 8 个电影级项目场景\n• 产品始终作为核心主角\n• 高端广告代理商展示风格\n页眉：\n• 现代奢华排版\n• 信息卡片：\n时长：{argument name=\"duration\" default=\"10 秒\"}\n风格：电影级饮料广告\n产品：气泡果饮\n音频：气泡声 + 清爽液体 ASMR\n• “为何选择此风格”部分\n• 银色、柑橘橙与深蓝色美学\n• 极简高端装饰元素\n项目：\n1. 覆盖着冷凝水的冰镇气泡饮料瓶\n2. 瓶盖开启，伴随气泡喷涌而出\n3. 气泡在饮料中穿梭的极致微距镜头\n4. 气泡饮料倒入水晶杯中\n5. 冰块慢动作落入杯中\n6. 新鲜柑橘切片激起戏剧性水花\n7. 冷凝水与碳酸气泡的微距特写\n8. 最终主角瓶身与玻璃杯，周围环绕冰冻水花\n每个面板：\n• 场景编号\n• 时长标签\n• 摄像机方向\n• 视觉画面\n• 动作描述\n• 产品细节\n摄像机：\n高速液体摄影、极致微距、冰冻水花捕捉、慢动作倾倒、戏剧性背光、冷凝水特写、电影级产品主角构图。\n风格：\n超写实饮料广告、逼真碳酸感、细腻水珠、动态液体飞溅、高级玻璃反射、摄影棚布光、奢华品牌感、商业摄影、8K。",
+      "title_en": "",
+      "id": "p8279365c40af",
+      "title": "漫画 / 故事板 - 高端饮料商业广告项目"
+    },
+    {
+      "author": "Picts by AI",
+      "prompt": "一名 {argument name=\"subject\" default=\"穿着时尚的男士\"} 正自信地向镜头走来，重心自然偏移，双肩放松，沿着一条 {argument name=\"setting\" default=\"景观花园小径\"} 前行。他顶部的短发约一到两英寸长，用自然质感的造型产品向后梳理，细节处呈现出自然的生长纹理、细微的质感变化和少许碎发，避免了人工平整的呆板感，两侧修剪整齐，没有明显的渐变。他身穿一件 {argument name=\"clothing\" default=\"深海军蓝（近乎黑色）的长袖拉链针织衫，与他挺括的亮白色定制长裤形成鲜明对比\"}，脚蹬深色皮质正装鞋。他表情严肃而自然，嘴唇闭合，眉宇舒展，双眼被深色飞行员墨镜完全遮住，镜片上反射着柔和的微光。他的左手自然地插在裤兜里，仅露出佩戴银色腕表的手腕和部分手部边缘；右手自然放松，抬至耳边，轻握着一部白色智能手机，手指自然地环绕在机身背部和边缘，手机顶部边缘捕捉到一丝微弱的高光。他立于前景，脚下是直接铺设在翠绿色草坪上的风化粗糙长方形浅灰色石板，鞋底下方及石板后方投下淡淡的、边缘柔和的阴影。中景处，茂密修剪整齐的深绿色黄杨木树篱形成一道规整的水平带，右侧两棵挺拔的意大利柏树垂直伸向天空。深邃且略显模糊的背景展现出一片广阔的景观，平静的灰蓝色水面与连绵起伏的山脉相接，山上隐约点缀着白色建筑。环境沐浴在阴天单光源的冷色调、柔和且漫射的自然光下，营造出一种宁静、忧郁且精致的“静奢”氛围。色彩配置强调冷色调和互补对比，将男士黑白分明的着装与植被的松绿色及去饱和的背景形成对比。该画面采用 85mm 镜头、大光圈拍摄，呈现出高度逼真的数字摄影效果，电影级的编辑构图使主体焦点极其锐利，中等景深过渡到柔和的背景虚化，并带有细微的数字噪点、略低的曝光度和清爽的冷色调，整体以 4:5 的比例完美呈现。",
+      "title_en": "",
+      "id": "p8b13ae126ae3",
+      "title": "社交媒体帖子 - 时尚男士花园小径"
+    },
+    {
+      "author": "VoxCat",
+      "prompt": "治愈系家居产品广告 × 奶油高亮度 × 马卡龙面料 × 柔光低对比度 × 慵懒人物特写。\n提示：在这些图片中，毛毯真的起到了关键作用。请清晰描述雪尼尔/法兰绒纤维、蓬松体积感、马卡龙色块，让面部仅从大面积织物中露出，自然营造出柔软、令人安心且具有产品广告质感的包裹氛围。\n模型：gpt-image2\n提示词：\n竖幅治愈系家居产品广告摄影，柔光低对比度，米白奶油色调，以马卡龙撞色面料纹理为核心视觉基调。顶部留白用于放置大号手写笔刷风格中文标题字体，赭石棕色。\n主视觉为 [角色/主体] 的特写，姿态慵懒躺卧，身体被蓬松毛毯包裹，仅露出头部和上半身，下巴抵在毛毯边缘，眼睑微眯，神情安心放松。\n毛毯采用雪尼尔/法兰绒质感，粉色、浅蓝、浅绿、黄褐色块拼接，纤维蓬松。背景为米白至奶油黄的纯色或简约家居场景，隐约可见模糊的沙发轮廓。\n光源为大范围柔光漫射，无明显硬阴影，高光集中在主体和毛毯绒毛上形成光晕。镜头为中长焦压缩透视，平视略带俯角，浅景深虚化背景。整体高亮度低饱和度，冷暖平衡。\n左上角放置由字母 V 和猫形组成的小型 Logo；右侧约 5% 边缘处标记微小的小写 voxcat，末尾带青金石蓝色圆点；若主体可佩戴配饰，添加小型 VOXCAT 标签；Logo 位置固定，尺寸克制，不喧宾夺主。",
+      "title_en": "",
+      "id": "p8e7579564b63",
+      "title": "产品营销 - 治愈系家居产品广告提示词"
+    },
+    {
+      "author": "@azed_ai",
+      "prompt": "A minimalist and creative advertisement set on a pure white background. A real [real object] combined with hand-drawn black ink doodles, with loose and playful lines. The doodle depicts: [doodle concept and interaction: interacting with the object in a clever, imaginative way]. Add bold black [ad copy] text at the top or center. Place the [brand logo] clearly at the bottom. The visual should be clean, fun, high-contrast, and cleverly conceived.",
+      "title_en": "Real Object & Hand-Drawn Doodle Creative Ad",
+      "id": "p8fdda69b3425",
+      "title": "实物+手绘涂鸦创意广告"
+    },
+    {
+      "author": "Maddox",
+      "prompt": "超写实高端商业产品摄影，展示一个 {argument name=\"product\" default=\"优质透明水瓶\"} 直立在光亮的反射表面上。瓶身覆盖着细小的冷凝水珠，象征着新鲜感。画面中包含 {argument name=\"visual effect\" default=\"晶莹剔透的水花以动态螺旋状环绕瓶身\"}。背景呈现 {argument name=\"background details\" default=\"冷冰蓝色渐变，配以柔和的白光、漂浮的冰块、轻薄的雾气以及微妙的闪光粒子\"}。采用高端影棚灯光，带有电影质感的轮廓光，高端广告风格，焦点清晰，超高细节，照片级真实感，8K 分辨率，构图简洁，高端饮品广告风格，极简且引人注目，留有充足的品牌和文字排版空间。",
+      "title_en": "",
+      "id": "p9064b5f7f23a",
+      "title": "电商主图 - 高端水瓶产品摄影"
+    },
+    {
+      "author": "Anissa",
+      "prompt": "Create a premium photorealistic commercial advertisement for a luxury face cream called “{argument name=\"product name\" default=\"LUMÉA GLOW\"}”. Vertical 4:5 composition, ultra-realistic 8K beauty product photography, high-end skincare campaign aesthetic. Place an elegant white and frosted-glass cream jar prominently on the right side, slightly elevated above a glossy reflective surface. The jar has a luxurious champagne-gold lid and a minimal clean label reading “LUMÉA GLOW”, “RADIANCE CREAM”, and “HYDRATING + BRIGHTENING”. The cream should be visible inside the open jar with a smooth rich texture. Surround the product with fresh white flowers, soft cream swirls, water droplets, glowing particles and delicate translucent petals. Create a luxurious, fresh and radiant atmosphere with subtle mist and floating droplets. Use a sophisticated palette of {argument name=\"color palette\" default=\"pearl white, soft champagne gold, warm beige and subtle pastel pink\"}. Dramatic studio lighting from the upper-right, soft glowing backlight, realistic reflections, beautiful highlights, gentle shadows and cinematic depth of field. On the left side, add elegant advertising typography: “LUMÉA GLOW” Large bold text: “{argument name=\"headline\" default=\"GLOW LIKE NEVER BEFORE\"}” Below it in elegant handwritten script: “Pure Radiance.” Small text: “Hydrate. Nourish. Glow.” At the bottom, create a clean premium information bar divided into three sections: “24H HYDRATION” “RADIANCE BOOST” “SKIN NOURISHMENT” Luxury skincare commercial, realistic cream texture, physically accurate reflections and shadows, premium beauty campaign, cinematic composition, flawless product presentation, perfectly readable typography, accurate spelling, no people, no hands, no watermark, no extra products.",
+      "title_en": "",
+      "id": "p9127e1386716",
+      "title": "产品营销 - Luxury Skincare Product Advertisement"
+    },
+    {
+      "author": "Maddox",
+      "prompt": "一位快乐的年轻女性，留着 {argument name=\"hair color\" default=\"卷曲的赤褐色头发\"}，跪在沙滩上，身穿 {argument name=\"outfit\" default=\"浅蓝色罗纹背心和牛仔短裤\"}，耳后别着 {argument name=\"accessory\" default=\"一朵白色热带花卉\"}，正开怀大笑并举起一只手臂。她的一只手将 [product from uploaded photo] 举向镜头，产品正面朝前且清晰可见。明媚的晴天，湛蓝的天空，背景是绿松石色的海浪，前景是金色的沙滩。自然光，温暖而充满活力的色调，生活方式产品摄影风格，浅景深，焦点清晰地对准产品和模特，使用高端相机拍摄，采用略微俯视主体的视角。",
+      "title_en": "",
+      "id": "p94384ae5c872",
+      "title": "电商主图 - 海滨生活方式产品摄影"
+    },
+    {
+      "author": "Olatunde AI",
+      "prompt": "使用 GPT Image 2 创建一个 3x3 的全页网格，展示此 {argument name=\"category\" default=\"便利店\"} 的逼真 UGC 风格面板。将视频分为 3 个连续部分。每个面板必须包含一个电影级视觉画面，以及直接印在面板内的清晰制作说明。目标不仅仅是展示产品，而是帮助客户构思购买理由。企业名称为 {argument name=\"business name\" default=\"Zioraa Ventures\"}。将企业名称嵌入背景中。",
+      "title_en": "",
+      "id": "p94ae36c0825e",
+      "title": "信息图 / 教育视觉图 - UGC 风格营销面板网格"
+    },
+    {
+      "author": "𝐌",
+      "prompt": "标题：\n高端意大利面产品商业广告项目\n格式：\n• 单页高端项目\n• 3:4 竖屏比例\n• 高端包装食品营销活动\n• 8 个以产品为中心的电影级场景\n• 产品始终作为核心视觉主体\n• 奢华广告呈现风格\n页眉：\n• 精致的衬线字体\n• 信息卡：\n  - 时长：20 秒\n  - 风格：正宗意大利美食广告\n  - 产品：高端意大利面\n  - 音频：煮面声 + 意大利厨房 ASMR\n• “为何这种风格有效”板块\n• 奶油色、小麦金与深绿色美学\n• 极简的意式装饰元素\n项目：\n1. 高端意大利面包装垂直立于未烹饪的面条旁\n2. 包装开启，长面条被抽出\n3. 面条落入沸水锅中\n4. 面条在水下旋转，伴随气泡与逼真的动态效果\n5. 煮熟的面条从锅中捞出，热气升腾\n6. 长面条优雅地缠绕在叉子上\n7. 极度微距展示裹满酱汁的丝滑面条质感\n8. 最终产品定格画面，面条包装与摆盘精美的意大利面成品并列\n每个面板：\n• 场景编号\n• 时长标签\n• 运镜方向\n• 视觉画面\n• 动作描述\n• 产品细节\n运镜：\n俯视构图、水下微距、蒸汽特写、慢动作捞面、叉子旋转镜头、极致质感细节、电影级产品定格。\n风格：\n超写实意大利美食广告、正宗面条质感、逼真的蒸汽与水流、精细包装、温暖的电影级灯光、高端美食呈现、天然食材、8K 分辨率。",
+      "title_en": "",
+      "id": "p94ed6fed312e",
+      "title": "漫画 / 故事板 - 高端意大利面商业广告项目"
+    },
+    {
+      "author": "Maddox",
+      "prompt": "Studio product photo of {argument name=\"product\" default=\"product from uploaded photo\"} encased inside a hyper-realistic, oversized cross-section of a raspberry, split into two halves that wrap around and cradle the product like a protective shell, with the product sitting centered, floating slightly with a soft contact shadow; the raspberry surface shows glossy, dew-covered individual drupelets with visible juice dripping down realistically over the product, fine details like tiny hairs and moisture droplets, hyper-realistic CGI product photography style, high-end commercial advertising look, soft diffused studio lighting with subtle rim light, seamless light grey studio backdrop with subtle gradient, vertical composition, clean and minimal, no text overlays unless part of the product's own packaging.",
+      "title_en": "",
+      "id": "p952d11ac3daa",
+      "title": "产品营销 - Raspberry Shell Product Photography"
+    },
+    {
+      "author": "Gadgetify",
+      "prompt": "2x2 网格，针对 4 个 AI 推断的主题和形状执行此操作 Anchor：一张完美排列的俯视 Knolling 平铺图，包含与 {argument name=\"theme\" default=\"冲浪者 / 烘焙师 / 东京 / 20 世纪 80 年代\"} 相关的所有物品 ::4 Macro Shape：物品排列方式使其整体轮廓形成 {argument name=\"silhouette\" default=\"海浪 / 厨师帽 / 富士山\"} 的剪影 — 内部有序，边缘具有意义。推断 20–30 个合适的物品 ::5 Composition：严格的 90° 网格对齐，间距均匀，留白充足 ::3 Material Physics：真实物体，柔和的摄影棚阴影，一致的哑光质感 ::2 Illumination：平坦的顶部柔光箱照明，无眩光 ::2 Render Stack：Knolling 摄影，整洁有序的美学，产品平铺 ::1 Negative：[倾斜物体、重叠、杂乱、运动模糊、重复物品、偏离主题的物体] :: -1",
+      "title_en": "",
+      "id": "p98d0ec209fdc",
+      "title": "电商主图 - 主题式 Knolling 平铺网格"
+    },
+    {
+      "author": "hiroto",
+      "prompt": "这是一张超写实的广角照片，画面中一位年轻的亚洲女孩自信地走在东京涩谷全向十字路口。她身穿蓝白相间的足球服，球衣和短裤上印有数字 10，肩上挎着一个黑色运动包，右臂下夹着一个磨损的足球。她的头发扎成马尾辫，神情坚定。\n在她周围，覆盖建筑物的巨大多层数字广告牌和海报构成了一个连贯的活动宣传，专门讲述这位女孩的足球旅程。广告牌展示了各种图像：她面部的特写（有的微笑，有的严肃）、她踢球的动作镜头，以及日文和英文的励志文字。\n广告牌上的关键视觉元素包括：\n- 大号橙色笔刷风格的日文字符，如“努力”和“感谢”。\n- 白色手写风格的日文文本，如“もっと強くなれる。”（我能变得更强。）和“負けない。”（我不会输。）。\n- 英文短语，如“FOOTBALL CHANGES MY LIFE”、“PLAY HARDER DREAM BIGGER”和“SMALL STEPS BIG FUTURE”。\n- 一个醒目的单词列表：“TEAM FRIENDS COACH FAMILY FOOTBALL ME.”。\n- 她的名字“Megumi”以大型风格化脚本字体出现在多个面板上。\n- 黑白摄影与鲜艳彩色照片的混合搭配。\n背景展示了涩谷标志性的弧形玻璃建筑，街道层面可见“SHIBUYA”标识，以及其他可识别的店面，如 TSUTAYA。她周围的人群被虚化处理，突出了她作为中心主体的地位。光线为明亮的日光，在潮湿的路面上投下逼真的阴影和反射。",
+      "title_en": "",
+      "id": "p9cf9db44e033",
+      "title": "产品营销 - 涩谷足球少女广告牌宣传活动"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成四张虚构的日式广告图片，涵盖不同类型并排排列。采用专业设计师创作的潮流设计。宽高比为1:1 [English] Generate four fictional Japanese advertisement images, covering different types arranged side by side. Trendy design created by professional designers. Aspect ratio 1:1",
+      "title_en": "日式潮流广告四联画",
+      "id": "p9f4e720b3b1d",
+      "title": "其他"
+    },
+    {
+      "author": "Sherlock",
+      "prompt": "创作一张高端微距产品摄影图，主体为 {argument name=\"token type\" default=\"Codex 代币\"}：在光亮的深色反射表面上放置 5 枚金属银币，左侧水平堆叠 4 枚，右侧前方立着 1 枚较大的硬币并略微倾斜。立着的硬币占据构图主体，具有齿状边缘、压印的同心圆环，顶部边缘刻有 {argument name=\"top inscription\" default=\"CODEX\"}，底部边缘弧形刻有 {argument name=\"bottom inscription\" default=\"BUILD THE FUTURE\"}。在每枚可见硬币的中心，压印一个圆角方形的应用图标面板，其中包含一个云朵轮廓，云朵内有一个命令行提示符（chevron）和短下划线，类似于云端的终端符号。堆叠的硬币应显示出齿状边缘和局部的顶部雕刻，最上方的硬币也应显示相同的标志和模糊的边缘文字。使用冷蓝色和紫色的工作室灯光，抛光拉丝金属材质，清晰的雕刻细节，浅景深，柔和的泛光高光，以及从左侧深海军蓝到右侧淡电光蓝的平滑渐变背景。使其看起来像高端加密货币/代币广告，1:1 正方形构图，逼真的 3D 渲染，无人像，无额外物体，无水印。",
+      "title_en": "",
+      "id": "pa217fcc9cb3c",
+      "title": "产品营销 - Codex Silver Token 产品展示图"
+    },
+    {
+      "author": "Amelia Ai",
+      "prompt": "Goal: Create a high-end cinematic luxury skincare advertisement for {argument name=\"product name\" default=\"Vitamin C Serum\"}, focused on radiant skin, golden-orange serum, and fresh oranges.\nCanvas: Vertical 3:4 image, split into exactly 2 horizontal panels separated by a thin white divider line. Warm golden-hour sunlight, shallow depth of field, glossy reflective surfaces, premium beauty-ad photography.\nSubject details: A beautiful young woman with {argument name=\"hair color\" default=\"long dark brown hair\"}, natural glowing skin, soft elegant facial features, thick brows, minimal warm makeup, small stud earrings, a delicate necklace, and a gentle confident smile. She wears a simple white camisole. Her expression is calm, fresh, and natural, looking toward the camera.\nTop panel: Close-up beauty shot of the woman holding a glass dropper with a metallic gold cap near her cheek. A single golden-orange serum droplet is visibly hanging from the pipette and gliding onto her skin. Place one amber glass skincare bottle on the right foreground with a gold label reading “VITAMIN C SERUM” and smaller text “BRIGHTENING & GLOW BOOSTING” plus “30ml e 1.01 fl.oz.” Include exactly 2 visible orange elements in this panel: 1 large cut orange half in the lower-left foreground and 1 whole/partial orange behind the bottle on the right. Background: softly blurred sunlit window, beige curtains, indoor greenery.\nBottom panel: Show the same woman gently massaging serum into her right cheek with her fingertips, maintaining a soft confident smile and radiant hydrated skin. Place one amber dropper bottle on a small clear glass pedestal at the left foreground, with the white dropper top visible and the same gold “VITAMIN C SERUM” label. Include exactly 5 visible orange elements in this panel: 1 whole orange on the far left, 1 cut orange half/slice at the lower left, 1 orange wedge near the center foreground, 1 large cut orange slice in the lower-right foreground, and 1 whole/partial orange on the far right. Add a few green leaves around the oranges and warm bokeh highlights in the background.\nVisual style: Ultra-realistic commercial beauty photography, luxurious amber and citrus color palette, warm sunlight, natural skin texture, dewy highlights, realistic serum gloss, polished reflections, soft cinematic focus, premium skincare advertising composition.\nConstraints: Use exactly 2 stacked panels, exactly 2 product bottle appearances, exactly 1 visible serum droplet in the top panel, and no extra text beyond the product label.",
+      "title_en": "",
+      "id": "pa2f2a19431f4",
+      "title": "电商主图 - Vitamin C Serum Beauty Ad"
+    },
+    {
+      "author": "𝐌",
+      "prompt": "高级玫瑰色瓶身配金色瓶盖，置于层叠的大理石底座上，周围环绕着盛开的粉色玫瑰和丝绸质感的波纹，漂浮的泡泡，奢华香水广告风格，电影级灯光，柔和阴影，超写实护肤品推广，高端美学。",
+      "title_en": "",
+      "id": "pa4adee8c2c2f",
+      "title": "电商主图 - 玫瑰金香水广告"
+    },
+    {
+      "author": "Popcraft AI",
+      "prompt": "受此产品启发，设计一套酷风格女装",
+      "title_en": "",
+      "id": "pa50e0347e5da",
+      "title": "产品营销 - 青岛啤酒灵感服装设计"
+    },
+    {
+      "author": "Adrian Punk",
+      "prompt": "一张用于 {argument name=\"product\" default=\"无线降噪耳机\"} 的电商主图，采用 {argument name=\"style\" default=\"极简风格\"} 和 {argument name=\"background color\" default=\"白色背景\"}，通过添加卖点文案和图标来突出产品，适用于各类电商平台。",
+      "title_en": "",
+      "id": "pae2abb7e2b6f",
+      "title": "电商主图 - 极简主义耳机电商产品图"
+    },
+    {
+      "author": "𝐌",
+      "prompt": "一张高质量的专业产品摄影照片，展示了三个摆放整齐的优质牛肉塔可，置于深色陶瓷盘中，背景为温暖的赤陶橙色无缝影棚背景。每个塔可均采用酥脆的金黄色玉米饼皮，内馅包含多汁的调味烤牛肉、融化的切达干酪、新鲜的生菜丝、番茄丁、紫洋葱、墨西哥辣椒片和奶油青柠酱。牛肉呈现出逼真的烧烤纹理和细微的焦痕，蔬菜看起来新鲜且充满自然光泽。柔和的电影级影棚灯光在盘底营造出丰富的亮部和柔和的阴影。超清晰对焦，单反微距美食摄影，高端墨西哥快餐广告风格，超写实，简洁的商业构图，8K 分辨率。长宽比：1:1。创作一张超写实的优质牛肉塔可垂直爆炸图信息图。从上到下的结构：新鲜香菜装饰 → 青柠奶油酱 → 墨西哥辣椒片 → 番茄洋葱丁 → 生菜丝 → 融化的切达干酪 → 调味烤牛肉 → 酥脆玉米饼皮。每个元素必须完美居中、间距均匀且垂直对齐。展示逼真的烤牛肉纹理、融化的奶酪、清脆的蔬菜、新鲜香草、奶油酱以及细节丰富的酥脆玉米饼皮。使用温暖的赤陶橙色无缝影棚背景，柔和的商业灯光，每个悬浮元素下方带有细微的真实阴影，超清晰单反微距美食摄影，高端快餐信息图美学，简洁的专业构图，超写实，8K 分辨率。添加简洁的极简主义信息图文字标签，并使用细指示线，标签内容如下：“香菜 (Cilantro)”、“青柠奶油酱 (Lime Crema)”、“墨西哥辣椒 (Jalapeños)”、“番茄洋葱 (Tomato & Onion)”、“生菜 (Lettuce)”、“切达干酪 (Cheddar Cheese)”、“烤牛肉 (Grilled Beef)”、“玉米饼皮 (Corn Shell)”。长宽比：1:1。塔可开始缓慢旋转，同时配料精确而轻柔地分离，保持对齐和比例。动作流畅、诱人且受控，无任何额外特效。",
+      "title_en": "",
+      "id": "paf065e77950e",
+      "title": "信息图 / 教育视觉图 - 专业牛肉塔可产品摄影"
+    },
+    {
+      "author": "open-design",
+      "prompt": "Use the first reference image as the exact choreography and motion-process guide. Use the second reference image as the identity reference for the adult woman dancer.\nCreate a graceful traditional dance performance that follows all 16 illustrated steps in order, from the confident opening pose to the respectful closing pose. The dancer performs with poised posture, soft knee bends, precise cross steps, elegant wrist waves, curved fingers, shoulder accents, hip sways, flowing turns, and expressive selendang sweeps.\nKeep the camera in a clean full-body cinematic frame, mostly front-facing, with slow controlled movement that supports the dance instead of distracting from it. During the left and right turns, allow a subtle circular camera drift, then return to a centered frontal composition. The dancer’s hands, feet, facial expression, and selendang fabric must remain visible throughout.\nUse soft studio lighting, refined contrast, and a calm traditional performance atmosphere. The motion should feel smooth, rhythmic, respectful, and feminine, with the selendang floating naturally as the dancer glides forward and backward. End on a still closing pose with hands at the heart, peaceful smile, and elegant silence.",
+      "title_en": "Traditional Dance Performance",
+      "id": "pb10a35e18402",
+      "title": "视频模板 - 广告/品牌"
+    },
+    {
+      "author": "小森映像",
+      "prompt": "高端快速消费品广告，原创无品牌 {argument name=\"drink type\" default=\"柚子气泡饮品\"}，时尚罐装与透明瓶身，冰感半透明展示台，冷凝水珠，柑橘皮卷，碳酸气泡，奢华商业修图，无可见文字，无 Logo，无人物。",
+      "title_en": "",
+      "id": "pb15656cf50e8",
+      "title": "电商主图 - 高端柑橘气泡饮品广告"
+    },
+    {
+      "author": "CaiKa AI",
+      "prompt": "为 {argument name=\"brand name\" default=\"KFC\"} 创作一张精品时尚快餐广告海报。采用 4:5 竖版编辑构图，使用低角度动态视角：一位优雅的东亚年轻女性身着精致的红白配色服装，身体前倾朝向观众，伸手探入前景中一个超大号的红白条纹炸鸡桶。她指尖捏着一块金黄酥脆的炸鸡，空气中悬浮着清晰可见的碎屑和细小的酥脆鳞片。桶内可见 7 块炸鸡：手中 1 块，中间簇拥 4 块，前缘底部 1 块模糊的大块，右侧边缘 1 块大块。炸鸡桶正面需展示简洁的黑色上校头像 Logo 和醒目的 {argument name=\"brand text\" default=\"KFC\"} 字样。模特妆容精致迷人，红唇，肤色红润有光泽，深色长发盘成优雅凌乱的发髻，佩戴小巧的金质圆圈耳环，表情自信诱人，略微俯视镜头。服装：深红色无袖修身上衣或连衣裙，白色短款夹克配卷袖，白色高腰裹裙或围裙式裁片，搭配红色侧边，营造出奢华的红白品牌色调。背景：极简主义奶油色摄影棚墙面，带有强烈的几何红色建筑面板和对角线阴影，温暖的阳光，高端商业摄影布光，浅景深，炸鸡纹理清晰，呈现时尚杂志般的光泽感。在左上方添加标题文本：{argument name=\"headline text\" default=\"CRAVE THE CRUNCH\"}，使用宽间距大写衬线字体，深红色。下方添加较小的副标题：{argument name=\"subheading text\" default=\"Freshly crispy. Made to tempt.\"}。排版保持优雅简洁，留出充足的负空间。风格应融合奢华时尚大片与快餐广告，照片级写实，细节丰富，食物纹理诱人，手部伸展动作具有动态感，除桶身品牌标识和海报文字外，不添加任何额外的 Logo 或水印。",
+      "title_en": "",
+      "id": "pb20e990b396d",
+      "title": "产品营销 - 奢华 KFC 时尚炸鸡广告"
+    },
+    {
+      "author": "𝐔𝐑𝐖𝐀 𓂃♡",
+      "prompt": "超写实高端商业广告，展示放置在 {argument name=\"surface\" default=\"深色胡桃木办公桌\"} 上的 {argument name=\"product\" default=\"高端奢华腕表\"}，背景为 {argument name=\"time of day\" default=\"日出\"} 时分的优雅现代办公室。腕表自然地陈列在精致的皮革表架上，展现出抛光不锈钢表壳、精细的机械表盘、逼真的金属指针、蓝宝石水晶镜面上的细腻反光以及纹理细腻的皮质表带。\n背景中，巨大的落地窗展现出逼真的城市天际线，在清晨的第一缕阳光下逐渐被照亮。柔和的金色阳光穿过窗户，自然地洒在腕表上，在金属边缘形成精准的高光，并在木质表面投下真实的阴影。一支高级钢笔、一本合上的皮质笔记本和几件极简办公配件自然地围绕在腕表周围，营造出真实的行政生活方式场景。\n极度注重材质与细节的真实感：独立的表盘刻度、逼真的拉丝与抛光金属表面、准确的玻璃反光、细微的指纹与自然的微小瑕疵、真实的皮革纹理、物理准确的阴影、自然环境光、真实的景深效果、柔和的背景虚化，将专业影棚级产品摄影与真实环境光影完美结合。\n使用专业全画幅相机拍摄，85mm 镜头，f/2.0 光圈，自然电影感调色，真实曝光，高端奢华腕表广告美学，精致可信，照片级真实感，超高细节，8K 分辨率，焦点清晰聚焦于腕表，比例真实，9:16 竖构图，无奇幻元素，无超现实效果，无悬浮物体，无扭曲的表盘，无随机数字或文字，无水印。",
+      "title_en": "",
+      "id": "pb3609bed5acb",
+      "title": "电商主图 - 奢华腕表商业广告"
+    },
+    {
+      "author": "open-design",
+      "prompt": "Create a 15-second ultra-realistic cinematic transformation video using the exact same man from the uploaded reference image. Maintain perfect face consistency, same hairstyle, facial features, identity, and body proportions throughout. No face change. Concept: “2026 is the new 2016” nostalgia-to-luxury glow-up. Scene 1: 2016 version — simple casual clothes, basic hairstyle, walking alone on a normal street, warm nostalgic colors, old Instagram aesthetic, simple life, no luxury. Scene 2: Flashback cuts — old bike ride, cheap café alone, late-night dreams, city lights, silent ambition in his eyes. Scene 3: Strong transition — speed-ramp effect, screen crack cinematic transition, time shifts from 2016 to 2026, luxury watch appears, black suit transformation begins. Scene 4: 2026 version — walking confidently in Dubai downtown, luxury black suit, sunglasses, expensive watch, black luxury car behind him, people turn and stare. Scene 5: Hero shot — rooftop skyline at sunset, slow motion, wind moving, camera rotating around him, strong eye contact, main character energy. Final scene: cinematic ending with the feeling “Same Man. Different Era.” Style: hyper-realistic, Netflix-level production, luxury transformation, dramatic lighting, viral Instagram reel style, strong masculine aura, editorial fashion visuals, 4K ultra realism, emotional and powerful storytelling.",
+      "title_en": "A Decade of Refinement Glow-Up",
+      "id": "pb3f036b2fb28",
+      "title": "视频模板 - 广告/品牌"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] AI智能眼镜电商详情图 [English] AI smart glasses e-commerce detail image",
+      "title_en": "电商商品展示图",
+      "id": "pb44fc7c6a3ee",
+      "title": "产品展示图"
+    },
+    {
+      "author": "Abkr Sadiq",
+      "prompt": "设计一款奢华腕表样机，背景为 {argument name=\"background\" default=\"深色背景\"}，搭配 {argument name=\"highlights\" default=\"金色高光\"} 和 {argument name=\"strap type\" default=\"皮质表带\"}，呈现光泽反射效果，采用高端珠宝广告风格。",
+      "title_en": "",
+      "id": "pb45878774393",
+      "title": "产品营销 - 奢华腕表样机广告"
+    },
+    {
+      "author": "Lucas AI",
+      "prompt": "这是一张明亮且风格化的静物摄影作品，也是一张来自 {argument name=\"product\" default=\"优质巧克力\"} 广告的概念照片，背景为 {argument name=\"background color\" default=\"精致的柔粉色\"}。画面中央是一块包裹在金箔纸中的奢华黑巧克力，包装微微打开，露出光泽诱人的巧克力，放置在一个粉色天鹅绒小垫子上。周围环绕着一套从左上方延伸而下的定制多层玻璃托盘系统。最上层放着完整的可可豆，中间层是烤杏仁碎，底层则是落入精致粉色瓷碗中的巧克力碎块。巧克力块周围的粉色桌面上摆放着各种巧克力原材料：在巧克力块正前方，铺着一张精致的粉色餐巾，上面放着一个装满松露巧克力的大圆盘。旁边有一把金色小勺和叉子。右侧是一个高圆柱形的粉色容器，贴有该巧克力品牌的金色标签。盖子上刻有铭文：“{argument name=\"main text\" default=\"LUXURY CHOCOLATE IS A PREMIUM CHOICE\"}”。侧面写着：“HANDMADE CHOCOLATE, 150 g”，并带有大号字母“LUX”。主盘周围有三个独立的粉色盘子，分别盛放着原材料：一个装有完整可可豆的盘子（最左侧），一个装有焦糖块的小型中央盘，以及一个装有烤杏仁的长盘（最右侧）。桌面上散落着几块巧克力和松露巧克力，最右侧的盘子上整齐地排列着五颗小松露巧克力。图像上及周围有许多文字元素：右上角为白色简洁字体书写的“LUXURY TASTE”。左侧（垂直方向）为“Contact- 1 (800) 555 2020”，听筒上（垂直方向）为“Focus on creativity in photography and video.”。底部中央为“LUXE VISION”。三个圆环交织的标志位于左上角和左下角。柔和而清晰的灯光突显了巧克力和原材料的质感，整体构图经过精心设计，展现了从原始可可到精致成品巧克力的蜕变过程。",
+      "title_en": "",
+      "id": "pb6c573fa8c11",
+      "title": "电商主图 - 奢华巧克力广告静物摄影"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 健身蛋白粉电商详情图 [English] Fitness protein powder e-commerce detail image",
+      "title_en": "健身蛋白粉电商详情页",
+      "id": "pc2418f1ec28b",
+      "title": "产品展示图"
+    },
+    {
+      "author": "MoodLock｜AI画像の惜しいを直す",
+      "prompt": "受保护的服装规则 — 最高优先级：将下方每项服装描述视为其不可更改的最终产品标识。保留其结构、部件、五金件、材质、图案以及所有已注册的图形或标记——包括其表面、侧面、方向、比例、颜色、内容、拼写和数量。最终穿着状态仅覆盖所选单品的使用方式、位置、侧面、方向、固定方式、叠穿、褶皱、塞入、结扣和垂坠感。SOURCE GARMENT（原始服装）标签描述的是未进行造型的单品，而非最终呈现的轮廓。请勿重新设计、添加、移除、镜像、复制、重定位或重绘受保护的细节。服装：上衣：一件浅银灰色与白色无肩带束身衣，采用中等重量的结构化编织束身面料，表面具有细腻的斜纹、低光泽度、良好的形状保持力以及纤细的垂直骨架通道。紧身长款轮廓止于上胯部，腰部收紧，下侧面板略微张开。明显的甜心领上缘在浅中心缺口周围形成两个弧形胸杯，扇形白色花卉蕾丝和精致的睫毛边饰勾勒出完整的上部轮廓。弧形杯缝、公主线和狭窄的骨架通道将前、侧、后部划分为锥形面板；白色包边沿下部轮廓延伸。白色蕾丝在浅色前部、两侧和后部面板上形成由大花朵、小玫瑰花结、叶茎、卷曲藤蔓和开放式网眼区域组成的植物领域，胸部边缘带有更密集的扇形图案。垂直的香槟金束身衣前扣闭合中心前部。两个白色后中襟片带有平行排列的古金色金属扣眼，由一条宽白色缎带从平直的后上缘穿过至下缘，并以稳固的系带闭合。保持蕾丝边缘在浅色底色上清晰可见，骨架通道狭窄平直，前扣和扣眼固定牢固，缎带在每次交叉处保持宽平。下装：一件米白色及踝层叠长裙，由轻盈的半透明花卉巴里纱、白色瑞士圆点多臂巴里纱和宽幅白色花卉网眼蕾丝制成。裙身呈饱满柔和的 A 字廓形，上部轮廓狭窄，下摆宽大飘逸。窄腰带形成平整的上部开口。主上部面板从腰带延伸至小腿下部，并通过水平接缝与一层宽大的瑞士圆点褶皱下摆相连。微小的珊瑚粉色花枝与淡淡的浅鼠尾草色叶片均匀散布在上方面板上；窄扇形白色饰边沿接缝处延伸，微小的凸起圆点覆盖在下层褶皱裙摆上。宽大的开放式花卉蕾丝边框覆盖在圆点裙摆的下部，具有波浪状扇形上边界、网眼上的连体花朵和叶片，以及深扇形外下摆。腰带内的隐形松紧带提供简洁的套穿闭合。后部重复了花卉领域、平整的褶皱接缝、圆点裙摆和覆盖的蕾丝边框。保持巴里纱的轻盈与柔和垂坠，印花花枝精致清晰，凸起圆点排列规整，蕾丝开放且纹理细腻。鞋履：一双配套的香槟金色露趾细高跟凉鞋，除解剖学镜像外完全相同。每只鞋都有一个纤细的圆形前脚掌带、第二条横跨脚背的细斜带，以及通过后部隐形松紧连接完成的窄后跟带。上部带子为光滑的低光泽仿皮材质，边缘折叠细腻，接缝极小。薄香槟色鞋垫位于狭窄的锥形鞋床上方，底部为极浅的外底，末端为带有直柱和紧凑鞋跟尖的细中高跟。保持两只鞋的带子宽度、走向、露趾开口、鞋跟高度、颜色、截面厚度和表面处理一致。项链：一条短而精致的浅金色项链，由非常细的椭圆形链环组成，截面均匀纤细，带有柔和的暖色抛光。连续的链条由重复的小链环组成，无吊坠或装饰，并配有一个紧凑的弹簧扣和配套的终端环。保持链环连接处清晰可见，无需增加链条的粗细比例。耳环：一对配套的小型抛光金调雕塑感耳钉。每个耳环结合了一个短而细的顶部杆和一根厚实的圆形金属条，弯曲成不规则的细长水滴轮廓，向顶部变窄，并在下部内侧向内卷曲，然后向上返回，留下一个清晰的开放中心。这对耳环具有相同的轮廓、比例、截面厚度和反光表面。低调的耳针和紧凑的耳堵完成了这对耳环。保持圆形金属条连续，内卷处清晰，开放中心无遮挡，并在弯曲部分控制抛光反射。手链：一条宽大的香槟金珠串手链，由多股紧密排列的平行线组成，呈柔性单回路结构。线束交替穿插大型抛光香槟金圆珠、较小的浅色圆珠和透明切面珠，编织成一条密度均匀、带有柔和关节感的带子。隐形松紧绳闭合回路，无外露五金件。保持珠子大小的层级分明，行在整个圆周上保持平行，并使反光金属、浅色珠子和透明切面清晰分离。最终穿着状态：视图条件下的身体侧面映射：正面视图 — 佩戴者左侧为图像右侧，佩戴者右侧为图像左侧；背面视图 — 佩戴者左侧为图像左侧，佩戴者右侧为图像右侧。在侧面、交叉肢体或模糊情况下，从相应的肩部、胯部、眼睛或耳朵地标处连续追踪指定的解剖侧。仅将状态应用于指定的解剖侧；切勿镜像、交换或复制。- 手链位置：仅在佩戴者左手腕周围渲染一件上述物品描述中的完整手链。保持佩戴者右手腕空出，不要镜像或复制。保留已注册的设计和数量。保持其他单独选择的手腕物品不变。",
+      "title_en": "",
+      "id": "pc244335e2555",
+      "title": "电商主图 - 浅银灰色束身衣与长裙"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 夏季女裙电商详情图 [English] Summer women's dress e-commerce detail image",
+      "title_en": "清新夏日女装连衣裙电商展示",
+      "id": "pc5ec7cd2fb2a",
+      "title": "产品展示图"
+    },
+    {
+      "author": "ÀBDŪLLÂH",
+      "prompt": "Create a premium professional 20-second commercial storyboard sheet in 3:4 landscape, designed like a real advertising-agency production storyboard.\n- Exactly 6 panels, 2×3 grid\n- Each panel = 3–4 seconds\n- Dark deep-red header: NO. | VISUAL | ACTION / DIALOGUE\n- Large cinematic visual area + narrow white information area\n- White numbered circle in upper-left of every visual\n- Thin black/gray borders, clean white background\n- Sharp, highly legible text\n- Photorealistic commercial photography\n- No extra panels, title, or decorative elements\n- One finished storyboard sheet only\nSTORY: “THE LAST 20 MINUTES”\nA young Indonesian office worker rushes through the city after work, discovers a MIXUE outlet, takes a spontaneous five-minute break, and enjoys a Strawberry Mi-Shake.\nRUSH → PAUSE → DISCOVERY → ORDER → CREATION → HAPPY RESET\nPANEL 1 — 0–3s\nCAMERA: Fast Tracking Shot, Handheld\nACTION: Indonesian woman, mid-20s, shoulder-length dark hair, white blouse, navy trousers, white sneakers and black laptop bag rushes through a busy sidewalk while checking her phone.\nDIALOGUE: “Aduh, tinggal sebentar lagi.”\nVISUAL: Busy Indonesian street, office workers, motorcycles, traffic and late-afternoon light with energetic motion.\nPANEL 2 — 3–6s\nCAMERA: Slowdown → Smooth Dolly In\nACTION: She notices a MIXUE strawberry drink poster, stops, smiles and decides to enter.\nDIALOGUE: “Lima menit masih cukup.”\nVISUAL: Motion-blurred city around her while she remains sharp. Bright red MIXUE storefront and strawberry drink visible through glass. Cinematic “world stops” effect.\nPANEL 3 — 6–9s\nCAMERA: Medium Shot, Smooth Counter Push-In\nACTION: She enters and orders from a cheerful young male cashier in a black MIXUE uniform and cap.\nDIALOGUE:\nCustomer: “Kak, Strawberry Mi-Shake satu.”\nCashier: “Siap!”\nVISUAL: Authentic Indonesian MIXUE interior, menu boards, POS counter and natural interaction.\nPANEL 4 — 9–12s\nCAMERA: Over-the-Counter Close-Up\nACTION: Cashier prepares the Strawberry Mi-Shake, pouring fresh strawberry mixture and creamy milk into a transparent branded cup.\nDIALOGUE: “Fresh satu buat kakak.”\nVISUAL: Premium preparation shot with red strawberry layer, creamy milk, realistic liquid movement, condensation and stainless-steel equipment.\nPANEL 5 — 12–16s\nCAMERA: Extreme Close-Up, Slow Motion Food Cinematography\nACTION: Creamy topping, strawberry pieces and glossy strawberry sauce are added.\nDIALOGUE: —\nVISUAL: Macro hero shot of strawberry sauce flowing over cream, fresh fruit, condensation, rich red-and-white contrast and shallow depth of field.\nPANEL 6 — 16–20s\nCAMERA: Hero Product Shot → Rack Focus\nACTION: Cashier hands her the drink. She takes a sip, relaxes, checks her phone, realizes she still has time and sits by the window.\nDIALOGUE:\nCustomer: “Untung sempat.”\nCashier: “Enjoy, kak.”\nVISUAL: Strawberry drink foreground, woman smiling in middle ground, busy city softly blurred",
+      "title_en": "",
+      "id": "pc7d324089f21",
+      "title": "漫画 / 故事板 - Commercial Storyboard Story Sheet"
+    },
+    {
+      "author": "William AI",
+      "prompt": "超写实夏季护肤品产品摄影，展示一款名为“{argument name=\"product name\" default=\"Golden Glow - Bronzing Elixir\"}”的古铜色美黑精华液，长方形哑光瓶身，呈 {argument name=\"bottle tone\" default=\"温暖的阳光古铜色\"}，配有简洁的白色瓶盖。瓶身斜放在湿润的沙滩上，柔和的海浪轻轻拂过，细腻的海沫和细小气泡环绕在瓶底，水流部分覆盖在标签上，浅滩清澈的水面下可见细腻的沙质纹理，金色的阳光投射出自然的亮光与柔和的阴影，高细节的水波纹和逼真的泡沫图案，清新的夏季美学，极简干净的品牌标识居中且清晰，温暖的黄金时刻海滩光影，电影级俯拍平铺构图，湿润表面的自然反射，编辑级美妆广告风格，超高细节，8K 照片级真实感，柔和暖色调，奢华护肤品广告，长宽比 4.5",
+      "title_en": "",
+      "id": "pcc85f2183834",
+      "title": "电商主图 - 夏季护肤品产品摄影"
+    },
+    {
+      "author": "@Alittlefatwhale",
+      "prompt": "Based on the character in the attachment, generate a photo of an anime-style badge, requirements:\nMaterial: Tassel\nShape: Circular\nMain subject: A hand holding the badge",
+      "title_en": "Anime-Style Badge",
+      "id": "pcecc26e2218e",
+      "title": "动漫风格徽章"
+    },
+    {
+      "author": "TheFrenchAIGuy",
+      "prompt": "创作一张极简奢华的产品摄影图，主体为单个 {argument name=\"product type\" default=\"香水瓶\"}，居中放置在深哑光黑色背景上，产品高度仅占画面约 18%，周围留有充足的负空间。瓶身为透明的八角形切面玻璃瓶，带有厚实的斜角边缘，内部装有深 {argument name=\"liquid color\" default=\"琥珀色\"} 液体，正面贴有空白的方形 {argument name=\"label color\" default=\"象牙白\"} 标签，标签边缘饰有细细的金属金边，瓶颈处有两个小型金色领圈，顶部配有一个水平延伸的短方形黑色喷头盖。采用戏剧性的低调摄影棚布光，玻璃边缘带有微妙的高光，伴有淡淡的金色反射，几乎没有可见阴影。构图保持完美居中且对称，呈现高端香水广告风格，写实逼真，玻璃折射清晰，无品牌名称，无额外文字，无人手，无道具，无表面线条，营造出适合抠图并在网站、Slides 和广告中重复使用的独立产品质感。",
+      "title_en": "",
+      "id": "pd0aa7ff25a92",
+      "title": "电商主图 - 极简奢华香水产品摄影"
+    },
+    {
+      "author": "𝐌",
+      "prompt": "标题：高端方便面产品商业广告项目\n格式：\n• 单页高端项目\n• 3:4 竖屏比例\n• 高能量美食广告\n• 8 个电影级产品场景\n• 以产品为中心的商业展示\n页眉：\n• 现代粗体排版\n• 信息卡片：\n  - 时长：{argument name=\"duration\" default=\"20 秒\"}\n  - 风格：电影级美食广告\n  - 产品：{argument name=\"product\" default=\"方便面\"}\n  - 音频：烹饪 ASMR + 动感节拍\n• “为何这种风格有效”部分\n• {argument name=\"accent colors\" default=\"暖黄色和红色\"} 点缀\n项目内容：\n1. 方便面包装袋直立，配以戏剧性灯光\n2. 包装袋打开，面条滑入碗中\n3. 沸水浇在面条上\n4. 面条烹煮，伴随逼真的蒸汽升腾\n5. 加入调料粉\n6. 筷子挑起煮得恰到好处的面条\n7. 带有配料的油亮面条的极致微距镜头\n8. 最终成品碗与原始包装袋并排展示\n每个面板：\n• 场景编号\n• 时长标签\n• 视觉画面\n• 动作描述\n• 运镜方向\n• 产品细节\n摄影：\n美食微距摄影、俯视构图、蒸汽特写、挑面镜头、戏剧性产品推近、电影级主角构图。\n风格：\n超写实美食广告、逼真蒸汽、细腻面条质感、油亮汤底、鲜艳配料、专业影棚灯光、高端包装、8K 分辨率。",
+      "title_en": "",
+      "id": "pd44670eb65ea",
+      "title": "漫画 / 故事板 - 高端方便面广告项目"
+    },
+    {
+      "author": "Lyra AI",
+      "prompt": "创建一个超写实的电影级奢华护肤品广告，采用 9:16 竖屏比例。展示一个高级透明玻璃精华滴管瓶（{argument name=\"brand name\" default=\"The Ordinary\"}），使其以轻微的对角线角度悬浮在清澈的蓝色水中，并从戏剧性的皇冠状水花中心浮现。瓶身采用透明圆柱形玻璃材质，内部装有淡水蓝色精华液，配有极简风格的白色标签及细小的黑色护肤品文字、白色螺纹旋盖和柔软的白色橡胶滴管；确保标签、比例、瓶盖和品牌信息清晰可读，同时营造出动态的周边水流感。画面中仅包含 1 个产品瓶、1 个环绕其周围的主水花皇冠、许多逼真的漂浮水滴，以及 4 片位于画面边缘的虚化绿叶：左上角一片、顶部中心边缘一片、右上角一片，以及左下角前景一片。使用暖色阳光、青蓝色背景虚化、光泽反射、水面焦散光影、逼真的玻璃折射效果，产品焦点清晰，浅景深，微距产品摄影，慢动作定格感，高端美妆广告审美，4K UHD 细节。无额外文字，无水印，无畸变，无手部，无其他额外产品。",
+      "title_en": "",
+      "id": "pd6e56248035b",
+      "title": "电商主图 - 奢华精华液水花广告"
+    },
+    {
+      "author": "𝐌",
+      "prompt": "创作一张高质量的专业产品照片，展示一个位于纯白无缝摄影棚背景中央的香脆鸡肉汉堡。采用正面的特写主图构图，画面中不包含盘子、道具、手部、文字或品牌标识。汉堡从上到下共有 6 层清晰可见的结构：1. 一个表面光滑、呈金棕色的亮面烤布里欧修面包顶；2. 面包下方微微滴落的橙色奶油酱；3. 排成一排的绿色波纹酸黄瓜片；4. 边缘折叠的融化美式芝士片；5. 厚实、金橙色且带有极其细腻酥脆外皮的炸鸡排；6. 在亮面烤布里欧修面包底上铺有更多橙色奶油酱的碎冰山生菜。使用明亮均匀的摄影棚灯光，汉堡下方带有柔和的阴影，呈现超清晰的食品摄影细节、诱人的饱和色彩和逼真的质感，采用 1:1 正方形构图，呈现出独立的商业广告风格。",
+      "title_en": "",
+      "id": "pd77f477005a8",
+      "title": "电商主图 - 香脆鸡肉汉堡产品摄影"
+    },
+    {
+      "author": "VoxCat",
+      "prompt": "[角色]，清晰的成人写实照片风格，保留发型轮廓、发色、眼睛、主要服装颜色及标志性配饰。\n1980 年代日本杂志产品广告 × 鱼眼特写摄影 × 角色道具静物 × 高纯度黄色色块。\n角色手持最能代表其身份的道具，将其伸向镜头。鱼眼镜头紧贴道具，异常放大前景物体，使人物缩小为背景，手指、道具和面部形成强烈的透视畸变。构图倾斜，姿态随意，目光清晰，面部保留真实的摄影质感。\n大面积黄色背景，朱红、钴蓝和黑色作为点缀。硬闪光灯照明，阴影分明，塑料和金属高光，镜面反射，带有轻微的旧式胶印颗粒感。目录式视觉层级，私密快照般的角色状态。\n2:3 竖版比例，右下角有极小的 'voxcat' 签名文字元素。",
+      "title_en": "",
+      "id": "pd9267b834d27",
+      "title": "产品营销 - 鱼眼道具产品广告提示词"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 全自动咖啡机电商详情图 [English] Fully automatic coffee machine e-commerce detail image",
+      "title_en": "全自动咖啡机产品展示",
+      "id": "pd97a790dab1d",
+      "title": "产品展示图"
+    },
+    {
+      "author": "KAWAI",
+      "prompt": "在 4:3 的横向画布上创作一张照片级写实的奢华护肤品静物图。画面中需精确展示 3 个放置在透明亚克力方块上的无标签化妆品容器：左侧为 1 个高挑的哑光乳白色乳液瓶，呈圆肩造型，配有半透明白色翻盖；中间为 1 个装有透明液体的淡蓝色圆柱形瓶，配有丝缎银色瓶盖；右侧为 1 个淡薰衣草粉色泵头瓶，配有白色按压泵头。将它们紧密组合，构图略微偏右，中间的蓝色瓶子比白色瓶子稍矮，泵头瓶比蓝色瓶子稍高。亚克力底座应为长方形、光泽感、透明，且正面和顶部表面覆盖着清晰可见的水珠。营造凉爽的雾气 SPA 氛围：磨砂玻璃背景带有垂直冷凝条纹，布满细小水珠，采用柔和的蓝灰色与白色渐变光效，底部环绕着淡淡的薰衣草色薄雾。光线应为高调、漫射，通过湿润的玻璃进行背光照射，呈现柔和的反射和轻微的光晕效果。画面中不得出现可读标签、品牌标识、人物、文字或其他额外产品。强调纯净补水、清新感、露珠凝结效果以及高端化妆品广告摄影的质感。",
+      "title_en": "",
+      "id": "pdef540fff63a",
+      "title": "电商主图 - Misty Skincare 产品静物摄影"
+    },
+    {
+      "author": "open-design",
+      "prompt": "type: live stream UI mockup | description: portrait of {argument name=\"host name\" default=\"Elon Musk\"}, smiling, wearing a black t-shirt with a white technical schematic graphic | background: left side shows a screen with '{argument name=\"left background logo\" default=\"SPACEX\"}' text, right side shows a red '{argument name=\"right background logo\" default=\"Tesla T logo\"}' and a dark car | host_info: avatar, name '{argument name=\"host name\" default=\"Elon Musk\"}', subtext '55.6万本场点赞', red '关注' button | rank_badge: gold coin icon with '全站第1名' | viewer_stats: 3 top viewer avatars with '12.3w', '8.6w', '5.7w', total '68.7万', 'X' close button | right_links: '更多直播 >', '礼物展馆 0/24' with blue '经典' tag | avatar '科技爱好者', '送小心心', heart icon x 1314 | avatar '星辰大海', '送火箭', rocket icon x 666 | system_message: level 37 badge '宇宙漫游者 加入了直播间' | 小火箭: 马斯克！未来可期！🚀 | future: 特斯拉Model 2什么时候出？ | 星空梦想家: SpaceX今年能上火星吗？ | AI探索者: Neuralink进展如何？ | 帅气的网友: 马总好！ | Mars: 第一次来你的直播，超激动！ | 用户123: 讲讲AI吧，会取代人类吗？ | hot_tag: orange '热卖 x 1888' | image: Tesla Cybertruck | title: {argument name=\"product name\" default=\"特斯拉Cybertruck 电动皮卡\"} | price: {argument name=\"product price\" default=\"¥ 1,618,000\"} | button: red '抢' button | floating_animation: translucent hearts floating up the right edge | input_field: '说点什么...' | smiley face | three dots | shopping cart | gift box | share",
+      "title_en": "E-commerce Live Stream UI Mockup",
+      "id": "pe03063cb7c58",
+      "title": "图像模板 - 产品海报"
+    },
+    {
+      "author": "𝐌",
+      "prompt": "标题：高端椰子水产品广告项目\n格式：\n• 单页高端项目\n• 3:4 竖屏比例\n• 高端天然饮品营销活动\n• 8 个电影级产品特写场景\n• 产品始终作为核心主角\n• 高端广告代理商演示风格\n页眉：\n• 简洁现代的排版\n• 信息卡片：\n  - 时长：20 秒\n  - 风格：清新天然饮品广告\n  - 产品：椰子水\n  - 音频：热带水声 + 清爽 ASMR\n• “为何这种风格有效”部分\n• 白色、椰子绿与天然米色美学\n• 极简热带装饰元素\n项目：\n1. 冰镇椰子水瓶立于潮湿的天然石材上，瓶身覆盖着冷凝水珠\n2. 瓶盖开启，清晰的密封特写\n3. 椰子水倒入透明玻璃杯中\n4. 清澈的液体在杯中旋转，伴有细小气泡\n5. 新鲜椰子块在慢动作中掉落在瓶子旁边\n6. 冰块落入饮品中，激起受控的水花\n7. 瓶身冷凝水珠流动的极致微距镜头\n8. 最终主角：瓶子与玻璃杯，周围环绕着新鲜椰子块和冰冻水花\n每个面板：\n• 场景编号\n• 时长标签\n• 摄像机方向\n• 视觉效果\n• 动作描述\n• 产品细节\n摄像机：\n高速液体摄影、极致微距、冷凝水珠特写、慢动作冰块掉落、透明液体旋涡、低角度产品拍摄、电影级主角构图。\n风格：\n超写实饮品广告、晶莹剔透的液体、逼真的冷凝水珠、细腻的椰子纹理、动态水花、自然高端布光、简洁包装、奢华商业摄影、8K 分辨率。",
+      "title_en": "",
+      "id": "pe136ceec15f1",
+      "title": "漫画 / 故事板 - 椰子水产品项目"
+    },
+    {
+      "author": "Maddox",
+      "prompt": "影棚产品摄影，从后方拍摄一位留着 {argument name=\"hair color\" default=\"浅棕色\"} 波浪/卷发的人，发型呈现出蓬松的大卷，视角从后脑勺延伸至肩膀。多个相同的 {argument name=\"product\" default=\"上传照片中的产品\"} 管体像超大号魔术贴卷发筒一样插入头发中，散布在头部的各个卷发之间，大约可见 3-4 个管体，营造出一种趣味且超现实的“产品即卷发筒”概念。人物穿着一件纯 {argument name=\"shirt color\" default=\"绿色\"} 的立领上衣/衬衫。背景为平整、纯色的柔和橄榄绿影棚背景，与服装的色调相呼应。均匀柔和的影棚布光，阴影极少，呈现干净的商业美妆摄影质感，色调略微去饱和并带有暖色调。构图居中且为竖构图，从中肩部向上紧凑裁剪，不露脸，仅展示后脑勺和头发。照片级真实感，高端美妆/化妆品广告风格，长宽比 3:4。",
+      "title_en": "",
+      "id": "pe2d4fbdbe090",
+      "title": "电商主图 - 超现实美妆产品卷发筒"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 为Z世代设计的可爱Y2K风格的平价化妆品广告图像。使用鲜艳的配色，包括荧光色。纵横比为3:4。 [English] Cute Y2K style affordable cosmetics advertising image designed for Gen Z. Using vibrant color schemes, including neon colors. Aspect ratio is 3:4.",
+      "title_en": "美妆产品广告图",
+      "id": "pe37338f1edf3",
+      "title": "产品展示图"
+    },
+    {
+      "author": "Mr.pinecone",
+      "prompt": "为概念品牌“{argument name=\"brand name\" default=\"LANXU\"}”设计一个高端移动端优先的电商详情页，针对“{argument name=\"product name\" default=\"高山乌龙茶\"}”打造完整的转化路径。该产品为两罐装礼盒，每罐净含量为“{argument name=\"net content\" default=\"100g\"}”。\n严格保持一致性：品牌“LANXU”，两罐圆柱形金属茶罐（高约 135mm，直径 78mm），采用岩灰色哑光饰面，配以古铜色盖子。垂直品牌标识“LANXU”和产品标签在两个罐子上必须完全一致。视觉系统：“禅意奢华 + 自然有机”，核心概念“杯中云雾”。配色方案：岩灰、雾白、芽绿、琥珀茶色和氧化铜色。图形语言：抽象的山谷轮廓、稀薄的晨雾和扩散的茶汤层次。排版：现代宋体搭配简洁的无衬线字体，留白充裕。\n布局：宽度约 1242px，垂直长图（比例 1:5）。包含七个连续模块：\n1. “核心价值”：两罐茶叶与礼盒置于抽象的云雾山谷背景中，标题为“杯中云雾”。\n2. “饮用价值”：干茶、叶底和清澈琥珀茶汤的微距摄影，标注“风味特征：以实际测评为准”。\n3. “产地与原料”：抽象的茶园坡地与采摘细节，预留产地和海拔信息位置。\n4. “制作工艺”：四个步骤（采摘、萎凋、烘焙、包装），预留工艺名称位置。\n5. “冲泡体验”：白瓷盖碗、公道杯和注茶的写实场景；预留温度和时间信息位置。\n6. “包装与规格”：清晰展示礼盒、两罐茶叶、开启状态及“100g x 2 罐”标签。\n7. “购买信任”：礼赠场景、规格占位符及物流信息。\n风格：结合真实商业摄影与精致平面设计的高端电商艺术指导。所有物品必须具备真实的比例和接触点。茶叶不得悬浮，雾气不得遮挡产品可见度。\n仅展示核心文本：“LANXU”、“高山乌龙”、“杯中云雾”、“原叶形态”、“风味特征：占位符”、“产地信息：占位符”、“工艺信息：占位符”、“冲泡建议：占位符”、“100g x 2 罐”、“产品信息：占位符”。",
+      "title_en": "",
+      "id": "pe86484be4228",
+      "title": "电商主图 - 禅意乌龙茶电商详情页"
+    },
+    {
+      "author": "Maddox",
+      "prompt": "极简主义产品摄影，{argument name=\"subject\" default=\"上传照片中的产品\"} 放置在 {argument name=\"setting\" default=\"小巧圆润的绿色草地山丘\"} 上，低角度构图，广阔的留白天空占据大部分画面，旁边放着一张小型木制边桌和一只陶瓷咖啡杯，柔和温暖的黄金时段光线，清澈的淡蓝色天空渐变至地平线附近的暖奶油色，宁静平和的氛围，负空间构图，垂直手机壁纸格式，照片级真实感，柔和的自然阴影，柔和的大地色调，高端编辑类产品摄影，8k 分辨率",
+      "title_en": "",
+      "id": "pe92c2346e139",
+      "title": "电商主图 - 草地山丘上的极简主义产品摄影"
+    },
+    {
+      "author": "𝐌",
+      "prompt": "高端 {argument name=\"snack type\" default=\"脆薯条\"} 产品广告项目\n格式：\n• 单页高端项目\n• 3:4 竖屏比例\n• 现代零食营销活动\n• 8 个以产品为核心的电影级场景\n• 产品始终作为视觉主角\n• 高端广告代理商演示风格\n页眉：\n• 醒目的现代排版\n• 信息卡片：\n  - 时长：20 秒\n  - 风格：{argument name=\"commercial style\" default=\"高端零食广告\"}\n  - 产品：脆薯条\n  - 音频：清脆咀嚼声 + 快速 ASMR\n• “为何这种风格有效”板块\n• {argument name=\"color palette\" default=\"金黄色、奶油色和黑色\"} 美学设计\n• 极简几何零食灵感点缀\n项目：\n1. 高端零食筒戏剧性地立于光亮的表面上\n2. 容器开启，露出内部的脆薯条\n3. 薯条以慢动作倾泻而出\n4. 极度微距展现纹理、调味料和酥脆表面\n5. 调味料颗粒在产品周围漂浮\n6. 多根薯条碰撞，细小的碎屑悬浮在空中\n7. 薯条围绕包装呈戏剧性的圆形构图\n8. 最终英雄产品镜头，包含包装、溢出的薯条和受控的碎屑爆炸效果\n每个面板：\n• 场景编号\n• 时长标签\n• 镜头方向\n• 视觉效果\n• 动作\n• 产品细节\n镜头：\n高速摄影、极度微距、慢动作产品运动、悬浮碎屑捕捉、低角度产品拍摄、戏剧性推进镜头、干净的英雄构图。\n风格：\n超写实零食广告、极其细腻的酥脆质感、逼真的调味料颗粒、清晰的包装、受控的摄影棚灯光、光泽反射、高端商业摄影、8K。",
+      "title_en": "",
+      "id": "peaee22707fe9",
+      "title": "漫画 / 故事板 - 高端零食广告项目"
+    },
+    {
+      "author": "@egeberkina",
+      "prompt": "A hyper-realistic 3D render showing four mechanical keyboard keycaps arranged in a tight 2x2 grid, with all keycaps touching each other. Viewed from an isometric angle. One keycap is transparent with \"{just}\" printed in red. The other three keycaps use the colors: {black, purple, and white}. One keycap features the Github logo. The other two keycaps have \"{fork}\" and \"{it}\" written on them respectively. Realistic plastic texture, rounded sculpted keycaps, soft shadows, clean light gray background.",
+      "title_en": "Branded Keyboard Keycaps",
+      "id": "peb00bee7eff0",
+      "title": "品牌键帽设计"
+    },
+    {
+      "author": "AI产品第一打假",
+      "prompt": "创建一个整洁、照片级真实感的产品设计工作区场景，展示 AI 辅助从草图到成品的转化过程。使用 16:9 的宽幅画布，配以柔和的自然日光、淡薄荷绿墙面、窗光投下的写实阴影，以及现代化的创客工作室美学。在左侧，放置一张竖立在蓝色网格切割垫上的粗糙灰白色纹理绘图纸，顶部用一小条橙色胶带固定；纸上展示了一张 {argument name=\"product type\" default=\"蘑菇形陶瓷台灯\"} 的详细石墨结构草图，包括垂直和水平辅助线、圆顶灯罩、短灯颈、圆润的球形底座、阴影排线以及地面投影。草图前方放置 2 件绘图工具：一支斜放的黑色铅笔和一块白色长方形橡皮擦。在画面中央，添加半透明的未来感 UI 可视化效果：从左至右排列 4 块半透明玻璃面板，每块面板展示台灯从粗糙草图到精细渲染再到简化 3D 形态的演变过程，带有淡青色轮廓和微妙的蓝色光晕。添加 3 个界面叠加层：左下角一个带有三个水平滑块控件的圆角矩形，右上角一个围绕圆顶预览的矩形裁剪/选择框，以及一个指向台灯演变过程的亮蓝色发光光标箭头。在右侧，将最终的 {argument name=\"product color and material\" default=\"光泽暖白色陶瓷\"} 成品台灯放置在一个长方形斑点石材平台上：平滑的半球形圆顶灯罩、小型黄铜灯杆、灯罩下柔和发出的暖光，以及与草图相呼应的圆润球形底座。场景周围布置工作室道具：左上角和右上角隐约可见的绿叶植物，最右侧放有画笔的白色杯子，右下角一个装有红橙色块的小圆托盘，以及左下角堆叠的样本项目或笔记本。蓝色切割垫应覆盖桌面并显示精确的网格线，以强化设计原型制作的环境感。画面中无可见文字、无 Logo、无水印；强调通过透明的 AI 编辑层将手绘草图转化为成品这一概念。",
+      "title_en": "",
+      "id": "pec4044839d4d",
+      "title": "信息图 / 教育视觉图 - AI 产品草图转台灯渲染图"
+    },
+    {
+      "author": "Mr.pinecone",
+      "prompt": "设计一份针对 500ml {argument name=\"product type\" default=\"高端酱香白酒\"} 的专业包装设计提案项目，作为非官方概念方案。产品类别为高端酒类 / 酱香型白酒 / 玻璃瓶液体礼品包装，目标受众为高净值人群礼赠、个人收藏、企业馈赠及商务宴请。销售与运输场景涵盖精品零售陈列、节日礼赠、电商配送及二级外箱运输。风格采用 Auto Mode 衍生组合：主风格为“古法非遗”，辅以现代国际化的信息层级与模块化秩序，强调酿造工艺、陈年窖藏、产地文化及现代高端品牌表达，避免陈词滥调的黑金、红金、宫廷堆砌及过度传统的符号化。整体视觉以“古法工艺的当代表达”为核心概念：采用克制的奢华色调，包含 {argument name=\"color scheme\" default=\"窑土棕、宣纸米白、深靛蓝及氧化铜金属色点缀\"}，营造出既不陈旧的东方氛围，又不冰冷的高端国际质感。\n主包装采用竖式硬质礼盒结构。建议数值/打样确认：采用特种纸裱糊硬纸板的礼盒，结构为天地盖加护肩，内含一瓶 500ml 白酒玻璃瓶；盒体为高刚性纸板结构，比例修长稳重，顶盖竖向开启，内部托盘清晰支撑瓶身，适合高端礼品展示。瓶身定义为 500ml 透明或浅烟灰色玻璃瓶，高度与直径基于常见高端白酒比例。建议数值/打样确认：瓶高约 280–320 mm，最大瓶径约 85–95 mm，毛重建议在 1.2–1.5 kg 级别。内部包装必须采用适合玻璃瓶的保护逻辑：底部主承重支撑 + 瓶身稳定性限位 + 独立瓶颈控制结构，避免仅由瓶盖受力；内托建议采用模塑环保纸浆托或高密度纸托结构，托底贴合瓶身轮廓，在肩部和颈部进行局部定位，顶部留有安全间隙和手指空间，确保运输过程中瓶身不晃动、不与玻璃碰撞，且不受顶盖压力。礼盒与电商运输保护必须有明确区分：除主礼盒外，在辅助模块中增加独立的电商运输外箱建议，使用 B 楞或加固瓦楞外箱，配有缓冲垫和底部加固，解释礼盒之外的实际快递解决方案。\n品牌标识与图形语言必须具备高端酱香白酒的气质：品牌 Logo 区域采用克制且易识别的竖向或居中构图。产品名称应使用概念占位文本，如“{argument name=\"brand copy\" default=\"酱香典藏\"}”，英文辅助信息仅作为简短占位，例如“SAUCE-AROMA BAIJIU”、“HERITAGE CRAFT”、“500 mL”等。文字必须精简准确，清晰易读，避免大段虚假参数。字体风格结合东方书写美学与现代高端衬线/无衬线字体，平衡传统工艺感与国际化精致感。材质表达需写实：特种纸裱糊纸板，带有细微纤维纹理或宣纸质感，局部使用克制的烫铜/哑金、压印、凹印、局部 UV 或微浮雕工艺，但仅在 Logo、产品名称、工艺图案或印章上点缀。可添加少量图形 DNA，如酿造工具、发酵曲块、山水地形线条或窖藏痕迹的抽象纹理，但必须是抽象且高级的，而非写实插画或陈词滥调的龙凤纹样。\n提案项目需采用横向 16:9 或类似的宽屏构图，背景为干净的白色或极浅暖灰色摄影棚背景。中心放置一张大型主包装 45° 透视渲染图，占据视觉的 45%–60% 作为核心焦点。主包装必须展示盒体外观与高级材质纹理，可部分露出瓶身或呈现开盒状态，并允许少量高级场景点缀，如封口贴、产地纹样纸、宣纸标签或抽象铜质细节，但绝不能喧宾夺主。周围环绕 7–9 个辅助模块，尺寸显著小于主包装，整齐排列以展示：正/背/侧三视图、开箱效果、内托爆炸图、瓶身放置示意图、独立电商外箱结构、生产意图刀模线、材质与工艺色卡、尺寸/信息标签。辅助模块应具备专业提案项目的清晰秩序，避免杂乱或技术图纸盖过主包装。\n必须包含生产意图可视化风格的刀模线/结构图，并配有简洁专业的图例：红色实线为模切，蓝色虚线为压痕/折叠，绿色为出血，紫色为安全线，灰色为参考线，黄色为粘胶位，浅棕色为内托/缓冲，金色为烫金版，亮白色为局部 UV。若无真实开窗，PET 开窗非强制，但若出现透明视窗，必须标注为占位结构。所有尺寸、工艺、公差、条形码、二维码、追踪码、物流标签及食品/酒类相关标识均为占位符，不生成可扫描代码或虚假认证。技术说明建议数值：单位为 mm，出血 3 mm，安全边距 5 mm，尺寸公差 ±1 mm，模切公差 ±0.5 mm，印刷套印公差 ±0.3 mm，但视觉上必须是概念提案项目，而非密集的工程蓝图。\n灯光与渲染要求结合超写实 3D 包装渲染与高端纸品摄影：纸张纤维、压印、边角、纸板厚度、开合间隙、托盘接触点及瓶身玻璃反射均需真实可信。相机采用专业产品摄影视角，略高于桌面，以 45° 向下俯视，确保主结构清晰可读。整体画面干净、昂贵、克制，具有国际顶级设计公司获奖级包装提案的质感。关键词：高端酱香白酒包装提案项目，古法工艺灵感奢华酒礼盒，超大英雄硬盒模型，模塑纸浆内托结构，电商保护外箱，生产意图刀模线可视化，优雅东方当代包装，高端中国白酒品牌概念，触感特种纸，写实压印与烫金细节，照片级包装设计展示，干净摄影棚背景，超精细，高分辨率。",
+      "title_en": "",
+      "id": "pf237359c8e56",
+      "title": "信息图 / 教育视觉图 - 高端白酒包装设计项目"
+    },
+    {
+      "author": "Maddox",
+      "prompt": "Studio product photo shot from behind of a person with {argument name=\"hair style\" default=\"light brown wavy/curled hair\"} styled into large voluminous curls, viewed from the back of the head down to the shoulders. Multiple identical product tubes — [product from uploaded photo] — are inserted into the hair like oversized velcro rollers/curlers, tucked between the curls at various angles all across the head, roughly 3-4 tubes visible, creating a playful surreal \"product as hair roller\" concept. The person wears a {argument name=\"outfit color\" default=\"solid green\"} collared top/shirt with a popped collar. Background is a flat, solid muted olive-green studio backdrop matching the tonal palette of the outfit. Even, soft studio lighting with minimal shadows, clean commercial beauty-photography look, slightly desaturated warm color grading. Composition is centered and vertical, tight crop from mid-shoulders up, no face visible — only the back of the head and hair. Photorealistic, high-end beauty/cosmetics advertising style, aspect ratio 3:4.",
+      "title_en": "",
+      "id": "pf3198153a5c9",
+      "title": "社交媒体帖子 - Surreal Hair Roller Product Shot"
+    },
+    {
+      "author": "Maddox",
+      "prompt": "Using the uploaded product as the exact reference, preserve its original shape, branding, packaging, label, logo, colors, proportions and details. Do not redesign, replace or modify the product in any way. Create a premium minimalist advertising composition in a {argument name=\"aspect ratio\" default=\"panoramic 21:9\"} format. Use a seamless studio background matching the {argument name=\"background color\" default=\"dominant color of the product\"} with a soft radial gradient and subtle vignette. On the far left, place a {argument name=\"hand gesture\" default=\"generic red web-pattern glove performing a web-shooting hand gesture\"}. A realistic white spider web shoots horizontally across the frame, maintaining identical thickness across approximately 80% of its length. Only near the product should the web naturally wrap around, attach to, interact with, or visually blend into the product in a clean and satisfying way while preserving the product's original appearance. The web should remain the same width throughout the composition and create a smooth, seamless transition from left to right. Keep the composition clean with plenty of negative space. Luxury commercial product photography, ultra-realistic, premium advertising aesthetic, soft studio lighting, realistic shadows, ultra-sharp focus, glossy details, 8K, highly detailed, photorealistic.",
+      "title_en": "",
+      "id": "pf32f0471e157",
+      "title": "电商主图 - Cinematic Product Advertisement with Spider Web"
+    },
+    {
+      "author": "@op7418",
+      "prompt": "A pastel 3D cartoon-style [brand product] sculpture, made of smooth clay-like textures and vibrant pastel colors, placed in a minimalist isometric scene that complements the product features, with clean composition, soft lighting, subtle shadows, and the product logo and a three-word slogan clearly displayed below.",
+      "title_en": "Soft-Style 3D Advertisement",
+      "id": "pf665f11a421e",
+      "title": "柔和3D广告"
+    },
+    {
+      "author": "Maddox",
+      "prompt": "Three-panel collage product photography of {argument name=\"product\" default=\"luxury item\"}. Left panel: extreme close-up macro shot of a young woman's eye area wearing the product, showing intricate texture and craftsmanship detail, natural skin tone, shallow depth of field, warm directional lighting. Top-right panel: clean studio product shot of the item alone resting on a flat surface at a three-quarter angle, seamless light gray background, soft even studio lighting with subtle shadow, sharp focus showcasing full design and material detail. Bottom-right panel: close-up beauty portrait of a young woman model wearing the product, direct or slightly angled gaze at camera, neutral warm-toned background, soft flattering studio lighting, editorial fashion photography aesthetic. Consistent silver/metallic tone and lighting mood across all three panels, high-resolution commercial photography, thin black divider lines between panels",
+      "title_en": "",
+      "id": "pf754e96395d6",
+      "title": "产品营销 - Nano Banana Pro Product Collage"
+    },
+    {
+      "author": "𝐌",
+      "prompt": "标题：\n高端枫糖浆产品商业广告项目\n格式：\n• 单页高端项目\n• 3:4 竖屏比例\n• 高端食品广告\n• 8 个电影级产品特写镜头\n• 产品始终作为核心主角\n• 高端广告代理商演示风格\n页眉：\n• 优雅的衬线字体\n• 信息卡片：\n  - 时长：{argument name=\"duration\" default=\"20 秒\"}\n  - 风格：电影级美食商业广告\n  - 产品：{argument name=\"product name\" default=\"纯枫糖浆\"}\n  - 音频：缓慢倾倒声 + 轻柔食物 ASMR\n• “为何这种风格有效”板块\n• {argument name=\"color aesthetic\" default=\"温暖琥珀色、奶油色和深棕色\"} 美学\n• 极简枫叶装饰元素\n项目：\n1. 高端枫糖浆瓶矗立在抛光的深色木桌上\n2. 瓶盖开启的极致微距镜头\n3. 金色糖浆从瓶中缓慢流出\n4. 糖浆在半空中形成光亮的丝带状\n5. 糖浆倾泻在松软的煎饼上\n6. 展示浓郁糖浆质感与微小反光的极致微距\n7. 煎饼塔与主角瓶身及枫叶环绕\n8. 伴随戏剧性糖浆倾倒的最终高端产品定格画面\n每个分镜：\n• 场景编号\n• 时长标签\n• 运镜方向\n• 视觉画面\n• 动作描述\n• 产品细节\n摄影：\n极致微距、慢动作液体摄影、俯拍美食视角、受控推拉镜头、浅景深、电影级主角构图。\n风格：\n超写实食品广告、逼真的糖浆粘稠度、光泽金色质感、温暖影棚灯光、高端玻璃包装、精致美食呈现、8K 分辨率。",
+      "title_en": "",
+      "id": "pfa39fb96b4b9",
+      "title": "漫画 / 故事板 - 枫糖浆商业广告项目"
+    },
+    {
+      "author": "Maddox",
+      "prompt": "Ultra-realistic luxury commercial product photography of a {argument name=\"product\" default=\"premium transparent water bottle\"} standing upright on a glossy reflective surface. The bottle is covered with tiny cold water droplets, symbolizing freshness. A {argument name=\"visual effect\" default=\"dramatic splash of crystal-clear water wraps around the bottle in a dynamic spiral\"}. Background features {argument name=\"background details\" default=\"cool icy blue gradients with soft white lighting, floating ice cubes, light mist, and subtle glowing particles\"}. High-end studio lighting with cinematic rim light, premium advertising style, sharp focus, ultra-detailed, photorealistic, 8K, clean composition, luxury beverage campaign, minimalistic yet eye-catching, plenty of copy space for branding and text.",
+      "title_en": "",
+      "id": "pfb3bae6d0d65",
+      "title": "产品营销 - Luxury Water Bottle Product Photography"
+    },
+    {
+      "author": "Edan Harr, AICD-10",
+      "prompt": "产品摄影棚级视觉转换，{argument name=\"action\" default=\"从参考图中提取产品\"} 并 {argument name=\"result\" default=\"重构为高端广告构图\"}，核心产品居中且焦点清晰，周围环绕着其 {argument name=\"elements\" default=\"关键成分\"}。",
+      "title_en": "",
+      "id": "pfe2b40fbcdaa",
+      "title": "电商主图 - 高端产品摄影棚级视觉转换"
+    },
+    {
+      "author": "𝐌",
+      "prompt": "创作一张高质量的专业摄影棚产品照片，主体为 {argument name=\"food item\" default=\"香脆金黄鸡块\"}，背景为干净无缝的 {argument name=\"background color\" default=\"白色\"}。构图略微偏右，总共放置 7 块鸡块：右侧垂直堆叠 5 块鸡块，形成一座错落有致的塔状；左前方放置 1 块竖立的完整鸡块；正前方放置 1 块被咬了一口的鸡块，露出内部鲜嫩的白色鸡肉，咬痕边缘参差不齐。左侧放置 1 个小型圆形白色陶瓷蘸酱杯，内盛质地细腻的 {argument name=\"sauce type\" default=\"橙色蘸酱\"}，表面带有细微的纹理。鸡块应呈不规则椭圆形，裹粉质感深邃，色泽呈暖金橙色，带有细小的深色调料颗粒，面包屑细节清晰，并呈现出诱人的光泽。使用柔和的漫射摄影棚灯光，食物下方带有真实的阴影，采用浅景深但焦点清晰的产品摄影手法，低平视角度拍摄，无道具、无文字、无 Logo，呈现出精致的商业快餐广告质感。",
+      "title_en": "",
+      "id": "pffaa2124fcd0",
+      "title": "电商主图 - 香脆鸡块产品摄影"
+    }
+  ]
+}

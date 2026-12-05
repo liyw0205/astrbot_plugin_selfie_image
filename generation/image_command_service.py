@@ -5,9 +5,13 @@ from __future__ import annotations
 import re
 from typing import Any, AsyncGenerator, Dict, List, Optional
 
+from ..core.prompt_data import PromptDataError
 from ..core.utils import extract_command_message
 from ..features.qq_markdown import reply_result
 from ..prompts.command_parser import REFERENCE_ASPECT
+from ..prompts.random_image_pool import (
+    parse_random_request, random_prompt_metadata, sample_random_image_prompts,
+)
 from .auto_image_router import AutoImageRouter
 
 
@@ -16,6 +20,84 @@ class ImageCommandService:
 
     def __init__(self, plugin: Any) -> None:
         self.plugin = plugin
+
+    async def random_image(self, event: Any, *fallback_parts: str) -> AsyncGenerator[Any, None]:
+        """Draw distinct bundled prompts as text-to-image, regardless of their content."""
+        plugin = self.plugin
+        plugin._claim_media_command_event(event)
+        fallback = " ".join(item for item in fallback_parts if item).strip()
+        message = extract_command_message(event, "随机生图", fallback)
+        try:
+            category_text, aspect, resolution = plugin._parse_prompt_options(message)
+            category, count = parse_random_request(category_text, plugin.config.image_max_batch_count)
+            error = plugin._quota_error_message(event, count) or plugin._rate_limit_error_message(event)
+            if error:
+                yield reply_result(plugin, event, error)
+                return
+            items = sample_random_image_prompts(category, count)
+        except (ValueError, PromptDataError) as exc:
+            yield reply_result(plugin, event, str(exc))
+            return
+
+        progress = await plugin._build_contextual_progress_text(event, "image", items[0].title, count)
+
+        async def runner(task_id: str) -> Dict[str, Any]:
+            async def run_one(index: int) -> Dict[str, Any]:
+                item = items[index]
+                # Do not parse or render a sampled prompt: its numbers, JSON,
+                # placeholders and links belong to the original image prompt.
+                return await plugin._draw_passthrough_once(
+                    event, item.prompt, aspect, resolution, [], "command-random-image",
+                    task_id=task_id, requested_count=count, original_prompt=item.prompt,
+                )
+
+            return await plugin._run_counted_generation_shots(
+                task_id=task_id, event=event, total=count,
+                fail_label=plugin._natural_fail_fallback("image"),
+                run_one=run_one, log_prefix="random image batch",
+            )
+
+        plugin.start_command_image_task(
+            event,
+            source="command-random-image",
+            summary={
+                "original_prompt": items[0].prompt,
+                "raw_original_prompt": message,
+                "aspect_ratio": aspect,
+                "resolution": resolution,
+                "requested_count": count,
+                "generation_mode": "text2img",
+                "reference_image_count": 0,
+                "random_category": category,
+                "random_prompt_items": [
+                    {"id": item.id, "title": item.title, "category": item.category}
+                    for item in items
+                ],
+            },
+            runner=runner,
+        )
+        if progress:
+            yield reply_result(plugin, event, progress)
+
+    async def random_prompts(self, event: Any, *fallback_parts: str) -> AsyncGenerator[Any, None]:
+        """Return titles, authors and full prompts without exposing internal IDs."""
+        plugin = self.plugin
+        plugin._claim_media_command_event(event)
+        denied = plugin._permission_denied_message(event)
+        if denied:
+            yield reply_result(plugin, event, denied)
+            return
+        fallback = " ".join(item for item in fallback_parts if item).strip()
+        message = extract_command_message(event, "随机提示词", fallback)
+        try:
+            category, count = parse_random_request(message, 5)
+            items = sample_random_image_prompts(category, count)
+        except (ValueError, PromptDataError) as exc:
+            yield reply_result(plugin, event, str(exc))
+            return
+        for index, item in enumerate(items, 1):
+            yield reply_result(plugin, event, random_prompt_metadata(item, index, count), raw=True)
+            yield reply_result(plugin, event, item.prompt, code_block=True)
 
     async def draw(self, event: Any, *fallback_parts: str) -> AsyncGenerator[Any, None]:
         """Run the flexible /画 command, including attached reference images."""

@@ -34,7 +34,7 @@
     {
       "cos_type": "原创COS",
       "file": "原创COS.json",
-      "count": 53
+      "count": 52
     },
     {
       "cos_type": "原神",
@@ -49,7 +49,7 @@
     {
       "cos_type": "古风",
       "file": "古风.json",
-      "count": 29
+      "count": 49
     },
     {
       "cos_type": "和风",
@@ -59,7 +59,7 @@
     {
       "cos_type": "围裙",
       "file": "围裙.json",
-      "count": 7
+      "count": 26
     },
     {
       "cos_type": "埃罗芒阿老师",
@@ -79,7 +79,7 @@
     {
       "cos_type": "巫女",
       "file": "巫女.json",
-      "count": 6
+      "count": 26
     },
     {
       "cos_type": "斗破苍穹",
@@ -134,7 +134,7 @@
     {
       "cos_type": "礼服",
       "file": "礼服.json",
-      "count": 6
+      "count": 26
     },
     {
       "cos_type": "绝区零",
@@ -169,12 +169,12 @@
     {
       "cos_type": "修女",
       "file": "修女.json",
-      "count": 5
+      "count": 25
     },
     {
       "cos_type": "旗袍",
       "file": "旗袍.json",
-      "count": 5
+      "count": 25
     },
     {
       "cos_type": "运动装",
@@ -589,7 +589,6 @@
     "gura_shark",
     "style_art_deco_airship",
     "original_comet_return_messenger",
-    "original_deep_space_archaeologist",
     "azur_lane_enterprise",
     "azur_lane_prinz_eugen",
     "azur_lane_new_jersey",
@@ -1049,7 +1048,6 @@
     "gown_navy_halter_openback",
     "apron_white_halter_openback",
     "apron_red_gingham_cafe",
-    "apron_denim_halter_workwear",
     "apron_lace_pinafore_layered",
     "apron_satin_waist_apron",
     "sports_tennis_polo_pleated",
@@ -1132,6 +1130,126 @@
     "monogatari_nadeko_second_season",
     "monogatari_mayoi_second_season",
     "monogatari_karen_second_season",
-    "monogatari_tsukihi_second_season"
+    "monogatari_tsukihi_second_season",
+    "nun_design_20261205_01",
+    "nun_design_20261205_02",
+    "nun_design_20261205_03",
+    "nun_design_20261205_04",
+    "nun_design_20261205_05",
+    "nun_design_20261205_06",
+    "nun_design_20261205_07",
+    "nun_design_20261205_08",
+    "nun_design_20261205_09",
+    "nun_design_20261205_10",
+    "nun_design_20261205_11",
+    "nun_design_20261205_12",
+    "nun_design_20261205_13",
+    "nun_design_20261205_14",
+    "nun_design_20261205_15",
+    "nun_design_20261205_16",
+    "nun_design_20261205_17",
+    "nun_design_20261205_18",
+    "nun_design_20261205_19",
+    "nun_design_20261205_20",
+    "gown_design_20261205_01",
+    "gown_design_20261205_02",
+    "gown_design_20261205_03",
+    "gown_design_20261205_04",
+    "gown_design_20261205_05",
+    "gown_design_20261205_06",
+    "gown_design_20261205_07",
+    "gown_design_20261205_08",
+    "gown_design_20261205_09",
+    "gown_design_20261205_10",
+    "gown_design_20261205_11",
+    "gown_design_20261205_12",
+    "gown_design_20261205_13",
+    "gown_design_20261205_14",
+    "gown_design_20261205_15",
+    "gown_design_20261205_16",
+    "gown_design_20261205_17",
+    "gown_design_20261205_18",
+    "gown_design_20261205_19",
+    "gown_design_20261205_20",
+    "apron_design_20261205_01",
+    "apron_design_20261205_02",
+    "apron_design_20261205_03",
+    "apron_design_20261205_04",
+    "apron_design_20261205_05",
+    "apron_design_20261205_06",
+    "apron_design_20261205_07",
+    "apron_design_20261205_08",
+    "apron_design_20261205_09",
+    "apron_design_20261205_10",
+    "apron_design_20261205_11",
+    "apron_design_20261205_12",
+    "apron_design_20261205_13",
+    "apron_design_20261205_14",
+    "apron_design_20261205_15",
+    "apron_design_20261205_16",
+    "apron_design_20261205_17",
+    "apron_design_20261205_18",
+    "apron_design_20261205_19",
+    "apron_design_20261205_20",
+    "miko_design_20261205_01",
+    "miko_design_20261205_02",
+    "miko_design_20261205_03",
+    "miko_design_20261205_04",
+    "miko_design_20261205_05",
+    "miko_design_20261205_06",
+    "miko_design_20261205_07",
+    "miko_design_20261205_08",
+    "miko_design_20261205_09",
+    "miko_design_20261205_10",
+    "miko_design_20261205_11",
+    "miko_design_20261205_12",
+    "miko_design_20261205_13",
+    "miko_design_20261205_14",
+    "miko_design_20261205_15",
+    "miko_design_20261205_16",
+    "miko_design_20261205_17",
+    "miko_design_20261205_18",
+    "miko_design_20261205_19",
+    "miko_design_20261205_20",
+    "ancient_design_20261205_01",
+    "ancient_design_20261205_02",
+    "ancient_design_20261205_03",
+    "ancient_design_20261205_04",
+    "ancient_design_20261205_05",
+    "ancient_design_20261205_06",
+    "ancient_design_20261205_07",
+    "ancient_design_20261205_08",
+    "ancient_design_20261205_09",
+    "ancient_design_20261205_10",
+    "ancient_design_20261205_11",
+    "ancient_design_20261205_12",
+    "ancient_design_20261205_13",
+    "ancient_design_20261205_14",
+    "ancient_design_20261205_15",
+    "ancient_design_20261205_16",
+    "ancient_design_20261205_17",
+    "ancient_design_20261205_18",
+    "ancient_design_20261205_19",
+    "ancient_design_20261205_20",
+    "qipao_design_20261205_01",
+    "qipao_design_20261205_02",
+    "qipao_design_20261205_03",
+    "qipao_design_20261205_04",
+    "qipao_design_20261205_05",
+    "qipao_design_20261205_06",
+    "qipao_design_20261205_07",
+    "qipao_design_20261205_08",
+    "qipao_design_20261205_09",
+    "qipao_design_20261205_10",
+    "qipao_design_20261205_11",
+    "qipao_design_20261205_12",
+    "qipao_design_20261205_13",
+    "qipao_design_20261205_14",
+    "qipao_design_20261205_15",
+    "qipao_design_20261205_16",
+    "qipao_design_20261205_17",
+    "qipao_design_20261205_18",
+    "qipao_design_20261205_19",
+    "qipao_design_20261205_20"
   ]
 }

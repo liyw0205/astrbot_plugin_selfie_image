@@ -1,0 +1,552 @@
+{
+  "version": 1,
+  "category": "brand",
+  "items": [
+    {
+      "author": "🇮🇳 Jignesh Hindustani 🇮🇳",
+      "prompt": "Generate 3d logo style text \"{argument name=\"text\" default=\"GANESH\"}\" with Ganesha with rat, adjusted perfectly with text, 8k resolution, 1:1 ratio, dark background.",
+      "title_en": "",
+      "id": "p052cde8df435",
+      "title": "产品营销 - Ganesh Chaturthi 3D Logo"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成一系列工笔画书签的设计稿 [English] Generate a series of design drafts for Gongbi painting bookmarks.",
+      "title_en": "绝美国风工笔画书签设计",
+      "id": "p09c2a5334adb",
+      "title": "Logo设计"
+    },
+    {
+      "author": "ちょうどいいAIクリエイター",
+      "prompt": "目标：创作一张 3x3 的电影感照片拼贴，展示日本女高中生宁静的日常生活瞬间，色调淡雅，阳光柔和，营造出怀旧的电影剧照氛围。\n画布：横向拼贴，比例为 1200x900，分为 3 列 3 行，共 9 个相等的矩形面板。面板之间使用纤细整洁的白色间隔。整体视觉效果应如同 35mm 胶片拍摄的独立青春电影截图。\n主体：反复出现的人物为 {argument name=\"main character\" default=\"一位留着凌乱长黑发、皮肤白皙、五官精致、眼神慵懒梦幻的日本少女\"}。她穿着 {argument name=\"school outfit\" default=\"简单的白色短袖校服衬衫，搭配深色百褶裙、白袜和黑色乐福鞋\"}。她的情绪安静、内敛、困倦且略带忧郁，绝非时尚大片的摆拍姿势。\n面板数量与布局：包含 9 个独立的面板：\n1. 左上：特写，女孩躺在床上，盖着白色床单，晨光从窗户洒入，仅露出脸部和凌乱的头发，困倦的眼睛看向镜头。\n2. 上中：远景，从山坡小镇俯瞰波光粼粼的内海，屋顶、电线杆、远处的岛屿和山峦在淡蓝色的天空下清晰可见。\n3. 右上：侧面中景特写，女孩在学校天台或露台上，穿着白色衬衫，脸庞仰向明亮的阳光，风吹动她的头发，背景是蓝天。\n4. 左中：俯拍视角，女孩走在阳光下的柏油路上，深色百褶裙边、白袜、黑色乐福鞋，长长的影子投射在路面上。\n5. 中中：教室场景，女孩坐在明亮的窗边，手肘撑在桌上，下巴靠在手上，手中拿着笔，笔记本摊开，背景中其他学生模糊处理。\n6. 右中：木质课桌上的静物特写：打开的笔记本上有细小的字迹，透明自动铅笔，黑色书包，书包上挂着一个小小的白色兔子玩偶挂件。\n7. 左下：特写，女孩在休闲餐厅吃拉面，用筷子夹起面条，背景是温暖的室内光斑，她的眼睛向侧面瞥去。\n8. 下中：日落时分的空卧室，前景是未整理的床铺，窗帘、窗户，橙色的太阳低垂，柔和的金色尘埃光线充满房间。\n9. 右下：深夜特写，女孩躺在被窝里，脸部被智能手机屏幕照亮，神情疲惫而专注。\n视觉风格：{argument name=\"visual style\" default=\"淡雅的柔和色调，低对比度，柔光，写实的日本电影摄影，自然的皮肤纹理，轻微的胶片颗粒感，柔和的镜头光晕，不完美的抓拍构图\"}。在人物面板中使用浅景深，自然逆光，太阳耀斑，以及柔和的高光。整体色调应为轻盈的白色、柔和的灰色、水洗蓝、温暖的日落琥珀色和柔和的阴影色调。\n约束条件：确保女孩在所有面板中保持一致。画面需为照片级写实，而非动漫或插画风格。避免文字叠加、标题、Logo、水印、夸张的妆容、时尚摆拍或过度饱和的色彩。拼贴画应呈现出连贯的一日日记感，从清晨的床铺到学校、城镇风景、美食、日落时的卧室以及深夜的手机使用。",
+      "title_en": "",
+      "id": "p103e0c288507",
+      "title": "漫画 / 故事板 - 电影感女高中生日常拼贴"
+    },
+    {
+      "author": "HeisenLegacy",
+      "prompt": "超逼真的电影级体育摄影作品，捕捉了一位二十岁出头、英俊非凡的年轻男性羽毛球运动员在强力头顶扣杀巅峰时刻的画面。他拥有浓密自然的黑色波浪卷发、浓眉、深邃的深棕色眼睛、轮廓分明的雕塑感下颌线、淡淡的自然胡茬、真实的皮肤纹理、可见的毛孔以及精致的男性面部特征。\n他在羽毛球场上方爆发式跳跃，身体动态扭转，一只手臂完全伸展过头顶，手持专业羽毛球拍，极具攻击性地指向镜头。他的表情专注而坚定。前景中，一个羽毛球极度靠近镜头，被戏剧性地放大，展现出锐利如刀的羽毛细节，营造出强烈的深度感和透视效果。\n现代化的室内羽毛球馆，抛光的球场地板，背景中隐约可见球网，戏剧性的顶部体育场灯光，强烈的边缘光，大气雾霭，真实的阴影，定格在空中的微小汗珠，充满电影感的运动能量，浅景深，动态低角度视角，85mm 体育摄影美学，超详细的皮肤和服装，照片级真实纹理，HDR，高对比度，冻结的动作瞬间，高端体育广告摄影风格。\n巨大的粗体 “SMASH” 字体巧妙地融入背景，简洁的运动编辑设计风格，无标志，无水印，无其他人物。\n9:16 垂直构图，8K，照片级真实感，电影质感，专业体育广告活动，主体和羽毛球极其清晰，戏剧性的景深效果。",
+      "title_en": "",
+      "id": "p119782a28499",
+      "title": "YouTube 缩略图 - 电影级羽毛球扣杀 GPT Image 2"
+    },
+    {
+      "author": "Marco",
+      "prompt": "创作一张电影质感的黑白广角照片，画面中一名孤独的 {argument name=\"subject\" default=\"扎着双马尾的女性登山者\"} 背对镜头，走在夜晚风雪交加的陡峭 {argument name=\"landscape\" default=\"积雪覆盖的高山坡面\"} 上。人物身形渺小，位于画面中下部，身着厚重的冬季登山装备和靴子，双臂自然垂在身体两侧，身后留下一道长长的深色影子，延伸向镜头方向，映衬在布满足迹的纹理雪地上。运用戏剧性的高对比度月光照明，山脊线后方透出明亮的光晕，天空深邃漆黑，左右两侧是锋利的雪脊，并带有强烈的明暗对比效果。构图应营造出孤独、广袤、超现实且充满探险感的氛围，呈现出粗颗粒的黑白电影剧照风格，带有细微的胶片颗粒感、柔和的暗角，采用低机位拍摄，16:9 纵横比，无文字，无 Logo，画面中无其他人物。",
+      "title_en": "",
+      "id": "p1345252e4224",
+      "title": "漫画 / 故事板 - 月光雪山下的孤独登山者"
+    },
+    {
+      "author": "Ryu",
+      "prompt": "一张水平横幅图片，背景为浅米色。左侧有紫色和黄色的日文文字：“制作記録 #2 敵キャラ編”（制作记录 #2 敌方角色篇），随后是粗体大字“生成AIの「あるある」がモンスターに！”（生成式 AI 的“常见现象”变成怪物！），下方还有较小的文字“ジェネコの冒険 ～ノイズの大迷宮～ 敵キャラ制作の2日間”（Geneko 的冒险 ~ 噪音大迷宫 ~ 敌方角色制作的两天）。在文字右侧，有两个小型 Q 版角色：一个戴眼镜、穿校服、手持打开书本的棕发女孩，以及一只在她肩头偷看的蓝身粉耳猫形生物。图片其余部分填满了排列成行的各种彩色怪物设计的拼贴画。顶行包括一个带眼睛的光滑绿色球体、一只肌肉发达、有着发光紫眼的蓝色毛茸茸野兽、一个长着绿翅膀的紫色昆虫机器人，以及一个多肢机器人形象。中间部分特色是一个壳上有警告标志的红色甲虫状生物、一个戴着彩虹色尖帽和长袍并手持法杖的巫师角色、一个翅膀上有蓝色眼斑的白色蛾状生物、一个带有红灯的黑色蜘蛛坦克混合体，以及一个类似面孔或符号的粉色抽象形状。底行展示了一个有着发光黄眼的绿色哥布林状生物、一个棕色带刺的龟状怪物、一个面部特征空白的苍白人形生物、一个半粉半灰且手持刀具的分脸娃娃角色，以及一个有着愤怒眼神的紫色团块怪物。",
+      "title_en": "",
+      "id": "p178239d937d9",
+      "title": "信息图 / 教育视觉图 - 日本游戏开发横幅"
+    },
+    {
+      "author": "lovimg_com",
+      "prompt": "超写实的时尚美妆特写，模特佩戴 {argument name=\"headwear\" default=\"红色棒球帽\"} 并身穿配套的 {argument name=\"apparel\" default=\"红色连帽衫\"}。构图：从鼻尖到额头的紧凑人像特写，帽子和双眼充满画面。焦点：刺绣 Logo 完美居中于模特双眼上方，缝线细节和纹理深度清晰可见。姿势：模特双手轻握连帽衫领口，营造出细腻的布料褶皱。光影：柔和的正面摄影棚光线，在颧骨和帽檐下形成淡淡的阴影轮廓。背景：极简的暖色调摄影棚背景，呈现象牙色至米色的渐变。氛围：大胆、自信，具有高级时装大片的质感。画质：超清晰的布料细节，电影级写实感，浅景深，无文字，无品牌遮盖。",
+      "title_en": "",
+      "id": "p183e97766117",
+      "title": "电商主图 - 红色棒球帽时尚特写"
+    },
+    {
+      "author": "J⭕DIE",
+      "prompt": "A photorealistic editorial lifestyle portrait of a young woman in a sophisticated industrial-style loft. She has fair skin, natural facial features, and {argument name=\"hair style\" default=\"long auburn-red hair gathered into a relaxed low ponytail\"}, with a few soft strands framing her face. Her expression is calm and thoughtful, with her gaze directed slightly upward and toward the side rather than directly at the camera. She is positioned in a relaxed seated pose on a soft textured rug, with one knee raised naturally and one arm extending comfortably toward the side, creating an elegant editorial composition. Her posture should look natural and balanced. She is dressed in a {argument name=\"top\" default=\"light Green sleeveless fitted top\"} and {argument name=\"trousers\" default=\"matching wide-leg trousers\"}, creating a monochromatic, refined outfit. The clothing should have realistic fabric texture, natural folds, and subtle stitching details. Keep the styling tasteful and understated, with minimal jewelry and no visible logos or branding. The setting is a warm industrial loft interior featuring exposed reddish-brown brick walls, large black-framed grid windows, polished wooden flooring, framed artwork, and a tall vintage-style floor mirror. A wooden table with a classic camera and a few simple objects sits toward the side of the room. An elegant contemporary chandelier with warm metallic elements and hanging crystal-like details adds visual interest overhead. The large mirror naturally reflects the woman and part of the room, creating depth and a sophisticated editorial effect. Use soft natural daylight entering through the large windows, combined with subtle warm ambient interior lighting. Sunlight should create gentle highlights on the subject's hair, clothing, wooden floor, and brick textures while maintaining realistic shadows. The overall atmosphere should feel warm, peaceful, artistic, and upscale. Camera and style: shot on an 85mm portrait lens, eye-level perspective, shallow but natural depth of field, realistic perspective, soft window light, cinematic color grading, high dynamic range, detailed skin texture, realistic hair strands, accurate fabric textures, natural shadows, professional fashion-editorial photography, subtle film grain, balanced composition, high resolution, photorealistic detail, sophisticated warm-neutral color palette.",
+      "title_en": "",
+      "id": "p18615ce3d5ec",
+      "title": "社交媒体帖子 - Industrial Loft Fashion Editorial"
+    },
+    {
+      "author": "lovimg_com",
+      "prompt": "{argument name=\"brand name\" default=\"[BRAND NAME]\"} → Premium Energy Drink Concept\nTransform {argument name=\"brand name\" default=\"[BRAND NAME]\"} into a futuristic, premium energy drink brand using its existing logo, colors, typography, shapes, proportions, and visual personality as the core creative DNA.\nDo not simply place the logo on a generic can. Reimagine the identity into a distinctive energy drink with a custom can silhouette, intelligent label system, signature energy graphics, flavor identity, premium typography, metallic accents, embossing, realistic aluminum texture, and condensation.\nCreate a sophisticated 3:4 vertical product-design board featuring one dominant photorealistic hero can in 3/4 view, plus front, side, back, angled, and detail views. Include a matching multipack/box and refined design callouts for logo integration, color palette, flavor concept, materials, energy graphic system, and label structure.\nUse high-end commercial product photography, controlled reflections, dramatic but realistic lighting, soft shadows, and a clean futuristic studio environment. Make every design decision specific to {argument name=\"brand name\" default=\"[BRAND NAME]\"}",
+      "title_en": "",
+      "id": "p18827ca19c32",
+      "title": "电商主图 - Premium Energy Drink Branding Concepts"
+    },
+    {
+      "author": "Flutterwhat",
+      "prompt": "使用提供的参考图，以全新的姿势和场景重新生成该角色。保持角色的设计（粉色头发、眼镜、鸭舌帽、头巾、反光背心）不变。将场景改为她向后靠在办公椅上，双腿交叉，一只手指向观看者，另一只手拿着一罐 \"Lite\" 啤酒。将对话气泡中的文字更新为：\"SKILL ISSUE.\"。将背景海报修改为带有兔子骷髅标志以及写着 \"CANS CATS PLANES ETC.\" 的文字。在桌上添加一个印有 \"BAD PLANS TODAY\" 字样的马克杯。",
+      "title_en": "",
+      "id": "p1ae3ebb0b112",
+      "title": "社交媒体帖子 - 反 AI 言论反应 Part 1"
+    },
+    {
+      "author": "ToAPIs",
+      "prompt": "目标：创建一个简洁的 4 格对比图像，展示由 4 种不同 AI 图像模型渲染的同一款白色无线耳机产品，类似于电商产品拍摄基准测试。\n画布：宽屏 16:9 横向画布，纯白色背景，由细浅灰色水平和垂直分割线精确划分为 4 个等大的象限。\n布局：使用 2x2 网格，每个象限中心放置一个产品渲染图，并在每个象限底部附近居中放置一个粗体黑色模型标签。保持充足的留白，并在每个产品下方添加柔和的摄影棚阴影。\n面板：包含精确的 4 个面板：\n1. 左上：一个打开的亮面白色长方形耳机充电盒，略微倾斜，内部放置 2 只短柄耳机；半透明盖子抬起；具有柔和的反射和细腻的材质光影。标签：{argument name=\"top left label\" default=\"gemini-3-pro-image-preview(Nanobanana Pro)\"}\n2. 右上：一个圆润的椭圆形亮面白色充电盒，正面朝向，盖子打开，内部立着 2 只长柄耳机；盒身正面有一个细微的绿色指示灯点。标签：{argument name=\"top right label\" default=\"doubao-seedream-5-0-pro\"}\n3. 左下：一个正面朝向的亮面白色圆角长方形充电盒，盖子打开，2 只 AirPods-Pro 风格的耳机向上突出，带有硅胶耳塞和黑色小声学通气孔；产品结构清晰，居中且锐利。标签：{argument name=\"bottom left label\" default=\"gpt-image-2\"}\n4. 右下：一个正面朝向的亮面白色圆润充电盒，盖子打开，内部可见 2 只圆润的耳机，形似小圆顶，盒身正面有一个白色小指示灯点，底部边缘附近有一个微小的黑色充电口。标签：{argument name=\"bottom right label\" default=\"gemini-3.1-flash-image-preview (Nanobanana 2)\"}\n视觉风格：极简高端电商产品摄影，高调照明，亮面白色塑料，细腻的灰色反射，柔和阴影，边缘清晰，逼真的产品渲染，简洁的对比项目构图。\n文字风格：标签为小写/技术模型名称，采用粗体黑色无衬线字体，在每个面板内水平居中，无额外文字。\n约束：展示精确的 4 张产品拍摄图和 4 个标签。不要添加徽标、水印、人物、手部、包装、装饰性道具、彩色背景或额外说明。",
+      "title_en": "",
+      "id": "p1bbc2ad65393",
+      "title": "电商主图 - AI 耳机渲染对比项目"
+    },
+    {
+      "author": "AI art gallery",
+      "prompt": "超宽幅 2.2:1，照片级真实电影感，年轻女剑客在灯笼照亮的夜市中回头张望，温暖的灯笼光晕与冷调的蓝色夜色形成对比。单人主体。\n【构图】四分之三背影视角，位于画面中心偏左，面部处于宽度 41%、高度 38% 处，占画框高度 30%。右侧 55% 为背景：灯笼化作光球向远处虚化延伸。深色剑柄位于宽度 24% 处，低垂未举起。机位齐肩高，长焦镜头，浅景深。\n【人物】年轻女子，鹅蛋脸，下颌线条柔和，下巴微尖，肌肤沐浴在温暖夜色中，泛着绸缎般光泽。深棕色眼眸，烟熏眼影，睫毛根根分明，眉毛平直英挺。双唇呈暗哑深红色，自然闭合，不带笑意。神情：平静、疏离、暗自警觉——宛如一位身手不凡的女剑客正在打量四周。身体正向前走去，头部越过肩膀回望，目光直视镜头，眼神清澈深邃，双眉平展。几缕黑色碎发自然垂落在额头与脸颊，被风吹拂，并不潮湿。\n【发型/服饰】极长的黑发，半束半披，质感自然飘逸，发丝随夜风轻轻飘动，边缘被灯光勾勒出金色轮廓。素白游侠长袍，衣袖宽大，内搭深青黑色交领里衣，面料为哑光细织布，白色被暖光染成淡金。无首饰，无刺绣——低调内敛的雅致。长剑仅露出朴素的深色剑柄，缠着短绳。\n【姿态】躯干朝向街道深处，双肩呈四分之三背影角度，重心前移，正处于迈步之中。仅头部与颈部回转，下巴保持水平，面庞越过肩膀直面镜头。双臂不作强调，长剑低垂于身后。脊柱至颈部的扭转连贯流畅。\n【环境】古镇夜市：左侧木质店铺门面昏暗，顶部中央招牌模糊不清，成串的纸灯笼向右侧延伸，化作温暖的橙色光斑。远处街道与右下角笼罩在冷调蓝灰色阴影中，湿漉漉的石板泛着微光。无可辨识的文字。无其他行人。\n【光影】所有光线均来自灯笼。右后方的一大片灯笼绽放出温暖的光球，为头发和肩膀镀上金边。较近的灯笼在左脸颊与下颌投下一道斜向暖光，面部其余部分则隐于冷蓝色阴影中——冷暖色调将面庞一分为二。背景左侧呈琥珀棕色，右侧为蓝灰色夜空。配色：灯笼琥珀色 #E8A04C，夜色蓝 #33455C，阴影棕 #241A14，长袍白 #E9DCC8，发丝黑 #14100E，唇红 #8E4A42，皮肤高光 #D9A37E。\n【渲染】照片级真实电影感，无胶片颗粒的电影画质：肌肤细腻如缎，发丝自然飘逸且边缘带有高光反射，布料呈现哑光厚重质感。眼部与面部发丝清晰锐利；灯笼与街道融化为层次分明的散景光斑，空气中弥漫着淡淡的夜雾。\n反向提示词：第二个人物，武器出鞘，可辨识文字，水印，logo，动漫，卡通，过度饱和，塑料感肌肤，多余肢体，居中构图，全身像，背景清晰对焦。",
+      "title_en": "",
+      "id": "p1e74a3f14ddf",
+      "title": "个人资料 / 头像 - 电影感夜市女剑客"
+    },
+    {
+      "author": "Zazzy",
+      "prompt": "极致特写，高度细节化的 Blender + Octane 渲染，将附带的产品图片排列为 {argument name=\"composition style\" default=\"密集、重叠的 3D 悬浮集群\"}。请使用附图中展示的精确产品，并严格保留其拍摄时的真实颜色、材质、Logo、标签、纹理和比例。严禁虚构、替换或泛化地重新解读任何产品；请将其渲染为附带参考图的忠实 3D 版本。\n构图：物体在紧凑的微距集群中重叠并悬浮，每个物体从不同角度捕捉光线，营造出层次分明的景深效果，最近的物体清晰对焦，其余物体在背景虚化中柔和过渡。\n集群交织元素：长而卷曲的 {argument name=\"decorative element\" default=\"金属质感纸屑丝带\"} 和细长的丝绸缎带，穿插在物体之间和后方，在画面中卷曲时捕捉高光。\n材质与渲染：强调符合各附带产品真实质感的对比纹理——拉丝或抛光金属、柔软的织物光泽与褶皱、若有透明液体则呈现具有复杂焦散和折射效果的玻璃、蜡质或哑光表面、光泽塑料或漆面——所有材质均需通过物理精确的反射、折射和柔和阴影遮挡进行渲染。\n背景：一种 {argument name=\"background lighting\" default=\"精致的多色调渐变\"}，根据附带产品图片中实际存在的主色调和强调色进行创意构建。分析附带照片的调色板（主要物体颜色、包装颜色、任何金属或强调色调），并构建一个平滑、富有氛围感的渐变，在提取出的 2–3 种色调之间过渡，底部边缘使用最深/最冷的色调，顶部边缘使用最暖/最亮的色调，营造出精致的奢华晚宴氛围。不要使用固定的默认调色板，渐变必须与附带产品的实际颜色有明显的关联并形成互补。纸屑丝带的颜色也应从同一提取的调色板中选取（一种金属色调 + 一种柔和色调）。\n光照：来自背景上方光晕的柔和主光，每个物体边缘有微妙的轮廓光，重叠物体之间有柔和的反射光，无生硬阴影。\n相机：微距镜头视觉，浅景深，极致特写构图，照片级真实感，超精细，8K 渲染质量。",
+      "title_en": "",
+      "id": "p1f837067d403",
+      "title": "电商主图 - 奢侈品集群主提示词"
+    },
+    {
+      "author": "Millennium Dream Design ✝️🇻🇦🇺🇸👨‍👩‍👦",
+      "prompt": "创建一个照片级逼真的时尚产品样机，画面中一位时尚的年轻女性站在户外美式足球场上，沐浴在明亮的午后阳光下，采用 1:1 正方形构图，半身取景。她留着一头波浪长发（发色：{argument name=\"hair color\" default=\"深棕色\"}），妆容精致，佩戴圆环耳环和透明粉色墨镜，自信地微微侧头，双手敞开展示着一件毛绒丝绒拉链连帽衫。她身穿一套协调的 {argument name=\"tracksuit color\" default=\"亮粉色\"} 丝绒运动套装，搭配同款慢跑裤，内搭一件纯色空白 {argument name=\"shirt color\" default=\"米白色\"} 修身 T 恤，T 恤位于躯干中心，清晰可见，适合按需打印（POD）的服装展示。在她的肩上增加一个金属质感的唇形创意手提包，配有链条肩带。背景应呈现柔和的虚化效果但清晰可辨：绿色的草坪、红色的塑胶跑道、前景的铁丝网围栏、远处的计分牌、黄色的球门柱以及蓝天下的高大松树。采用高端街头服饰编辑风格，呈现真实的皮肤纹理、自然的阴影、浅景深、鲜艳且真实的色彩，并确保空白 T 恤的面料质感准确，无 Logo、无图案、无文字且无水印。",
+      "title_en": "",
+      "id": "p2186a46d1691",
+      "title": "产品营销 - 粉色运动套装 T 恤样机"
+    },
+    {
+      "author": "CHIRABEN | AI × Web3",
+      "prompt": "电影质感的广角镜头中，一个孤独的身影背对观者，伫立在幽暗而反光的表面上。人物的剪影映衬着一座巨大的金色发光结构体，其造型宛如抽象艺术化的字母“B”，又似一条扭曲的缎带，仿佛由抛光金属铸就，散发着温暖的光芒。这座结构体矗立在一个硕大的发光球体前方，球体犹如一轮初升的旭日或一颗行星，为整个场景披上一层柔和的光晕。整体氛围充满未来感，令人叹为观止，画面色调以深邃的黑色与浓郁的金色为主。图像上方居中位置，以简洁的白色无衬线字体显示着“B.AI”字样。",
+      "title_en": "",
+      "id": "p22dc9c7fd7c4",
+      "title": "YouTube 缩略图 - 电影感金色 B Logo"
+    },
+    {
+      "author": "dreamy digital arts",
+      "prompt": "创建一个逼真的奢华时尚大片，展示一位成年专业肚皮舞者在宏伟的历史地中海或中东石厅中。保持文化基础的可识别性和精致性，而不是幻想、戏剧性的角色扮演或服装选美风格。\n她穿着精心制作的深酒红色舞蹈套装，配有结构化的刺绣上衣和高腰合身的臀部线条，流入一条长而流畅的裙子。密集的古董金丝细工、精细珠饰、小硬币和克制的金属刺绣集中在领口、腰部及臀部周围，在裙摆处逐渐变轻。添加多层金项链、雕塑感手镯、耳环和精致的脚链。服装应看起来昂贵、手工制作、安全且专为真实运动设计，而非过度装饰。\n捕捉她在动作之间的瞬间，而不是教科书式的姿势。她的臀部几乎正对相机，而肋骨略微转向一侧，通过腰部形成强烈的螺旋效果。重量落在一条腿上，另一侧臀部向前释放。一只手臂向相机延伸，手指放松且有表现力，另一只手臂在她头部旁边升起。长而深色有质感的头发，穿插着几缕微妙的辫子和微小的金属细节，带着残余的运动环绕在她的肩膀上。\n从略低于腰部的高度拍摄，足够近以让她的主导地位显现，同时保留全身和建筑规模。她目光越过镜头，带着专注、自信的力度。\n高大的雕刻拱门和风化的石柱在她身后退入温暖的阴影中。几个远处的坐着的人物仅作为柔和的剪影出现，暗示一场私人表演而不成为主体。金色的午后光线从一侧进入，掠过她的皮肤、刺绣、珠宝和移动的面料，而她身后的厅堂逐渐变暗。保留毛孔、细发、面料重量、真实的金属反射、轻微的汗水、自然的解剖结构和克制的电影颗粒感。\n最终图像应感觉像是一位知名时尚摄影师记录了一位强大的舞者在真实的历史空间中：文化根基深厚、性感、威严、触觉丰富且无疑是编辑风格的。没有幻想主题、舞台布景、通用的后宫风格、过多的装饰、塑料般的皮肤、CGI 抛光、标志、文字或水印。",
+      "title_en": "",
+      "id": "p25013c472d24",
+      "title": "社交媒体帖子 - 历史大厅中的奢华肚皮舞者编辑照"
+    },
+    {
+      "author": "Aiko💕",
+      "prompt": "一张写实照片，主体为一名明显成年的女性。将提供的真人参考照片作为其身份的唯一权威依据：精确的面部结构、带齐刘海的银灰色短发波波头、发色与质感、白皙皮肤、真实身体比例、轮廓及整体气质。保持清晰可辨性。不要替换她的面部，也不要复制参考照片中的原始服装。全身站立肖像，对着镜头微笑，双手随着裙摆摆动轻抚裙子。垂直构图，从草地到头顶上方。服装：白色露肩蕾丝长裙，带有荷叶边和飘逸裙摆，飞行员墨镜，简约首饰和手表。不要复制参考照片中的服装。场景：明亮的山谷——果树、野花、一只吃草的鹿、高瀑布、青山、晴空中的飞鸟。光照与相机：写实正午阳光，自然毛孔细节，透过或围绕墨镜仍可看清她真实的脸部。真人实拍风格照片，35mm 镜头，主体清晰，背景景观分明。2:3 或 3:4 竖版人像。仅包含一名成年角色。无额外人物，无文字，无标志。",
+      "title_en": "",
+      "id": "p29471a85d050",
+      "title": "产品营销 - Nano Banana Pro 与 GPT Image 2 及其他模型对比"
+    },
+    {
+      "author": "Ofer Shapira",
+      "prompt": "在 {argument name=\"weather\" default=\"雨夜\"} 的 {argument name=\"landmark\" default=\"特拉维夫阿兹列里中心\"} 附近，创作一辆夜间的未来感 {argument name=\"vehicle\" default=\"汽车\"}，并配以周围标志发出的柔和光线。请精确描述其氛围。",
+      "title_en": "",
+      "id": "p29ebd262f84f",
+      "title": "社交媒体帖子 - 雨中城市的未来感汽车"
+    },
+    {
+      "author": "AI Qoro",
+      "prompt": "创作一张超写实的 4:5 竖版时尚大片影棚摄影作品，画面中心站着 {argument name=\"character name\" default=\"一位年轻女性\"}，她正对镜头，表情平静自然，焦点清晰。她留着 {argument name=\"hair color\" default=\"深棕色\"} 头发，梳成松散的低发髻，脸颊两侧留有柔和的发丝，妆容自然，五官精致，佩戴小巧耳环。她身穿一件休闲的 {argument name=\"shirt color\" default=\"暖巧克力棕色\"} 短袖古巴领衬衫，带有胸袋，前摆松松地塞进裤腰，搭配高腰阔腿 {argument name=\"pants color\" default=\"米白色亚麻\"} 长裤和米白色低帮运动鞋；手腕上佩戴一块深色手表。她双手插在裤兜里，双腿交叉站立，全身照，从头到鞋清晰可见。在她周围环绕着四个完全相同的动态模糊女性重影：最左侧有一个侧身行走的模糊身影，左后方和右后方各有一个模糊身影，最右侧还有一个侧身行走的模糊身影；所有重影均穿着相同的服装，并带有强烈的水平动态模糊效果，而中心主体保持清晰锐利。使用无缝的暖棕褐色影棚背景和同色系地板，采用柔和的漫射光，浅景深，低饱和度的大地色调，呈现真实的织物纹理，鞋底带有细微阴影，营造高端时尚大片氛围，无文字，无 Logo，无水印。",
+      "title_en": "",
+      "id": "p2dd3698066f8",
+      "title": "产品营销 - 动态模糊时尚大片"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 超写实电影级奇幻场景，设定在郁郁葱葱的史前丛林山谷中。一只巨大的棘龙站在浅河边，它那长而类似鳄鱼的巨颚张得很大。一位年轻女子平静地坐在恐龙张开的嘴里，完美居中，双腿微微向前悬挂。她有一头深色直发，表情镇定无畏，皮肤纹理逼真。她身穿合身的黑色长袖短款上衣，蓝色牛仔短裤和黑色及膝战术靴。衣服和腿上可见微小的血迹和轻微划痕，增加了戏剧性的紧张感但并不血腥。她怀里温柔地抱着一只小恐龙幼崽，充满保护欲地抱着它。 在他们身后，一道高耸而充满戏剧性的瀑布顺着覆盖着茂密绿色植被和薄雾的陡峭丛林悬崖倾泻而下。场景中栖息着多只恐龙：几只迅猛龙在河岸边潜行，小型食草动物在背景中奔跑，飞翔的翼龙在头顶盘旋。环境丰富，有长满苔藓的岩石、流动的河水、热带植物和柔和的大气雾。 灯光具有电影感和自然感，漫射的日光照亮场景，阴影细节丰富，焦点清晰地聚在女子和棘龙身上，背景元素采用浅景深。恐龙鳞片、牙齿、水珠、树叶和织物上的超写实纹理。史诗奇幻写实主义，戏剧性构图，垂直构图，超精细，照片级真实感，4K，电影级调色，无文字，无水印。 [English] Ultra-realistic cinematic fantasy scene set in a lush prehistoric jungle valley. A colossal Spinosaurus stands beside a shallow river, its long crocodile-like jaws stretched wide open. Seated calmly inside the dinosaur’s open mouth is a young woman, perfectly centered, legs hanging slightly forward. She has straight dark hair, a composed fearless expression, and realistic skin texture. She is wearing a fitted black long-sleeve crop top, blue denim shorts, and black knee-high combat boots. Small blood smears and light scratches are visible on her clothes and legs, adding dramatic tension without gore. She gently cradles a small baby dinosaur in her arms, holding it protectively. Behind them, a tall dramatic waterfall cascades down steep jungle cliffs covered in dense green foliage and mist. Multiple dinosaurs populate the scene: several Velociraptors stalking the riverbank, small herbivores running through the background, and flying pterosaurs circling overhead. The environment is rich with mossy rocks, flowing water, tropical plants, and soft atmospheric fog. Lighting is cinematic and natural, with diffused daylight illuminating the scene, detailed shadows, sharp focus on the woman and the Spinosaurus, and shallow depth of field for background elements. Hyper-real textures on dinosaur scales, teeth, water droplets, foliage, and fabric. Epic fantasy realism, dramatic composition, vertical framing, ultra-detailed, photorealistic, 4K, cinematic color grading, no text, no watermark.",
+      "title_en": "棘龙巨口中的酷飒少女与史前奇观",
+      "id": "p2ec669bb606d",
+      "title": "Logo设计"
+    },
+    {
+      "author": "Brie AI",
+      "prompt": "创作一张高端奢华时尚广告图像，画面主体为一位三十岁出头、气质优雅的男性模特，身穿剪裁完美的意大利定制黑色西装。模特自信地站立在极简主义的高端时尚摄影棚内，背景为深色大理石地板、深炭灰色墙面以及极具建筑感的戏剧性灯光。西装是画面的视觉焦点，细节包括锋利的戗驳领、挺括的肩部结构、细腻的羊毛纹理、无瑕的缝线、精致的黑色纽扣、挺括的白色衬衫、黑色真丝领带、考究的口袋巾以及擦得锃亮的黑色皮鞋。\n采用具有电影感的戏剧性布光，以温暖的金色轮廓光勾勒模特身形，同时在西装上投下冷调柔和阴影，营造强烈的空间深度与对比度。捕捉模特强有力的四分之三侧身姿态，一只手轻整外套，着重展现剪裁工艺、整体轮廓、面料质感及精湛做工。背景中融入微妙的奢华细节，如放置折叠高级面料的大理石底座、袖扣以及经典腕表。\n呈现精致奢华的时尚大片美学风格，照片级真实感，编辑类摄影，超高清面料纹理，逼真的皮肤质感，自然的人体比例，高端影棚摄影，浅景深，戏剧性阴影，高对比度，优雅构图，精细的色彩分级，85mm 镜头时尚摄影，对焦清晰于西装，背景整洁，高端男装广告，4K 分辨率。\n右侧预留干净的负空间以便添加广告文案和品牌标识。无可见品牌 Logo，无水印，手部无变形，无多余手指，无过度配饰，无杂乱元素。",
+      "title_en": "",
+      "id": "p31d946095e9a",
+      "title": "产品营销 - 奢华西装时尚大片提示词"
+    },
+    {
+      "author": "Alex Volkov",
+      "prompt": "创作一张写实风格的 1980 年代复古合成器波播客肖像，画面中是一位面带微笑的 {argument name=\"host description\" default=\"30 多岁的白人男性主持人，有着蓝色眼睛、凌乱的棕色鲻鱼头短发、淡淡的胡茬和友好的笑容\"}，他正坐在桌前靠近镜头，面向前方，双臂交叉，姿态放松。他身穿一件大胆的霓虹色防风外套，配色为 {argument name=\"jacket colors\" default=\"青色、亮粉色、紫色和黑色的几何拼接\"}，内搭一件白色 T 恤，手腕上戴着黑色数字手表。在前景中央放置一个大型复古银色广播麦克风，安装在黑色悬臂支架上，清晰可见 SHURE 品牌标识。背景是一个昏暗的工作室，充满了 1980 年代的怀旧元素：他身后是一个明亮的霓虹灯三角形标志，用粉色草书和青色灯管写着 {argument name=\"neon sign text\" default=\"Thursday AI\"}；左侧堆叠着 4 盒磁带，标签分别为“SYNTHWAVE”、“HITS 1984”、“MIXTAPE”和“GOOD VIBES”；磁带下方是一个复古收音机；右侧是一台旧式 CRT 电视，屏幕上显示着带有棕榈树和蓝色网格地平线的蒸汽波日落画面。在电视上方增加一张带框的闪电海报。使用饱和的洋红色和青色轮廓光，温暖的肤色，浅景深，柔和的胶片颗粒感，轻微的灰尘和划痕，磨损的圆角照片边框，高细节摄影，方形垂直构图，怀旧蒸汽波色调，画面中无其他人物，无现代设备，无水印。",
+      "title_en": "",
+      "id": "p3402d9df55e5",
+      "title": "YouTube 缩略图 - 复古合成器波播客主持人"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "{ \"type\": \"VTuber stream thumbnail\", \"style\": \"anime, highly detailed, cute, sparkly, overwhelmingly pink color palette\", \"character\": { \"description\": \"anime girl with brown hair in twin buns, amber eyes, smiling gently\", \"outfit\": \"pink kimono combined with a white frilly maid apron, cherry blossom hair accessories\", \"pose\": \"holding a pink microphone decorated with a flower near her face\" }, \"layout\": { \"background\": \"pink gradient with sparkles, glowing hearts, and decorative pink bows\", \"text_sections\": [ { \"type\": \"top ribbon\", \"text\": \"{argument name=\\\"top subtitle\\\" default=\\\"まったりおしゃべりしよ〜🤍\\\"}\" }, { \"type\": \"main title\", \"text\": \"{argument name=\\\"main title\\\" default=\\\"雑談配信\\\"}\", \"decorations\": \"surrounded by 3 large peach illustrations\" }, { \"type\": \"middle ribbon\", \"text\": \"{argument name=\\\"middle subtitle\\\" default=\\\"みんなと楽しい時間を過ごしたいなっ♡\\\"}\" }, { \"type\": \"bullet points\", \"position\": \"bottom left\", \"count\": 3, \"icon\": \"peach\", \"labels\": [ \"{argument name=\\\"bullet 1\\\" default=\\\"初見さん〇\\\"}\", \"{argument name=\\\"bullet 2\\\" default=\\\"ポイント回収〇\\\"}\", \"ROMO\" ] }, { \"type\": \"speech bubble\", \"position\": \"bottom right\", \"text\": \"コメント大歓迎♪ いっぱいお話し しようねっ♡\" } ] } }",
+      "title_en": "插画艺术风格创作",
+      "id": "p383867c271c1",
+      "title": "Logo设计"
+    },
+    {
+      "author": "Popcraft AI",
+      "prompt": "使用提供的 Corona Extra 啤酒罐参考图片，生成一份完整的“Corona 女性系列”时尚概念项目。\n目标：将啤酒品牌的视觉识别转化为高端街头服饰和海滩度假风系列。\n布局与构图：\n1. 左上角：在奶油色背景上展示提取出的 Corona 标志（哥特式字体、皇冠、两只狮鹫），下方配有副标题“WOMEN'S COLLECTION”以及一段关于墨西哥传统工艺的简短描述。\n2. 中心位置：展示两位 AI 生成的模特（正面和背面视图）。正面模特穿着带有金/蓝品牌标识的白色短款运动 T 恤；背面模特穿着超大号海军蓝 T 恤，背部有大面积印花，搭配牛仔短裤。\n3. 右侧（“THE COLLECTION”）：以网格形式排列六个独立的产品样机：短款运动 T 恤、工字背心、超大号连帽衫、宽松短裤、托特包和老爹帽。所有单品必须采用源自啤酒罐的蓝金配色方案。\n4. 底部区域：包含“COLOR PALETTE”色板区（海军蓝、金色、奶油色）、刺绣细节特写镜头，以及一排四张生活照，展示模特在阳光明媚的户外环境中穿着该系列的场景。\n5. 页脚：深蓝色横幅，配以金色文字“SINCE 1925”、“BREWED IN MEXICO”和“HECHA CON ORGULLO”。\n风格：高端商业时尚 Lookbook，排版简洁，面料纹理逼真，充满活力的夏日光影。",
+      "title_en": "",
+      "id": "p3e005454268f",
+      "title": "产品营销 - Corona 品牌时尚概念项目"
+    },
+    {
+      "author": "川越あい(ラブりんって呼んでෆ)",
+      "prompt": "目标：一张竖版真人肖像照片。让图 1 中的人物穿上图 2 的服装，并还原以下场景、姿势与拍摄条件。\n[参考图片]\n面部/发型：严格参照所附面部照片（图 1）\n[场景]\n地点：办公室内景，白天，透过透明玻璃窗拍摄，背景可见办公桌/电脑显示器/惊讶的员工，纵深感强且背景虚化明显\n光线：来自正前方与天花板的强烈室内光，中等色温，偏高调，对比度高，玻璃表面有反光及轻微过曝\n[主体]\n头发状态：凌乱，因紧贴玻璃而向四周散开\n表情：双眼圆睁，眉头紧锁，鼻子和嘴唇用力压在玻璃上被压扁，嘴巴扭曲大张，做出滑稽的鬼脸\n上衣：严格参照所附服装照片（图 2）\n下装：严格参照所附服装照片（图 2）\n鞋袜：严格参照所附服装照片（图 2）\n服装状态：领口与肩部处略显凌乱，干燥的日常穿着状态\n配饰：小巧心形图案银项链，仅单耳佩戴一枚小耳钉\n姿势：身体正对镜头，腰部和肩膀无扭转，上半身前倾，面部用力紧贴透明玻璃，双手手掌与手指也紧贴在玻璃上，双腿在画面之外\n[相机/构图]\n前景/背景：紧贴玻璃的面部与双手为前景，焦点对准面部/手掌，背景的办公室/员工重度虚化，透视夸张感强烈\n构图：半身像，底边位于胸部/锁骨下方，头顶靠近画面上边缘，面部居中约占画面高度的 50%，正面略带俯拍视角，广角\n拍摄：室内抓拍，隔着玻璃近距离拍摄，广角镜头，浅至中等景深，画质锐利，高饱和度，高对比度，画面通透\n[成片效果]\n质感：逼真的皮肤纹理，展现皮肤/嘴唇被玻璃压平后的质感，浅景深，色调微冷且鲜艳，高饱和度，高对比度\n风格：真人/照片级写实（禁止动漫/插画/CG/绘画风格），隔玻璃抓拍，幽默滑稽的鬼脸\n比例：竖版 9:16 / 1080x1920px（禁止横版）\n[限制条件]\n保留：必须完全保留图 1 中的五官/发型/发色/肤色，以及图 2 中服装的版型/颜色/图案。\n排除：画面中不得出现文字/logo/水印。",
+      "title_en": "",
+      "id": "p42ed1c1c8cbe",
+      "title": "个人资料 / 头像 - 搞笑脸贴玻璃提示词"
+    },
+    {
+      "author": "Amira Zairi",
+      "prompt": "A high-end, hyper-realistic 3D render of a premium claw machine inspired by Milka branding. The machine is finished in glossy Milka lavender-purple with smooth, rounded edges, and set against a warm, minimal cream-toned backdrop. Inside, the claw machine is filled with meticulously detailed Milka chocolate bars, shiny golden hazelnuts, and soft plush cows with signature Milka purple patches. The front and top panels feature glowing, embossed Milka logos in white. The machine has crystal-clear glass panels, chrome control buttons, and a sleek joystick. Soft ambient lighting inside casts warm highlights on the prizes, creating a cozy, indulgent, and luxurious chocolate-themed arcade atmosphere. The focus is on elegance, brand immersion, and photorealistic product presentation.",
+      "title_en": "",
+      "id": "p45b499c34c20",
+      "title": "a premium claw machine"
+    },
+    {
+      "author": "Mr.pinecone",
+      "prompt": "创建一个精致的 4:5 竖版英语词汇学习卡片，适用于 A2–B1 级别的学习者。\n卡片类型：综合词汇卡\n主题：{argument name=\"card theme\" default=\"生动的编辑风格插画\"}\n调色板：阳光课堂\n颜色：{argument name=\"color scheme\" default=\"主色钴蓝色 #2563EB，辅色珊瑚红 #FF6B5C，辅色柠檬黄 #FFD84D，辅色天蓝色 #7DD3FC，深色文字 #17324D，温暖奶油色背景 #FFF9E8\"}。\n准确显示以下文本：\n{argument name=\"word\" default=\"library\"}\n/ˈlaɪ.brər.i/\nnoun\n图书馆\nPlaces where people can read or borrow books and other materials.\nWe borrowed two books from the library.\nWe borrowed two books from the library.\nCOMMON COLLOCATIONS\nGo to the library (go to the library)\nBorrow from the library (borrow from the library)\nPublic library (public library)\nLibrary card (library card)\nGRAMMAR\nCountable noun (a countable noun)\nPlural form: libraries (plural: libraries)\nRELATED WORDS\nLibrarian (librarian) · Shelf (shelf) · Catalogue (catalogue)\n创建一个温暖、现代的图书馆扁平矢量剖面插画。展示一名学习者从图书管理员处借阅两本书的场景，自然地融入书架和借书卡元素。人物形象应保持亲和力，风格偏向编辑类插画而非低幼化。\n像专业出版的学习者词典页面一样排列信息：突出的词条、紧凑的发音行、清晰的定义、高亮显示的例句以及整齐分组的学习模块。使用充足的留白。\n使用纯扁平色彩和简洁的线条艺术。禁止使用渐变、阴影、3D、光泽效果、照片写实风格、视觉杂乱、Logo 或水印。确保所有正文清晰易读。准确复刻提供的英语、IPA 和简体中文内容，不要添加额外文本。",
+      "title_en": "",
+      "id": "p4d955c1f3f45",
+      "title": "信息图 / 教育视觉图 - 英语词汇学习卡片模板"
+    },
+    {
+      "author": "LANDCÄSTER.EXE",
+      "prompt": "这是一幅高分辨率的数字插画，采用充满活力的漫画风格，描绘了一场混乱的街头格斗场景。画面右侧是《街头霸王》中的春丽，她身穿标志性的蓝色旗袍（饰有金色滚边）和白色长靴，正执行一记强力高踢，直接命中一只体型庞大的绿色皮肤怪物的躯干。该怪物外形类似布兰卡，但体型更大、肌肉更发达，拥有狂野的红发、锋利的爪子和发光的双眼，在承受冲击时痛苦咆哮。前景中，《街头霸王》中的隆身着破损的白色道服，倒在布满瓦砾的地面上，显得伤痕累累且已失去意识。背景是一条粗犷的城市小巷，砖砌建筑、消防梯和溢出的垃圾桶在戏剧性的橙紫色天空下若隐若现。撞击点向外爆发出碎片与尘土。",
+      "title_en": "",
+      "id": "p50060049d9fa",
+      "title": "漫画 / 故事板 - 春丽踢飞巨型怪物"
+    },
+    {
+      "author": "小小东",
+      "prompt": "生成一张极简主义、编辑风格的图形图像，以 {argument name=\"subject\" default=\"任意主题\"} 为中心。画面留有大面积的干净留白以实现“呼吸感”，核心主题以高对比度的黑白图标形式呈现于视觉中心，边缘锐利。主题的一部分与 {argument name=\"color block\" default=\"纯色\"} 矩形色块重叠，营造出舞台般的层叠效果。信息层在底部使用厚重的深色文本块，形成图像被文本截断的视觉冲击力，而文本又反过来支撑图像。主句采用粗体、无衬线浅色字符，以紧凑的多行布局呈现，间距整齐且行距适中。顶部放置放大的引号或主题符号作为节奏锚点，底部配以纤细轻盈的署名信息形成对比，最后以一个小巧的 logo 收尾。色彩提取自主题的材质与氛围：高亮度、干净的背景，黑白用于主体的结构，中高饱和度的情感色彩用于色块。整体基调明亮、直接且现代，兼具公共声明的能量与出版物的秩序感。避免复杂的场景、装饰性纹理、复古滤镜和松散的布局。",
+      "title_en": "",
+      "id": "p5309b6e3e889",
+      "title": "信息图 / 教育视觉图 - 极简主义编辑图形设计提示词"
+    },
+    {
+      "author": "Dua Fatima",
+      "prompt": "创作一张 9:16 竖屏写实微距特写图片，展示放在光洁白色桌面上的小型透明纹理玻璃杯中的冰蜂蜜拿铁，构图如同电影级微距美食视频截图。玻璃杯应具有扇形波浪杯口和垂直条纹杯身，杯中盛满奶油色的咖啡和牛奶，表面及杯内清晰可见 7 块冰块。一只右手从右上角伸入，拇指和手指可见，手持 1 把闪亮的深色金属勺插入杯中轻轻搅拌，形成柔和的焦糖棕色漩涡层、细小的泡沫以及沿杯壁流动的咖啡条纹。使用 {argument name=\"drink color\" default=\"奶油焦糖色咖啡\"}、{argument name=\"glass style\" default=\"小型透明扇形条纹玻璃杯\"}、{argument name=\"tabletop color\" default=\"光洁白色\"}、{argument name=\"lighting style\" default=\"柔和自然摄影棚灯光\"} 以及 {argument name=\"camera angle\" default=\"紧凑俯视微距特写\"}。保持背景简洁且呈浅灰白色，具有浅景深、逼真的液体反射、细腻的冰块高光、诱人的奶油质感，构图平滑且具电影感，无文字，无 Logo，无多余物品。",
+      "title_en": "",
+      "id": "p5be30645e3b9",
+      "title": "产品营销 - 冰蜂蜜拿铁搅拌特写"
+    },
+    {
+      "author": "Ata Koylan",
+      "prompt": "目标：创建一张横向社交媒体对比图，展示由三个 AI 图像模型渲染的同一张写实动作肖像，重点突出真实感、水流细节、光影及皮肤纹理的提升。\n画布：16:9 横向布局，尺寸约为 1200×675 像素，背景为从左侧近乎纯黑到右侧鲜艳钴蓝色的渐变。\n布局：并排放置 3 个垂直肖像面板，间距均匀，留白充裕。每个面板均为无边框矩形照片，且底边对齐。在每个面板上方居中添加醒目的白色大写标签。\n文本内容：使用 3 个标签：左侧标签“{argument name=\"left model label\" default=\"GPT IMAGE 2\"}”，中间标签“{argument name=\"center model label\" default=\"GPT IMAGE 2.5 FLARE\"}”（分两行显示），右侧标签“{argument name=\"right model label\" default=\"GPT IMAGE 2.5 SUNBURST\"}”（分两行显示）。使用清晰的粗体无衬线字体，全大写，白色，确保高度易读。\n所有 3 个面板的主体：同一位成年男性运动员的户外运动特写肖像，皮肤黝黑且湿润，深色湿发凌乱，佩戴带有橙色镜面镜片的荧光青柠色环绕式运动太阳镜，身穿浅薄荷白无袖运动背心。背景为晴朗的亮蓝色天空，他正被水花溅到。展示水滴、水流、湿透的衣物、湿发、皮肤上的高光以及眼镜的反射效果。表情为张嘴喘息状，如同运动中或刚往脸上泼水后的状态。\n面板细节：左侧面板：正面肖像，相对静态，细节较少，水流从嘴部和下巴垂直流下，太阳镜居中且较大，可见双肩。中间面板：更具活力和动感，头部略微转向观众右侧，面部周围有密集悬浮的水滴，对比度更强，纹理更锐利，湿发和皮肤质感更具戏剧性。右侧面板：更干净、更可控的写实感，头部略微向上并转向观众左侧，柔和的自然光，水花呈对角线溅过胸部和面部，反射效果和皮肤细节经过优化。\n视觉风格：写实风格的编辑类对比图，高分辨率运动摄影，明亮的日光，清晰的水体互动，逼真的湿润皮肤纹理，高快门速度下的水滴，饱和的蓝色天空，鲜艳的荧光色眼镜。\n约束条件：包含 3 个带标签的图像面板，不得添加额外的徽标、说明文字、图标、箭头或水印。面板之外的背景保持简单的渐变色。三个面板应清晰地描绘相同的核心提示词，但在真实感和构图上呈现微妙差异。",
+      "title_en": "",
+      "id": "p5cb9a3c3bf87",
+      "title": "社交媒体帖子 - 三栏式 GPT 图像模型对比"
+    },
+    {
+      "author": "Andy",
+      "prompt": "A whimsical miniature Apple Store, designed to look like a giant Apple product box, complete with the iconic Apple logo and intricate details. The two-story building features large glass windows that clearly showcase a modern and high-end interior: minimalist display tables, bright and gentle lighting, and staff members assisting customers. On the street, adorable little figurines are strolling or relaxing, with benches, street lamps, and potted plants arranged around them, creating a charming corner of the city. The entire scene adopts an urban miniature landscape style, rich in detail and realism, with soft lighting that evokes a pleasant and relaxing afternoon atmosphere.",
+      "title_en": "",
+      "id": "p5d80d15ea681",
+      "title": "A whimsical miniature Apple Store"
+    },
+    {
+      "author": "Gizem Akdag",
+      "prompt": "Transform a simple flat vector icon of Figma logo into a soft, 3D fluffy object. Use the exact colors. The shape is fully covered in fur, with hyperrealistic hair texture and soft shadows. The object is centered on a clean, light gray background and floats gently in space. The style is surreal, tactile, and modern, evoking a sense of comfort and playfulness. Studio lighting, high-resolution render.",
+      "title_en": "",
+      "id": "p5ddf3245316e",
+      "title": "fluffy logo"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "可爱柔和的淡黄白格纹护士装，甜美洛丽塔风格连衣裙，泡泡袖，精致白色蕾丝荷叶边，褶边围裙，收腰设计，蓬松多层裙摆，超大格纹蝴蝶结，珍珠纽扣，配套淡黄色格纹护士帽配白色褶边与小巧花朵装饰，柔和淡雅色调，可爱优雅风格，温柔微笑，动态姿势，细腻的面料纹理质感，无红十字标志，无医疗符号，杰作，最高画质。",
+      "title_en": "",
+      "id": "p60b7dd4243c9",
+      "title": "个人资料 / 头像 - 黄色格子护士装提示词"
+    },
+    {
+      "author": "カーブミラー",
+      "prompt": "一张超写实的广角照片，展示了一个巨大的双足警察机器人矗立在繁忙的东京高速公路检查站中央。机器人高耸于汽车之上，拥有复杂的机械设计，包括黑白装甲板、外露的液压关节以及肩部的红色警示灯。它的头部呈矩形，没有面部特征，而是配备了多个摄像头镜头。其胸部和肩部装甲板上印有白色的“警視庁 MPD”（警视厅）字样。它的一只巨大机械手举起做出“停止”手势。前景中，身穿深蓝色制服、头戴白色头盔的人类警察正在指挥交通；一名警官手持发光的红色指挥棒。他们附近竖立着一块白色垂直标牌，上面写着日文“検問実施中”（正在实施检查）。道路上排列着橙色交通锥。右侧停着一辆黑色面包车和其他等待检查的车辆。背景是晴朗的蓝天、现代城市摩天大楼、指示前往“首都高”、“银座”和“上野”方向的绿色高架路牌，以及远处清晰可见的标志性建筑东京晴空塔。",
+      "title_en": "",
+      "id": "p67a56637f972",
+      "title": "YouTube 缩略图 - 东京警方巨型机器人检查站"
+    },
+    {
+      "author": "KeorUnreal",
+      "prompt": "在包裹着金色锦缎和华丽拼花地板的奢华沙龙内，一种静谧而反叛的氛围油然而生。特写镜头下，一位从容的年轻 {argument name=\"subject\" default=\"护士女性\"} 以坚定不移的目光和半掩眼帘的自信掌控着整个空间，她坐在一张 {argument name=\"furniture\" default=\"复古红色扶手椅\"} 上。她身着 {argument name=\"outfit\" default=\"白色露脐上衣、白色短裙，搭配白色长袜和带有红十字标志的白色高跟鞋，头戴带有红十字标志的护士帽\"}。她剪裁考究的套装与精致的蕾丝纹理，与厚重的古典装饰形成了鲜明对比。温暖的琥珀色定向光雕琢着她的五官，并以明晰的光感笼罩着整个场景。古色古香的大理石壁炉和深邃的古典房间消融在温暖的赭色与金色调的油画质感中。背景墙上悬挂着一幅从地面延伸至天花板的巨幅德拉克罗瓦风格金色画作。整个场景捕捉到了纯粹的时尚编辑力量，展现了永恒传统与当代强烈自我意识的碰撞。",
+      "title_en": "",
+      "id": "p6cca411aa28a",
+      "title": "漫画 / 故事板 - 奢华沙龙中的时尚护士"
+    },
+    {
+      "author": "AI Guide-Note - 実務で使えるAI活用メディア",
+      "prompt": "[游戏活动]\n- 游戏标题：{argument name=\"game title\" default=\"寻宝大冒险！\"}\n- 游戏概述/特色：{argument name=\"description\" default=\"在宏大的冒险岛上寻找宝藏！\"}\n- 类型/副标题：{argument name=\"subtext\" default=\"RPG 冒险动作游戏！\"}\n[质量、制作、构图]\n- 风格：适用于日本移动端 RPG 或休闲游戏活动公告的插画。色彩鲜艳、充满欢乐的奇幻世界。\n- 主体：可爱的 Q 版角色（Q 版英雄或吉祥物）面带微笑打开宝箱。金色的光芒和魔法粒子从宝箱中溢出，耀眼夺目。\n- 背景：蓝天白云，以及郁郁葱葱的奇幻世界中的岛屿或森林。\n- 排版（适用于 GPT-image / Nano Banana Pro）：在屏幕中央或顶部设计 {argument name=\"game title\" default=\"寻宝大冒险！\"} 的奇幻风格装饰性标志，并以易于阅读的布局添加 {argument name=\"description\" default=\"在宏大的冒险岛上寻找宝藏！\"} 和 {argument name=\"subtext\" default=\"RPG 冒险动作游戏！\"}。\n- 色彩/光影：明亮、高饱和度的奇幻色彩，带有魔法光泽和柔和的阴影描绘。\n[严格的布局和输出限制（必填）]\n- 输出成品设计本身，填满整个屏幕。设计内的背景和场景描述（墙壁、空间、阴影等）可遵循正文中的说明。\n- 禁止事项：带相框的海报照片、钉在墙上的照片、放在桌子或纸上的样机照片、纸张边缘的透视变形或投影。\n- 输出成品平面 2D 设计本身，填满整个画布。允许使用上述描述的设计内部场景元素。绝对禁止海报样机照片：禁止使用相框、禁止拍摄贴在墙上或桌上的海报、禁止在艺术品边缘出现透视变形或投影。\n- 宽高比：--ar 16:9",
+      "title_en": "",
+      "id": "p6d1350e12d41",
+      "title": "产品营销 - Q 版 RPG 游戏活动主视觉图"
+    },
+    {
+      "author": "Ege",
+      "prompt": "A tall, realistic cheerful capsule floats horizontally. The left side is soft neutral beige, labeled “UNIQLO – ESSENTIAL FIT” with the classic red UNIQLO logo. The right half is transparent, filled with floating fabric swatches, puffer coat folds, thermal fiber textures, and line icons of wardrobe basics.",
+      "title_en": "",
+      "id": "p6f92b8885ae0",
+      "title": "Capsule"
+    },
+    {
+      "author": "@egeberkina",
+      "prompt": "Create a minimalist 8-bit pixel-style [🍔] logo, centered on a pure white background. Use a limited retro color palette with pixelated details, sharp edges, and clean blocky forms. The logo should be simple, iconic, and clearly recognizable in pixel art style — inspired by classic arcade game aesthetics.",
+      "title_en": "8-Bit Pixel Icons",
+      "id": "p730a1e6901ff",
+      "title": "8位像素图标"
+    },
+    {
+      "author": "逸尘",
+      "prompt": "目标：为无面幽灵创建一个暗黑奇幻角色概念图，展示全身服装/生物设计三视图。\n画布：宽幅横向工作室概念艺术画布，比例约为 16:9，灰度单色，中性浅灰色背景，柔和均匀的灯光，无环境，无道具，无文字。\n布局：展示同一个角色的 3 个全身视图，从左到右均匀排列：1 个正面视图、1 个左侧面视图和 1 个背面视图。三个形象均直立，手臂轻微下垂远离身体，双脚隐藏在长长的拖地长袍下，垂直居中，下摆几乎触及底部边缘。\n主体细节：该角色为 {argument name=\"character archetype\" default=\"类似无脸男的暗黑幽灵\"}，身材高大修长，全身覆盖着层层叠叠的黑色破烂长袍。服装由许多破烂、撕碎的布条组成，带有撕裂的三角形边缘、磨损的破洞、垂坠的褶皱以及在地面汇聚并收窄的长拖尾下摆。轮廓带有兜帽和斗篷，阴森恐怖，除了苍白的爪状手指外，没有可见的皮肤。正面和侧面视图显示兜帽下有一个光滑的白色椭圆形面具，面具上有两条狭窄的水平黑色眼缝、两个短脸颊标记和一个宽大的深色咧嘴笑口。背面视图仅显示黑色兜帽和层层叠叠的破烂斗篷，看不到面具。\n手部与爪子：每只可见的手都有 5 个长而弯曲的白色爪子，纤细如鹰爪，从破烂的黑色袖子中伸出。在正面视图中，双手可见，总共 10 个爪子；在侧面视图中，可见靠近的一只手有 5 个爪子，以及另一只手部分被遮挡的爪子；在背面视图中，双手垂在身体两侧，总共可见 10 个爪子。\n材质与纹理：强调粗糙的布料纹理、撕裂的纱布、做旧的织物、厚重的褶皱、哑光黑色层、微妙的灰色高光和磨损的边缘。面具光滑如瓷，纯白色，与深色长袍形成强烈对比。\n视觉风格：{argument name=\"visual style\" default=\"电影级灰度生物概念艺术\"}，写实服装设计，高细节恐怖角色图，对称工作室展示，人物下方有柔和阴影，轮廓清晰，氛围阴森而优雅。\n约束：使用 3 个视图，不要添加额外角色。保持图像为单色，仅使用灰色调阴影。不要添加场景、武器、排版、Logo 或水印。保持干净的中性背景和专业的制作设计参考图外观。",
+      "title_en": "",
+      "id": "p7e416b45e3db",
+      "title": "游戏素材 - 暗影幽灵三视图"
+    },
+    {
+      "author": "lovimg_com",
+      "prompt": "{argument name=\"brand name\" default=\"[品牌名称]\"} → 高端能量饮料概念\n以 {argument name=\"brand name\" default=\"[品牌名称]\"} 现有的 Logo、配色、字体、形状、比例及视觉个性为核心创意 DNA，将其重塑为一个具有未来感的高端能量饮料品牌。\n不要仅仅将 Logo 放在普通的罐身上。请重新构思其品牌形象，打造一款独特的能量饮料，包含定制的罐身轮廓、智能标签系统、标志性能量图形、口味标识、高端字体、金属质感、浮雕工艺、逼真的铝制纹理以及冷凝水效果。\n创建一个精致的 3:4 竖版产品设计项目，展示一个以 3/4 视角呈现的主导性照片级写实罐体，并辅以正面、侧面、背面、倾斜及细节视图。包含配套的多罐装/包装盒，以及针对 Logo 整合、配色方案、口味概念、材质、能量图形系统和标签结构的精细设计标注。\n采用高端商业产品摄影风格，运用受控的反射效果、戏剧性但逼真的光影、柔和的阴影以及简洁的未来感摄影棚环境。确保每一个设计决策都专门针对 {argument name=\"brand name\" default=\"[品牌名称]\"} 进行定制。",
+      "title_en": "",
+      "id": "p83c3bd85ec52",
+      "title": "电商主图 - 高端能量饮料品牌设计概念"
+    },
+    {
+      "author": "Aiza",
+      "prompt": "使用上传的照片作为唯一的面部身份参考，创建一个超写实的电影感 4:5 比例复古现代时尚拼贴画。在所有 5 个画面中，保持完全相同的面孔、面部特征、肤色、比例、发型和自然皮肤纹理。禁止改变面孔、美化或更改身份。\n创建 5 张自然重叠的照片，展示同一位女性在宁静的乡村花园中，背景包括复古小屋、花卉、树木、木栅栏和温暖的午后阳光：\n1. 主图：位于中心偏左的大尺寸肖像，手持一小束野花，对着镜头微笑。\n2. 右上角：站立全身/四分之三肖像，手抚头发并拿着花，身穿淡色花卉衬衫搭配米色长裤。\n3. 右中部：腰部以上肖像，靠近乡村花园结构，身穿粉蓝色花卉衬衫。\n4. 左下角：放松的坐姿肖像，坐在木制长椅上，身穿奶油色花卉衬衫搭配深色高腰下装。\n5. 右下角：全身行走肖像，背着一个小巧的复古单肩包，身穿蓝色花卉衬衫和米色长裤。\n使用柔和的复古花卉服装，颜色包括奶油色、象牙白、灰粉色、粉蓝色、米色和海军蓝。自然的波浪卷发，极简珠宝，逼真的面料和花朵细节。\n风格：高端单反相机时尚大片，1990 年代/2000 年代初复古美学，柔和的黄金时刻光线，电影感散景，微妙的胶片颗粒，柔和的粉彩色彩，真实的皮肤，自然的解剖结构，照片级 8K 画质。\n负面提示：不同的面孔，身份改变，换脸，塑料皮肤，过度化妆，扭曲的手/手指，多余的肢体，重复的人物，不一致的发型，不一致的光线，标志，文字，水印，边框，人工 AI 外观。",
+      "title_en": "",
+      "id": "p88347e6d2634",
+      "title": "产品营销 - 复古时尚拼贴提示词"
+    },
+    {
+      "author": "Nataly Che",
+      "prompt": "创作一张纯黑背景下的竖版电影感奇幻肖像：一位神情庄重的年轻女性，造型为赛博朋克先知或蒙眼女神，半身像居中，肤色苍白，留着长长的灰金色头发，表情冷静严肃。她身穿深祖母绿色的褶皱托加长袍，双眼覆盖着深绿色的未来感眼罩，眼罩上嵌入了微小的绿色和红色发光数据灯。在她的脸颊、颈部、肩部和手臂上添加细致的发光电路纹路。在她脑后放置一个由许多细长绿光射线组成的光环，如同数字圣人的冠冕。在她的身体周围环绕一个巨大的竖向椭圆形能量环，由两种对比色构成：左半部分为鲜艳的霓虹绿，右半部分为强烈的霓虹红，两者均由烟雾状等离子体、粒子、扫描线故障效果和碎片化的数字噪点组成。能量环应呈现出流动的阴阳传送门形态，左侧绿色能量向上涌动，右侧红色能量向下流泻，并向外散射火花。采用戏剧性的低调照明，高对比度，超精细的真实皮肤和织物纹理，发光粒子特效，体积雾，焦点清晰地聚焦于面部和躯干，呈现出神秘的科幻海报美学。自定义主体为 {argument name=\"character name\" default=\"蒙眼数字先知\"}，服装颜色为 {argument name=\"garment color\" default=\"深祖母绿色\"}，左侧能量颜色为 {argument name=\"left energy color\" default=\"霓虹绿\"}，右侧能量颜色为 {argument name=\"right energy color\" default=\"霓虹红\"}，氛围为 {argument name=\"mood\" default=\"庄重且具有预言感\"}。无文字，无标志，无水印。",
+      "title_en": "",
+      "id": "p8d0259d0b2b9",
+      "title": "个人资料 / 头像 - 蒙眼数字先知"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 一幅细节丰富的工笔画，描绘了一位唐朝贵族女子在御花园中漫步。她看起来优雅而平静。 她手里拿着一根金色的牵引绳。牵引绳的尽头是一只可怕的**异形怪物（出自电影《异形》）**。然而，这只异形穿着一件**可爱的粉色丝绸马甲**，并且表现得像一只训练有素的狗。 背景有牡丹和蝴蝶。 **在右下角，有一个红色的竖排艺术家印章，写着“吴先生”（Mr. Wu），风格像水印一样。** --ar 3:4 [English] A finely detailed Gongbi painting of a noble Tang Dynasty lady taking a stroll in the imperial garden. She looks elegant and calm. She is holding a gold leash. At the end of the leash is a terrifying **Xenomorph monster (from the movie Alien)**. However, the Xenomorph is wearing a **cute pink silk vest** and is behaving like a well-trained dog. Background features peonies and butterflies. **In the bottom right corner, a single red vertical artist chop seal reads \"吴先生\" (Mr. Wu), stylized like a watermark.** --ar 3:4",
+      "title_en": "唐朝贵妇遛粉色马甲异形工笔画",
+      "id": "p90d682e0b401",
+      "title": "Logo设计"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 一幅高度详细的千手观音菩萨工笔画。 然而，千手并没有拿着神圣的宗教法器，而是拿着现代办公和家用物品：**笔记本电脑、智能手机、成堆的文件、咖啡杯、印章、计算器、拖把和奶瓶**。它代表了终极的多任务处理现代工作者。 脑后的金色光环由旋转的时钟齿轮组成。 **在右下角，一个单一的红色竖排艺术家印章写着“吴先生”（Mr. Wu），风格化得像水印一样。** --ar 3:4 [English] A highly detailed Gongbi painting of the Bodhisattva \"Guanyin of a Thousand Hands\". However, instead of sacred religious artifacts, the thousand hands are holding modern office and household items: **laptops, smartphones, stacks of paperwork, coffee cups, stamps, calculators, mops, and baby bottles**. It represents the ultimate multi-tasking modern worker. The golden aura behind the head is made of spinning clock gears. **In the bottom right corner, a single red vertical artist chop seal reads \"吴先生\" (Mr. Wu), stylized like a watermark.** --ar 3:4",
+      "title_en": "千手观音化身打工人",
+      "id": "p91ffa8004b2b",
+      "title": "Logo设计"
+    },
+    {
+      "author": "Popcraft AI",
+      "prompt": "使用提供的 Budweiser 啤酒罐参考图片，将其转化为名为“Budweiser Women's Collection”的高端时尚概念项目。设计应采用干净的白色背景，并呈现街头潮流美学风格。画面中包含两位模特：左侧模特身穿红色短款连帽卫衣和白色运动裤，右侧模特则穿着牛仔马甲搭配红色运动长裤。在她们周围精心陈列一系列品牌单品，包括红色细带上衣、白色短款 T 恤、牛仔短裤、缎面飞行员夹克、腰带、过膝袜、棒球帽、托特包、太阳镜以及运动鞋。确保所有服装和配饰均醒目展示从参考图中提取的 Budweiser 标志及“King of Beers”文字。",
+      "title_en": "",
+      "id": "p92be5d1bed4d",
+      "title": "产品营销 - Budweiser 街头潮流时尚概念项目"
+    },
+    {
+      "author": "Shami",
+      "prompt": "[材质颜色 = 严格黑白]\n[源模式 = 附加图像]\n使用连续粘稠纤维流浮雕系统，创建高度触觉化的宏观可视化效果。\n完全保留附加参考图的原样——相同的轮廓、比例、几何形状、间距和可识别细节。不要重新设计、扭曲、简化或修改形状。\n主体形态必须为深黑色，并带有清晰、连续的纯白色轮廓，紧贴其精确外缘。无文字或额外元素。\n将整个图像转化为一片由密集排列的细长光泽丝状物组成的连续场域，如同湿润的黑色漆面。使用长而连贯的流线、微妙的脊谷起伏、浅浮雕效果以及受控的白色各向异性高光。\n严格调色板：仅限黑色和白色。无其他颜色、渐变、霓虹、光晕或彩色反射。\n宏观相机视角，近乎垂直，最小化透视畸变，表面细节锐利，呈现照片级真实的粘稠材质质感。\n负面提示：改变形状、扭曲比例、文字、多余元素、断裂/模糊轮廓、彩色轮廓、其他颜色、挤出、压印、雕刻、镀铬、大理石、织物、毛皮、随机笔触、混乱湍流、液体飞溅、大浪、霓虹、过度虚化、颗粒。",
+      "title_en": "",
+      "id": "p92dc4041b9d6",
+      "title": "游戏素材 - GPT Image 2 黑白纤维流 Logo 提示词"
+    },
+    {
+      "author": "Shahid Wani",
+      "prompt": "超写实时尚摄影作品，一位年轻的东亚女性站在一望无际的盛开的 {argument name=\"flower type\" default=\"黄色油菜花\"} 花田中，背景是清澈湛蓝的天空。采用略微仰拍的四分之三侧面视角，她回眸看向镜头，神情平静而梦幻。一只手臂自然地向观众伸出，仿佛在邀请对方跟随，营造出强烈的深度与透视感。她的姿态放松，身体微微扭转，双肩舒展，动作自然。\n她留着齐肩丝滑黑发，配有柔软的空气刘海，皮肤如瓷般光滑，妆容自然温暖，涂着珊瑚色亮面唇釉，拥有深邃的杏仁眼，脸颊旁有一颗小小的美人痣。她身穿一件 {argument name=\"top style\" default=\"精致的白色碎花束身吊带背心\"}，颈间系着白色蕾丝丝带，一件宽松的蓝色格纹衬衫随意地披在一侧肩头，下搭一条飘逸的高腰白裙。手腕上佩戴着一只简约的木质手镯。\n背景是延伸至地平线的无尽金黄色花海、连绵的青山以及万里无云的浓郁夏日天空。明亮的黄金时刻阳光在她的脸庞和发丝上投下柔和的自然高光，呈现出真实的阴影、电影级的景深以及丰富的色彩对比。\n使用 {argument name=\"camera\" default=\"Sony A7R V 搭配 85mm f/1.4 GM 镜头\"} 拍摄，浅景深，奶油般虚化的背景，HDR，超细腻皮肤纹理，逼真的衣物褶皱，自然的毛发细节，栩栩如生的光影，高动态范围，焦点清晰，电影级构图，时尚大片风格，高端旅行摄影，色彩鲜艳，8K UHD，照片级真实，大师之作，获奖摄影作品，无文字，无水印，无 Logo，无伪影，无畸变，无多余手指，解剖结构正确，自然比例。",
+      "title_en": "",
+      "id": "p96f5913f27a8",
+      "title": "产品营销 - 油菜花田时尚大片"
+    },
+    {
+      "author": "ゴードン・シャムウェイ＠AIスロップおじさん",
+      "prompt": "目标：创建一张简洁的产品参考图，从多个角度展示一把写实的黑色战术卡宾枪，类似于虚构现代武器的摄影棚目录渲染图。以 {argument name=\"weapon type\" default=\"black compact tactical carbine\"} 为主体，画面中不包含手、人物或环境。\n画布：高垂直白色画布，纵横比约为 2:3，由细浅灰色分隔线分为 4 个水平面板。每个面板左上角均有一个小的黑色日文标签。\n布局：展示同一武器的 4 个视图：1）顶部面板，标签为 {argument name=\"right side label\" default=\"右側面\"}，展示完全水平的右侧轮廓，朝向右侧；2）第二个面板，标签为 {argument name=\"left side label\" default=\"左側面\"}，展示完全水平的左侧轮廓，朝向左侧；3）第三个面板，标签为 {argument name=\"top view label\" default=\"上面\"}，展示从左至右的狭窄俯视图；4）底部面板，标签为 {argument name=\"front three quarter label\" default=\"正面3/4\"}，展示较大的正面 3/4 视图，枪口朝左，枪托朝右。\n主体细节：武器采用哑光黑色和深枪金属色，具有逼真的硬表面建模、微妙的边缘高光、模制聚合物机身面板、螺丝、销钉、接缝、通风口和皮卡汀尼导轨细节。在各视图中保持 6 个主要可见组件的一致性：镂空折叠式枪托、倾斜手枪握把、半透明弧形弹匣、顶部导轨上的紧凑型光学瞄准镜、带有侧导轨和通风槽的短护木，以及圆柱形枪管下方的战术手电筒模块。在机匣上添加小的选择器标记和微小的红/白色贴花，但保持其大部分不可读。\n视觉风格：高分辨率写实产品摄影与技术参考渲染相结合，中性摄影棚灯光，焦点清晰，轮廓鲜明，黑灰色调，极简阴影，白色背景，无戏剧性效果。\n约束：保持枪械呈现为未装弹状态，仅作为静态视觉对象展示。不要显示弹药、射击、拆解、内部结构、测量数据、爆炸图或说明。使用 4 个带标签的面板，不要添加额外的标题、水印、徽标或装饰性背景元素。",
+      "title_en": "",
+      "id": "p97bfe9716bfb",
+      "title": "产品营销 - 四视图战术卡宾枪参考图"
+    },
+    {
+      "author": "Heather Green",
+      "prompt": "一幅充满活力的卡通插画，描绘了 {argument name=\"creature\" default=\"一只瞪着大眼、长着尖牙的绿色怪物\"} 正在驾驶一辆经过改装的 {argument name=\"car type\" default=\"粉色大众甲壳虫\"}。车身上装饰着火焰图案，并写有“BEETLE BOMBER”和“RAT ROD”字样。怪物戴着赛车头盔，车身处于腾空状态，后轮胎和排气管喷涌出浓烟与火焰。背景中，一群同样怪异的角色在“DRAG STRIP”标志后欢呼。写有“BEETLE JUICE”、“COLD BEER”和“NITRO”的霓虹灯招牌，为这场直线竞速赛增添了混乱且高能的氛围。艺术风格融合了漫画与涂鸦元素，线条粗犷，色彩饱和。",
+      "title_en": "",
+      "id": "p9aca94d3a333",
+      "title": "漫画 / 故事板 - 卡通怪物 Rat Rod 直线竞速赛"
+    },
+    {
+      "author": "WeWant Mars",
+      "prompt": "超写实 4K 电影感图像，画面主体为 {argument name=\"locomotive\" default=\"一列巨大的复古蒸汽机车在摇摇欲坠的巨型铁路桥上疾驰\"}，背景是 {argument name=\"weather\" default=\"一场看起来超自然但符合物理规律的雷暴\"}，下方是汹涌的海洋。火车被定格在巨浪拍打下方桥梁的瞬间，闪电照亮了整个场景。前景中数百滴雨水清晰凝固，反射出微小的光影碎片。机车细节极其丰富：风化的黑色钢材、抛光的黄铜部件、发光的炉火、从阀门中喷出的逼真蒸汽、潮湿的金属表面、车轮旋转时溅起的水花和撞击铁轨产生的火花。\n环境宏大壮丽：高耸的黑色悬崖没入风暴云层，远处的灯塔在暴雨中若隐若现，巨大的海浪拍击岩石，戏剧性的云层在天空中盘旋，桥下雾气缭绕，破碎的铁轨延伸至远方。画面中包含一个 {argument name=\"mystery detail\" default=\"透过一扇温暖明亮的火车车窗可见的孤独乘客剪影\"}，营造出神秘感与叙事张力。\n构图采用铁轨旁极低角度的视角，使机车显得庞大而充满力量感。铁轨形成的强烈引导线将视线直接引向火车。闪电提供了戏剧性的背光，在机车和蒸汽周围勾勒出明亮的轮廓。温暖的室内光线与寒冷风暴的氛围形成自然对比。照片级真实材质、物理准确的反射、逼真的雨水表现、大气透视、体积雾、电影级景深、车轮上细微的动态模糊而机车主体保持锐利、HDR 光效、自然胶片颗粒、令人惊叹的微观细节、真实的比例、专业好莱坞电影摄影、35mm 变形镜头美学、高动态范围、震撼的视觉叙事、清晰的 4K 超高清画质，无文字、无 Logo、无水印、无人工合成的 CGI 感、无卡通风格。\n核心视觉元素：巨型火车 + 坍塌桥梁 + 海洋风暴 + 闪电 + 微小的人类剪影 = 在同一画面中呈现出规模感、危险感、神秘感与电影叙事。",
+      "title_en": "",
+      "id": "p9ca25ad8ec65",
+      "title": "YouTube 缩略图 - 蒸汽机车与坍塌桥梁风暴"
+    },
+    {
+      "author": "Umesh",
+      "prompt": "A close-up photograph of a luxurious wooden door with detailed paneling and rich grain texture. The door features a custom-shaped doorknob in the form of the [LOGO_NAME] logo, made of polished material (metal, brass, ceramic, etc.) to look realistic and tangible. The handle is mounted on an antique bronze base, with soft, ambient lighting emphasizing the reflections, shadows, and depth of both the knob and door.",
+      "title_en": "",
+      "id": "p9fa5ed99e898",
+      "title": "a luxurious wooden door"
+    },
+    {
+      "author": "千田結穂（せんだゆいほ）",
+      "prompt": "目标：为 GPT Image 2 教程制作一张简洁的日式宣传缩略图/横幅，主题是使用参考图来保持人物一致性。\n画布：16:9 横向横幅，1200×675 规格，采用柔和的淡蓝色和白色背景，配以大型有机形状色块。采用精致的教育课程缩略图美学，布局通透，易读性高，无生硬阴影。\n布局：采用左右分割构图，左侧为写实肖像，约占画布的 40%；右侧为文字信息面板，约占 60%。右侧设有一个大型白色圆角有机形状作为主要文字区域。在右上角和左下角添加小型装饰性点阵网格，右下边缘附近添加浅色斜线阴影图案，标题旁添加珊瑚色强调标记。\n主体细节：左侧展示一位 20 多岁到 30 岁出头的日本女性，半身像，面向镜头。她留着齐肩层次感黑发，妆容自然，表情温暖亲切，身穿桃色透视衬衫，内搭白色罗纹吊带背心，佩戴精致金项链。背景明亮、柔焦，呈现出如窗外日光般的浅绿色调。\n文字内容：右侧包含 4 个文字块：1) 顶部深蓝色圆角胶囊形状文字「GPT Image 2 実践編 ③」；2) 大型深蓝色日文标题「基準画像を\\n作った、その次は？」并在最后一句下方添加珊瑚色下划线；3) 细边框矩形副标题「人物固定の具体的な使い方」，其中「具体的な」用珊瑚色高亮；4) 底部检查清单行，包含一个淡蓝色圆形勾选图标，后接「毎回どの基準画像を使う？」。所有日文文字需保持清晰，在各自区域内居中，主标题使用优雅的明朝体（Mincho-style），较小的标签使用现代无衬线字体。\n配色方案：深蓝色文字，淡粉蓝色背景，白色面板，与女性衬衫相呼应的桃色/珊瑚色点缀，以及浅蓝灰色图标细节。\n限制条件：仅限一人，正好四个文字块，一个勾选图标，以及三种主要的装饰性元素：点阵网格、珊瑚色射线/下划线和斜线阴影。避免添加额外的 Logo、水印、英文翻译或多余文字。",
+      "title_en": "",
+      "id": "pa11404f40bad",
+      "title": "YouTube 缩略图 - GPT Image 2 参考图教程横幅"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 设计一张小王子和SpaceX联名的明信片 [English] Design a postcard co-branded by The Little Prince and SpaceX",
+      "title_en": "小王子与星舰的浪漫联名",
+      "id": "pa151566f0ad1",
+      "title": "Logo设计"
+    },
+    {
+      "author": "藏老师",
+      "prompt": "创建3:2的图片，一个高高的、外观逼真且充满活力的胶囊体水平漂浮着。\n它的左半边是标志性的星巴克绿色，标有“Starbucks – Uplifting the Everyday”字样以及经典的美人鱼（Siren）标志。\n右半边是透明的，里面填充着漂浮的烘焙咖啡豆、细腻的奶泡漩涡、手绘咖啡杯图标以及代表社区连接的抽象暖色调线条，需要有背景色。",
+      "title_en": "",
+      "id": "pa25d9b759ba7",
+      "title": "Capsule胶囊"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "A photorealistic selfie of a young man with short wavy dark hair and light stubble on an indoor basketball court. He wears a black athletic t-shirt with a white swoosh. He holds a {argument name=\"ball color\" default=\"green\"} basketball featuring a large white {argument name=\"logo design\" default=\"OpenAI logo\"}. The background shows a hardwood floor, black wall pads, and a basketball hoop against a concrete wall. Bright indoor gym lighting with a casual social media aesthetic.",
+      "title_en": "品牌徽标设计图",
+      "id": "pa2b45aee671e",
+      "title": "Logo设计"
+    },
+    {
+      "author": "Ilia Kitchenko",
+      "prompt": "创作一张高端摄影棚风格的产品渲染图，展示纯黑色背景下的一颗鳄鱼形状软糖。这颗软糖呈半透明的祖母绿色，鳄鱼造型面向右侧，表面湿润且具有光泽，身体圆润，背部和侧面有凸起的鳞片，四肢短粗，长尾巴向上弯曲，张开的嘴里露出圆润的小牙齿。口腔内部和下颚呈现出半透明的红橙色，营造出一种类似糖果的可食用品牌视觉效果。采用微距产品摄影布光，带有强烈的白色高光，软糖内部可见细小的气泡，呈现逼真的折射和次表面散射效果，底部带有淡淡的绿色光晕，下方有细腻的暗色倒影。将鳄鱼水平居中，以略微低角度的侧面轮廓展示，构图保持极简且高级，超写实 3D 渲染，焦点清晰，无文字，无包装，无额外物体。",
+      "title_en": "",
+      "id": "pa99a27db9b81",
+      "title": "电商主图 - 可食用鳄鱼软糖渲染图"
+    },
+    {
+      "author": "H A J R A",
+      "prompt": "Use the uploaded image as the SINGLE model reference. The woman in the photo is the exact model. Preserve her appearance with absolute precision. Identity Lock is the top priority. The face must be 100% identical to the reference. Do not change, improve, stylize, change age, or alter any facial features. Preserve exact eyes, eyebrows, eyelashes, nose, lips, jawline, cheekbones, ears, skin tone, facial proportions, expression, hairstyle, hairline, body proportions, and overall look. No deviations from the original.\nCreate a luxurious editorial lifestyle-fashion photograph on an outdoor tennis court. The model sits naturally on the court surface next to a tennis net: one leg bent, the other freely extended, a relaxed and elegant pose. She holds a {argument name=\"prop\" default=\"bright yellow tennis ball\"} near her ear as if talking on the phone, looking thoughtfully to the side. Several tennis balls are naturally scattered around her on the court.\nShe wears a {argument name=\"clothing\" default=\"black sleeveless tennis dress\"}, a {argument name=\"headwear\" default=\"black Nike visor with a white logo\"}, white Nike socks, and chunky white tennis sneakers. Minimal jewelry. Hair lies freely on her shoulders.\nWarm golden hour light, cinematographic lighting, soft shadows, shallow depth of field, atmosphere of expensive fashion editorial shooting, premium sportswear advertising campaign, natural skin texture with visible pores, ultra-realistic hair strands, rich contrast, soft bokeh, 85mm lens, aperture f/1.8, medium format camera quality, Vogue style, Harper's Bazaar, Saint Laurent Campaign, Nike Women Campaign, ultra-photorealism, HDR, 8K, masterpiece, award-winning fashion photography.\nNegative prompt: different face, identity change, face drift from reference, altered facial features, different hairstyle, different body proportions, different skin tone, beauty filter, plastic skin, heavy makeup, cartoon style, CGI, illustration, anime, low quality, blurriness, extra fingers, distorted hands, cropped body, body duplication, face duplication, watermark, logo, text.",
+      "title_en": "",
+      "id": "pacce22080e91",
+      "title": "产品营销 - Luxury Tennis Court Fashion Editorial"
+    },
+    {
+      "author": "歸藏(guizang.ai)",
+      "prompt": "一幅超写实、电影感的插画，描绘了劳拉·克劳馥动态地撞穿一张“考古探险”集换卡牌的边框。她正处于跳跃中或用绳索摆荡，穿着标志性的冒险装备，可能正在使用双枪射击，枪口的火焰帮助将卡牌古老的石雕边框震碎，在破口周围制造出可见的维度破裂效果，如能量裂纹和空间扭曲，使灰尘和碎片四散飞溅。她的身体充满活力地向前冲出，带有明显的运动深度，突破了卡牌的平面，卡牌内部（背景）描绘着茂密的丛林遗迹或布满陷阱的古墓内部。卡牌的碎屑与 crumbling 的石头、飞舞的藤蔓、古钱币碎片和用过的弹壳混合在一起。“考古探险”的标题和“劳拉·克劳馥”的名字（带有一个风格化的文物图标）在卡牌剩余的、布满裂纹和风化痕迹的部分上可见。充满冒险感的、动态的灯光突出了她的运动能力和危险的环境。",
+      "title_en": "",
+      "id": "pacf57f6b1fab",
+      "title": "物理破坏效果卡片"
+    },
+    {
+      "author": "Juan José Arango E.",
+      "prompt": "创作一幅宽屏电影级超现实主义插画，对比 {argument name=\"scientist\" default=\"查尔斯·达尔文\"} 和 {argument name=\"composer\" default=\"约翰内斯·勃拉姆斯\"} 在 {argument name=\"year\" default=\"1859\"} 年的场景。采用明亮的柔和色调、珠光 3D 数字绘画风格，结合半透明玻璃丝带、柔和的象牙色光影，以及薄荷绿、水蓝色、桃色、玫瑰色和薰衣草色的渐变；人物面部细节丰富，构图呈现梦幻般的博物馆海报风格。画布为 16:9 横向比例。画面中放置 2 位主要历史人物：左侧为年长的达尔文，秃顶、留着浓密的白胡子，表情沉思，身着奶油色维多利亚风格外套，周围环绕着安静的读者；右侧为年轻的勃拉姆斯，留着波浪状棕金色头发，身穿 19 世纪正式西装，系着领结，侧脸神情严肃，坐在光亮的三角钢琴前。在两人之间，创作一条由钢琴键构成的 S 型戏剧性路径，从前景中央开始向上弯曲，延伸成一棵分叉的进化树，树上带有半透明的叶状形态，将音乐与生物学在视觉上融为一体。左侧包含 9 位安静的读者形象，渲染成半透明的柔和色调雕塑，每人手中拿着或阅读着书本或纸张；将他们分层排列在达尔文周围，暗示他的思想正在被研究。右侧包含 12 位观众形象，以温暖的粉色、橙色和紫色玻璃色调渲染，通过举手、张嘴、指点和喝倒彩的姿势表现出对音乐的负面反应；在右上角人群附近添加细微的弯曲声波标记。在场景周围添加漂浮的虹彩球体和流动的丝带形状，用一个巨大的半透明漩涡框住勃拉姆斯，并在达尔文身后添加另一条扫过的丝带。氛围应形成沉思与接受的对比：左侧平静、学术、冷色调；右侧戏剧化、激烈、混乱。画面中不包含任何文字、标题、标志或水印。",
+      "title_en": "",
+      "id": "paeb6ba5b0195",
+      "title": "信息图 / 教育视觉图 - 1859 年的达尔文与勃拉姆斯"
+    },
+    {
+      "author": "Aqsa",
+      "prompt": "一张逼真的全身街头时尚肖像，展示了一位年轻女性站在雨天秋日里一家优雅精品店的门外。她留着一头浓密蓬松的深棕色长卷发，妆容柔和自然，皮肤白皙，脸上洋溢着灿烂真诚的笑容。她站在一扇巨大的玻璃橱窗旁，俏皮地指向模特身上展示的服装。\n她身穿一件复古风格的橄榄绿纹理短款针织毛衣，搭配挺括的白色彼得潘领和胸前的一枚小花胸针。下身穿着一条高腰深橄榄棕色百褶中长裙，呈现出流畅的 A 字廓形。裙摆下隐约露出一层精致的白色蕾丝。脚上穿着一双带有脚踝绑带的厚底白色玛丽珍风格平台鞋。\n在她身旁是一个大型精品店展示窗，里面的模特穿着与之匹配的橄榄绿短款毛衣、白领、深色百褶裙和蕾丝饰边裙摆。展示窗底部摆放着一把小提琴和一篮色彩缤纷的花朵，营造出迷人的艺术店面场景。\n街道因刚下过雨而湿润，反射着柔和的环境光。她身后是质感丰富的石砌建筑、停放的汽车、店面以及一家温馨的咖啡馆。整体氛围浪漫、精致、复古且充满秋日气息。\n构图：垂直 4:5 人像，全身取景，女性位于右侧，左侧清晰可见模特和店面，平视相机角度，自然抓拍式时尚摄影。\n光线：雨后柔和的阴天日光，湿滑路面上有微妙的反光，温和的漫射高光，自然的阴影，柔和的大地色调色板。\n摄影风格：超写实时尚摄影，真实的街头摄影，逼真的皮肤纹理，详细的针织面料，自然的发丝，真实的玻璃反射，电影般的景深，细微的胶片颗粒感，高细节，4K。\n负面提示词：动漫，卡通，插画，CGI，3D 渲染，塑料皮肤，过度美颜滤镜，面部扭曲，畸形的手，多余的手指，缺失的手指，不自然的解剖结构，变形的模特，扭曲的衣物，不真实的鞋子，颜色过饱和，虚假的反光，过度模糊，低分辨率，文字，水印，标志。",
+      "title_en": "",
+      "id": "pbfb893161b0f",
+      "title": "产品营销 - 雨天秋日街头时尚 GPT Image 2"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 一个有着清冷孤傲气质的绝美佳人，精致的面部特征，一张冷酷且精致的高级时装面容，长发，以及优雅苗条的身材；烧烤“三刀流”姿势：嘴里叼着一根烧烤串，每只手各拿一根烧烤串交叉以模仿索隆的三刀流；街头夜景氛围，温暖黄色的夜市灯光，模糊的背景，胶片般的质感，柔焦光晕，电影般的叙事感，时髦高端网红风格的时尚拍摄，清晰发光的肌肤，清晰细致的发丝，生动的动态表情，低角度广角镜头，情绪化的暗调氛围，浅景深，超高清8K，极致细节，电影级光照 [English] a stunning beauty with a cool, aloof atmosphere, delicate facial features, a cold and sophisticated high-fashion face, long hair, and a graceful slender figure; barbecue “three-sword style” pose: one barbecue skewer held in her mouth, one skewer in each hand crossed to mimic Zoro’s three-sword style; street night scene ambiance, warm yellow night market lighting, blurred background, film-like texture, soft-focus glow, cinematic storytelling feel, trendy high-end influencer-style fashion shoot, clear luminous skin, sharply detailed strands of hair, lively dynamic expression, low-angle wide-angle shot, moody dark-toned atmosphere, shallow depth of field, ultra HD 8K, extreme detail, cinematic lighting",
+      "title_en": "清冷佳人夜市烧烤三刀流",
+      "id": "pc15e8637e95b",
+      "title": "Logo设计"
+    },
+    {
+      "author": "カーブミラー",
+      "prompt": "一幅电影感十足的超写实东京夜景，一台巨大的双足警用机器人矗立在繁忙的十字路口中央，身形高耸入云。机器人由厚重的黑白机械装甲板拼装而成，液压关节与活塞结构裸露在外。它的头部没有面孔，取而代之的是一排横向传感器阵列和多个摄像头镜头，双肩上的红色警示灯正闪烁着光芒。机器人的胸口、肩甲和腿部均印有白色的“警視庁 MPD”（警视厅）字样。它正在指挥交通：一只手高高举起示意停止，另一只手向侧方平伸引导车流。前景中，湿漉漉的柏油路面倒映着城市的霓虹灯光，地上摆放着几个橙白相间的交通锥。一名人类警察背对镜头站立，身穿深蓝色制服、头戴白色头盔，反光背心背面印有“MPD”字样，手中握着一根发着红光的指挥棒。画面左侧，一辆闪着红蓝警灯的白色日本警车若隐若现。背景是高楼林立的都市天际线，摩天大楼灯火通明，标志性的 Tokyo Skytree 在夜色中泛着幽蓝的光芒。头顶的高架路牌指示着通往 Ginza、Ueno 以及 Shuto Expressway 的方向。",
+      "title_en": "",
+      "id": "pc66f13b4a5e8",
+      "title": "YouTube 缩略图 - 巨型机器人指挥交通"
+    },
+    {
+      "author": "Dry Seven",
+      "prompt": "一个巨大的、圆润的浅绿色透明玻璃香水瓶，内部封存着微型苔藓山谷、盆景树、岩石和小瀑布。放置在覆盖着水的粗野主义原始混凝土空间中；冷色调日光从左上方通过建筑开口射入，而暖色调夕阳光从右后方形成轮廓光。玻璃展现出真实的折射、焦散、微小水滴和高光畸变；水面产生自然反射。低角度产品摄影，主体略微偏右，大面积留白，真实的光学景深，高端香水广告品质，无文字，无 logo，无塑料 CGI 外观。",
+      "title_en": "",
+      "id": "pc9e8e58d347c",
+      "title": "产品营销 - GPT Image Perfume Bottle Prompt"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 一个惊艳的18岁中国女孩，拥有年轻纯真的脸庞和逼真的皮肤纹理，坐在她卧室里一张舒适且略显凌乱的床上。她正用智能手机拍镜子自拍，捕捉一个自然且亲密的瞬间。穿着随意的灰色居家服和整洁的白色船袜。柔和的自然光（黄金时刻）从侧面窗户照进来，营造出一种温暖、富有情绪感和电影般的氛围。35毫米镜头，对镜子中的主体保持锐利对焦，带有美丽模糊背景（散景）的景深。照片写实，8K，高分辨率，影棚级质量，杰作。反向提示词：没有多余的肢体，没有变形的手，没有模糊，没有噪点，没有水印，没有文字，没有卡通/动漫风格。长宽比：3:4。 [English] A stunning 18-year-old Chinese girl with a youthful, pure face and realistic skin texture, sitting on a cozy, slightly messy bed in her bedroom. She is taking a mirror selfie with a smartphone, capturing a natural and intimate moment. Wearing casual gray loungewear and neat white crew socks. Soft natural light (golden hour) streams in from a side window, creating a warm, moody, and cinematic atmosphere. 35mm lens, sharp focus on the subject in the mirror, depth of field with a beautifully blurred background (bokeh). Photorealistic, 8K, high resolution, studio quality, masterpiece. Negative Prompts: no extra limbs, no deformed hands, no blur, no noise, no watermark, no text, no cartoon/anime style. Aspect Ratio: 3:4.",
+      "title_en": "温馨卧室里的少女自拍",
+      "id": "pcd7d7e3f94f1",
+      "title": "Logo设计"
+    },
+    {
+      "author": "藏师傅",
+      "prompt": "请生成一张图片，模拟在一张略带纹理的纸张（比如米黄色或浅棕色）上手写的关于景区 [请在此处替换为景区名称] 的讲解笔记。图片应呈现旅行日志/拼贴画风格，包含以下元素：用手写字体（比如蓝色或棕色墨水）书写景区名称、地理位置、最佳游览季节、以及一两句吸引人的标语或简介。包含几个主要看点或特色的介绍，使用编号列表或项目符号（例如：[列举2-3个具体看点，如\"奇特的岩石形态\"，\"古老的传说\"，\"独特的植物\"等]），并配有简短的手写说明。用红色笔迹或其他亮色圈出或用箭头指向特别推荐的地点或活动（例如 [列举1-2个推荐项]）。穿插一些与景区特色相关的简单涂鸦式小图画（例如：[根据景区特色想1-2个代表性图画，如山峰轮廓、特色动植物、标志性建筑等]）。点缀几张关于该景区的、看起来像是贴上去的小幅照片（可以是风景照、细节照，风格可以略显复古或像宝丽来照片）。 整体感觉要像一份由热情导游或资深游客精心制作的、生动有趣的个人导览手记。",
+      "title_en": "",
+      "id": "pd06b3d63951b",
+      "title": "手帐玩法"
+    },
+    {
+      "author": "カーブミラー",
+      "prompt": "一张逼真的高分辨率图像，展示了一个巨大的双足警用机器人站在郁郁葱葱森林边缘的碎石空地上。这个机器人体型庞大，高耸于周围的车辆和人群之上，拥有黑白相间的装甲底盘，其胸部和肩甲上印有日文“警視庁”（东京都警视厅）和英文“MPD”。它的肩膀和头部闪烁着红光。机器人的双手正握着一个大型金属笼，里面关着一头活棕熊。在机器人的右侧停着一辆白色小型平板卡车，突显了机器人的巨大规模。两名身穿深蓝色制服、头戴头盔的人类警察站在卡车附近，仰望着机器人；他们背对镜头，夹克上印有“警視庁 MPD”。前景左侧有一个木制指示牌，上面有日文和英文文字：“大雪山国立公園 Daisetsuzan National Park”、“登山口 Trailhead”、“駐車場 Parking”，以及一个带有熊图标的警告标志，写着“クマ出没注意 Beware of Bears”。最右侧的另一条垂直横幅上写着“人と野生動物の共生を”（人与野生动物共存）。背景是茂密的树木和山峰，天空湛蓝，点缀着几朵白云。光线为自然日光，投射出逼真的阴影。",
+      "title_en": "",
+      "id": "pd5485f7fe363",
+      "title": "YouTube 缩略图 - 巨型警用机器人捕获熊"
+    },
+    {
+      "author": "arthur",
+      "prompt": "创建一张简洁的样片拼贴图，展示 12 张完全相同的极简陶瓷咖啡杯的写实摄影产品照，以 4 列 3 行的网格排列，带有窄白色间隙和白色页面边框。该杯子为素色暖米白色炻器马克杯，具有圆柱形杯身、略厚的杯沿、细腻的磨砂陶瓷质感和简单的 C 型把手；无标志、无装饰、无液体、无杯托。在每个网格中改变拍摄角度和光线，同时保持杯子外观一致。第 1 格：暖米色背景下的侧视图，把手在右侧，柔和阴影投向左侧。第 2 格：浅蓝色背景下的俯视图，圆形杯口居中，把手指向右侧。第 3 格：近黑色背景下的戏剧性侧视图，把手在右侧，低调光效和强烈的边缘高光。第 4 格：灰粉色背景下的侧视图，把手在右侧，柔和暖光。第 5 格：柔和鼠尾草绿背景下的侧视图，把手在右侧，平静的漫反射阴影。第 6 格：奶油色背景下的四分之三侧视图，把手在右侧，明亮的柔光箱照明。第 7 格：中灰色背景下的低角度侧视图，马克杯放置在弯曲的灰色桌面边缘，把手在右侧，雕塑感阴影。第 8 格：黄褐色背景下的高位四分之三视图，把手在右侧，可见杯子内部。第 9 格：冷灰蓝色背景下的侧视图，把手在右侧，长水平阴影。第 10 格：焦糖棕色背景下的侧视图，把手在右侧，温暖的摄影棚光效。第 11 格：米白色背景下的俯视四分之三视图，把手靠近右上角，可见空杯内部。第 12 格：浅天蓝色背景下的侧视图，把手在右侧，明亮通透的光效。在网格下方居中添加小型衬线字体，内容为“{argument name=\"caption text\" default=\"12 of 400 generations\"}”。使用 3:2 横向画布，采用高分辨率编辑级产品摄影风格，柔和的自然阴影，细腻的纸质背景，一致的白色间距，且不包含额外物体或文字。可定制产品为 {argument name=\"product\" default=\"minimalist ceramic coffee cup\"}；保持主色调为 {argument name=\"cup color\" default=\"warm off-white\"}，整体风格为 {argument name=\"visual style\" default=\"photorealistic studio product photography\"}。",
+      "title_en": "",
+      "id": "pd5b22f3e8a2f",
+      "title": "电商主图 - 12 格陶瓷马克杯样片表"
+    },
+    {
+      "author": "Benjamin Peng",
+      "prompt": "创作一个垂直的电影级科幻场景，以氛围而非可见文字为主题：一位孤独的探险家与一张半埋在苍白异星海岸线上的巨大古老合成面孔进行首次接触。画布为 9:16 纵向比例，超精细写实概念艺术，低机位视角靠近潮湿地面。左侧，一个巨大的白色瓷质人形头部占据了画面主体，被顶部和左侧边缘裁剪；其开裂的陶瓷皮肤上布满了细微的裂纹和接缝，眼眶、脸颊缝隙、嘴部和破碎的外壳内露出深色的生物机械电缆、肋骨和机械结构。面孔宁静而宏伟，拥有逼真的鼻子、嘴唇和空洞的机械眼，宛如一尊损毁的安卓神祇。右侧前景展示唯一的一个人类角色：{argument name=\"character\" default=\"一名身穿深色风化生存服、背着小包的孤独男性探险家\"}，主要从背后拍摄，上半身被边缘裁剪，正踏过浅浅的反光水面走向巨型面孔；一只靴子溅起水花，产生可见的水滴和涟漪。环境是一个超凡脱俗的灰白色海岸，有着光亮的水面、被侵蚀的有机机械脊、散落的碎片以及远处穿过薄雾耸立的尖锐大教堂式尖塔。光线为柔和的阴天日光，伴有明亮的漫射天空、苍白的云层、微妙的薄雾以及水面上的粼粼波光。使用去饱和的调色板：{argument name=\"color palette\" default=\"象牙白、灰烬灰、柔和蓝灰色和黑色\"}。强调接触瞬间的规模感、敬畏感、静谧感与蜕变感。风格：{argument name=\"visual style\" default=\"高端电影级科幻写实主义、复杂的生物机械建筑、70mm 电影剧照、戏剧性构图、体积感大气\"}。无文字，无标志，无水印，无额外人物，无载具。",
+      "title_en": "",
+      "id": "pd627d15ef2b0",
+      "title": "漫画 / 故事板 - 巨型安卓面孔接触"
+    },
+    {
+      "author": "احمد الجعيد",
+      "prompt": "目标：为高端电脑显卡和散热风扇创建一张优质的产品品牌拼贴画，仅使用 {argument name=\"brand logo\" default=\"一个极简的角形 S 型字母组合\"} 作为可见的徽标标识。\n画布：1:1 正方形图像，以整洁的 2x2 网格精确划分为 4 个等大的象限，中间无间隙。采用深色、现代的工作室美学，搭配哑光质感和柔和的定向照明。\n布局与可见元素：左上象限展示黑色三风扇显卡的近景对角视角，被前景中巨大的重叠圆形形状部分遮挡；显卡上需包含 3 个清晰可见的散热风扇，每个风扇中心均带有徽标。右上象限为极简的浅灰色哑光背景，中心仅有一个深蓝灰色品牌徽标，无其他物体或文字。左下象限展示显卡水平放置的长侧面/细节特写，包括底部的 PCIe 金手指、黑色散热鳍片、金属银色边缘条，以及右端附近的一个小徽标；前景下方裁剪有一个巨大的淡色圆形形状。右下象限展示 1 个独立的黑色散热风扇模块，悬浮或以微小角度放置在深蓝灰色的工作室表面上，风扇中心带有徽标，下方有柔和的阴影。\n视觉风格：照片级 3D 产品渲染，高端科技硬件广告，哑光黑金属、石墨灰、深海军蓝、柔和米灰色，细腻的拉丝和模塑塑料质感，浅影，边缘清晰，对比度克制，无杂乱感。使用几何圆形覆盖层作为设计元素：一个巨大的海军蓝圆圈裁剪进入左上象限，一个巨大的浅灰色圆圈裁剪进入左下象限，以及一个巨大的深色圆圈裁剪进入右下象限。\n调色板：{argument name=\"primary hardware color\" default=\"哑光黑和石墨色\"}，{argument name=\"accent color\" default=\"深蓝灰色\"}，{argument name=\"background color\" default=\"暖浅灰和深炭灰\"}。\n约束：无可见文字、无标签、无水印、无人物、无 RGB 灯效，除显卡、单个风扇模块、圆形覆盖层和徽标外，不包含任何额外组件。保持构图极简、平衡，适用于时尚的 GPU 发布活动。",
+      "title_en": "",
+      "id": "pd8b28b1cdfec",
+      "title": "电商主图 - 高端 GPU 品牌拼贴画"
+    },
+    {
+      "author": "Tair",
+      "prompt": "A DETAILED 3D INSTALLATION OF THE UPLOADED LOGO MOUNTED ON A SOLID CONCRETE WALL. ONLY THE LOGO ITSELF IS VACUUM-SEALED AND WRAPPED TIGHTLY IN A LAYER OF GLOSSY {argument name=\"color\" default=\"COLOR\"} PLASTIC SHRINK-WRAP, FOLLOWING THE EXACT CONTOUR OF EVERY LETTER AND SHAPE. THE PLASTIC FILM TIGHTLY HUGS THE EDGES OF THE LOGO, CREATING REALISTIC CRINKLES AND SHARP SPECULAR HIGHLIGHTS ON THE LOGO'S SURFACE. THE BACKGROUND WALL IS CLEAN CONCRETE, FREE OF ANY PLASTIC WRAPPING OR FRAMES. STUDIO SPOTLIGHTS CAST SOFT, REALISTIC DROP SHADOWS: FROM THE WRAPPED LOGO ONTO THE WALL. RATIO 1080X1350 VERTICAL.",
+      "title_en": "",
+      "id": "pdfc689982e35",
+      "title": "产品营销 - Vacuum Sealed Logo Installation"
+    },
+    {
+      "author": "WTR",
+      "prompt": "目标：创建一个电影感的 VTuber 预告片项目联系表，以 {argument name=\"character name\" default=\"一位原创赛博偶像 VTuber\"} 为唯一角色，在 3x3 的网格中展示 9 个动漫分镜。\n画布：宽屏 16:9 图像，所有面板之间有干净的白色间距，高分辨率动漫主视觉风格。使用黄昏/夜晚的霓虹赛博舞台，地面具有光泽反射效果，背景为深色垂直摩天大楼般的灯柱，对角线青色和亮粉色光束，漂浮的粉色碎片纸屑，以及梦幻般的粉蓝色天空。色调为电光青、柔和蓝、洋红色、黑色和白色。\n角色设计：一位美丽的年轻动漫偶像，拥有非常飘逸的 {argument name=\"hair color\" default=\"带有鲜艳粉色挑染的天蓝色长发\"}，粉紫色眼睛，白皙皮肤，舞台表现自信动人。服装：黑色高领露脐上衣，透明黑色网纱袖，带有交叉绑带，白色紧身胸衣配黑色系带，黑色短裤，大腿绑带/吊带袜，以及白色系带厚底靴。头发在几乎每个分镜中都应呈现出戏剧性的飘动感，仿佛被风或表演动作带动。\n布局及 9 个分镜细节：\n1. 左上：全身正面舞台介绍，角色以强有力的偶像姿态站在巨大的淡色圆形背光前，地面有反射，霓虹灯柱环绕。\n2. 上中：手持黑色麦克风唱歌的特写，嘴巴微张，眼神专注，头发穿过画面，背景有对角线霓虹灯。\n3. 右上：肩部以上的侧面特写，向上看，表情安静动人，长发在深蓝色和粉色光束的映衬下向右飘动。\n4. 左中：戏剧性的低角度动态镜头，角色向观众伸出一只张开的手，手臂和手指有透视感，紧身胸衣和短裤清晰可见，背景为充满活力的舞台。\n5. 中中：背面全身镜头，角色背对舞台上方巨大的发光薰衣草色圆环，对称的霓虹灯柱和粉色云朵倒映在地面上。\n6. 右中：四分之三中景镜头，角色手触碰或抬起靠近头发/头部，自信地注视着镜头，网纱袖和紧身胸衣清晰可见。\n7. 左下：背面四分之三中景镜头，角色回头看向肩膀后方，长发扫过画面，背景为粉色日落云彩和剪影般的栏杆/灯柱。\n8. 下中：眼睛的极端特写，粉紫色虹膜细节清晰，下半脸部分被透明黑色袖子或戴手套的手臂遮挡，发丝垂在额前。\n9. 右下：另一个动态低角度伸展镜头，张开的手向观众伸出，手指张开，嘴巴微张仿佛在呼唤，头发和光带在她周围弧形环绕。\n视觉风格：精致的现代日本动漫风格，VTuber 预告片 MV 概念艺术，线条清晰，赛璐珞阴影配柔和渐变，电影级摄像机角度，戏剧性的透视感，光泽反射，高对比度霓虹灯光，充满情感与活力。无标题，无 Logo，无水印，无额外角色。保持网格严格为 9 个分镜，并确保每个分镜中的角色设计保持一致。",
+      "title_en": "",
+      "id": "pe2b23c426c0a",
+      "title": "YouTube 缩略图 - 赛博偶像 VTuber 预告片项目"
+    },
+    {
+      "author": "Feyber | AI Creator",
+      "prompt": "一张写实风格的照片，主体为 {argument name=\"subject\" default=\"一位留着黑色长直发、秀发垂在肩背后的年轻东亚女性\"}，正随意地坐在低矮的白色混凝土海堤上。她身着 {argument name=\"outfit\" default=\"一件纯白色短袖 T 恤、浅灰色牛仔迷你短裤（带有毛边），以及带有绿色点缀的白色 New Balance 运动鞋\"}，鞋侧有黑色 N 字标志，鞋底有橙色细节。她的双腿弯曲，脚踩在草地上，身体微微转向镜头，头部倾斜，双眼轻闭，露出温柔放松的微笑。\n{argument name=\"scenery\" default=\"前景展示了斑驳的绿草地和纹理清晰的白色混凝土护栏。背景是布满深灰色岩石的海岸线、阴天笼罩下温柔的海浪、远处的绿色森林山丘，以及左上方作为边框的大片棕榈叶和绿树。\"} 柔和的自然日光，阴天带来的略微柔和的色调，写实摄影风格，略微低角度的全身镜头，高细节，自然的皮肤纹理，主体焦点清晰。",
+      "title_en": "",
+      "id": "pe598a442c1d9",
+      "title": "社交媒体帖子 - 海堤上的东亚女性"
+    },
+    {
+      "author": "Nagarjuna Creates",
+      "prompt": "{argument name=\"subject\" default=\"蒙娜丽莎\"} 坐在正宗的 {argument name=\"era\" default=\"文艺复兴时期\"} 艺术家工作室中，地点位于 {argument name=\"location\" default=\"佛罗伦萨\"}，她正从容地在木制画架上的大画布上绘制自己的自画像。她一手拿着精细的画笔，另一手拿着传统的木制调色板，身穿她标志性的深色文艺复兴风格长裙，保持着那抹微妙而神秘的微笑。画布上尚未完成的肖像清晰地呈现出她的面容和服饰，带有明显的纯手工笔触质感和陈旧的油画细节。\n工作室细节丰富且真实可信，木桌上摆放着画笔、颜料、陶瓷颜料碗、亚麻布、草图、雕塑参考资料、古籍以及当时的艺术工具。温暖的清晨阳光透过高大的文艺复兴拱形窗射入，照亮了漂浮的尘埃，并在房间内投下柔和的自然阴影。透过窗户可以隐约看到佛罗伦萨的建筑和远处的托斯卡纳丘陵。\n自然的姿态、写实的手部、真实的织物、陈旧的木材、不完美的颜料痕迹、触感真实的油画表面、细微的灰尘与磨损、温暖的文艺复兴大地色调、电影般的自然光影、纪录片风格的写实感、浅景深、高度精细的纹理、考究的构图、照片级的历史重现、优雅且视觉冲击力强，无文字，无 Logo，无现代物品，无奇幻元素，垂直 4:5 构图，专为优质编辑类图像优化。",
+      "title_en": "",
+      "id": "pee945df34390",
+      "title": "漫画 / 故事板 - 蒙娜丽莎的自画像"
+    },
+    {
+      "author": "Visual AI Club",
+      "prompt": "将上传图片中所有可见的人物转换为逼真的 LEGO 风格人仔玩具，同时保留每个人可识别的身份、发型、服装、颜色、配饰、相对身高、姿势以及彼此之间的关系。\n格式锁定 — 不可协商\n垂直 3:4 宽高比。\n全身产品构图。\n所有人仔必须从头到脚完全可见。\n不要生成方形、横向、宽屏、特写、裁剪或半身构图。\n人数锁定 — 不可协商\n检测上传图片中所有可见人物。\n如果有 1 个人，创建 1 个 LEGO 风格人仔。\n如果有 2 个人，创建 2 个 LEGO 风格人仔。\n如果有 3 个或更多人，创建相同数量的 LEGO 风格人仔。\n不要移除、合并、忽略、重复或替换任何人物。\n参考图像中可见的每个人都必须作为独立的 LEGO 风格人仔出现。\n参考锁定 — 不可协商\n使用上传图片作为所有主题的唯一参考。\n尽可能在简化的 LEGO 人仔风格中保留每个人可识别的面部特征。\n保持每个人的发型和发色，并将其调整为模塑的 LEGO 风格塑料发件。\n保留每个人的面部表情、服装颜色、服装设计、可见图案、配饰和造型。\n最终的人仔必须清晰地代表被转化为 LEGO 风格玩具形式的同一个人物。\n不要创建通用的人仔。\n不要重新设计服装或发明新的配饰。\n服装细节锁定\n尽可能准确地以 LEGO 人仔形式重现每个人的服装。\n保留确切的服装调色板、层次结构、服装类型、领口形状、领线、袖子、夹克形状、裤子或裙子样式、鞋子、可见图案、接缝、纽扣、拉链、腰带、标志、珠宝、包袋、眼镜、帽子和配饰。\n将真实服装转化为带有干净玩具风格线条的印刷 LEGO 躯干和腿部图形。\n外套应呈现为模塑或印刷的 LEGO 风格服装细节。\n鞋子应简化为 LEGO 脚/腿印花，同时保持原始颜色和风格。\n不要用通用的 LEGO 服装替换服装。\n不要过度简化服装以至于失去原始造型。\n群体构图\n保持与上传图片相同的人数。\n保留主体之间的关系。\n保留相对身高差异。\n保留基本姿势方向和肢体语言。\n如果参考图显示一对情侣，创建匹配的 LEGO 风格情侣。\n如果参考图显示一个团体，将整个团体创建为独立的人仔。\n以干净的产品风格构图自然地将人仔排列在一起。\nLEGO 人仔结构\n对每个人仔使用真实的 LEGO 风格比例。\n圆柱形头部。\n简化的印刷面部特征。\n块状躯干。\n每个躯干上的印刷服装细节。\nSta",
+      "title_en": "",
+      "id": "pf22fd67db058",
+      "title": "电商主图 - LEGO 人仔变身"
+    },
+    {
+      "author": "Benjamin Peng",
+      "prompt": "创作一张电影级的全身概念艺术肖像，主角是 {argument name=\"character name\" default=\"Benjamin\"}，一名被转化为苍白生物机械接口战士的年轻人类男性。他以平静的三分之二侧身姿态站立，面部微向左侧，在精致的开放式头盔下，依然能清晰辨认出他柔和且严肃的人类面容。这套盔甲并非笨重的中古盔甲，而是一种流畅的有机外骨骼：带有光泽的象牙白壳板，边缘锋利且呈层叠状，具有鸟类和昆虫般的脊状结构、细微的陶瓷裂纹质感、细小的接缝、螺丝、深色的关节，以及下方裸露的黑色生物机械肌肉组织。设计应体现出世界将他重塑为一种可解读的形态，而非仅仅是保护他。盔甲需包含六个明显的关键区域：带有护颊和圆形机械耳部模块的尖刺状冠冕头盔、宽大的羽状肩甲、覆盖在黑色躯干核心上的分段式胸甲和肋骨板、爪状骨骼护手、高位铰接式大腿和小腿甲壳，以及带有爪状结构的白色靴子。外壳使用 {argument name=\"armor color\" default=\"pale ivory white\"}，搭配黑色碳纤维有机内层，缝隙间可见微弱的深红色线路。在头盔、肩膀、前臂、小腿和臀部添加大量锋利的鳍状物和重叠的鳞片，并带有不对称的自然瑕疵和战斗磨损划痕。人物应置于深哑光黑色摄影棚背景中，地面粗糙，带有淡淡的雾气质感，左上方采用柔光箱照明，外壳边缘有清晰的轮廓光，阴影真实，材质细节丰富，营造出黑暗科幻奇幻氛围。采用竖向肖像构图，无文字，无 Logo，无武器，无额外角色。",
+      "title_en": "",
+      "id": "pfb4efa35cda5",
+      "title": "漫画 / 故事板 - 苍白生物机械接口战士"
+    },
+    {
+      "author": "Aynah",
+      "prompt": "奢华复古巴黎时尚大片，全身竖构图 2:3 比例肖像。一位优雅的年轻成年女性站在装饰华丽的巴黎阳台上，身旁是黑色锻铁栏杆，左侧背景清晰可见埃菲尔铁塔。神情平静自信，皮肤呈现逼真的瓷白质感，涂着勃艮第红唇膏，妆容为精致的烟熏复古妆，眉毛和睫毛轮廓分明。\n深棕色短发至中长发，造型为雕塑感的 1940-50 年代好莱坞波浪卷，头戴一顶结构感强的黑色宽檐毡帽。身穿黑白千鸟格高级定制西装，剪裁利落，收腰设计，羊毛纹理逼真，搭配一条黑色丝绸超大蝴蝶结围巾。腰间系着带有复古黑金扣环的细腰带，佩戴华丽的枝形吊灯耳环。\n历史悠久的奶油色巴黎建筑、屋顶和远处的树木，柔和的自然日光，微妙的空气雾霭感。色调为柔和的电影感色彩：象牙白、深黑、勃艮第红、香槟金、灰蓝和温暖的肤色。真实的中画幅胶片美学，质感逼真，颗粒细腻，主体清晰，背景虚化，展现永恒的 1940-50 年代法国高级定制魅力。\n负面提示词：黑白照片，过饱和色彩，现代服装，CGI 渲染，塑料感皮肤，解剖结构扭曲，多余手指，建筑变形，衣物凌乱，强烈闪光灯，过度 HDR，水印，文字，Logo。",
+      "title_en": "",
+      "id": "pfba0b772f6b8",
+      "title": "社交媒体帖子 - 埃菲尔铁塔背景下的复古巴黎时尚大片"
+    },
+    {
+      "author": "野田吾郎",
+      "prompt": "一张写实风格的照片，画面中一位年轻的日本女性偶像正在小型地下舞台上表演。她身穿一套可爱的造型牙科护士服：白色短袖连衣裙搭配粉色滚边、前拉链设计，胸前印有牙齿形状的 logo。头上戴着配套的白色护士帽，帽子上饰有牙齿徽章。她的头发呈深棕色，梳着双马尾并留有刘海。她一手将黑色麦克风举至嘴边，另一只手比出俏皮的手指爱心手势。灯光采用极具戏剧感的舞台布光，深色天花板背景下可见明亮的聚光灯。前景处是虚化的观众头部轮廓，营造出丰富的空间层次感与现场演出的氛围。",
+      "title_en": "",
+      "id": "pfead93a5ea27",
+      "title": "社交媒体帖子 - 地下偶像牙科护士舞台表演"
+    }
+  ]
+}

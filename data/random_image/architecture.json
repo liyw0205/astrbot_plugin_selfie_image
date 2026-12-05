@@ -1,0 +1,272 @@
+{
+  "version": 1,
+  "category": "architecture",
+  "items": [
+    {
+      "author": "xiaomiaode",
+      "prompt": "创作一张黄昏或夜晚的电影感竖构图海景图，画面中呈现一艘黑色剪影的小型木制划艇，漂浮在深色的起伏海面上，船内有一名独自坐着的划桨人。一轮巨大的暖橙色满月悬挂在地平线上方，占据画面上半部分的中心位置，月球表面的陨石坑和月海细节清晰逼真。月光在波光粼粼的海面上投射出一条长长的铜金色反光路径，延伸至观者眼前，伴随着闪烁的高光和深青黑色的阴影。地平线位于画面中下部，略显朦胧，月亮周围有淡淡的暗云和大气薄雾。使用长焦压缩视角，使月亮在船后显得格外巨大，形成强烈的比例对比，呈现出丰富的 Midjourney 风格质感、忧郁的电影级光影、高动态范围、逼真的水面效果、柔和的雾气，画面中无文字、无建筑物、无其他船只。场景设定为 {argument name=\"scene location\" default=\"开阔海域\"}，搭配 {argument name=\"moon color\" default=\"暖橙色\"} 月光，主体为 {argument name=\"boat type\" default=\"小型木制划艇\"} 和 {argument name=\"subject\" default=\"一名独自坐着的划桨人\"}，采用 {argument name=\"aspect ratio\" default=\"竖构图 2:3\"} 的构图。",
+      "title_en": "",
+      "id": "p01414df6bc01",
+      "title": "社交媒体帖子 - 月下小舟海景"
+    },
+    {
+      "author": "mini singh",
+      "prompt": "四张连续的竖版肖像图（9:16 高宽比），讲述了一对年轻中国情侣在迷人的欧洲街道上漫步的连续浪漫故事，照片级真实感，电影级光影，高度细腻的面部细节，呈现真实的中国面孔，柔和的自然皮肤纹理，优雅的休闲装束。\n第一幅（顶部）：清晨的金色阳光，中国情侣并肩走在欧洲历史古城安静的鹅卵石街道上，面带微笑，手牵着手，背景是带有花箱和咖啡馆招牌的经典欧式建筑，空气中弥漫着淡淡的薄雾。\n第二幅：上午，情侣停在一家有着大玻璃窗的老书店前，男子兴奋地指着一本书，女子开怀大笑，温暖的阳光映照在鹅卵石地面上，真实的中国面部特征，自然的表情。\n第三幅：下午，情侣坐在欧洲街道旁盛开的树下木椅上，亲密地分享着冰淇淋，女子将头靠在男子肩上，背景是欧洲行人和彩色建筑的柔和虚化效果，氛围温柔而亲密。\n第四幅（底部）：黄昏时分，中国情侣手牵手沿着同一条欧洲街道向远处走去，男子手里拿着一束野花，温暖的橙色阳光拉长了身影，浪漫而宁静的氛围，电影级的景深效果。\n四幅画面中人物保持一致，同一对中国情侣，同样的服装，从清晨到傍晚的无缝故事推进，竖构图，超写实，8K 细节，柔和的电影色调。",
+      "title_en": "",
+      "id": "p072b86a4951a",
+      "title": "漫画 / 故事板 - 欧洲浪漫中国情侣"
+    },
+    {
+      "author": "Nagarjuna Creates",
+      "prompt": "创作一个名为“{argument name=\"scene title\" default=\"绘就苍穹的画师\"}”的震撼电影感奇幻场景。在黄昏时分，一位 {argument name=\"artist description\" default=\"孤独的艺术家\"} 站在 {argument name=\"location\" default=\"古老欧洲城市\"} 的屋顶高处，背影示人，一手拿着木制调色板，另一只手将一支精致的画笔指向天空。在他身旁矗立着一个巨大的古董木制画框，比艺术家本人高出数倍。但这并非普通的画布——画框神秘地直接连接着现实世界。请在场景中呈现戏剧性的视觉转变。画面左侧，世界尚未完成：寒冷、褪色且阴雨连绵。厚重的炭灰色风暴云笼罩着天空，雨水落在单调的古老建筑上，湿漉漉的屋顶反射着微弱的光线，阳台上空无一人，整座城市显得寂静而死气沉沉。就在艺术家画笔触及天空的地方，现实开始发生蜕变。一团发光的金色颜料状能量从笔触中自然向外扩散。乌云逐渐变成壮丽的金色、琥珀色、桃红色和柔和蓝色的黄昏云彩。色彩从天空流淌而下，穿过城市，仿佛现实本身正在被重新绘制。古老的建筑恢复了温暖的自然色调。窗户开始闪烁光芒。阳台上鲜花盛开。古老的石墙上长出了绿藤。鸟儿从画出的天空中自然浮现，飞入现实世界。温暖的阳光戏剧性地洒在下方的街道上，映照在雨水浸湿的鹅卵石路面上。城市右半部分现已完全转变为一个充满温暖、生命与美丽的非凡“黄金时刻”世界，而远处的左侧依然保持着寒冷与单色调。两个世界之间的边界应呈现出神奇且有机的过渡感，而非简单的分屏效果。细腻的笔触、光点和微妙的颜料痕迹应清晰地转化为真实的云朵、建筑、花朵和阳光。在远处的下方，街道和阳台上的行人停下脚步，惊叹地抬头仰望，意识到天空和城市正在他们上方发生蜕变。艺术家正专注地涂抹着天空顶部最后一块未完成的黑暗区域。构图：史诗般的垂直电影构图，艺术家位于前景显眼位置，巨大的画框营造出强烈的视觉几何感，广阔的欧洲城市向背景深处延伸，具有宏大的尺度感和大气透视感。光影：壮观的“黄金时刻”阳光与冷色调风暴光线形成对比，体积光，湿润的反射，微妙的薄雾，写实的大气朦胧感。风格：精致的电影感奇幻写实主义，照片级真实纹理，极具情感冲击力的视觉风格。",
+      "title_en": "",
+      "id": "p1f88d396fa82",
+      "title": "YouTube 缩略图 - 绘就苍穹的画师"
+    },
+    {
+      "author": "Anika",
+      "prompt": "这是一张高分辨率的时尚拼贴画，主角是一位留着深棕色长发、戴着墨镜的年轻女性。她身穿一件超大号橄榄绿 T 恤，下摆塞进宽腿蓝色牛仔裤中，并佩戴多层银色项链、圈形耳环和一个棕色小皮革单肩包。造型的焦点是一条系在头上的大号橙色佩斯利丝绸围巾，呈俄罗斯头巾（babushka）样式，两端垂至背部；腰间还系着一条同款围巾作为腰带。图像分为三个部分：左侧是她自信地走在繁忙城市街道斑马线上的全身照；右上角是她调整墨镜的特写肖像；右下角是她走远的背影，展示了围巾的自然垂坠感。背景是模糊的城市建筑，带有包含日文字符的垂直招牌。",
+      "title_en": "",
+      "id": "p20c34338fabf",
+      "title": "产品营销 - 都市街头风格拼贴画"
+    },
+    {
+      "author": "Picts by AI",
+      "prompt": "一位年轻的 {argument name=\"subject\" default=\"运动型男\"} 随意地坐在画面中央，身体微微前倾，双肩放松，手肘靠近膝盖，展现出一种冷静、自信且自然随性的美感。他头部向右转动 45 度，双眼被一副黑色墨镜完全遮住，表情中性，嘴唇微张。他留着中等长度的深色层次感发型，头发向后梳理至耳际，略微偏分，呈现出极其逼真的哑光质感，隐约可见自然的波浪纹理和随风飘动的细碎发丝。他身穿一件 {argument name=\"clothing\" default=\"干练的暖白色半拉链卫衣\"}，完美搭配同色系白色运动裤。他放松的右手轻轻握住网球拍的棕色握把胶带和黑色底柄，球拍靠在他的右大腿内侧；左手优雅地搭在双腿间的球拍拍颈上，手指松弛地弯曲在黄绿色网球上方。他坐在一把略显磨损的黑色金属折叠帆布椅上，置身于一个 {argument name=\"setting\" default=\"充满活力的赤陶红碎砖网球场\"}，地面上有清晰的白色漆线、扫过的刷痕以及零星的脚印。精心构建的环境在他身后向深处延展，左中方是一张洁白的板条公园长椅，上面放着折叠整齐的白毛巾，旁边是修剪成圆润球状的茂盛常青黄杨灌木。右中方是一张洁白的黑色网眼网球网，顶端有厚实的白色包边，横跨球场，引导视线投向远处深色的哑光铁丝网。背景左上方矗立着一根风化的金属桁架体育场灯柱，靠近远处一座带有红色老虎窗的纯净阿尔卑斯风格建筑，天空呈现浅蓝色。整个场景笼罩在充满活力的阳光明媚的夏日氛围中，由左上方射入的单一明亮、强烈的自然阳光照亮。这种极具方向感的暖金色光线营造出戏剧性的高对比度照明，在他的下巴下方、衣褶内投下深黑且边缘锐利的阴影，并将复杂的树影投射在前景的红土上，延伸至右下方，同时在他的右肩、发顶、大腿上部和鼻梁处保留了明亮的高光。画面采用 35mm 至 50mm 镜头在坐姿视平线高度正面拍摄，呈现出干净、结构严谨的编辑类生活方式摄影风格，主体对焦极其锐利，背景景深虽稍显柔和但细节丰富，暖色调处理增强了鲜艳红、明亮白和浓郁绿的三色调色板，最终以 3:4 的人像比例呈现。",
+      "title_en": "",
+      "id": "p24078aa5080d",
+      "title": "个人资料 / 头像 - 运动型男网球场时尚大片"
+    },
+    {
+      "author": "关木",
+      "prompt": "目标：创作一个电影级写实建筑剖面场景，通过手持放大镜观察一座玻璃公寓楼，并带有逐层标注。\n画布：横向 4:3 图像，超精细的雨后日落傍晚城市景观。一座现代玻璃建筑矗立在水滨，旁边是倒映着天空的河流或湖泊，远处是天际线，地平线附近有温暖的橙色太阳，蓝色的风暴云，左侧有一道淡淡的彩虹。\n主体构图：在极近的前景中，一只人手在画面右侧边缘握着一个大型圆形放大镜。镜片占据了画面中心，焦点清晰，边缘有可见的畸变，玻璃上有许多雨滴。在放大镜圆圈内，前方的建筑被清晰放大，展现出透明的九层横截面，可以看到里面的人、家具和温暖的室内灯光。镜片外，相同的建筑和城市略显柔和且未被放大，以此强调光学效果。水面倒影、湿润的岩石、植物以及清澈浅滩附近的一些小鱼出现在画面底部。\n建筑细节：水边一栋高大的现代钢结构玻璃长方形建筑，底部由柱子支撑，室内灯光呈暖黄色，墙壁透明。准确展示 9 个堆叠的可见楼层，每一层都是一个独特的房间或活动场景，并配有微小写实的人物。\n楼层标签与标注：从房间引出细细的白色引导线，连接到放大镜内或侧面右侧整洁的白色文字。请包含以下 9 个楼层标签，从上到下依次为：\n1. “9F · Rooftop Garden”（9 层 · 屋顶花园），副标题“Tea under string lights · Evening sky”（灯串下的茶会 · 傍晚天空）；展示人们坐在露天屋顶露台的植物和灯串之间。\n2. “8F · Lounge”（8 层 · 休息室），副标题“Friends talking · Warm ambient lights”（朋友交谈 · 温暖的环境光）；展示一个舒适的社交休息室，配有沙发和聊天的人群。\n3. “7F · Workshop Lab”（7 层 · 工作室实验室），副标题“Careful inspection · Tools neatly arranged”（仔细检查 · 工具摆放整齐）；展示一个创客工作室，配有货架、工具和在工作台前忙碌的人。\n4. “6F · Child's Room”（6 层 · 儿童房），副标题“Story time · Toys on the floor”（讲故事时间 · 地上的玩具）；展示一个温馨的儿童房，有一名大人和孩子，玩具散落在地上。\n5. “5F · Mini Gym”（5 层 · 迷你健身房），副标题“Treadmill run · Evening workout”（跑步机跑步 · 晚间锻炼）；展示健身器材，一人在跑步，另一人在锻炼。\n6. “4F · Reading Room”（4 层 · 阅读室），副标题“Quiet notes · Bookshelves and desk lamp”（安静笔记 · 书架和台灯）；展示书架、书桌、台灯和一名坐着阅读的人。\n7. “3F · Design Office”（3 层 · 设计办公室），副标题“Team discussion · UI review in progress”（团队讨论 · UI 评审进行中）；展示一个小型的办公室会议场景，配有屏幕和一个蓝色的项目板。\n8. “2F · Artist Studio”（2 层 · 艺术家工作室），副标题“Painter at work · Large canvas by the window”（画家工作 · 窗边的大画布）；展示一名艺术家在大型画布上作画，配有艺术用品和画架。\n9. “1F · Family Kitchen”（1 层 · 家庭厨房），副标题“Cooking dinner · Steam and warm light”（烹饪晚餐 · 热气与暖光）；展示家人在餐桌/厨房旁，配有发光的灯具和蒸汽。\n视觉风格：写实、电影感强、景深丰富、室内暖光与室外冷蓝色调形成对比、逼真的雨滴、倒影、放大镜折射、锐利的微观细节、微缩比例的写实人物、高级建筑可视化质量。\n文本限制：标注文字必须清晰可辨，白色，现代无衬线字体，在右侧垂直对齐，配有细白色指针线。所有标签请保持英文。不要添加额外的楼层、额外的标签、Logo、水印或不相关的文字。",
+      "title_en": "",
+      "id": "p2ad594c3fcc7",
+      "title": "信息图 / 教育视觉图 - 放大镜下的建筑剖面图"
+    },
+    {
+      "author": "カーブミラー",
+      "prompt": "创建一个电影级竖屏科幻动作场景，背景为雨夜的工业港口：一台巨大的黑白相间警用人形机甲，来自东京警视厅（Tokyo Metropolitan Police Department），机身上标有日文「警视厅」和“MPD”字样，正在使用粗壮的棕色束缚绳捕获一台敌对的黑色多足机器人。画面中包含且仅包含 2 台主要机器人：右侧是一台高耸的双足警用机器人，体型厚重，黑色机械关节上覆盖着白色分段装甲板，双肩闪烁着红色警示灯，头部上方安装有大型发射器/传感器吊舱，双手紧握多根绳索；左侧是一台深色的蜘蛛状四足机器人，姿态低伏且具有攻击性，拥有光泽的黑色装甲，四条清晰可见的关节腿，红色发光光学传感器，身体和腿部被绳索缠绕，处于半倾倒状态并被向后拉扯。场景设置在湿润且具有反射效果的地面上，机器人脚下有溅起的水花，背景为集装箱、起重机、脚手架和远处的工业建筑。使用大雨雨丝、风暴云、薄雾、戏剧性的冷灰蓝色调、明亮的红色警示 LED 灯、逼真的水面反射、高细节硬表面机械设计、粗粝的照片写实感、电影级构图、低机位视角、紧张的动态感、浅层大气雾霾，画面中无人，无额外机器人，无水印。可自定义机构标识 {argument name=\"police label\" default=\"警视厅 MPD\"}，场景地点 {argument name=\"location\" default=\"雨中工业港口\"}，被捕获的机器类型 {argument name=\"enemy robot type\" default=\"黑色多足机器人\"}，天气 {argument name=\"weather\" default=\"狂风暴雨\"}，以及氛围 {argument name=\"mood\" default=\"电影级战术对峙\"}。",
+      "title_en": "",
+      "id": "p2b60cb7fb23e",
+      "title": "漫画 / 故事板 - MPD 机甲捕获蜘蛛机器人"
+    },
+    {
+      "author": "Alex Prompts",
+      "prompt": "使用上传的参考图像。保持精准的身份特征。在 {argument name=\"setting\" default=\"黑暗建筑空间内发光的垂直 LED 装置\"} 旁创作一张 {argument name=\"aesthetic\" default=\"奢华人像\"}。主体身着 {argument name=\"clothing\" default=\"修身黑色西装，内搭黑色开衫衬衫，配以剪裁考究的西裤\"}。薄烟在灯光周围营造出柔和的漫射效果，轮廓光勾勒出身体线条。高端香水广告审美，电影级写实感，深邃的黑色调，优雅的构图，奢华时尚杂志风格。",
+      "title_en": "",
+      "id": "p37fbf5d019e3",
+      "title": "产品营销 - 奢华 LED 建筑风格人像"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成一个天坛的建筑拆解图，有详细的说明，中式美学风格 [English] Generate an architectural exploded view of the Temple of Heaven, with detailed annotations, Chinese aesthetic style",
+      "title_en": "天坛古建拆解全图",
+      "id": "p38e2fe936aa4",
+      "title": "建筑/空间"
+    },
+    {
+      "author": "timedoctor.eth",
+      "prompt": "{\n  \"vibe_title_en\": \"Ruby Resolve\",\n  \"master_prompt\": \"一张超写实的、前卫的时尚摄影作品，主角正带着强烈如战士般的决心大步向前。场景设定在一个原始的粗野主义混凝土风洞中，光滑潮湿的地面反射着整个画面。相机以严重的 25 度荷兰角（Dutch Angle）倾斜，营造出一种眩晕和不稳定的感觉。在主体的左侧，一个超现实的同伴并肩行走：一只真人大小的黑豹，完全由闪烁的红色亮片、红宝石碎片和天鹅绒纹理构成——它必须看起来像是一个物理的、高预算的实景特效道具，而不是 CGI。光线采用戏剧性的分割布光：强烈的深红色凝胶灯从主光侧照射，突出主体锋利的颧骨和“水晶黑豹”的质感，同时冷青色轮廓光从背后勾勒出他们的剪影。使用 Hasselblad H6D-100c 搭配 80mm 镜头拍摄，以压缩景深。焦点在于皮肤毛孔的触感真实感、红色西装的编织纹理以及红宝石同伴的各个切面。电影感，高张力氛围。禁止出现霓虹灯牌。\",\n  \"meta\": {\n    \"intent\": \"编辑类时尚 / 超现实主义艺术\",\n    \"priorities\": \"材质真实感, 不稳定构图, 强烈凝视\",\n    \"device_profile\": \"高端桌面设备 / 艺术画廊展示\"\n  },\n  \"frame\": {\n    \"aspect\": \"4:5\",\n    \"composition\": \"动态不对称\",\n    \"layout\": \"因荷兰角产生的对角线流动\",\n    \"camera_angle\": \"低角度，仰拍\",\n    \"tilt_roll_degrees\": \"逆时针 25 度（荷兰倾斜）\"\n  },\n  \"subject\": {\n    \"gender\": \"女性\",\n    \"identity\": \"主角\",\n    \"demographics\": \"无年龄界限，高级时装原型\",\n    \"face\": \"五官锋利，目光坚定直视镜头\",\n    \"hair\": \"向后梳理，湿发造型质感，严格控制\",\n    \"body\": \"身材高挑，姿态威严，处于迈步动作中\",\n    \"expression\": \"凶猛，具有对抗性，战士的决心\",\n    \"pose\": \"激进地向前走，双手放松但随时准备行动\"\n  },\n  \"wardrobe_accessories\": {\n    \"garments\": [\n      {\n        \"item\": \"结构感权力套装\",\n        \"material\": \"深红色天鹅绒配丝绸翻领\",\n        \"color\": \"深红 / 牛血红\",\n        \"fit\": \"剪裁合体，肩部线条锋利具建筑感\"\n      },\n      {\n        \"item\": \"长裤\",\n        \"material\": \"配套红色天鹅绒\",\n        \"color\": \"深红\",\n        \"fit\": \"直筒裤型，在鞋面处轻微堆积\"\n      }\n    ],\n    \"accessories\": [\n      {\n        \"item\": \"超现实同伴（黑豹）\",\n        \"color\": \"红宝石色 / 闪烁\",\n        \"material\": \"亮片，水晶，天鹅绒（实景特效道具）\",\n        \"brand_style\": \"前卫雕塑风格\"\n      }\n    ]\n  },\n  \"environment\": {\n    \"setting\": \"粗野主义混凝土风洞\",\n    \"surfaces\": \"粗糙混凝土墙壁，抛光湿地面反射\",\n    \"depth\": \"因倾斜而扭曲的深邃隧道透视\",\n    \"atmosphere\": \"朦胧，高压，工业感\"\n  }\n}",
+      "title_en": "",
+      "id": "p39eb08c7e135",
+      "title": "产品营销 - Anya Taylor Joy 前卫时尚提示词，适用于 Nano Banana Pro"
+    },
+    {
+      "author": "timedoctor.eth",
+      "prompt": "{\"vibe_title_en\": \"Amber Defiance\", \"master_prompt\": \"一张超写实、高定超现实主义大片，使用 Hasselblad H6D-100c 相机搭配 100mm f/2.2 镜头，采用 Kodak Portra 800 胶片拍摄。[主体]：主角，性别中性，体现“安静的反叛者”形象，站姿沉稳且充满反叛感，周围世界飞速流转，而其本人纹丝不动。[场景]：镜头完全透过由滴落的半透明琥珀色蜂蜡和快速移动、失焦的蜜蜂组成的前景拍摄。环境原本是一座奢华的大厅，如今已完全被巨大的有机蜂巢结构所吞噬。[服装]：主角穿着一件由真实原始蜂巢和精致金丝编织而成的高定建筑感服装，表面闪烁着极其逼真、粘稠的液态蜂蜜。[光影]：电影级明暗对照法；柔和、温暖的体积感黄金时刻光线穿透蜂巢顶棚，投射出浓郁的琥珀色调和深邃的触感阴影。[技术]：完美的实拍效果模拟，超细腻的皮肤纹理和毛孔，光线透过滴落的蜂蜜产生折射。飞舞蜂群的强烈动态模糊突显了环境的混乱速度，与主角绝对、不可动摇的静止形成对比。原始胶片质感，纯粹的摄影保真度，无霓虹灯。\", \"meta\": {\"intent\": \"超现实主义高定时尚大片\", \"priorities\": \"触感纹理、极致景深、动静之间的叙事对比\", \"device_profile\": \"中画幅胶片相机\"}, \"frame\": {\"aspect\": \"4:5\", \"composition\": \"中心构图肖像，通过密集的前景元素进行框架式构图\", \"layout\": \"以主体为核心的对称布局，周围环绕着混乱的动态框架\", \"camera_angle\": \"平视角度，通过蜂巢结构中的狭窄缝隙进行近距离拍摄\", \"tilt_roll_degrees\": \"0\"}, \"subject\": {\"gender\": \"女性\", \"identity\": \"安静的反叛者\", \"demographics\": \"不分年龄，空灵而扎实\", \"face\": \"冷静、反叛、不可动摇，具有高度纹理化的超写实皮肤\", \"hair\": \"向后梳理，覆盖着一层微妙的有机金色薄雾\", \"body\": \"站姿挺拔，纹丝不动，散发出高贵而稳重的气质\", \"expression\": \"冷静而反叛的凝视，直接穿透周围的混乱\", \"pose\": \"静止站立，稳住混乱场景中的动能\"}, \"wardrobe_accessories\": {\"garments\": [{\"item\": \"雕塑感先锋礼服\", \"material\": \"原始有机蜂巢和金丝\", \"color\": \"半透明琥珀色和液态金\", \"fit\": \"结构化、建筑感且气场强大\"}], \"accessories\": [{\"item\": \"滴落的粘稠装饰\", \"color\": \"暖琥珀色\", \"material\": \"逼真的液态蜂蜜\", \"brand_style\": \"超现实主义高定实拍效果\"}]}, \"environment\": {\"setting\": \"一座奢华、被遗忘的大厅，完全被巨大的有机蜂巢所占据\", \"surfaces\": \"粘稠、高纹理的蜂蜡，破碎的华丽石材，以及滴落的琥珀\", \"depth\": \"主体后方极深的纵深空间，前景层叠且带有遮挡\", \"atmosphere\": \"厚重、潮湿，嗡嗡作响的动能，悬浮的金色尘埃闪烁着光芒\", \"lens_interaction\": \"动态模糊的飞蜂和滴落的蜂蜡直接从镜头前掠过\"}, \"lighting\": {\"key\": \"从蜂巢顶棚穿透而下的柔和、定向暖色体积光\", \"fill\": \"从周围蜂蜡辐射出的反射环境琥珀光\", \"rim\": \"将主体与黑暗、深邃背景分离的锐利金色轮廓光\", \"shadows\": \"深邃、浓郁的棕色和暖黑色明暗对照，纹理感强\", \"color_temperature\": \"暖色 (3200K - 3800K)\", \"sensor_flare\": \"液态蜂蜜高光点周围微妙的暖色光晕\"}, \"camera\": {\"lens_type\": \"中画幅定焦镜头\", \"focal_length\": \"100mm\", \"aperture\": \"f/2.2\", \"focus\": \"焦点精准锁定在主体眼睛上，周围蜂群呈现极致动态模糊和焦外成像\", \"sensor_format\": \"中画幅 (Hasselblad H6D-100c)\", \"perspective_distortion\": \"零压缩，自然且亲密的肖像距离\"}, \"post_processing\": {\"color\": \"浓郁的 Kodak Portra 800 色调，深琥珀色，柔和金色，暖色阴影\", \"tonality\": \"高对比度，同时仔细保留滴落粘稠元素中的高光细节\", \"texture\": \"厚重的有机胶片颗粒，明显的皮肤毛孔，触感粘稠\", \"digital_sharpening\": \"无，纯粹的光学锐度\", \"chromatic_aberration\": \"在极度失焦的前景元素边缘有轻微的有机色散\"}, \"negative_specifications\": [\"霓虹灯\", \"赛博朋克\", \"塑料感皮肤\", \"CGI\", \"数字插画\", \"平淡光照\", \"屋顶\", \"极简办公室\", \"咖啡馆\", \"静态背景\", \"干净的现代建筑\", \"卡通蜜蜂\", \"奇幻艺术\"]}",
+      "title_en": "",
+      "id": "p447f34918bde",
+      "title": "产品营销 - 超现实主义蜂巢时尚大片"
+    },
+    {
+      "author": "空想AI",
+      "prompt": "一张竖构图肖像，展示了一位留着深色长发和柔和刘海的年轻女子，站在黄昏时分的欧洲雪街中。她身穿一件厚实的米色羊毛大衣，脖子上围着一条同色系的粗针织围巾。她双手将一本陈旧的棕色皮革精装书抱在胸前。她的头微微上扬，神情宁静地凝视远方，呼出的气息在冷空气中形成可见的白色雾气。雪花纷纷扬扬地落下，点缀在她的头发和肩膀上。在她左侧，一盏复古煤气路灯散发着温暖的黄色光芒。背景是模糊的鹅卵石街道和历史建筑，窗户透出灯光，天空呈现出紫色与蓝色的暮光色调。",
+      "title_en": "",
+      "id": "p51b3ee4f9e1b",
+      "title": "YouTube 缩略图 - 雪中街头阅读的女子"
+    },
+    {
+      "author": "Picts by AI",
+      "prompt": "一位二十出头、自信帅气的男性位于画面中央，采用低角度拍摄，呈现倚靠姿势，重心偏移，双肩平齐。他身穿一件 {argument name=\"jacket style\" default=\"厚实的黑色皮质飞行员夹克\"}，领口带有醒目的大号棕褐色羊羔毛，内搭灰色高领毛衣，下身搭配黑色长裤。他面部表情经过精心设计，显得成熟干练，嘴唇闭合，眉毛放松，双眼微眯。左手置于胸前下方，握着一副黑色皮手套，指关节清晰可见；右手轻轻搭在左手上，拇指可见，自然地固定住手套。他倚靠在纯白色的石栏杆上，栏杆由旋转式混凝土立柱和横跨前景的平坦扶手组成。深邃的空间感展现出清晰、富裕的户外庄园环境。主体后方矗立着一座宏伟的古典庄园建筑，拥有平整的哑光灰白色外墙、建筑线条、深色板岩屋顶、老虎窗以及带有深色玻璃的白色边框窗户。一棵高大茂盛的圆锥形常青树耸立在屋顶中心线上方，左侧辅以大型落叶乔木，右侧前景为浅灰色实心瓷砖步道。场景沐浴在来自单一光源的明亮、高指向性自然硬光下，营造出一种冷峻、充满活力且高对比度的氛围，画面以浓郁的黑色、清脆的白色和鲜艳明亮的天蓝色为基调。下巴下方、面部右侧、夹克右侧以及栏杆沿线投下了深黑色、边缘锐利的戏剧性阴影。同时，明亮的高光照亮了面部左侧、头发、纹理丰富的棕褐色羊羔毛领以及纯白色建筑的左侧立面。图像呈现为一张极其锐利、写实的当代男士时尚生活方式编辑大片，使用 35mm 至 50mm 镜头拍摄，光圈设定在 f/5.6 至 f/8，快门速度快至 1/1000 秒，ISO 100 以过滤明亮的日光。后期处理采用了高对比度调色，压低阴影以加深服装的黑色质感，适当提升白色亮度，并增强了天空蓝的饱和度，最终呈现出一种干净的“老钱风”奢华美学，采用 4:5 画幅比例。",
+      "title_en": "",
+      "id": "p59f40929e4de",
+      "title": "个人资料 / 头像 - 男士奢华时尚栏杆大片"
+    },
+    {
+      "author": "Tz",
+      "prompt": "创建一个写实风格的超豪华现代水疗浴室室内设计，采用 4:3 宽幅横向建筑渲染图。房间几乎完全采用暖灰色石灰岩或洞石装饰，铺设无缝大尺寸石材地砖和墙板，色调为柔和的米灰色，营造出宁静的度假村氛围。在左侧前景放置一个大型独立式椭圆形白色浴缸，配有极简的拉丝金属落地水龙头；旁边放置 1 张小型圆形深色石材边桌，桌上精确摆放 4 件洗浴用品：2 个琥珀色按压瓶、1 个小罐子以及 1 条折叠毛巾或肥皂碟。沿左侧墙壁设计一个长条形悬浮石材洗漱台，下方配有暖色 LED 灯带，上方安装两面高大的圆角长方形背光镜，配备极简水龙头，并进行简约装饰，包括小瓶子和花瓶中的枝叶。在背景中央展示一个玻璃封闭的淋浴间，采用透明无框面板，天花板上的雨淋式花洒喷洒出可见的水流，设有放置洗漱用品的嵌入式壁龛，以及三个壁挂式控制器或插座。在中心偏右处，通过石材隔断划分出一个独立的马桶间，内设壁挂式白色马桶、小搁板和毛巾。在图像右半部分，设计一个从前景延伸至背景的室内长方形绿松石色小型泳池，水面清澈且有涟漪，近端设有水下台阶、纤细的金属扶手以及连续的水下边缘照明。泳池后方采用落地玻璃墙，展现出一个私人庭院花园，内有 1 棵纤细的树木、低矮的绿色植物和石墙；玻璃上呈现出倒影。在右后方添加 1 把带靠垫的休闲椅，前方是一面柔和照明的垂直条纹墙板。天花板平滑且具有雕塑感，设有一个散发暖光的巨大圆角长方形内凹灯槽、小型嵌入式筒灯以及细长的黑色线性天花板槽。采用暖色环境光、隐藏式 LED 灯带、柔和的反射效果、来自花园的平衡自然光，呈现电影级建筑摄影质感，使用平视广角镜头，细节清晰，材质真实，画面中无人、无文字、无杂物。可选自定义：将其设置为 {argument name=\"room type\" default=\"超豪华现代水疗浴室\"}，搭配 {argument name=\"stone material\" default=\"暖灰色石灰岩或洞石\"}、{argument name=\"pool color\" default=\"绿松石色\"} 室内小型泳池、{argument name=\"lighting mood\" default=\"暖色度假村环境光\"}，以及包含 {argument name=\"courtyard tree\" default=\"一棵纤细树木\"} 的庭院。",
+      "title_en": "",
+      "id": "p609d6c222253",
+      "title": "产品营销 - 配备室内泳池的奢华水疗浴室"
+    },
+    {
+      "author": "Mira",
+      "prompt": "创作一张超现实且具有超写实感的图像，主体是一个 {argument name=\"subject\" default=\"微缩城市\"}，构建在 {argument name=\"vessel\" default=\"咖啡杯\"} 之中。泡沫和液体应形成地形、街道和微小的发光建筑，并配有小桥和走动的小人。展示戏剧性升腾的蒸汽，以及洒在场景上的温暖晨光。使其充满奇思妙想、高度精细且视觉丰富，呈现出高端商业概念图的效果。",
+      "title_en": "",
+      "id": "p691b8f3d33ac",
+      "title": "产品营销 - 咖啡杯中的微缩城市"
+    },
+    {
+      "author": "HiBå🫰",
+      "prompt": "一个超现实的 {argument name=\"subject\" default=\"巨型女性\"} 优雅地坐在 {argument name=\"location\" default=\"威尼斯圣马可广场\"} 中央，身穿 {argument name=\"outfit\" default=\"优雅的黑色套装并佩戴太阳镜\"}，面带温柔微笑，周围游客纷纷聚集并用手机拍照。电影级光影，写实建筑，戏剧性的比例对比，超细节，照片级真实感，旅行摄影，活力天空，自然阴影，高写实度，8K。",
+      "title_en": "",
+      "id": "p6caa37d2f36d",
+      "title": "YouTube 缩略图 - 威尼斯超现实主义巨型女性"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "A highly detailed, cinematic wide shot of a grand, dark gothic hall with a {argument name=\"atmosphere\" default=\"dark fantasy\"} aesthetic. In the center, a single figure wearing a {argument name=\"clothing\" default=\"long white robe\"} kneels on a highly reflective stone floor, facing an ornate golden altar illuminated by a row of lit candles. To the right of the kneeling figure, a single {argument name=\"floor object\" default=\"wooden violin\"} rests on the ground. The cavernous room is framed by massive dark stone pillars detailed with {argument name=\"accent color\" default=\"glowing blue\"} ethereal cracks and veins. Suspended from the high ceiling are dozens of {argument name=\"floating objects\" default=\"white porcelain theatrical masks\"} hanging on thin strings, filling the upper half of the space and creating a haunting, surreal atmosphere. The lighting is dramatic and moody, featuring a rich color palette of deep blacks, tarnished golds, and cool blue accents. Format 16:9.",
+      "title_en": "建筑空间场景图",
+      "id": "p6cf8281af3c4",
+      "title": "建筑/空间"
+    },
+    {
+      "author": "Aiko💕",
+      "prompt": "主题：马德里黄金时刻高级时尚大片。主体：22 岁亚洲女性，身姿高挑挺拔，在阳光倾洒的马德里街头向后倚靠着一处城市建筑。服装 · 姿势：白色罗纹棉质短款背心，面料拉伸张力清晰可见；深色水洗硬挺牛仔外套敞开穿着，自然滑落肩头；精致金色项链；肩部后展的半身特写镜头。背景 · 光线：马德里城市林荫大道，历史石砌建筑呈现奶油色散景效果；午后黄金时刻氛围，强烈的暖调侧光搭配深邃柔和的阴影。构图 · 相机：严格的半身特写取景，低角度荷兰式倾斜构图，模拟 80mm f/2.8 长焦镜头，眼部与面部特征对焦锐利如刀。质感 · 风格：高端时尚大片美学，罗纹针织与丹宁面料纹理细节触感分明，肌肤呈现自然颗粒感、次表面散射效果以及温暖气候下的微润光泽。",
+      "title_en": "",
+      "id": "p801b2ad43ee6",
+      "title": "社交媒体帖子 - 马德里黄金时刻时尚大片"
+    },
+    {
+      "author": "カーブミラー",
+      "prompt": "这是一张超写实的广角照片，画面中一台巨大的双足警用机器人矗立在阴天里繁忙的东京十字路口中央。该机器人大约 15 米高，由重型工业机械构成，外露的黑色液压活塞、线缆和白色装甲板清晰可见。它拥有一个方正的头部，配备了多个摄像头镜头和传感器阵列。肩膀和胸部安装有红色紧急频闪灯。其胸部、大腿和小腿的白色装甲板上清晰地印有黑色文字“警視庁 MPD”（警视厅）。机器人正用左手持握一道长长的银色金属人群控制路障围栏，将其横置于道路上以封锁区域。前景中，几名身穿深蓝色制服、反光背心并佩戴白色头盔的人类警察正在指挥交通；左侧一名警察手持橙色指挥棒，右侧另一名警察则向机器人做出手势。背景中有逼真的日本街道标识，包括一块指向“新宿”、“银座”和“东京站”的大型蓝色 overhead 指示牌。左侧建筑物上悬挂着一条垂直横幅，上面写着“ともに守る。東京の未来”（共同守护。东京的未来）。场景中还包括反射着阴云天空的潮湿沥青路面、橙色交通锥以及远处的城市摩天大楼。",
+      "title_en": "",
+      "id": "p82e75d7ae8d9",
+      "title": "游戏素材 - 巨型东京警用机器人封锁街道"
+    },
+    {
+      "author": "Picts by AI",
+      "prompt": "一位穿着时尚的男士正迈步走在城市街道上，身体呈自信的 45 度角，重心动态偏移。他留着向后梳的深色短发，发丝捕捉到微妙的镜面高光，胡须修剪得干净利落，戴着深色墨镜，目光看向别处，表情沉稳，双唇紧闭。他穿着一件剪裁考究的 {argument name=\"shirt color\" default=\"深海军蓝\"} 衬衫，袖口卷起，露出腕表和金属手链，搭配对比鲜明、挺括的 {argument name=\"trousers color\" default=\"白色\"} 高腰西裤，形成强烈的视觉焦点，腰间系着黑色皮带，脚穿抛光黑色皮鞋。他的左手以一种放松且刻意的姿态抬起，拇指靠近下颌线，食指和中指轻轻按在黑色头戴式耳机的外壳上。他的右臂自然下垂，前臂肌肉紧绷，稳稳地握着一个哑光黑色、带有垂直纹理的硬壳拉杆箱的伸缩把手，箱子配有双排万向轮。在他脚下的前景处，一块风化的方形纹理铁质井盖嵌入在坚硬的深沥青灰色混凝土街道中，旁边是漆绘的道路标线。左侧中景处，一辆占据视觉主导地位、外观崭新的 {argument name=\"vehicle color\" default=\"香槟金属色\"} 豪华 SUV 提供了不对称的平衡感，车身配有精细的多辐合金轮毂和熏黑车窗，光亮的漆面清晰地反射着周围的街道。背景中景处，一面粗糙、风化的深红褐色与灰色砖墙，伴随着斑驳的白色灰泥缝隙，与建筑遮阳棚下抛光的黑色石材入口立面相接。精致且考究的都市氛围由阴天上方柔和、漫射的单源自然光照亮，在主体和车辆下方投射出边缘柔和的短灰色阴影，同时在地面上留下了男士淡淡的投影。光线保持中性偏冷的色温，辅以低饱和度的环境补光，使 SUV 的金属漆面和玻璃产生迷人的镜面高光，男士的头发和皮鞋上也泛着柔和的光泽。该作品采用 50mm 镜头、f/4.0 光圈拍摄，呈现出高端男装与汽车生活方式的专题摄影质感，中等景深使主体和车辆保持锐利，同时柔化了远处的建筑。拍摄参数为 1/500s 快门速度和 ISO 200，以定格行走动作且无噪点，后期处理增强了低饱和度的暖色调，对面部进行了微妙的加光处理，并提升了纹理的清晰度，最终以 3:4 的比例完美构图。",
+      "title_en": "",
+      "id": "p85c1232ec81e",
+      "title": "产品营销 - 都市男装生活方式专题大片"
+    },
+    {
+      "author": "Cherry",
+      "prompt": "{\n  \"aspect_ratio\": \"9:16\",\n  \"image_type\": \"high-fashion editorial photography\",\n  \"composition\": {\n    \"framing\": \"full-body vertical portrait\",\n    \"camera_angle\": \"straight-on, slightly low fashion perspective\",\n    \"subject_position\": \"right side of the frame\",\n    \"negative_space\": \"large bold color-block area on the left\",\n    \"vertical_division\": \"sharp architectural vertical boundary between two vibrant color fields\",\n    \"subject_overlap\": \"model partially emerges from behind the vertical wall edge\",\n    \"floor\": \"thin dark floor strip along the bottom\"\n  },\n  \"subject\": {\n    \"type\": \"adult female fashion model\",\n    \"pose\": \"confident unconventional fashion pose with one leg crossed forward and body slightly leaning from the wall edge\",\n    \"arms\": \"relaxed but intentionally positioned, one hand slightly forward\",\n    \"head\": \"slightly tilted downward\",\n    \"face_visibility\": \"partially shadowed by the wide-brim hat\",\n    \"expression\": \"mysterious, confident, editorial attitude\"\n  },\n  \"outfit\": {\n    \"main_color\": \"electric cobalt blue\",\n    \"secondary_color\": \"vivid turquoise\",\n    \"accent_color\": \"hot coral orange\",\n    \"dress\": \"structured knee-length cobalt blue fashion dress with a fitted waist\",\n    \"sleeves\": \"long fitted sleeves\",\n    \"waist_detail\": \"wide turquoise belt with a long flowing coral-orange fabric sash\",\n    \"neck_detail\": \"dramatic turquoise scarf with small coral-orange decorative accents\",\n    \"pants\": \"vivid cobalt and turquoise patterned fitted trousers\",\n    \"shoes\": \"glossy deep cobalt knee-high fashion boots\",\n    \"hat\": \"large sculptural cobalt blue wide-brim hat with a subtle turquoise band\",\n    \"accessories\": \"minimal sculptural coral-orange fashion ornament near the neckline\"\n  },\n  \"background\": {\n    \"left\": \"large solid electric turquoise wall or architectural panel\",\n    \"right\": \"deep saturated cobalt blue studio wall\",\n    \"color_relationship\": \"background colors directly echo the model's outfit, creating a unified monochromatic color-world\",\n    \"accent\": \"small controlled coral-orange accents visually connect the outfit to the background palette\",\n    \"floor\": \"deep navy-black matte floor\",\n    \"style\": \"minimalist geometric color-block studio set\"\n  },\n  \"lighting\": {\n    \"style\": \"dramatic premium fashion studio lighting\",\n    \"direction\": \"strong soft directional light from upper front-left\",\n    \"shadows\": \"clean controlled shadows\",\n    \"contrast\": \"high contrast with rich saturated colors\",\n    \"skin\": \"natural realistic skin texture without beauty-filter smoothing\",\n    \"highlights\": \"subtle highlights on fabric and boots\"\n  },\n  \"color_palette\": {\n    \"primary\": \"electric turquoise\",\n    \"secondary\": \"saturated cobalt blue\",\n    \"accent\": \"hot coral orange\",\n    \"dark\": \"deep navy\",\n    \"skin\": \"natural realistic skin tones\"\n  }\n}",
+      "title_en": "",
+      "id": "p8faefcdeb513",
+      "title": "产品营销 - 高级时尚色块大片 GPT Image 2"
+    },
+    {
+      "author": "カーブミラー",
+      "prompt": "一张照片级写实的竖构图照片，画面中一台巨大的双足重型机器人伫立在户外城市广场上。机器人由复杂的工业机械结构打造而成，裸露的齿轮、液压活塞以及白深灰相间的分段式装甲板清晰可见。它的头部单元装有多个摄像头镜头，肩部配有红色警示灯。胸甲与手臂部件上印有“警視庁 MPD”（东京警视厅）字样。机器人硕大的机械双手正托举着一个木质托盘，上面堆叠着标有“災害支援物資”（灾害救援物资）字样的纸箱。机器人身旁停着一辆平板卡车，车上满载着一箱箱瓶装水。现场有三名警察，他们头戴头盔，身穿深蓝色制服，背后印有“警視庁 MPD”标识：一名警员站在卡车车厢旁指挥作业，另外两名则站在前景处的地面上。背景中是一栋大型混凝土建筑，带有日文标牌“区立総合体育館”（区立综合体育馆），旁边还搭有几顶同样标有“災害支援”（灾害支援）字样的白色帐篷。画面右下角可以看到成堆的绿色管道或隔离栏。",
+      "title_en": "",
+      "id": "p9051d3e16865",
+      "title": "YouTube 缩略图 - 巨型机器人执行救灾任务"
+    },
+    {
+      "author": "Cell 细胞",
+      "prompt": "Generate a 16:9 horizontal bathroom design presentation image. On the left, place a partial painting reference of the character's head and golden long hair from {argument name=\"artwork\" default=\"'The Birth of Venus'\"}. In the middle, show a pencil sketch of a matching seashell soap holder. On the right, show the product in use on a washstand. A wide and shallow scallop-shaped white porcelain soap dish with radial texture, featuring a small Venus figure standing on the back edge with long golden hair and wearing a white classical robe that fully covers the body. In the dish is a used {argument name=\"main color\" default=\"pale peach\"} bar of soap with rounded edges and a few water droplets and thin soap film on the surface and inside the dish. Render a pearl-white glazed finish, subtle material inconsistencies, and realistic contact shadows, alongside a linen towel and part of a faucet. The sketch and object should be consistent, with no text, logos, or URLs.",
+      "title_en": "",
+      "id": "p953e25ac8299",
+      "title": "产品营销 - Venus Soap Holder Bathroom Interior Design"
+    },
+    {
+      "author": "Zarnish",
+      "prompt": "创作一张高度逼真的全身时尚人像，画面中一位年轻女子优雅地坐在一座阳光充足的现代豪华建筑内宽阔的大理石台阶上。她留着长直深棕色头发，配有柔和的刘海，五官自然，表情温柔，皮肤质感真实。\n她身穿一件铁锈橙色的工装夹克，随意披在肩上，内搭奶油色罗纹针织毛衣和深海军蓝纽扣马甲，下身穿着高腰宽腿海军蓝长裤，脚踩一双优雅的尖头铁锈橙色高跟鞋。一个同色系的挺括手提包放在她身旁。\n她自然地坐着，一只手托着脸颊，另一只手放松地放在身侧，呈现出轻松的杂志大片姿态。背景中的落地大窗透出柔和虚化的城市景观和远处的山脉。温暖的金色阳光透过窗户洒入，在大理石建筑上形成美丽的自然高光和柔和阴影。\n照片级写实时尚摄影，奢华杂志美学，自然皮肤纹理，逼真的面料细节，柔和温暖的阳光，浅景深，电影感构图，高细节，真实比例，微妙的胶片颗粒感，9:16 竖版构图，无文字，无水印，无 CGI 或人工痕迹",
+      "title_en": "",
+      "id": "p9a75232a4327",
+      "title": "产品营销 - GPT Image 2 奢华建筑人像提示词"
+    },
+    {
+      "author": "Blitzer",
+      "prompt": "一张写实的广角电影感镜头，从背后拍摄一名站在潮湿露天火车站台上的男子，他正望向轨道上的一列复古客运列车。他戴着黑色针织帽，身穿深色冬季夹克、深色长裤并背着背包，身旁提着一个磨损的棕色复古皮箱。画面左侧是一座古老的砖木结构火车站建筑，挂着一块写有“MOUNTAIN PASS STATION”字样的风化招牌。车站右侧，一列陈旧且略显生锈的客运列车停在轨道上，车窗透出柔和温暖的橙色内光。背景中，雄伟险峻的山峰被浓雾和低云环绕，可见阳光（耶稣光）穿透雾蒙蒙的阴天。地面潮湿，有小水坑、落叶，轨道旁长满了杂草。忧郁的冷色调，电影级布光，35mm 镜头摄影，8k 分辨率。推荐参数：宽高比：16:9，风格：摄影、电影感、忧郁，光效：氛围感、耶稣光、柔和逆光。一张写实的广角电影感照片，描绘了一名年轻男子走在戏剧性山地景观的露天火车站台上。他身穿深蓝色连帽冬季派克大衣、深色长裤、结实的靴子并背着背包，手中提着一个经典的棕色复古皮箱。在他右侧，一列复古的绿米色客运列车停在轨道旁，车窗内闪烁着温暖的黄色光芒。石砌火车站挂着一块写有“OCN”的复古招牌。背景中，高耸崎岖的阿尔卑斯山脉笼罩在低垂的雾气和云层中。柔和、漫射的晨光穿透雾气，在潮湿的站台和铁轨上投下柔和的高光。忧郁的冷色调，具有极高的电影写实感，细腻的电影颗粒感，35mm 镜头，景深效果，8k 分辨率。",
+      "title_en": "",
+      "id": "pa5d7aa6428e3",
+      "title": "漫画 / 故事板 - 电影感火车站旅客"
+    },
+    {
+      "author": "KOBATAKA｜Vibe Modeling",
+      "prompt": "以 REFERENCE_0 作为建筑参考源，将其重组为一张更简洁、更聚焦的日式走廊窗户构造技术图纸。保持原有的主题和手绘建筑插图风格，但简化页面布局，并将构造细节重绘为推导出的测量详图，而非宽泛的说明性项目。\n目标：创建一张详细图纸，标题为 {argument name=\"main title\" default=\"廊下 窓まわり詳細図\"}，副标题为 {argument name=\"subtitle\" default=\"(断面図・展開図・部分詳細図)\"}。将所有尺寸视为基于参考图/照片的估算值，并注明单位为 {argument name=\"unit note\" default=\"mm\"}。\n布局：使用精确的 4 个绘图区域：左侧为 1 个大型 A-A 剖面详图，右上角为 1 个室内立面图，右下角为 2 个小型局部构造图。以左侧剖面为视觉中心，并在其顶部包含一个小型的索引平面图/剖面标记。\n左侧主剖面：以 S=1/10 的比例重绘走廊窗户剖面，要求构造层次清晰，并使用橙色尺寸线。左侧显示室外绿植和室外地面，中间为高木窗框/玻璃开口，右侧为室内走廊侧。标注内容包括：室外侧、室内侧、天花板、钢柱、木窗框、双层玻璃、砖窗台/窗基、砖砌外墙、角钢/托架、楼板构造、现有钢筋混凝土板/基础、GL ±0 和 FL ±0。强调估算尺寸，包括开口高度约 2100、窗基约 300、砖砌高度 180、砖台宽度 350、室外通道约 600、墙体 100、窗台/长凳 350 以及走廊宽度约 1200。\n右上角图纸：创建室内立面图，标注为 {argument name=\"elevation label\" default=\"内観立面図（廊下側） S=1/50\"}。展示走廊侧的窗墙，包含重复的垂直木框、玻璃窗格、砖砌/长凳基座、钢柱、透过玻璃可见的室外绿植，以及橙色的 A-A 剖面标记。\n右下角细节：添加 2 个标注为 a 和 b 的局部构造图：a. 上部/窗楣细节，展示天花板、石膏板基层/涂料饰面、木窗框和双层玻璃；b. 下部/窗台细节，展示砖饰面、砂浆基层、砖支撑以及角钢加托架，并标注橙色尺寸 350、约 300 和 180。\n风格与约束：保持参考图简洁的日式建筑表现风格：细黑色线条、浅灰色填充、柔和的木材和砖块色调、橙色尺寸标注、白色背景、精确的引出线，以及专业的测量图外观。在指定位置使用日文技术标签，但避免过于拥挤。在底部添加注意事项 {argument name=\"caution note\" default=\"※寸法は写真からの推定です。実施設計時は現地調査のうえ決定してください。\"}。不要添加无关的照片、室内人物、装饰性图标或额外的绘图面板。",
+      "title_en": "",
+      "id": "pa72e0bcc63e8",
+      "title": "信息图 / 教育视觉图 - 日式走廊窗户详图图纸"
+    },
+    {
+      "author": "カーブミラー",
+      "prompt": "一张超写实的高分辨率照片，画面中一台巨大的双足机器人矗立在工业维修场中央。机器人由厚重的黑白机械部件构成，宛如齿轮、活塞与装甲板精密咬合而成的复杂装置。它呈人形轮廓，但头部和双脚却配备了类似坦克的履带系统。双肩与胸口处可见醒目的红色警示灯。胸甲上印有“警視庁 MPD”（东京都警视厅）字样。前景中，两名身穿深蓝色制服、头戴白色头盔的警察正驻足观察这台机器人；其中一人手持平板电脑。他们的制服上同样标有“警視庁 MPD”。二人身后摆放着印有“MPD”标识的银色设备箱以及橙色交通锥。背景是一栋灰色的大型工业建筑，敞开的库门上分别标有“02”、“03”和“04”编号。建筑左侧的标牌写着“警視庁 MPD”，右侧则写着“整備場 MAINTENANCE YARD”。远处一辆白色卡车旁，还能看到几名身穿反光背心、头戴安全帽的工作人员。明亮的日光倾洒而下，湛蓝的天空万里无云，在混凝土地面上投下轮廓分明的阴影。",
+      "title_en": "",
+      "id": "pa841c8e8090e",
+      "title": "YouTube 缩略图 - 机器人士兵"
+    },
+    {
+      "author": "HeisenLegacy",
+      "prompt": "超写实电影级编辑摄影作品，画面中一位 {argument name=\"subject\" default=\"20 出头、外形俊朗的年轻男子\"} 独自站在 {argument name=\"location\" default=\"夜晚广阔的旷野\"} 上，以极具张力的剪影呈现。他留着浓密、自然的波浪状乌黑头发，拥有轮廓分明的男性下颌线、突出的颧骨和自信挺拔的姿态。在他身后悬挂着一轮 {argument name=\"moon\" default=\"巨大且令人惊叹的满月\"}，其尺寸大得不可思议，占据了整个天空，月球表面的陨石坑细节清晰可见，并散发着柔和的大气光晕。月光在他的头发、肩膀和身体边缘勾勒出明亮的银蓝色轮廓光，而他的面部则大部分处于阴影之中。高高的草丛轻轻环绕着他，淡淡的薄雾在田野间飘荡，深邃的藏青色夜空，被月光照亮的微弱云层，大气深度，梦幻而充满力量的氛围，史诗般的尺度，神秘的孤独感，电影级构图，逼真的自然纹理，体积光月光，高动态范围，照片级真实感，超精细，8K，专业摄影，85mm 镜头，浅景深，无其他人，无建筑物，无文字，无水印。",
+      "title_en": "",
+      "id": "pacd076e668ac",
+      "title": "个人资料 / 头像 - 巨型月亮下的夜色剪影"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "A dynamic anime illustration of a girl with spiky {argument name=\"hair color\" default=\"blonde\"} hair tied in a high ponytail with a black bow, striking teal eyes, and a {argument name=\"outfit style\" default=\"dark purple and black magical uniform with gold trim and diamond gems\"}. She is in an intense crouching superhero landing pose, one hand pressed to the ground and the other raised, casting {argument name=\"magic color\" default=\"glowing purple\"} magic circles. She is shattering through a glass barrier, with sharp, jagged glass shards flying outward toward the viewer. Through the broken frame behind her, a {argument name=\"background scene\" default=\"stylized silhouette of a gothic city with tall spires against a vibrant purple and orange sunset sky\"} is visible. The artwork features {argument name=\"art style\" default=\"sharp angles, high contrast cel-shading, and vibrant colors\"}.",
+      "title_en": "建筑空间场景图",
+      "id": "pae3dc7db8d28",
+      "title": "建筑/空间"
+    },
+    {
+      "author": "Marco",
+      "prompt": "创作一张高对比度的黑白时尚摄影作品，呈现银盐胶片的颗粒感，且完全无色彩饱和度。场景设定在超现实的北极之夜，位于陡峭的雪坡上，采用戏剧性的荷兰式倾斜构图和宽银幕电影画幅。一位留着 {argument name=\"hair color\" default=\"铂金色\"} 齐刘海波波头、扎着两个高侧马尾辫的年轻女性，跪在雪地中一个不规则的黑色裂口旁，仿佛正在凝视冰洞或如镜面般漆黑的裂隙。她身穿一件厚重的白色未来感雪地服，配有泡泡袖、高领、黑色拉链线条、安全带、腰带细节以及黑色小方块补丁；妆容冷峻，睫毛浓密，涂着 {argument name=\"lip color\" default=\"黑色唇膏\"}。她戴着手套或裸露的双手按在洞口边缘明亮的雪地上。在黑暗的裂口内，展示一个倒影或半淹没的复制形象，穿着同样的白色服装，留着同样的双马尾发型，被阴影和不平整的雪缘所扭曲。使用类似强闪光灯的照明，使白雪和服装呈现出亮银色，而洞穴内部和左侧背景则陷入深邃的黑色。背景为抽象的雪坡，没有建筑物或可辨认的文字。强调粗犷的模拟质感、强烈的对比、寒冷的氛围、前卫的编辑风格以及令人不安的科幻情绪。无色彩，无水印，除主体人物及其单一倒影外，画面中不包含其他人物。",
+      "title_en": "",
+      "id": "pb89ab433f746",
+      "title": "社交媒体帖子 - 极地黑白时尚裂隙"
+    },
+    {
+      "author": "dreamy digital arts",
+      "prompt": "一张超精细的街头时尚摄影作品。一位年轻女性将头发整齐地梳成利落的发髻，突显出精致的五官和以眼妆为重点的妆容。她身穿一件宽松的 {argument name=\"top style\" default=\"白色廓形 T 恤\"}，上面印有极简风格图案，下身搭配 {argument name=\"pants style\" default=\"复古浅灰色阔腿牛仔裤\"}。整体造型以 {argument name=\"accessory color\" default=\"亮红色\"} 配饰点缀——一款带有金属配件的漆皮包和尖头红色高跟鞋——营造出强烈的对比感，成为视觉焦点。背景：一座古老的城市建筑，带有石墙和复古窗格，强调都市潮流氛围。光影：自然日光，柔和地照亮她的面部和衣物，同时突显牛仔布的质感和配饰的亮面光泽。风格：街头时尚，平衡了极简主义与大胆点缀，具有 Pinterest 和 Vogue 街拍美学。格式：2:3，8K，街头时尚大片。",
+      "title_en": "",
+      "id": "pbcf2f72db90a",
+      "title": "社交媒体帖子 - 都市街头时尚：红色点缀"
+    },
+    {
+      "author": "Gadgetify",
+      "prompt": "将随机物体转化为建筑。\n2x2 网格布局，针对 4 个不同的随机物体执行此操作。概念：将物体转化为可能存在的标志性建筑。\n1. 分析输入（体量与结构）：\n体量：（整体式/碎片化/堆叠式/纤细型）\n表面：（反射性/多孔性/层状/图案化）\n机制：（静态/动态/模块化）\n2. 自动选择建筑类型：\n若为整体式 + 石质感 → 博物馆\n若为反射性 + 空气动力学造型 → 摩天大楼\n若为模块化 + 堆叠式 → 住宅综合体\n若为多孔性 + 有机形态 → 植物温室\n若为动态 + 机械结构 → 交通枢纽\n3. 执行：\n黄金时段外观渲染，包含人物以体现比例，使用合理材质，电影感广角镜头。",
+      "title_en": "",
+      "id": "pc0fbcfa832b7",
+      "title": "信息图 / 教育视觉图 - 物体转建筑提示词"
+    },
+    {
+      "author": "mini singh",
+      "prompt": "Four sequential vertical portrait images (tall 9:16 aspect ratio) telling a continuous romantic story of a young Chinese couple strolling on a charming European street, photorealistic, cinematic lighting, highly detailed faces with authentic Chinese features, soft natural skin texture, elegant casual clothing.\nPanel 1 (top): Early morning golden light, the Chinese couple walking side by side on a quiet cobblestone street in a historic European old town, smiling and holding hands, classic European architecture with flower boxes and cafe signs in the background, soft mist in the air.\nPanel 2: Mid-morning, the couple stops in front of an old bookstore with large glass windows, the man points excitedly at a book while the woman laughs, warm sunlight reflecting on the cobblestones, authentic Chinese facial features, natural expressions.\nPanel 3: Afternoon, the couple sits closely on a wooden bench under a blooming tree on the European street, sharing an ice cream, the woman resting her head on his shoulder, soft bokeh of European passersby and colorful buildings in the background, tender and intimate mood.\nPanel 4 (bottom): Golden hour evening, the Chinese couple walking away down the same European street hand in hand, the man carries a small bouquet of wildflowers, warm orange sunlight casting long shadows, romantic and peaceful atmosphere, cinematic depth of field.\nConsistent characters across all four panels, same Chinese couple, same clothing, seamless story progression from morning to evening, vertical composition, ultra-realistic, 8K detail, soft film color grading.",
+      "title_en": "",
+      "id": "pe50791f1e733",
+      "title": "漫画 / 故事板 - Romantic Chinese Couple in Europe"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "特朗普在抖音直播间卖老干妈，手里举着「老干妈风味」新品，背景还是 SpaceX 那种科技感，左下角弹幕飘着「特斯拉车主：求上链接」。",
+      "title_en": "老干妈风味",
+      "id": "pe8c228921256",
+      "title": "建筑/空间"
+    },
+    {
+      "author": "カーブミラー",
+      "prompt": "一张照片级写实的全身照，画面中一台巨大的双足重型机器人伫立在工业机库的场地上。机器人由复杂的机械部件构成，分段的白色装甲板覆盖在深色金属关节和液压活塞之上。它的头部是一条水平传感器条，装有多个摄像头镜头，顶部配有两盏发光的红色警示灯。胸甲上可见白底黑字的“警視庁 MPD”字样。右侧肩甲上也标有“MPD”。机器人的双腿粗壮如柱，末端是宽大的履带式脚掌。前景左侧，一名身穿深蓝色制服、背部印有“警視庁 MPD”字样的警察双手叉腰站立，正抬头仰望这台机器。背景是一座灰色的大型工业建筑，敞开的库门上分别标着“01”和“02”，旁边立有一块带有金色徽章、写着“警視庁 MPD”的标牌。建筑入口附近还能看到几个戴安全帽的小小身影。画面光线为明亮的日光，天空湛蓝澄澈。",
+      "title_en": "",
+      "id": "pe93e31b9f596",
+      "title": "YouTube 缩略图 - 大都会警察重型机器人"
+    },
+    {
+      "author": "𝑨𝒇𝒓𝒊𝒏",
+      "prompt": "一张高分辨率的极简主义时尚肖像摄影作品，主角是一位拥有平静、直视目光的 {argument name=\"ethnicity\" default=\"东亚女性\"}。她留着深色长发，梳成非常利落、中分且紧致的低发髻。她姿态端庄、结构感十足地坐在一块大型、有质感的几何基座上，基座被漆成柔和的 {argument name=\"plinth color\" default=\"淡粉蓝色\"}。\n服装细节：模特身着一套引人注目的单色超大号套装，颜色为去饱和的 {argument name=\"outfit color\" default=\"浅灰色\"}（呈现出冰灰色或浅青瓷色）。该套装由三件主要单品组成：\n一件极具张力的超大号无领前襟包裹式斗篷大衣，配有宽大流畅的袖子和起伏的下摆，大面积地覆盖在她身上及蓝色基座上。\n大衣内搭一件同色系的浅灰色高领针织衫。\n配套的高腰阔腿裤，裤脚在脚踝处略微堆叠，采用垂坠感极佳的厚实面料制成。\n姿势与构图：她坐姿舒适而正式，双手轻放在膝盖和蓝色立方体表面。构图为居中的四分之三身位人像。\n场景与布光：背景为干净、无缝的米白色摄影棚墙面。采用柔和、漫射的高调摄影棚布光，营造出清冷、纯净的氛围，阴影极少且柔和，突显了服装的建筑线条与质感。整体风格现代、优雅且具有杂志大片质感。视角为平视。",
+      "title_en": "",
+      "id": "pef1893a22e44",
+      "title": "产品营销 - 极简主义建筑感时尚肖像"
+    },
+    {
+      "author": "Compound Learning - Tech | Science",
+      "prompt": "{\n  \"title\": \"{argument name=\"story title\" default=\"灯塔守望者\"}\",\n  \"image_description\": \"一座孤独的灯塔矗立在崎岖的悬崖上，周围是狂暴的海洋风暴。巨浪拍打着下方的岩石。闪电划破乌云，短暂地照亮了这座古老的石质建筑。灯塔内，一位年迈的守望者提着一盏旧灯，缓慢地爬上螺旋楼梯。墙上贴满了褪色的照片、信件和跨越数十年的剪报。世界上所有的航线在五十多年前就已被废弃。这里再也没有船只经过。然而，每天晚上，守望者都会雷打不动地爬到塔顶，点亮灯光。\",\n  \"story_element\": {\n    \"twist\": \"{argument name=\"plot twist\" default=\"没人知道他为何还要这样做。\"}\",\n    \"secret\": \"{argument name=\"the secret\" default=\"今晚，五十年来第一次，地平线上出现了一道微弱的光。\"}\"\n  },\n  \"environment\": {\n    \"weather\": \"狂暴风暴\",\n    \"time\": \"午夜\",\n    \"atmosphere\": \"孤独、神秘、感人\"\n  },\n  \"symbolism\": \"没有证据的信念与希望。\",\n  \"cinematography\": {\n    \"camera_angle\": \"低角度\",\n    \"lens\": \"85mm 变形镜头\",\n    \"lighting\": \"闪电光与温暖的灯笼光\"\n  },\n  \"mood\": [\n    \"希望\",\n    \"神秘\",\n    \"孤独\",\n    \"坚定\"\n  ],\n  \"quality\": {\n    \"style\": \"奥斯卡获奖电影级剧情片\",\n    \"resolution\": \"8K\",\n    \"realism\": \"超写实\"\n  }\n}",
+      "title_en": "",
+      "id": "pf80182e32301",
+      "title": "漫画 / 故事板 - 灯塔守望者项目"
+    },
+    {
+      "author": "Dominus Pellissier",
+      "prompt": "主题：\n高端时尚都市夜景奢华大片。\n主体：\n一位 20 岁的地中海高加索裔时尚模特。她被捕捉到在一条历史悠久的欧洲鹅卵石街道上动态转身行走的瞬间，回头望向镜头。\n人物 · 表情：\n对称的面部结构，轮廓分明的下颌线和高颧骨。锐利的淡褐色眼睛，目光专注而稳定。丰满的嘴唇带有高光泽透明妆效。浓密的浓缩咖啡色头发带有蜂蜜金色挑染，随着动作在肩头飞扬。皮肤呈现逼真的微纹理、可见毛孔，并在城市灯光下展现出水润光泽感。\n服装 · 姿势：\n一件午夜炭灰色长袖半高领上衣，采用细针距罗纹真丝针织面料，剪裁贴身修身。高腰浅色水洗复古牛仔裤，高腰版型勾勒腰线并贴合臀部与腿部曲线。抛光黑色皮革细跟踝靴。她处于迈步中途，躯干向后旋转 90 度，一只手优雅地轻触颈后。\n背景 · 光线：\n蓝调时刻雨后的鹅卵石小巷。氛围朦胧且具反射性。双光源电影级布光：温暖的琥珀色光芒从精品店橱窗溢出，照亮她的面部和胸部；冷青色路灯则沿着她的背部、头发和侧脸轮廓提供锐利的边缘光。\n构图 · 相机：\n全身中景，采用轻微的低角度视角。主体以动态方式取景，强调其姿势的 S 形曲线。面部特征和织物纹理焦点极其清晰，背景店铺灯光和建筑细节则通过柔和奶油般的散景虚化。\n质感 · 风格：\n超写实摄影编辑风格。高对比度的明暗对照法（Chiaroscuro），带有深邃的电影感阴影。精细渲染罗纹真丝、厚重牛仔布纹理和抛光皮革。湿润街道表面带有微妙的有机胶片颗粒感和镜面高光。",
+      "title_en": "",
+      "id": "pffbad6acca52",
+      "title": "社交媒体帖子 - 高端时尚都市夜景大片"
+    }
+  ]
+}

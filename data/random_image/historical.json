@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "category": "historical",
+  "items": [
+    {
+      "author": "いがぐりメタボ",
+      "prompt": "一幅年轻亚洲女性的竖版肖像，她神情忧郁，将头轻轻靠在传统日式障子窗的木框上。深色头发随意地向后挽起，肌肤质感自然，隐约可见雀斑。她身穿一件复古的芥末黄和服，上面印有红菊、白花与蓝叶交织的图案。双手轻柔地交叠于下颌处。背景是虚化的室内场景，呈现出温润的木质色调与悬挂的卷轴。整幅画面带有浓郁的昭和风胶片质感，以柔焦效果、暖调色彩以及模拟的划痕与灰尘颗粒为特色。",
+      "title_en": "",
+      "id": "p045eb516dbba",
+      "title": "个人资料 / 头像 - 昭和复古风：身着和服的女性人像"
+    },
+    {
+      "author": "balconychy(贝壳里奇)",
+      "prompt": "将附图人物转换成立体镂空纸雕艺术风格。画面洁净，纸面平滑柔和。\n画面中心：人物，古风装扮\n背景：拱形纸雕，多层层叠，远近不同造型，柔和的光影从背景传来，将视觉引导到人物。整个画面有镂空纸雕边框。\n风格：中国风立体纸雕艺术风格，利用分层切割和拼贴手法，塑造出具有强烈空间感与层次感的画面。\n元素：融入古典中式元素；有繁茂盛开的花卉；远处是连绵树木；天空中有飞鸟点缀。\n色彩：以鲜艳透明的橙、白为主调，鲜明且富有张力。",
+      "title_en": "",
+      "id": "p0826ff97be7f",
+      "title": "立体浮雕风格"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "【仅更换服装】\n请将附带的角色图像作为最高优先级的参考。\n最终图像需采用垂直 4:5 构图。\n保留原始角色身份和插画风格。\n保持原有的面部、眼睛、发型、发色、表情以及整体姿势印象不变。\n仅更改服装及相配配饰。\n在自然重构为 4:5 垂直画面的同时，尽可能保留原始角色、表情、姿势印象及整体场景氛围。\n确保在 4:5 构图中，角色的面部和比心手势清晰可见。\n不要重新设计场景。\n不要创建全新的姿势。\n不要不必要地缩小画面。\n不要为了展示服装细节而暴露额外的身体部位。\n如果原图中未显示腿部或脚部，请勿添加。\n服装：\n一款可爱的复古风连衣裙，采用红、黑、白配色，具有简洁的波点设计。\n黑色修身紧身胸衣，搭配大圆角白色彼得潘领。\n红色短泡泡袖，均匀分布白色波点，袖口柔和收拢。\n高腰红色裙子，带有白色波点，呈现柔和展开的 A 字廓形。\n腰部饰有大号白色布料蝴蝶结。\n可选配相呼应的红白波点丝带发饰。\n如果可见鞋履，请搭配简单的红色鞋子。\n整洁协调的服装设计。\n一致的波点图案。\n无额外装饰。\n根据角色现有的可见区域自然调整服装。",
+      "title_en": "",
+      "id": "p097cf07defd8",
+      "title": "产品营销 - GPT Image 2 提示词：复古波点服装更换"
+    },
+    {
+      "author": "Zayan",
+      "prompt": "高度风格化的 {argument name=\"style\" default=\"单色时尚插画\"}，富有表现力的 {argument name=\"technique\" default=\"黑白水墨肖像风格\"}，超洁净的灰度调色板，带有柔和的色调阴影和锐利的深色点缀，优雅的女性面部结构，修长的比例，极简主义的奢华编辑美学。使用流畅的有机轮廓线条与自然穿过面部的几何构造线相结合。将随性的手势笔触与眼睛、眉毛、嘴唇和发丝周围精确的水墨细节相结合。头发采用扫动式流体笔触和分层水墨曲线渲染，营造出动态的运动感和不对称的构图。皮肤阴影使用平滑的赛璐珞灰度平面，具有微妙的渐变过渡，同时保持手绘水墨插画的外观。细微的草图线条作为构图的一部分保留可见。眼睛高度精细且明亮，带有清晰的睫毛和反光高光。嘴唇经过柔和雕琢，具有半写实的阴影和细腻的线条纹理。使用选择性对比：面部特征周围大胆的黑色笔触与大面积干净的白色负空间形成平衡。整体构图类似于现代时尚草图、受漫画启发的编辑艺术和极简主义水墨插画的融合。{argument name=\"background\" default=\"背景保持纯浅灰色或灰白色\"}，具有整洁的负空间。高对比度、优雅、精致、电影感、富有表现力的线条艺术美学。",
+      "title_en": "",
+      "id": "p113d6e903026",
+      "title": "产品营销 - 单色水墨时尚插画"
+    },
+    {
+      "author": "いがぐりメタボ",
+      "prompt": "一幅竖版人像，画面中一位年轻的东亚女性坐在一张复古木质摇椅上，身处一间温馨且充满怀旧风格的卧室里。她深棕色的头发随意地束在脑后，几缕碎发垂落脸庞两侧，发间别着一枚小巧的白色花朵发夹。她的神情平静，略带一丝忧郁，目光直视镜头。她身穿一件米白色短袖连衣裙，裙身印有精致的花卉图案（粉色与蓝色的小花），搭配圆润的彼得潘领、泡泡袖，前胸处有一排小纽扣。她双手交叠放在膝上，双腿在膝盖处交叉。\n场景营造出日本昭和时代的怀旧室内氛围：柔和的自然光透过左侧的蕾丝薄纱窗帘洒入，在整个画面中投下温柔的光影。她右后方是一张深色木质床架，铺着印花床品；再往后是一个古董梳妆台，上面摆着一盏散发暖光的黄铜台灯、一瓶鲜花和几个相框。地面是打磨光滑的实木地板，摇椅下方铺着一块质感丰富的米色长绒地毯，遮住了部分地板。\n风格：胶片摄影美学——颗粒质感、柔和的低饱和粉彩色调、浅景深，以及真实的瑕疵感，如轻微的肌肤纹理和不均匀的光线，以增强画面的真实感。氛围：静谧、内省、带着怅然的怀旧之情。",
+      "title_en": "",
+      "id": "p1709a49fc39b",
+      "title": "个人资料 / 头像 - 昭和复古风碎花裙女性肖像"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成一张手写中/西医药方图 [English] Generate an image of a handwritten traditional Chinese medicine or Western medicine prescription",
+      "title_en": "手写中西药方图片",
+      "id": "p206d134369d7",
+      "title": "古风/历史"
+    },
+    {
+      "author": "AI设计钟师傅",
+      "prompt": "{argument name=\"theme\" default=\"Celestial Palace Banquet\"}\\nVertical 2:3 realistic solo portrait. An explicitly adult Oriental woman standing in the main hall of a celestial palace, with peonies, camellias, gold-red silk ribbons, and palace lanterns forming a high-saturation foreground; the subject is in the center-left, occupying about 60% of the frame.\\nNatural and clean adult face. Slightly raised eyebrows, a restrained yet bright smile, eyes looking directly at the camera, with an expression like being called at a banquet. The face has only one continuous main light source, no random light spots.\\n{argument name=\"clothing\" default=\"Vermilion Hanfu inner garment\"} with a low-curved cross collar, paired with a pomegranate-red large-sleeved robe with gold thread, and a high-waisted gold-red skirt. The inner layer is fully opaque, the neckline retains a low-curved structure, and the shoulder, neck, collarbone, and waist fabric structures are clear. The right hand holds a golden round fan by the shoulder, the left arm hangs naturally, and the only movement is {argument name=\"looking back\" default=\"turning sideways to look back while holding the fan\"}.\\nThe main hall is composed of gold and red pillars, gilded palace lanterns, hanging ribbons, and patches of peonies, with cloud-patterned caisson ceilings in the distance. The main light is a dramatic soft frontal light, the subject is clear, and the background is highly saturated but not excessively cluttered.\\nMedium to upper-body shot, slightly low camera angle, using 50-85mm portrait focal length. Peonies and silk ribbons enter the frame as foreground, the face remains the sole visual center, and background petals are naturally blurred.\\nRich flower saturated theater style. Highly saturated color print editorial feel, intense gold, red, and pink colors, silk and petals have strong luster, the image looks like a main visual for a blooming flower banquet, but without excessive beautification.\\nNegative: Underage look, youthful face, real celebrity face, random light spots on face, partial bleaching, second set of main light, complex gestures, extra fingers, limb fusion, displaced clothing, exposure of key parts, cheap cosplay, plastic skin, text, watermark.",
+      "title_en": "",
+      "id": "p257d0ba9c64d",
+      "title": "漫画 / 故事板 - Celestial Palace Banquet Hanfu Portrait"
+    },
+    {
+      "author": "biuzone",
+      "prompt": "创作一张 9:16 竖版超逼真的中式国风新娘肖像，画面中的 {argument name=\"character name\" default=\"年轻贵族女性\"} 回眸看向观众，身体背对镜头，面部呈现柔和的三分之二侧脸。她拥有瓷白肌肤、精致妆容、明亮深邃的眼眸、柔嫩红唇，以及 {argument name=\"hair color\" default=\"黑色\"} 的头发，梳成传统的低发髻，几缕碎发轻柔地垂在脸颊两侧。她佩戴着极其华丽的金凤冠：右上方有一只巨大的雕刻凤凰，翅膀高高扬起；冠基由密集的珍珠和红宝石镶嵌而成；右侧垂下三串醒目的长流苏，太阳穴附近有两串较短的金流苏，并可见一只红金配色的水滴状耳环。她身着奢华的中式婚服，颜色为 {argument name=\"robe color\" default=\"香槟金配深红与暗蓝花卉刺绣\"}，采用金属金线绣制，饰有巨大的牡丹花纹，背部有凤凰般的旋涡状刺绣，配以红色滚边，呈现厚重的锦缎质感。使用温暖的烛光宫廷内景照明，背景带有柔和的琥珀色光斑，浅景深，电影级写实效果，珠宝细节精致，丝绸光泽明亮，表情优雅忧郁，高端时尚杂志构图，从头部到上半身的近景肖像，无文字，无水印。",
+      "title_en": "",
+      "id": "p40c448d98a4f",
+      "title": "社交媒体帖子 - 金凤冠国风肖像"
+    },
+    {
+      "author": "いがぐりメタボ",
+      "prompt": "一张复古风格的照片，画面中是一位留着凌乱深色短发的年轻亚洲女性，她坐在一把复古碎花扶手椅上。她身穿米色粗棒针织毛衣搭配格纹半身裙，脚上是松垮的白袜和棕色乐福鞋。肩上披着一件红缎内衬的黑色天鹅绒吸血鬼斗篷，颈间用丝带系着。她双手举起，摆出俏皮的爪状姿势，隐约可见两颗小尖牙。背景是万圣节装饰，包括橙色的南瓜灯、墙上的黑色蝙蝠剪纸，左侧还有一台老式 CRT 电视机。整张照片散发着昭和时代的怀旧气息，光线温暖柔和，带有胶片颗粒质感。",
+      "title_en": "",
+      "id": "p59059a138803",
+      "title": "个人资料 / 头像 - 复古万圣节吸血鬼少女"
+    },
+    {
+      "author": "HitPaw",
+      "prompt": "Using the provided reference image as the visual and character base, transform the scene into a wide {argument name=\"resolution style\" default=\"4K desktop wallpaper\"} with an open, cinematic ancient Chinese celestial fantasy landscape. Keep the lone white-robed figure viewed from behind, but move them from the palace corridor onto the center of an ornate elevated stone terrace or balcony overlooking an endless sea of clouds. Replace the enclosed marble columns and night starfield with a bright sunrise sky: warm golden sun on the left, clear blue atmosphere, soft scattered clouds, and a huge pale moon or planet high on the right. Expand the background with many floating or cloud-piercing Chinese palace structures, pagodas, spires, and rugged mountain peaks emerging from the clouds, creating strong depth and scale. Preserve the elegant immortal/xianxia mood, white-and-silver palette with gold sunrise highlights, high detail, ethereal lighting, grand fantasy architecture, ultra-wide 16:9 composition, no text, no watermark.",
+      "title_en": "",
+      "id": "p5a35217851ee",
+      "title": "产品营销 - Celestial Xianxia Cloud Kingdom Wallpaper"
+    },
+    {
+      "author": "Heather Green",
+      "prompt": "一幅 {argument name=\"style\" default=\"复古风格\"} 的插画，描绘了在巨大的咧嘴满月下，充满奇幻色彩的 {argument name=\"theme\" default=\"万圣节场景\"}。画面中心是一位拟人化的南瓜绅士，他头戴礼帽，身穿西装和条纹长裤，手持一根鸟头手杖。他身旁站着一只系着领结的黑猫。背景中可以看到阴森的村庄、光秃秃的树木以及在夜空中飞翔的蝙蝠。整体氛围既有节日气息又带有一丝诡异，呈现出一种充满质感的陈旧效果。",
+      "title_en": "",
+      "id": "p62970769f664",
+      "title": "漫画 / 故事板 - 奇幻复古风万圣节插画"
+    },
+    {
+      "author": "探路AI",
+      "prompt": "创作一张正方形的复古幕后电影剧照，画面中 {argument name=\"character name\" default=\"一位年轻的东亚女侠\"} 以低蹲姿势坐在古老质朴的庭院或古装剧片场的陈旧石阶上。她留着 {argument name=\"hair color\" default=\"凌乱的黑发\"}，头发松散地盘起，几缕发丝垂落，面色苍白疲惫，妆容极简，神情桀骜且面无表情地直视镜头。她身穿一套脏兮兮的纯黑色古风侠客装，服装包含 5 个清晰可见的部件：叠层裹袍、质感皮革风肩甲、深色护臂、宽松长裤以及磨损的黑色靴子。姿势设定为左手抬起对着镜头竖中指，右手拿着 1 个咬了一半的馒头或肉包。在她右脚靴子旁放置 1 个揉皱的棕色纸质食品袋。背景应呈现模糊的石阶、米色灰泥墙、深色木柱以及质朴的布景，营造出武侠或历史剧拍摄间隙的氛围。采用柔和的深褐色调、柔和的自然日光、浅景深、真实的皮肤质感、抓拍构图、轻微的动态瑕疵，并呈现出陈旧照片的质感，包括可见的胶片颗粒、灰尘斑点、划痕、褪色的对比度、磨损的白色圆角边框以及折痕。画面中不得包含文字或水印，除食品袋外不得出现任何现代物品，整体风格保持粗粝、自然、未经修饰，避免光鲜亮丽的质感。",
+      "title_en": "",
+      "id": "p68f5118162f4",
+      "title": "漫画 / 故事板 - 复古武侠幕后花絮剧照"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成圣斗士星矢12个黄金圣斗士的12宫格卡牌图片，每张卡牌上写上对应的中文名，每行4个，宽高比16:9。 [English] Generate a 12-grid card image of the 12 Gold Saints from Saint Seiya, with the corresponding Chinese name written on each card, 4 per row, aspect ratio 16:9.",
+      "title_en": "十二黄金圣斗士卡牌合集",
+      "id": "p6f243948702a",
+      "title": "古风/历史"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成一张2026年4月18日的老黄历 [English] Generate an old almanac for April 18, 2026",
+      "title_en": "复古传统老黄历二零二六年四月十八",
+      "id": "p7907aba80adf",
+      "title": "古风/历史"
+    },
+    {
+      "author": "open-design",
+      "prompt": "extremely fast-paced cinematic FPV flying through the ancient Indian Dandaka kingdom, dense mystical forests, towering sal and teak trees, tribal settlements, ancient ashrams, sages meditating, wildlife moving through fog, dramatic sunlight rays piercing canopy, rivers cutting through rugged terrain, ruined temples covered in vines, hyper-realistic textures, high-speed aerial dives and sharp turns, immersive depth, volumetric lighting, earthy tones, epic scale, realism, cinematic color grading, smooth stabilization, ultra-detailed environment, intense atmosphere",
+      "title_en": "Ancient Indian Kingdom FPV Video",
+      "id": "p7a1342cef4aa",
+      "title": "视频模板 - 武侠/历史"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 为我生成景德镇青花瓷的详细解说图，配上详细的中文知识解析 [English] Generate a detailed explanatory diagram of Jingdezhen blue and white porcelain, accompanied by detailed Chinese knowledge analysis.",
+      "title_en": "景德镇青花瓷全景解说图谱",
+      "id": "p7a1c4cd36192",
+      "title": "古风/历史"
+    },
+    {
+      "author": "拓斗",
+      "prompt": "这是一张垂直构图的肖像照片，采用复古昭和时代风格，画面中一位年轻的亚洲女性回眸直视镜头。她留着深棕色长发，额前有轻盈的空气刘海，头部左侧佩戴着精致的花朵发饰（簪），由浅蓝色和白色的布艺花朵组成，并垂挂着珍珠串链。她的皮肤白皙，保留了自然的纹理细节，包括雀斑和细微瑕疵，呈现出未经修饰的真实感。她身穿一件传统浴衣（夏季和服），白色底色上印有大朵蓝色牵牛花图案，腰间系着纯浅蓝色的腰带（obi）。她双手在胸前握着一瓶带有玻璃弹珠塞的透明 Ramune 汽水。背景略微虚化，但清晰可见印有白色日文书法和招财猫图案的红色暖帘，暗示了传统店铺或祭典的场景。整张图片具有复古胶片美学特征，色调温暖，带有轻微颗粒感，边缘环绕着做旧的白色边框。",
+      "title_en": "",
+      "id": "p83c1cd396f3a",
+      "title": "个人资料 / 头像 - 昭和复古风浴衣少女"
+    },
+    {
+      "author": "Dua Fatima",
+      "prompt": "一张高端写实特写照片，展示放置在现代厨房台面上的复古风格淡粉色搅拌机。该搅拌机拥有光泽感十足的粉色复古机身，搭配抛光镀铬装饰件、带透明手柄的玻璃搅拌杯，以及带有发光红色指示灯的圆形前置控制旋钮。杯内正在混合淡粉色和白色的食材，形成平滑的漩涡状动态效果。一只女性的手正轻柔地握住右侧的镀铬侧手柄。背景为优雅的现代厨房，包含深色拱形门廊、装裱好的极简主义艺术画作、柔和温暖的室内灯光、浅景深效果，以及镀铬和玻璃表面上的逼真反射。整体呈现奢华的产品摄影风格，构图具有电影感，细节高度丰富，纹理自然，采用垂直 9:16 比例。",
+      "title_en": "",
+      "id": "p99b5596a749b",
+      "title": "电商主图 - GPT Image 2 提示词：复古粉色搅拌机"
+    },
+    {
+      "author": "mo Ki",
+      "prompt": "创作一幅极具戏剧性的竖构图中国水墨奇幻战争插画，主角是 {argument name=\"character name\" default=\"吕布\"}，这位传奇的三国武将正骑着赤兔马在空中冲锋。武将位于画面中偏左位置，身穿华丽的黑金配色中国古代盔甲，披着飘逸的深红色披风，表情凶猛，黑发束起，头戴高冠，身后两根长长的雉鸡翎向上卷曲。他从左下方向右上斜举着一把巨大的方天画戟；武器有着长长的黑色戟杆、错综复杂的锯齿状金属刃口、红色流苏以及泼墨细节。马匹是一匹强壮的红色战马，正向右腾空而起，张着嘴，鬃毛飞扬，前腿抬起，装饰着深色皮质缰绳和精美的金色盔甲，胸前有龙形饰物。在他们身后，使用爆炸性的深红色笔触，如同血红色的战旗或墨迹在苍白的宣纸天空中蔓延。下方展现一个崎岖的山谷，两侧是陡峭的深蓝黑色悬崖，山谷中云雾缭绕，用厚重的纹理墨笔勾勒。在左上方添加竖排中国书法，内容为 {argument name=\"main calligraphy\" default=\"吕布\"}，旁边配有较小的书法，内容为 {argument name=\"subtitle calligraphy\" default=\"人中吕布 马中赤兔\"}，并在文字下方盖上两枚红色印章。风格：高度细腻的绘画感宣纸纹理，传统中国泼墨构图与史诗奇幻写实主义相结合，动态十足，红色、黑色、金色与深蓝色的强烈对比，无现代物品，无边框，无水印。",
+      "title_en": "",
+      "id": "pa0e0b7b62495",
+      "title": "漫画 / 故事板 - 吕布骑赤兔水墨画"
+    },
+    {
+      "author": "Aryan v",
+      "prompt": "超精细 4K 电影级奇幻艺术作品：一名神秘的兜帽刺客蹲伏在一座受日本古风启发的古老寺庙屋顶边缘，俯瞰着一座漂浮于云层之上的壮丽山城。他身着优雅的黑色战术浪人装束，饰有复杂的银色刺绣、层叠铠甲、飘逸斗篷以及微妙的深红色点缀。\n他单手握持一把非凡的武士刀，刀刃半出鞘，散发着微妙的电蓝色能量光芒，钢刃上刻有错综复杂的符文，锋利的边缘反射着月光。他的面容大部分隐藏在兜帽之下，仅隐约可见锐利的双眼。斗篷和头发在风中剧烈飘动。\n背景中：一轮巨大的明亮满月悬挂在深邃的午夜蓝天空中，繁星点点，戏剧性的云层缭绕；漂浮的山脉、穿过云层的瀑布、古老的宝塔以及散布在山谷中的发光灯笼交相辉映。樱花花瓣在空中飘落，部分靠近镜头，营造出美丽的电影级景深效果。\n史诗般的构图，低角度透视，戏剧性的剪影，体积感月光，微妙的蓝色与深红色高光，大气雾气，逼真的织物与金属质感，精细的武器细节，电影级景深，柔和的背景虚化，令人惊叹的规模感，黑暗奇幻氛围，优雅而非暴力，照片级真实感，超清晰细节，HDR，4K Ultra HD，杰作，高端电影概念艺术，无文字，无水印。",
+      "title_en": "",
+      "id": "pa16ed1993bd9",
+      "title": "YouTube 缩略图 - 寺庙屋顶兜帽刺客奇幻艺术"
+    },
+    {
+      "author": "拓斗",
+      "prompt": "这是一张充满怀旧气息、带有胶片颗粒感的照片，画面中一名年轻的日本女孩坐在学校体育馆光亮的木地板上。她身穿一件经典的红色天鹅绒运动服，袖子和裤腿边缘饰有白色滚边，呈现出典型的昭和时代复古时尚风格。她的深色头发扎成低双马尾，并用小红色珠子固定，脸上带着温柔自然的微笑。脖子上搭着一条白色毛巾，暗示她刚刚结束体育活动。她双臂交叉抱在胸前，紧紧抱着一个略显陈旧的米白色皮革排球。背景是模糊的体育馆场景，包括存放更多排球的金属架以及透入柔和日光的大窗户。整张图片色调温暖且略微褪色，具有 1980 年代复古摄影的典型特征。",
+      "title_en": "",
+      "id": "pa3cfe1f70c24",
+      "title": "社交媒体帖子 - 昭和复古风体操服少女"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成一个抖音直播的截图里面是一个穿着中国传统服饰的美女在直播卖货 [English] Generate a screenshot of a Douyin live stream, featuring a beautiful woman wearing traditional Chinese clothing selling goods during the live broadcast.",
+      "title_en": "抖音汉服美女直播带货截图",
+      "id": "pacca780d708c",
+      "title": "古风/历史"
+    },
+    {
+      "author": "open-design",
+      "prompt": "Shot 1 (00:00–00:02) – WS, Rainy Night, Forward Tracking. A narrow, ancient village alley drenched in relentless rain. Water streams down slanted rooftops and floods uneven stone pathways, reflecting flickering lantern light. A young girl runs barefoot through the water, her soaked dress clinging to her as she struggles to keep balance. Behind her, shadowy figures move unnaturally—distorted, stretching and glitching with each lightning flash as they close in. VFX: Heavy rain simulation, reflective wet surfaces, lightning illuminating distorted shadows. SFX: Thunder cracks, rapid splashing footsteps, howling wind. Shot 2 (00:02–00:04) – CU, Panic Fall, Slight Handheld Shake. She suddenly slips and crashes onto the wet stone. Water splashes outward. Close on her face—rain mixes with tears, her breath sharp and uneven. Her trembling hands push against the ground as she tries to move back, eyes locked on the approaching darkness. VFX: Detailed splash simulation, motion blur, lens water droplets. SFX: Intensifying heartbeat, heavy breathing, rain striking surfaces. Shot 3 (00:04–00:06) – LS, Violent Ground Eruption. The ground beneath the shadows fractures violently. Stone explodes upward in a powerful shockwave, sending debris and water into the air. A massive dragon bursts from below—its body dark and armored, faint glowing veins pulsing beneath its scales. It rises between the girl and the shadows, instantly scattering them into fragments of darkness. VFX: Ground destruction, flying debris, glowing cracks, volumetric dust. SFX: Deep impact boom, layered dragon roar with sub-bass rumble. Shot 4 (00:06–00:08) – CU, Emotional Realization, Slow Push-In. The girl freezes, looking up. Her fear begins to fade. Lightning briefly illuminates the dragon’s face—its glowing eye calm, focused. The reflection of that eye fills hers. The rain appears to slow slightly in this moment. VFX: Eye reflection detail, subtle slow-motion rain, soft glow from dragon’s eye. SFX: Thunder fades into low ambient tone, rain softens. Shot 5 (00:08–00:11) – MS, Gentle Interaction, Static Frame. The dragon slowly lowers its massive head toward her, movements controlled and careful. It gently nudges her shoulder. Water droplets slide across its scales, glowing faintly as they fall. She hesitates, then slowly lifts her hand toward it, tension leaving her body. VFX: Subtle bioluminescent pulses under scales, detailed water interaction. SFX: Deep calm breathing, soft ambient hum. Shot 6 (00:11–00:13) – LS, Protective Wing Expansion. The dragon spreads its massive wings wide, forming a protective barrier around her. Rain violently hits the outer surface of the wings, but inside the space becomes still—dry, warm, and silent. The contrast between chaos outside and calm inside is immediate and striking. VFX: Rain deflection on wings, cold blue tones outside vs warm",
+      "title_en": "Ancient Guardian Dragon Rescue",
+      "id": "pb1026cfafdef",
+      "title": "视频模板 - 武侠/历史"
+    },
+    {
+      "author": "AI art gallery",
+      "prompt": "古风女性角色，竖版 9:16，超写实摄影，85mm 人像镜头，8K 超高清。照片级真实人像：一位 20 岁的东亚年轻女子，化着中国唐代古风妆容，胸部以上的半身特写，展现面部、颈部、肩部及上半身，相机与眼睛平齐，头部向右倾斜 6 度，下巴微抬，透着一股不服输的倔强。\n[眼部] 杏仁眼——标准的杏眼形状，眼尾自然拉长，内眼角圆润。上眼睑微微绷紧，下眼睑紧实，目光锐利，直视镜头，带着少女特有的倔强。浓密纤长的根根睫毛清晰自然，捕捉到来自上方的轮廓光。眼神中透着娇嗔的怒意——不是空洞地凝视，而是与观者产生互动，仿佛在抗议某种不公，又带着一丝期待，像是在等对方道歉。\n[骨相结构] 面部与下颌线从颧骨到下巴过渡流畅，明暗交界柔和清晰。眼窝、鼻梁两侧和下唇下方保留自然的微弱阴影，塑造出立体的骨相结构，边缘不生硬。双唇明显前撅，下唇微微上抬，嘴角向下撇，下巴抬起，形成一副倔强的神情。皮肤质感自然，鼻翼和脸颊可见细腻毛孔，细微的绒毛在轮廓光下若隐若现，因强忍情绪，颧骨处泛起一抹红晕，额头和鼻尖带有自然的皮脂光泽。\n[身形与服饰] 身材高挑纤细、体态曼妙，双肩削瘦，手臂修长，姿态优雅。身穿中国传统汉服——一套浅黄色襦裙，交领上衣采用浅黄色真丝缎面，绣有白色花卉图案。衣襟在胸前交叉，形成优雅的 V 字领口，凸显精致的锁骨与柔美的肩线。上身剪裁得体，工艺考究，丝绸面料自然垂坠，褶皱灵动飘逸，腰间系着白色丝带，打成装饰性蝴蝶结。多层半透明白纱从肩部垂落，在光线映照下营造出空灵飘逸的动态感。丝绸面料随身体姿态呈现自然褶皱，尽显女性的柔美优雅与青春活力。\n[姿势] 直立站姿的半身像，重心自然落在左侧，双臂交叉抱于胸前（防御姿态），双手搭在对侧大臂上，手指微微用力，宽大的衣袖自然下垂，受力侧的肩膀放松但略带紧绷，头部微向右倾，下巴抬起。整个姿势既有年轻女孩赌气时的倔强与恼怒，又惹人怜爱。\n[配饰与细节] 乌黑秀发梳成双环髻，几缕细碎散发垂落两侧，右侧插着一支金琥珀发簪，珍珠流苏垂坠而下。额头点着金色花钿，眼影为淡金色，棕色眼线细长（眼尾自然拉长），珊瑚粉色口红（哑光质地），脸颊扫着自然腮红（暗示并非真的动怒），双唇紧撅（明显突出），眉头微蹙（增添几分怒意）。\n[光影] 左上方射入的黄金时刻侧光（色温 3500K）精准勾勒出面部、颈部和手臂的曲线，在颧骨和鼻梁处留下温暖的高光。头顶的发丝轮廓光营造出光晕效果。自然的光线衰减增强了画面纵深感，丝绸面料呈现方向性反光，曲面处高光明亮，层叠的褶皱间阴影深邃，半透明的薄纱层散发出空灵的光泽。皮肤质感极其逼真，毛孔清晰可见，带有轻微瑕疵，毫无塑料感。背景为虚化的中国传统建筑或园林景致，光斑柔和，暖色调与人物光影相呼应。宽高比 9:16，高分辨率，专业摄影风格。",
+      "title_en": "",
+      "id": "pb2e92b1e1ded",
+      "title": "个人资料 / 头像 - 写实风格唐代汉服人像"
+    },
+    {
+      "author": "波妞PONYO",
+      "prompt": "{argument name=\"aspect ratio\" default=\"16:9 宽屏\"}, 逼真的古装剧电影剧照。一个虚构的 {argument name=\"scene\" default=\"唐朝皇家宴会\"}，奢华而温暖，在热闹的氛围中暗藏着微妙的张力。",
+      "title_en": "",
+      "id": "pb416cd947819",
+      "title": "漫画 / 故事板 - 唐朝皇家宴会电影感摄影"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 帮我生成一个以《金瓶梅》为主题的古代 ARPG MMO 开放世界游戏的截图 [English] Help me generate a screenshot of an ancient ARPG MMO open-world game themed around Jin Ping Mei.",
+      "title_en": "金瓶梅古风开放世界游戏截图",
+      "id": "pbed4737320bd",
+      "title": "古风/历史"
+    },
+    {
+      "author": "いがぐりメタボ",
+      "prompt": "一幅年轻女性的竖版人像，她留着深色齐刘海短发波波头，坐在棕色瓷砖地面上。她身穿一件宽松的微透碎花和服式长袍，色调柔和，由米白、藏青与橄榄绿交织而成。她双膝蜷缩贴向胸前，下巴轻搁在交握的双手上，神情忧郁地直视镜头。脚上穿着一双厚底松糕凉鞋，搭配白色荷叶边绑带。发间别着一枚小巧的花朵发夹。背景是一面带有纹理的白色蕾丝窗帘。整幅画面散发着浓郁的昭和复古美学气息，柔焦效果、暖调色彩以及充满怀旧感的胶片颗粒质感相得益彰。",
+      "title_en": "",
+      "id": "pc19c8e3eb8ff",
+      "title": "个人资料 / 头像 - 昭和复古风：身着花卉和服的少女肖像"
+    },
+    {
+      "author": "李岳",
+      "prompt": "9:16 竖屏版本，古风贵族女子墨金妆容特写，东方古典女性半身特写，坐姿端正，平静地注视镜头，成熟、清冷优雅、高贵、沉稳。年轻东方女性，成熟古典美人面孔。妆容为 {argument name=\"makeup style\" default=\"墨金红茶玫瑰妆\"}：墨棕色、红茶色与深金色珠光眼影，茶玫瑰色腮红，深豆沙色滋润唇妆。发型为黑色端庄高髻，搭配黑金镂空发冠。服饰为 {argument name=\"clothing\" default=\"黑曜石色立领长衫\"}，饰有暗金刺绣，搭配石榴红马面裙。场景为深色木质大厅，金色屏风，温暖烛光，背景柔和虚化。肤色干净透亮，高端古风贵族女子肖像摄影质感。",
+      "title_en": "",
+      "id": "pc66e9111c2a1",
+      "title": "个人资料 / 头像 - 中国风“墨金”妆容肖像"
+    },
+    {
+      "author": "Dominus Pellissier",
+      "prompt": "主题：\n受希腊化时期古风与美杜莎传说启发的高级定制暗黑神话风时尚大片。\n主体：\n一位 20 岁的古典希腊-地中海血统女性，化身神庙女祭司。她斜倚于一座下沉式黑色大理石祭坛之上，一条鳞片泛着金光的修长神殿毒蛇缠绕其身，在她的肩头与腰际蜿蜒游走。\n人物 · 神态：\n轮廓分明的希腊化面容，颧骨高耸，鼻梁挺直如希腊雕塑。双眸呈烟熏金琥珀色，目光深邃而笃定。双唇微启，似在平静吐息。浓密亮泽的黑色长发间交织着纤细的金链与小蛇，几缕湿润的发丝贴附于涂满香油的肌肤之上。\n服饰 · 姿态：\n身着极简束带，由细腻的液态黄金锁子甲打造，搭配轻薄透光的黑玛瑙色丝绸裹身裙。面料顺应身体曲线自然垂坠，随重力流转；她在玄武岩祭坛上做出极致的后仰下腰动作。一臂高举过头，紧握金色祭坛道具，另一臂则轻搭于胯侧。\n背景 · 光影：\n午夜时分，一座由黑色玄武岩雕凿而成的古老海滨神庙。环境采用高对比度明暗对照法布光：青铜火盆中跳跃的炽烈橙光，在涂满香油的肌肤与黄金饰品上勾勒出耀眼高光；清冷的银色月光则打出一道锐利的轮廓光。芬芳的没药烟雾与海雾在背景的廊柱间袅袅弥漫。\n构图 · 镜头：\n低角度中景，凸显人物的气场与身姿。画面采用 16:9 横向构图，主体占据中央对角线视觉重心。使用 85mm 镜头、f/1.4 大光圈拍摄，营造浅景深效果——人物纤毫毕现，而神庙建筑则虚化为柔滑的琥珀色光斑。\n质感 · 风格：\n超写实数字摄影，辅以电影级时尚调色。肌肤纹理极致细腻，毛孔清晰可见，泛着油润的镜面高光。风格上融入微妙的胶片颗粒感，高光处带有柔和的传感器光晕，并着重呈现冰冷黑石、炽热火焰与金属黄金之间的触感反差。",
+      "title_en": "",
+      "id": "pc673c1d39eb8",
+      "title": "社交媒体帖子 - 希腊化时期 Medusa 编辑风格提示词"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成一张古代皇宫 × 快递驿站 [English] Generate an ancient imperial palace × express delivery station",
+      "title_en": "皇宫深处的御用快递驿站",
+      "id": "pcc972320fe0d",
+      "title": "古风/历史"
+    },
+    {
+      "author": "零ZERO",
+      "prompt": "创作一张 9:16 竖版电影级写实肖像，画面中是一位年轻的 {argument name=\"character nationality\" default=\"中国\"} 女性，置身于一座古色古香的园林中，侧身站在一面斑驳的深红色灰泥墙旁。她身着一件飘逸的淡粉色 {argument name=\"outfit style\" default=\"传统汉服长袍\"}，带有柔软的半透明层次感、长袖设计以及细腻的织物纹理。她乌黑的长发编成辫子垂在身后，并装饰着精致的小花发簪；她神情宁静而沉思，微微抬头望向阳光和悬垂的花朵。场景为古典中式园林：左上方是带有雕花木檐的深灰色瓦顶，红墙左侧设有一扇四叶草形状的石框花窗，右上方垂下茂密的绿色藤蔓和许多细小的 {argument name=\"flower color\" default=\"淡紫色\"} 花朵，右下方前景处有一块巨大的多孔太湖石。在前景下方加入模糊的柔和枝叶以营造景深，墙面上投射出斑驳的阳光和植物阴影，采用自然的中午光线，展现石材、灰泥、木材、叶片和织物的真实质感。构图：女子位于画面中心偏右，圆形花窗位于其左侧，屋檐线条斜穿左上方，藤蔓填满右上方，太湖石部分框住右下方。营造安静诗意的氛围，采用浅景深和前景模糊效果，高细节，自然色彩，无文字，无水印，无现代物品。",
+      "title_en": "",
+      "id": "pdb62d4bfca57",
+      "title": "社交媒体帖子 - 古典园林中的汉服女子"
+    },
+    {
+      "author": "古一",
+      "prompt": "电影感高角度广角镜头，两名身着华丽中国传统汉服的女子正穿行于一座宏大而光线昏暗的宫殿大殿之中。画面中弥漫着朦胧的雾气，柔和温暖的烛光倒映在深色抛光石质地面上。左侧女子身穿深红与米白相间的飘逸长裙，长袖拖地，秀发挽成精致的发髻，点缀着金色头饰。右侧女子的裙装款式相近，色调为更浅的桃粉与米色，同样佩戴着华美的发饰。背景中，高耸的立柱与悬挂的灯笼渐渐隐入迷蒙的远方，营造出深邃而神秘的空间感。整体光影氛围浓郁、空灵缥缈，细腻勾勒出丝绸面料的质感与地面的如镜倒影。",
+      "title_en": "",
+      "id": "pe706f604754e",
+      "title": "YouTube 缩略图 - 两位身着汉服的女子漫步于雾气缭绕的宫殿大厅"
+    },
+    {
+      "author": "拓斗",
+      "prompt": "一张复古风格的照片，画面中一位年轻女士站在清澈多石的河流中，水深及腰。她头戴米色渔夫帽，身穿带有小碎花图案的白色短袖衬衫和深色防水裤。她的头发梳成两条辫子。右手握着一根竹制钓竿，左臂抬起，展示着挂在鱼线上的两条刚捕获的鱼。腰间挂着一个编织篮，前景中可见一个红色网兜。背景是蓝天下的郁郁葱葱的青山。",
+      "title_en": "",
+      "id": "pff0d499568c8",
+      "title": "个人资料 / 头像 - 复古河畔垂钓者"
+    }
+  ]
+}

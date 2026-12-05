@@ -4372,6 +4372,30 @@ class SelfieImagePlugin(
         ):
             yield result
 
+    @filter.command("随机生图")
+    async def cmd_random_image(
+        self, event: AstrMessageEvent,
+        p1: str = "", p2: str = "", p3: str = "", p4: str = "", p5: str = "",
+        p6: str = "", p7: str = "", p8: str = "", p9: str = "", p10: str = "",
+    ) -> AsyncGenerator[Any, None]:
+        """随机生图 [类别] [数量]，只使用内置提示词文字，不使用参考图。"""
+        async for result in self._get_image_command_service().random_image(
+            event, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10
+        ):
+            yield result
+
+    @filter.command("随机提示词")
+    async def cmd_random_prompts(
+        self, event: AstrMessageEvent,
+        p1: str = "", p2: str = "", p3: str = "", p4: str = "", p5: str = "",
+        p6: str = "", p7: str = "", p8: str = "", p9: str = "", p10: str = "",
+    ) -> AsyncGenerator[Any, None]:
+        """随机提示词 [类别] [数量]，最多 5 条，显示标题、作者和正文，不显示内部编号。"""
+        async for result in self._get_image_command_service().random_prompts(
+            event, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10
+        ):
+            yield result
+
     @filter.command("文生图")
     async def cmd_raw_text_to_image(
         self,

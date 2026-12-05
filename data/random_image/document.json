@@ -1,0 +1,671 @@
+{
+  "version": 1,
+  "category": "document",
+  "items": [
+    {
+      "author": "Shushant Lakhyani",
+      "prompt": "我本人的高级时尚杂志人像，准确保留我的面部特征、五官、肤色、发型和整体神韵，风格如同奢华时尚杂志封面大片，身着 {argument name=\"outfit\" default=\"精致的设计师服装\"}，自信的模特姿态，眼神深邃而自然，戏剧性的电影级影棚灯光，轮廓分明的阴影，高级感极简背景，清晰的面部细节，真实的皮肤质感，精致的妆容，优雅的构图，微妙的景深，高级的色彩分级，超写实摄影，高端时尚大片美学，强烈的视觉层次感，专业全画幅相机画质，85mm 人像镜头感，焦点清晰，奢华、现代、艺术、电影感、照片级真实，视觉冲击力强",
+      "title_en": "",
+      "id": "p07b809d2e086",
+      "title": "个人资料 / 头像 - 高级时尚杂志人像"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成一张潮菜馆菜单图 [English] Generate a Teochew restaurant menu image.",
+      "title_en": "精美潮汕菜馆菜单图",
+      "id": "p090ec968d651",
+      "title": "其他"
+    },
+    {
+      "author": "Nokosu",
+      "prompt": "创作一张高度精细的竖版动漫奇幻插画，描绘一位名为 {argument name=\"character name\" default=\"未命名天使公主\"} 的空灵天使公主，她正站在宏伟的大教堂花园城市的华丽石阶上。她拥有 {argument name=\"hair color\" default=\"飘逸的长款铂金色秀发\"}、白皙的皮肤、柔和的蓝灰色双眸、温柔而惆怅的微笑以及精致年轻的面容。画面仅展示一名角色，她身后伸展着一对巨大的象牙色羽翼，头戴一顶饰有白花和酒红色丝带的花冠，一只手轻轻向观众伸出，另一只手捧着一束百合花和红白相间的小花。为她穿上一件奢华的 {argument name=\"dress color\" default=\"深绯红色\"} 蕾丝婚纱：层叠的半透明蕾丝、刺绣花卉贴花、金色花丝点缀、长款飘逸袖子、露出一条腿的高开叉设计、垂下的丝带，以及随风飘动、覆盖着红花的戏剧性裙摆。包含两只装饰有花朵和链条脚踝饰品的华丽高跟凉鞋。场景设定为一个浪漫的高奇幻风格宫殿阳台，周围布满了玫瑰、百合、悬挂的花环、雕刻的哥特式拱门、旗帜，远处可见桥梁、尖塔、山脉和闪耀的河流。采用柔和的春日日光色调，电影级的景深效果，前景花朵虚化，花瓣在空中飘落，呈现细腻的织物纹理、精致的羽毛细节、优雅的构图、梦幻的氛围，采用超精细的日本轻小说封面风格，优雅而奢华，无文字，无水印。",
+      "title_en": "",
+      "id": "p171ce3efc349",
+      "title": "社交媒体帖子 - 花之大教堂里的深红天使公主"
+    },
+    {
+      "author": "KeorUnreal",
+      "prompt": "{\"subject\": {\"description\": \"年轻的棕发女性，自信地摆出超写实 Cosplayer 的姿势。长发梳成随意的马尾辫，脸颊两侧有柔和的发丝修饰。皮肤光滑细腻，具有真实的质感，带有淡淡的雀斑，妆容自然，画着精致的眼线和浓密的睫毛，脸颊轮廓柔和，嘴唇水润有光泽，佩戴精致的银色圆环耳环。锁骨处戴着一条细项链。\", \"pose\": \"近景广角智能手机自拍视角，一只手臂向镜头延伸。身体微微前倾，双肩后展，呈现出优雅的 S 型曲线。头部微微后仰并侧向一边，下巴抬起。表情柔和且迷人，半眯着眼睛，带着自信的浅笑。\", \"clothing\": {\"main\": \"修身的粉红色与红色相间的 Boa Hancock 风格连体泳衣，带有细肩带、深 V 领口、光滑的弹力面料和简约时尚的设计。饰有醒目的心形和蛇形符号，并带有优雅的金色点缀。边缘处有小巧精致的 'Keor' 刺绣。搭配同色系的红色长筒袜。\", \"style\": \"自然贴合身体曲线，展现出真实的织物张力，腰部和躯干处有柔和的褶皱。\"}}, \"setting\": {\"environment\": \"帆船舱室——装饰华丽的木质海盗船船舱，配有雕刻横梁、航海地图、悬挂的灯笼、一张摆放着海图和指南针的大木桌、铺着凌乱床单的床、摆满旧书的书架，以及营造出真实生活气息的个人物品。\", \"lighting\": \"来自附近舷窗的柔和自然光，温暖的中性色调，柔和的阴影，平滑的皮肤高光，逼真的光线衰减。\"}, \"style\": {\"photography\": \"超写实自拍风格时尚人像，超写实 Cosplayer，高端生活方式摄影，智能手机摄像头质感，35mm 等效镜头，HDR，照片级真实，时尚杂志编辑质量，超高细节，8K 分辨率。\", \"mood\": \"自信、迷人且从容。\", \"composition\": \"近景广角 POV 自拍，相机略低于脸部水平并向上倾斜。\"}, \"full_prompt\": \"超写实自拍风格时尚人像，Madison Beer 扮演超写实 Cosplayer，在帆船舱室内自信地摆姿势。她穿着修身的粉红色与红色相间的 Boa Hancock 风格连体泳衣，带有细肩带、深 V 领口、醒目的心形和蛇形符号，以及小巧的 'Keor' 刺绣，搭配红色长筒袜。高马尾，表情柔和迷人，一只手臂伸出进行 POV 自拍。柔和的自然光，背景是细节丰富的木质海盗船船舱，配有航海地图和杂乱的桌子。超写实，8K，焦点清晰，自然的皮肤纹理。\"}",
+      "title_en": "",
+      "id": "p172c1ce3ce65",
+      "title": "个人资料 / 头像 - Madison Beer 扮演 Boa Hancock Cosplay"
+    },
+    {
+      "author": "Aijaz",
+      "prompt": "逼真风格的奢华时尚大片，主角是一位三十岁出头、极具魅力的地中海男士，留着深色波浪卷发和修剪整齐的络腮胡，佩戴圆形复古墨镜，身穿一套精致的酒红色/勃艮第红亚麻西装，搭配剪裁宽松的长裤和一件挺括的白色亚麻衬衫，衬衫领口微敞，脚踩棕色麂皮乐福鞋。他随意地倚靠在一堵古老风化的石灰岩墙上，双腿自然交叉，双手插在裤兜里，神情自信而放松，目光略微向上并避开镜头。\n戏剧性的地中海海岸场景，背景是令人屏息的绿松石色大海和崎岖的石灰岩悬崖，优雅的半山建筑，温暖的午后金色阳光，柔和的电影感阴影，浅景深效果，背景优美虚化，自然的皮肤质感，真实的织物纹理，营造出精致的意大利里维埃拉 / 阿马尔菲海岸氛围。全身时尚摄影，竖构图，主体突出取景，85mm 镜头，f/2.8 光圈，高端奢华杂志大片风格，电影级调色，温暖的大地色调，超写实摄影，面部细节清晰锐利，比例自然，带有微妙的胶片颗粒感，顶级时尚广告美学，8K 高清细节。",
+      "title_en": "",
+      "id": "p208600f567b1",
+      "title": "社交媒体帖子 - 奢华地中海时尚大片提示词"
+    },
+    {
+      "author": "Taaruk",
+      "prompt": "根据参考图像，创作一个怀旧的杂志风格“照片转素描”艺术页面。保留原照片中的主体、姿势、面部表情、服装、构图及情感氛围。将页面垂直分为两个相连的部分：上半部分为电影感超写实照片，采用柔和的自然光、细腻的胶片颗粒、浅景深、真实的色彩，营造出亲密且自然的氛围；下半部分将相同的场景和人物转化为暖色调米白色纹理纸上的写意黑白手绘墨水插画，线条生动且不失瑕疵，辅以粗犷的排线和极简阴影，呈现出手工素描本的艺术美感。在插画周围添加雅致的杂志排版文字，包括小号编号标题、简短的诗意手写体说明，以及微小的纪实风格注释，营造出高端当代摄影杂志或日式视觉日记的质感。保留充足的奶油色留白，呈现细腻的纸张纹理、略带瑕疵的墨水印刷效果、低调的复古布局以及精致的极简图形设计。整体风格情感温暖且具有电影感，照片与绘画之间的过渡自然协调，细节丰富，比例自然，人体结构真实，无水印，无 Logo。",
+      "title_en": "",
+      "id": "p219b5fd38033",
+      "title": "漫画 / 故事板 - 照片转素描风格杂志排版"
+    },
+    {
+      "author": "AIVideoHub 🕊️",
+      "prompt": "16:9, landscape format, hyper-realistic Japanese high-end fashion magazine photography. A {argument name=\"age\" default=\"25-30 year old\"} adult Japanese woman sitting on a premium upholstered chair in a modern luxury hotel lounge, elegant, mature, confident and charming. Tall and slender with long legs, slim waist, naturally full and well-proportioned. Exquisite Japanese features, cool white transparent skin, retaining real pores and fine skin texture; long deep brown wavy hair naturally falling on shoulders with clear strands. Clear high-end Japanese light makeup, peach blush, brown-black eyeliner, natural eyelashes, rose-nude moist lip makeup. Looking directly at the camera, eyes relaxed, lips slightly parted naturally, expression calm with a slight sexy atmosphere. Wearing a {argument name=\"outfit\" default=\"white slim-fit thin silk dress with spaghetti straps\"}, light and soft silk and tulle fabric, delicate drape, slightly semi-transparent, natural light transmission, vaguely showing natural body curves and fabric layers under the midday sun, not overly transparent. The clothing fits the body realistically, with natural folds, fabric tension, soft highlights and real light transmission effects. She sits elegantly with crossed legs, upper body slightly toward the camera, one hand resting naturally on the armrest, the other lightly touching hair or cheek, posture relaxed and natural, like a high-fashion model. Time is noon. Bright sunlight enters through large floor-to-ceiling hotel windows, softened by curtains to form soft natural window light, illuminating the face, neck and white thin silk dress. Outside is a bright modern cityscape, interior is minimalist luxury, transparent and bright. Sunlight passes through thin white fabric to form delicate, restrained layers of light and soft rim light. Medium wide shot, figure occupies about 70% of the frame, showing upper body, waist, crossed legs and most of the chair. Eye level slightly angled, professional full-frame camera, 85mm, f/2.0, shallow depth of field, eyes and face sharp and clear, background with natural creamy bokeh. Hyper-realistic photography, Japanese high-end fashion magazine aesthetics, real body proportions, real skin, pores, hair strands, hands and thin silk material, physically accurate cloth folds and light transmission, HDR, natural midday light, soft cinematic color grading, slight film texture, 4K.",
+      "title_en": "",
+      "id": "p25caa3ccce0d",
+      "title": "产品营销 - Japanese Fashion Magazine Portrait"
+    },
+    {
+      "author": "Aniya Intelligence",
+      "prompt": "请将我上传的人脸作为主体身份的唯一参考。精准保留我的面部特征和自然外貌——包括脸型、肤色、眼睛、眉毛、鼻子、嘴唇、颧骨、下颌线、面部比例、发际线以及整体相似度。确保我本人清晰可辨。请勿进行美颜、重塑、女性化、男性化、衰老、减龄或任何改变面部特征的操作。\n为我创作一张 {argument name=\"style\" default=\"高端超写实奢华时尚杂志肖像\"}，背景设定在精致的 {argument name=\"setting\" default=\"深色摄影棚环境\"} 中。我的发型自然，带有细微的动感，整体外观精致干练。我身着 {argument name=\"outfit\" default=\"深炭灰色质感定制西装外套，内搭黑色修身高领衫\"}，营造出优雅的高级时尚美感。\n姿势：居中特写肖像，直视镜头，表情冷静、自信且略带神秘感。一只手自然抬起靠近另一侧肩部/颈部，另一只手臂优雅地横跨在身体前方。手腕上佩戴一块黑色表盘的奢华银色金属腕表，清晰可见且自然融合。\n灯光：戏剧性的电影级摄影棚灯光，柔和的定向主光照亮面部，细微的轮廓光将头发和肩膀与背景区分开，深邃的阴影，精致的高光，低调的布光风格。\n背景：纯深黑色，无缝且极简，没有任何干扰元素。\n摄影：高端奢华广告大片美学，精致的时尚杂志编辑风格，使用 Canon EOS R5，85mm 人像镜头，f/1.8 大光圈，浅景深，精准面部对焦，真实的皮肤纹理，自然的毛孔，丰富的自然色调，深邃的黑色，细腻的对比度，柔和的高光，照片级真实感，高级调色。\n构图：竖版时尚肖像，居中构图，可见头部至躯干，优雅的留白，精致的男性奢华美学，超高细节，真实的比例，无文字，无 Logo，无水印。",
+      "title_en": "",
+      "id": "p2a1f7ec20966",
+      "title": "个人资料 / 头像 - 奢华时尚杂志风格自画像"
+    },
+    {
+      "author": "Aytaç Altıntepe",
+      "prompt": "一张超写实的 8K 户外照片，展示了一位美丽的东亚女性，她以四分之三侧身姿态站在一面浅灰色混凝土墙前。她留着深紫色的长直发和齐刘海，几缕发丝在阳光下闪烁。戴着圆形细金属框眼镜，皮肤白皙逼真，毛孔清晰可见，棕色眼睛，嘴唇呈现柔和的光泽玫瑰色。\n她身穿一件合身的灰色罗纹短袖高领衫；垂直的罗纹纹理横跨胸部，每个凸起处都有细微的高光。短袖下方搭配同色系的灰色臂套。下身穿着黑色高腰长裤。双臂在身前松散地交叉，一只手搭在另一只前臂上。\n光线：正午强烈的阳光从左上方照射，在下巴和躯干投下锐利的阴影，罗纹针织物和眼镜框上有细微的高光反射。脸部右侧有来自墙壁的柔和反光。使用 85mm f/2 镜头拍摄，景深较浅，皮肤质感逼真，可见绒毛细节，针织物微纹理清晰，具有时尚杂志大片风格。",
+      "title_en": "",
+      "id": "p3390414e2f06",
+      "title": "社交媒体帖子 - 灰色高领毛衣东亚女性混凝土墙背景"
+    },
+    {
+      "author": "LBan",
+      "prompt": "一张写实风格的人像照片，背景为温馨的书店环境。画面中的年轻亚洲女性留着深棕色长发和空气刘海，身穿一件宽松的淡紫色粗针织毛衣。她俏皮地对着镜头眨眼，一只手托着下巴，另一只手举着一个蓝色迷你平衡车钥匙扣，该车配有黄色轮胎以及橙色车把和座椅。背景是虚化的木质书架，上面摆满了书籍，悬挂的灯具散发出温暖的环境光。附近的一块标牌上可见文字“A Brighter You”。",
+      "title_en": "",
+      "id": "p356efc040520",
+      "title": "个人资料 / 头像 - 女子眨眼手持迷你自行车钥匙扣"
+    },
+    {
+      "author": "Gadgetify",
+      "prompt": "2x2 网格，针对 4 本名著执行此操作 render_target = ( {argument name=\"main object\" default=\"giant_sliced_open_hardcover_fantasy_book\"} * 2.0 ) + ( {argument name=\"inner scene\" default=\"inferred_magical_library_diorama_inside\"} * 1.8 ) + ( miniature_main_characters_fighting_bad_guys * 1.5 ) + ( floating_old_english_map_overlay_top_right * 2.0 ) + ( tiny_ink_bottles_and_quills_exterior * 1.0 ) + ( {argument name=\"background\" default=\"clean_parchment_paper_studio_background\"} * 1.2 ) - ( e_reader / 2.0 ) - ( modern_clothing / 2.0 ) - ( messy_desk )",
+      "title_en": "",
+      "id": "p415fe7138004",
+      "title": "YouTube 缩略图 - 奇幻书籍可视化网格"
+    },
+    {
+      "author": "M. Asif",
+      "prompt": "超写实电影感专辑封面，描绘了一位男歌手独自站在夜晚广阔荒凉的沙漠中央，身穿一件在风中自然飘动的黑色长风衣，搭配深色靴子和极简配饰。歌手直视镜头，表情冷静却充满强烈的情感。在他身后，一个巨大的圆形结构正在缓慢燃烧，在黑暗中形成一个巨大的火环，完美地置于他身后，宛如象征性的光环。火焰以强烈的暖橙色光芒照亮了他的轮廓边缘，而冷蓝色的月光则照亮了他脸部的另一侧，营造出极具戏剧性的电影感对比。浓烟升入夜空，发光的余烬在空中飘浮，微风吹动着他的衣物，地面呈现出沙漠的质感，远处的山脉在朦胧的大气中隐约可见。整体画面象征着毁灭、重生、自由与情感的蜕变。史诗般的另类摇滚专辑美学，极具艺术感且真实，充满强有力的象征意义，戏剧性的广角构图，歌手始终是视觉焦点。超精细的面部特征，真实的皮肤质感，自然的火焰反射，体积烟雾，电影级布光，细腻的模拟胶片颗粒感，丰富的阴影层次，使用 Canon EOS R5 和 35mm 电影镜头拍摄，超写实，高端音乐摄影，8K 分辨率，1:1 正方形专辑封面，无文字，无字母，无水印，非奇幻风格插画，无畸形解剖结构，无多余肢体。超写实电影感专辑封面，描绘了一位女歌手独自站在夜晚广阔荒凉的沙漠中央，身穿一件在风中自然飘动的黑色长风衣，搭配深色靴子和极简配饰。歌手直视镜头，表情冷静却充满强烈的情感。在她身后，一个巨大的圆形结构正在缓慢燃烧，在黑暗中形成一个巨大的火环，完美地置于她身后，宛如象征性的光环。火焰以强烈的暖橙色光芒照亮了她的轮廓边缘，而冷蓝色的月光则照亮了她脸部的另一侧，营造出极具戏剧性的电影感对比。浓烟升入夜空，发光的余烬在空中飘浮，微风吹动着她的衣物，地面呈现出沙漠的质感，远处的山脉在朦胧的大气中隐约可见。整体画面象征着毁灭、重生、自由与情感的蜕变。史诗般的另类摇滚专辑美学，极具艺术感且真实，充满强有力的象征意义，戏剧性的广角构图，歌手始终是视觉焦点。超精细的面部特征，真实的皮肤质感，自然的火焰反射，体积烟雾，电影级布光，细腻的模拟胶片颗粒感，丰富的阴影层次，使用 Canon EOS R5 和 35mm 电影镜头拍摄，超写实，高端音乐摄影，8K 分辨率，1:1 正方形专辑封面，无文字，无字母，无水印，非奇幻风格插画，无畸形解剖结构，无多余肢体。",
+      "title_en": "",
+      "id": "p41d882a8f0dd",
+      "title": "YouTube 缩略图 - 电影感沙漠“火之环”专辑封面"
+    },
+    {
+      "author": "Aiko💕",
+      "prompt": "照片级真实电影感时尚大片人像，一位年轻女子 [Face Reference] 坐在光滑的深色影棚地板上，身体呈四分之三侧身角度，躯干微微转向镜头，一只手臂向后伸展、手掌撑地支撑身体重量，另一只手臂自然放松，双肩柔和倾斜，双腿舒展并优雅地交叉偏向一侧。头部微倾，下巴略收，目光平静自信地直视镜头，神情柔和从容。\n身穿参考图中的服装。[Outfit Reference]\n相机采用略微低角度拍摄，四分之三半身构图（从头部至大腿中部），竖版画面。氛围感十足的深海军蓝无缝影棚背景，带有午夜蓝渐变效果与体积光蓝色薄雾；冷调钴蓝与青色的轮廓光勾勒出她的肩膀、手臂和发丝；柔和的蓝色主光搭配轻微补光；抛光地板上泛着细腻倒影；地面散落着几片精致的蓝色花瓣，以及大小不一、色调各异的蓝色水晶作为极简道具；背景中点缀着淡淡的蓝色光斑虚化。皮肤纹理自然真实，毛孔清晰可见并带有柔和光泽，面料质感逼真，浅景深，电影感青蓝色调调色并与温暖的肤色形成微妙对比，高端杂志级精修且保留原始质感。使用 Sony A7R V 拍摄，85mm f/1.4 镜头，超精细细节，8k，RAW 格式照片。",
+      "title_en": "",
+      "id": "p44543ea27a6a",
+      "title": "社交媒体帖子 - QT 服装试穿对比"
+    },
+    {
+      "author": "小小东",
+      "prompt": "目标：为儿童 AI 图像创作教育/培训课程制作一张 16:9 的电影质感演示封面，采用优雅的中国风奢华美学，深邃墨黑背景，点缀暖金色高光与戏剧性的红色元素。\n画布：宽屏 PowerPoint 风格标题页，16:9 比例，高分辨率。构图视觉上分为两部分：左侧为大面积留白，用于排版；右侧为发光的未来艺术之门场景。\n布局：在左侧中心位置，放置两行精致的衬线书法风格中文大标题：{argument name=\"main title\" default=\"小孩 AI 绘图\\n培训版\"}。下方添加一行纤细的白色中文副标题：{argument name=\"subtitle\" default=\"让孩子用 AI 打开想象力 · 创造力 · 未来视觉表达\"}。再下方添加一条细水平分割线，左侧带有短小的红橙色强调段，随后是一行简短的课程描述：{argument name=\"course description\" default=\"儿童 AI 创意绘画课程介绍\"}。在左上角，添加一行微小的四字竖排淡金色座右铭，下方盖有一个小红印章：{argument name=\"vertical motto\" default=\"想象力\\n表达力\\n创造力\\n未来力\"}。\n右侧场景：右下中心处站立一个小孩剪影，面向一扇金白色光芒的垂直光门，单手向上伸展，仿佛触碰未来。光门应散发出强烈的辉光，在光亮的地板上形成倒影，底部边缘带有放射状水平光晕。在光门后方及周围，包含红色与琥珀色半透明面板、细长的垂直玻璃矩形、淡淡的网格线、光门后方一个巨大的暗红色圆形行星/月球，以及最右侧深红色的背景区域。\n悬浮视觉元素：在光门右侧附近放置 3 张带边框的小型艺术缩略图：上方中间是一张深红色云雾/风景图，其右侧/右下方是一张浅色水墨山水图，下方是一张较大的淡色山水风景图。添加抽象的圆圈与方块：一个小实心红圆、一个淡奶油色圆、一个巨大的模糊轮廓圆以及几个细线条方块。添加一条发光的金色粒子带，从左下角向小孩方向扫过，如同流动的星尘或丝绸。\n视觉风格：高端中国现代设计，电影级布光，金箔与漆红色调，左下角深色背景中隐约可见水墨山水与松树剪影，柔和的雾气、尘埃粒子、镜头光晕、高对比度、优雅的间距，博物馆海报级品质。字体应清晰、精致且易读，主标题采用象牙白至金色的渐变，辅助文字采用柔和的白/金色。\n约束：保持幻灯片简洁且适合演示，无 Logo，无水印，除指定的 4 组文本外无额外文字，非卡通风格，无杂乱元素。保持左侧强烈的留白感，右侧营造出魔法般的教育科技氛围。",
+      "title_en": "",
+      "id": "p4aeaa7a3030d",
+      "title": "信息图 / 教育视觉图 - 中文 AI 绘画课程封面"
+    },
+    {
+      "author": "PixuryAI",
+      "prompt": "照片级真实感的高端商业食品摄影，可根据目标设置调整长宽比，第一人称视角拍摄，两只白皙的人手握住一张大号清脆白报纸的左右边缘。报纸中央为 {argument name=\"product\" default=\"所上传特色商品的超写实光泽感 3D 弹出式展示\"}，产品放置在 {argument name=\"serving style\" default=\"铺有绿叶装饰的质朴木盘\"} 上，搭配精致的小菜和点缀。{argument name=\"background\" default=\"报纸背后的背景为柔焦的深翡翠绿咖啡馆室内环境\"}。严格的标准化排版规则：1. 顶部深绿色背景区域正中放置用 \"\" 包裹的小号加粗白色文字；2. 报纸页面顶部放置用 \"\" 包裹的两行超粗深绿色无衬线标题文字，标题上下方配有水平分割线；3. 报纸左下部分放置用 \"\" 包裹的中等粗细黑色无衬线文字，右侧通过细垂直线与用 \"\" 包裹的大号加粗绿色价格文字分隔；4. 绿色背景左下角放置用 \"\" 包裹的小号白色项目符号文字，绿色背景右下角放置用 \"\" 包裹的小号白色 URL 文字。明亮的定向摄影棚柔光，焦点精准锁定在报纸和弹出式产品上，层次分明的景深，8K 超高分辨率，精致的材质纹理渲染，电影级调色，整洁且标准化的排版层级，干净的商业广告美学，无冗余杂乱元素，无产品形状扭曲。",
+      "title_en": "",
+      "id": "p4bdef40f33e2",
+      "title": "电商主图 - 报纸排版风格美食海报模板"
+    },
+    {
+      "author": "松果先森",
+      "prompt": "[关键：保持精确的面部特征，保留原始面部结构，图像中的人物必须与上传的参考图像完全一致] 高端照相馆 2x2 网格照片。左上角面板（海军蓝背景）：人物身穿海军蓝制服式连衣裙，饰有金色纽扣，复古卷发，戴蓝色贝雷帽和珍珠耳环。她双手举起一块巨大的拼图（左上角拼图，上面有数字“20”），将其移向画面中心。她的目光聚焦在中央拼图区域，表情严肃，略带微笑。背景是海军条纹、一个锚和文字“扬帆新年”。右上角面板（樱花粉背景）：同一位女士身穿粉色蕾丝连衣裙，戴珍珠项链，公主发型，戴粉色玫瑰发夹和水晶耳环。她双手举起右上角拼图（上面有数字“26”），将其移向中心，与左上角拼图连接。她的目光看向拼图接缝处，表情专注而期待，身体前倾。背景是粉色樱花、文字“美丽邂逅”、蝴蝶和花瓣。左下角面板（薄荷绿背景）：同一位女士身穿薄荷绿棉麻连衣裙，艺术风格，自然长发，戴绿色发带和木质耳环。她双手举起左下角拼图（上面有文字“元旦”），将其向上移动，与左上角拼图连接。她的目光看向拼图，表情严肃，嘴唇微抿。背景是绿色植物、文字“希望生长”、新芽和树叶。右下角面板（柠檬黄背景）：同一位女士身穿带有向日葵图案的黄色连衣裙，扎着黄色蝴蝶结的辫子。她将最后一块右下角拼图（上面有文字“快乐”）推入，完成拼图。四块拼图完美地在画面中心形成了完整的图案“2026 元旦快乐”。她向后仰头，看着完成的拼图，脸上洋溢着成功喜悦的笑容。画面中心爆发出金色光芒和五彩纸屑。背景是黄色太阳、文字“圆满成功”、笑脸和向日葵。拼图从四个角落汇聚到中心，形成一幅完整的画面。清晰的妆容，明亮的环形灯，85mm 镜头，f/1.8 光圈，四格构图，拼图互动，时尚杂志风格。",
+      "title_en": "",
+      "id": "p4ddeff02e186",
+      "title": "元旦特辑：2026 祝福四格拼图"
+    },
+    {
+      "author": "Aniya Intelligence",
+      "prompt": "创作一张 4:5 竖构图的高级复古日本旅行日志编辑拼贴画，包含四个不同的城市板块——{argument name=\"locations\" default=\"泰国曼谷；葡萄牙里斯本；摩洛哥马拉喀什；土耳其伊斯坦布尔\"}。每个板块将温暖的照片级真实感纪实街头摄影与相匹配的、带有瑕疵的手绘丝网印刷插图相结合，非对称地排列在做旧奶油色纸张上，并配有撕纸层、档案边框、细微的铅笔痕迹、打字机标题、褪色的墨水、纸张纤维以及真实的 35mm 胶片颗粒感。曼谷：神龛、缠绕的电线、热带绿植、青色摩托车；里斯本：黄色电车、陡峭的鹅卵石街道、阳台和河流景观；马拉喀什：赤陶色麦地那、棕榈树、地毯和华丽的宣礼塔；伊斯坦布尔：陡峭的石街、加拉塔塔、博斯普鲁斯海峡和复古踏板车。使用鼠尾草绿、赭石色、赤陶色、芥末黄、炭灰色和暖象牙色的克制色调，呈现精致的编辑艺术指导、柔和的对比度、自然光、手工制作的瑕疵以及博物馆级的旅行杂志美学。小型档案标签：“Bangkok / Field Note 052”、“Lisbon / Field Note 031”、“Marrakech / Field Note 017”、“Istanbul / Field Note 039”。无 Logo、水印、HDR、过度饱和或现代杂乱元素。",
+      "title_en": "",
+      "id": "p541d68dc6349",
+      "title": "信息图 / 教育视觉图 - 复古旅行日志拼贴画"
+    },
+    {
+      "author": "SaaS Junction ✦ Daily AI News & Prompts",
+      "prompt": "{\n  \"prompt_type\": \"超写实抓拍肖像\",\n  \"subject\": {\n    \"identity\": \"{argument name=\"identity\" default=\"上传的图像\"}\",\n    \"identity_note\": \"尽可能精准地保留 {argument name=\"person name\" default=\"主体\"} 的面部特征、发型、胡须及整体外观\",\n    \"pose\": \"{argument name=\"pose\" default=\"室内坐姿，肢体语言自然放松\"}\",\n    \"gaze\": \"视线略微偏向一侧，神情平静且富有内省感\",\n    \"eyewear\": \"深色墨镜\"\n  },\n  \"attire\": {\n    \"top\": \"宽松的白色亚麻衬衫\",\n    \"collar\": \"开领，领口解开\",\n    \"sleeves\": \"长袖，袖口微卷\",\n    \"fit\": \"休闲、透气，呈现出毫不费力的垂坠感\"\n  },\n  \"composition\": {\n    \"shot_type\": \"中景特写\",\n    \"angle\": \"四分之三侧面\",\n    \"framing\": \"被前景中柔和模糊的元素（如叶片和门框边缘）部分遮挡，营造出深度感和自然的观察视角\",\n    \"aspect_ratio\": \"竖构图 3:4\"\n  },\n  \"lighting\": {\n    \"source\": \"温暖的午后阳光从侧面射入\",\n    \"effect\": \"面部和衬衫上呈现柔和的高光，伴有深邃的电影级阴影\",\n    \"background\": \"深色、优雅且柔和虚化的室内环境\"\n  },\n  \"photographic_style\": {\n    \"depth_of_field\": \"浅景深，奶油般柔美的虚化效果\",\n    \"texture\": \"真实的皮肤细节，自然的胡须纹理呈现\",\n    \"grain\": \"细腻的胶片颗粒感\",\n    \"color_grade\": \"低饱和度暖色调\",\n    \"genre\": \"高端社论生活方式摄影\",\n    \"lens_simulation\": \"85mm 镜头，f/1.8 光圈\",\n    \"realism_level\": \"高度精细，照片级真实感\"\n  },\n  \"output_requirements\": {\n    \"consistency\": \"无论主体是谁，均需生成统一的最终图像风格、氛围、光影、构图和着装\",\n    \"variable_input\": \"仅人物名称可变；所有其他元素保持固定\"\n  }\n}",
+      "title_en": "",
+      "id": "p555c85be3dbf",
+      "title": "个人资料 / 头像 - 奢华杂志社论肖像"
+    },
+    {
+      "author": "澔澔",
+      "prompt": "一张逼真的高角度照片，展示了一个黑色框架的人行道立牌，立在城市街道上有纹理的灰色橡胶底座上。立牌采用复古风格的早餐菜单设计，背景为奶油色，字体优雅。顶部中央是手写体文字“Start Your Day”，下方是大号粗体衬线字母拼写的“BREAKFAST”，接着是标语“MADE FRESH. MADE TO ORDER.”。右上角有一个深色圆形徽章，内含金色文字：“FRESH COFFEE. FRESH JUICE. GREAT START. EVERY DAY.”，旁边是一个小咖啡杯图标。\n左侧栏以深红色和黑色文字列出菜单类别：“BREAKFAST SANDWICHES”（早餐三明治），副标题为“MADE YOUR WAY”（按您的喜好制作），配料包括“EGG • BACON • SAUSAGE HAM • CHEESE & MORE”（鸡蛋 • 培根 • 香肠火腿 • 奶酪等）；其下是“HEARTY PLATTERS”（丰盛拼盘），包含“EGGS • MEATS • HOMEFRIES TOAST & MORE”（鸡蛋 • 肉类 • 家常薯条吐司等）；以及带星号的列表：“BAGELS”（贝果）、“PANCAKES”（松饼）、“FRENCH TOAST”（法式吐司），最后以手写短语“Fuel Your Morning.”（为您的早晨充电）结尾。\n右侧主要由垂直排列的诱人食物摄影拼贴组成：顶部是放在木板上的培根芝士贝果三明治；中间是一个白色盘子，盛有两个单面煎蛋、脆培根条和家常薯条；旁边是一叠涂有黄油和草莓的松饼，以及半个上面放着牛油果的贝果；底部是一片撒有糖粉和浆果的法式吐司。左下角附近有两款饮品：一杯标有“FRESH ORANGE JUICE”（新鲜橙汁）的玻璃杯，以及一杯标有“FRESHLY BREWED COFFEE.”（现煮咖啡）的白色拉花咖啡马克杯。\n最底部居中显示手写体文字“Sixth Ave”（第六大道），上方是粗体衬线大写字母“GARDEN GOURMET DELI”（花园美食熟食店），页脚为“MADE FRESH. MADE WITH LOVE.”（新鲜制作，用心制作），两侧饰有小爱心。底部角落点缀着新鲜薄荷叶。背景展示了模糊的城市人行道场景，有行人和建筑物。",
+      "title_en": "",
+      "id": "p5e678b77dd17",
+      "title": "产品营销 - 复古早餐熟食店人行道立牌"
+    },
+    {
+      "author": "simeon-sanai",
+      "prompt": "创建一个迷人的极简主义 3D 微缩 {argument name=\"subject\" default=\"咖啡馆\"} 场景，灵感源自温馨的手工纸艺与粘土美学。将一家设计精美的小型咖啡店放置在带有纹理的米白色大背景纸的下方中央，周围留出充足的留白空间。\n咖啡馆应呈现出手工微缩模型的质感：一个奶油色的小店面，配有温暖的木质柜台、微型浓缩咖啡机、咖啡杯、糕点、咖啡豆、小菜单“项目”、悬挂招牌、盆栽、凳子以及精致的咖啡馆装饰。加入几位正在享用咖啡的微型顾客和柜台后的咖啡师，整体风格保持可爱、精致且整洁。\n使用柔和的象牙白、米色、暖棕色、柔和的鼠尾草绿以及微妙的赤陶色作为点缀，呈现逼真的柔和阴影和自然光效。在咖啡馆周围添加微小的手绘黑色涂鸦——如小爱心、蒸汽线、星星、咖啡豆、箭头和简单的装饰符号——营造出一种现代剪贴簿的趣味感。\n整体构图应体现出高级、温馨、奇趣、手工制作以及 Instagram/Pinterest 的审美风格，具备触感丰富的纹理纸背景、微缩立体模型外观、细腻的 3D 细节、充足的负空间以及宁静舒适的咖啡馆氛围。4:5 竖构图，高度细节化，简洁优雅，呈现照片级的微缩工艺风格。",
+      "title_en": "",
+      "id": "p608944783866",
+      "title": "产品营销 - 手工微缩咖啡馆立体模型"
+    },
+    {
+      "author": "Aynelle",
+      "prompt": "创作一张超写实的时尚大片，拍摄一位年轻女性，她随意地靠在贴满复古报纸的墙前。她留着 {argument name=\"hair color\" default=\"长而蓬松的深棕色波浪卷\"} 发型，妆容自然清透，眉形精致，皮肤质感细腻，涂着 {argument name=\"lipstick color\" default=\"深红色\"} 口红。她佩戴着银色圆环耳饰，身穿 {argument name=\"top style\" default=\"无肩带牛仔束身衣风格\"} 上衣，搭配高腰浅蓝色牛仔裤，肩上松垮地披着一件超大款蓝色牛仔外套。\n她双手自然地拿着一份展开的复古报纸，侧头看向一旁，表情从容自信。全身构图，姿态放松，手部与人体结构真实，牛仔纹理细节丰富，皮肤毛孔清晰，面部特征柔和。\n背景是由泛黄的复古报纸拼贴而成，呈现出温暖的米色和棕色调，报纸上可见励志标题和复古照片。温暖柔和的影棚光影，细腻的胶片颗粒感，怀旧的杂志大片美学，真实的阴影效果，浅景深，高级时尚摄影，高度细节化，照片级真实感，8K 分辨率，2:3 竖构图，无水印。",
+      "title_en": "",
+      "id": "p681be022480c",
+      "title": "社交媒体帖子 - 复古报纸时尚大片"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成一张校园日报，主题AI教育 [English] Generate a campus daily newspaper, theme AI education",
+      "title_en": "聚焦人工智能的校园日报",
+      "id": "p6895153c1128",
+      "title": "其他"
+    },
+    {
+      "author": "Laraib Fatima‎",
+      "prompt": "创建一个高端超写实的 4:5 垂直时尚人像拼贴，置于温暖的极简主义室内环境中。\n一位年轻女性自信地站在构图左侧，自然地倚靠在一面巨大的雕塑感弧形米色建筑墙上。她身穿一套时尚得体的全黑装束——优雅的黑色长袖上衣、黑色直筒长裤或牛仔裤以及黑色鞋子。姿态自然放松，一条腿微微交叉，双手随意地放在口袋附近。\n在右侧，创建三张垂直排列的黑白肖像照片框，均为同一位女性，每张呈现不同的自然姿态：\n佩戴时尚黑色墨镜，直视镜头。\n神情平静，目光向下。\n佩戴黑色墨镜，单手轻轻调整镜框。\n确保三张肖像中的女性面部特征和身份保持一致。\n室内应采用精致的米色、奶油色和暖沙色调，柔和的阳光从侧面射入，墙壁和地板上投射出美丽的自然窗影，微妙的电影级布光，极简现代装饰，左下角放置一个小型雕塑感石质花瓶，插着纤细的枝条。\n照片级真实摄影，逼真的皮肤纹理，真实的织物细节，自然的身体比例，高端编辑时尚美学，柔和阴影，建筑摄影风格，高细节，电影感构图，8K 分辨率，干净奢华的杂志风格，\n垂直 4:5 比例。\n重要提示：无水印，无多余文字，无 Logo，手部无畸变，无重复人物，面部无 AI 伪影",
+      "title_en": "",
+      "id": "p6aacbca08039",
+      "title": "产品营销 - 极简时尚拼贴提示词"
+    },
+    {
+      "author": "藏师傅",
+      "prompt": "《VOGUE》杂志封面：来自 League of Legends 的 Ashe - The Frost Archer 化身为高级时装模特。写实肖像，突出她标志性的白色长发、锐利蓝眼和冰霜女王般的冷艳气质。简约背景，专业摄影，身着融合了冰霜元素和高级定制风格的优雅紧身服饰。",
+      "title_en": "",
+      "id": "p6be1ecd66ffd",
+      "title": "时尚杂志的封面"
+    },
+    {
+      "author": "Elvorya",
+      "prompt": "一张高定时尚杂志大片，主角是一位 {argument name=\"subject description\" default=\"20 岁出头、长相具有高山气质的女性\"}，她静静地站着，正对着镜头，头部微微转向中心，周围是路人模糊的剪影。她神情冷静、高冷，身着 {argument name=\"outfit style\" default=\"极简黑色服装\"}。背景干净、明亮且略带抽象感，强调了动态模糊与静态外观之间的对比。编辑风格、电影构图、纯艺术摄影、柔和的杂志质感、高分辨率。",
+      "title_en": "",
+      "id": "p6cb6a7c19e25",
+      "title": "产品营销 - 极简主义高山时尚杂志"
+    },
+    {
+      "author": "Gadgetify",
+      "prompt": "2x2 网格，16:9，将其应用于公共空间，非版权书籍：   { \"Scene_Type\": \"打开的杂志内页微距摄影\", \"Topic\": \"{argument name=\\\"franchise\\\" default=\\\"[FRANCHISE]\\\"} - {argument name=\\\"scene\\\" default=\\\"[SCENE]\\\"}\", \"AI_Semantic_Inference\": { \"The_Pop_Up\": \"一个 3D、等距视角、高度精细的 [SCENE] Voxel/黏土块，从光面杂志页面中升起。\", \"The_Layout\": \"左右页边距包含编辑文本栏、粗体标题和“秘密数据”框。\", \"The_Callouts\": \"用红圈圈出 AI_INFER（3D 模型中隐藏的彩蛋），并用红线将其连接到 2D 页边距文本。\" }, \"Aesthetic\": \"微光纸张质感，色彩鲜艳，2D 印刷媒体与 3D 等距艺术的令人满意的触感融合。\" }",
+      "title_en": "",
+      "id": "p6dc635ceae33",
+      "title": "信息图 / 教育视觉图 - Voxel 杂志立体艺术"
+    },
+    {
+      "author": "Aegon",
+      "prompt": "{\n  \"prompt\": {\n    \"reference\": \"使用我上传的参考图像作为面部特征的精确参考。保留我原本的面部结构、眼睛、鼻子、下颌线、发型、胡须、自然的皮肤纹理、比例以及整体特征。\",\n    \"subject\": {\n      \"description\": \"一张高度逼真、具有电影感、适合在 X 上传播的奢华时尚杂志肖像。\",\n      \"expression\": \"{argument name=\"facial expression\" default=\"直视镜头，表情放松、自信，露出真诚的微笑。\"}\",\n      \"pose\": \"头部微微倾斜，一只手自然地抬起靠近领口/颈部区域。\",\n      \"hair\": \"浓密、略显凌乱、自然蓬松的深色头发，几缕发丝自然地垂落在额前。\",\n      \"facial_hair\": \"修剪整齐的胡须和八字胡。\",\n      \"eyewear\": \"{argument name=\"eyewear\" default=\"时尚的粗黑框眼镜。\"}\",\n      \"clothing\": \"{argument name=\"clothing\" default=\"深黑色罗纹高领毛衣。\"}\",\n      \"accessories\": {\n        \"ring\": \"手指上佩戴一枚精致优雅的奢华戒指。\",\n        \"watch\": \"手腕上佩戴一块高级抛光银色金属腕表，表盘为深色，清晰可见。\"\n      }\n    },\n    \"color_direction\": {\n      \"style\": \"大胆、鲜艳、具有电影感的奢华色彩美学，旨在极具视觉冲击力并在 X 上引发传播。\",\n      \"shadows\": \"丰富的电光蓝和深紫色调。\",\n      \"rim_lighting\": \"头发和肩膀周围有微妙的洋红色和粉色高光。\",\n      \"skin_highlights\": \"面部有温暖的金色高光。\",\n      \"skin_rendering\": \"自然、逼真的皮肤，可见毛孔和细节。避免过度的橙色调、过饱和或人工磨皮。\",\n      \"overall_look\": \"顶级奢华时尚大片风格，具有鲜明的电影级色彩分离和现代社交媒体的病毒式美学。\"\n    },\n    \"background\": {\n      \"description\": \"深午夜蓝和黑色的无缝摄影棚背景。\",\n      \"lighting\": \"微妙的蓝色和紫色大气渐变。\",\n      \"effect\": \"主体周围有柔和的电影级光晕，边缘自然地融入黑暗中。\"\n    },\n    \"lighting\": {\n      \"style\": \"戏剧性的低调电影级摄影棚灯光。\",\n      \"key_light\": \"柔和的定向主光照亮面部一侧。\",\n      \"rim_light\": \"头发和肩膀周围有蓝色和洋红色的轮廓光。\",\n      \"highlights\": \"颧骨、眼睛、牙齿、手部、戒指和金属腕表上有微妙的暖色高光。\",\n      \"contrast\": \"丰富的电影级对比度，具有可控的深邃阴影和高动态范围。\"\n    },\n    \"composition\": {\n      \"framing\": \"上半身特写肖像。\",\n      \"orientation\": \"竖构图。\",\n      \"face_position\": \"面部显著位于上方中心位置。\",\n      \"foreground\": \"手部和腕表在下方前景中清晰可见。\",\n      \"focus\": \"强烈的眼神交流，面部细节锐利，具有浅景深效果。\"\n    },\n    \"photography\": {\n      \"style\": \"超写实高端时尚杂志与电影感社交媒体风格\"\n    }\n  }\n}",
+      "title_en": "",
+      "id": "p72599f81a2b7",
+      "title": "个人资料 / 头像 - 电影感奢华时尚杂志肖像"
+    },
+    {
+      "author": "Shlcy",
+      "prompt": "使用我上传的照片作为主要主体。我的面部、肤色、头发和五官特征必须保持完全不变。复制参考海报的风格和布局。\n场景：垂直 4:5 比例的海报。我站在中心位置，面向镜头，表情平静而严肃，头部略微倾斜。身穿飘逸优雅的深炭灰色海军蓝中长裙，面料呈现柔和自然的褶皱。\n背景：柔和的蓝灰色影棚墙面，带有电影感的青色至海军蓝渐变。在左右边缘，有穿着深色宽松衣物的幽灵般人影，因运动轨迹而模糊，类似长曝光产生的鬼影效果，保持失焦状态。\n光线：柔和且充满氛围感的自然光，头发上有轻微的轮廓光。低饱和度胶片色调，细腻颗粒感，浅景深，高端时尚编辑质感。\n排版：\n顶部居中：小号、宽间距的白色文字 \"{argument name=\"top_text_en\" default=\"SONI\"}\"\n中心位置，覆盖下半身：巨大的白色粗体窄无衬线字体 \"{argument name=\"main_title_en\" default=\"PROMPT\"}\"，位于裙子前方，轻微重叠在我身上\n紧随其下：橙色手写字体 \"{argument name=\"subtitle_en\" default=\"NanoBanana 2.1\"}\"，略微倾斜\n不要添加任何箭头、按钮、省略号或胶囊形状。不要添加任何其他文字、标志或水印。\n风格：高端杂志海报，简洁排版，高对比度文字，电影感，照片级真实感，4:5 宽高比。",
+      "title_en": "",
+      "id": "p74f44c904ce3",
+      "title": "社交媒体帖子 - Nano Banana 2.1 杂志封面提示词"
+    },
+    {
+      "author": "Cherry",
+      "prompt": "创作一张 9:16 竖屏、超写实、大胆且视觉冲击力极强的时尚编辑摄影作品，主角是一位美丽的年轻美国女性，年龄约在 25 岁左右。\n重要构图要求：这位女性非常靠近镜头，是画面的主导元素。她占据图像高度的大约 70–80%。采用中全景到四分之三身体的取景范围，确保她的面部清晰可见且细节丰富。背景必须保持可见但处于次要地位。切勿将人物放置在远离镜头的位置。\n她自信地站在一个充满活力、极具现代感的建筑环境中，周围充斥着极高饱和度、引人注目的色彩——电光钴蓝、鲜艳的热粉色、强烈的橙色、明亮的绿松石色和丰富的紫色。这些色彩应显得大胆、明亮且富有冲击力，具有强烈的视觉对比度，绝对没有任何暗淡或柔和的色调。\n她的服装是一套精致的高级时装造型，专门与环境进行色彩协调：大胆的钴蓝色和鲜艳的橙色点缀，搭配考究的剪裁、有趣的面料纹理和微妙的奢华风格。服装应在视觉上与多彩的环境互动，同时保持优雅和可穿性。\n相机角度：戏剧性的略微低角度时尚视角，相机位置大约在臀部高度，相对靠近主体，微微向上仰拍。使用 35mm 镜头的美学效果，以营造强大的编辑视角，同时保持她的面部和身体比例自然。\n姿势：自信且充满动感，身体略微侧转，一侧肩膀更靠近相机，一条腿自然向前，一只手随意地与周围的建筑结构互动，下巴微微抬起，眼神自信地直视镜头。\n创造强烈的从前景到背景的景深：女性对焦清晰并主导画面，而她身后的彩色建筑形状则稍微柔和一些。添加一个鲜艳的前景元素，部分进入画面边缘，以创造深度和更不寻常的构图。\n光线应具有戏剧性和色彩感：强烈的温暖阳光混合着鲜艳的蓝色和粉色反射光，在她的头发、衣服和皮肤上形成色彩斑斓的高光。阴影深邃但自然，高光明亮且呈镜面反射，对比度丰富。\n这张图片应在滚动浏览时立即吸引注意力——大胆的色彩、美丽的面孔、有力的姿势、不寻常的构图以及高端时尚编辑的能量。\n超逼真的皮肤质感，可见的自然毛孔，根根分明的发丝，逼真的眼睛，真实的面料，物理准确的光线，清晰的细节，高动态范围，高端全画幅相机摄影，电影般的景深，丰富的对比度，极其鲜艳的色彩分级，奢华时尚杂志的品质。",
+      "title_en": "",
+      "id": "p7662384f93ee",
+      "title": "产品营销 - 大胆色彩理论时尚大片"
+    },
+    {
+      "author": "Sairah",
+      "prompt": "为每张上传的照片生成一张 3:4 竖版双联画，上下两半等分且无缝衔接。无需分隔线、边框或拼贴效果。整体风格融合瑞士平面设计、实验摄影与复古印刷美学。\n上半部分 —— 原始照片\n完整保留原图的人物特征、姿态、场景、构图、透视、光影与色彩。仅允许进行细微的调色和背景延展。不添加任何文字。\n下半部分 —— 七个实验性纹理区域\n完整重复一次原图。在图像像素上直接叠加七个大小不一的非对称矩形区域，可覆盖非关键细节。确保每个区域内外的视觉连贯性。严禁对图像进行裁剪、缩放、位移、复制或重绘。务必保留所有重要的视觉焦点。\n七种编号技法\n01. Reeded Glass（竖纹玻璃）：垂直光学折射效果。\n02. Black-and-White Engraving（黑白雕版）：精细蚀刻线条与交叉排线。\n03. American Stipple（美式点刻）：黑白微点纹理。\n04. Vintage Halftone（复古半调）：CMYK 印刷网点。\n05. Pixel Mosaic（像素马赛克）：方形像素块。\n06. Transparent Overlay（透明叠层）：2–4 层半透明叠加。\n07. Duotone Screen Print（双色调丝网印）：双色丝网印刷效果。\n设计细节\n添加极细边框、微小角标方块以及精细指引线，以标示各个矩形区域。为每种技法标注对应的编号与英文名称。七个区域之外的画面须保持真实的摄影质感。\n严格要求\n不得出现 logo、水印、多余图片或无谓的装饰元素。维护原图的完整性，呈现干净、高级的杂志排版风格。\n输出：一张高清 3:4 竖版海报，上下两半等分。",
+      "title_en": "",
+      "id": "p7849deceaf43",
+      "title": "信息图 / 教育视觉图 - GPT Image 2 提示词：实验性纹理双联画"
+    },
+    {
+      "author": "亞緑(あろく)",
+      "prompt": "目标：为 {argument name=\"game title\" default=\"ロスト・セーブ\"} 创作一张方形赛博朋克动漫游戏封面插图，风格模仿损坏的复古街机/VHS 屏幕，画面包含一个向观众伸手的戏剧性特写角色以及密集的像素 UI 叠加层。\n画布：1:1 正方形构图，深黑色背景，霓虹青色/蓝色/紫色调，发光的 CRT 边框，扫描线，色差，故障伪影，像素抖动，轻微鱼眼透视，高对比度电影级光效。\n主体：一位名叫 {argument name=\"player name\" default=\"ALOKU\"} 的中性风动漫角色从中心向前倾身，左下方前景处手持复古掌机/控制器伸向镜头。手部和设备距离最近且带有轻微动态模糊，面部清晰。角色留着凌乱的齐肩 {argument name=\"hair color\" default=\"薄荷绿渐变电光蓝发梢\"}，发丝带有湿润感，刘海遮住部分眼睛，露出顽皮的尖牙笑容，皮肤苍白，佩戴小圆环/水滴耳环、黑色项圈、叠穿深色街头服饰及吊坠项链。强烈的青色轮廓光勾勒出头发和肩膀。\n布局与 UI 元素：添加精确的 14 个可见复古游戏界面元素：1 个左上角“▶ PLAY”标签，1 个右上角显示“HI-SCORE 00012026”的分数块，1 个左上方的像素外星人图标，1 个显示“1UP ALOKU”的玩家状态块，1 个小方格网格图标，1 个小星星/火花图标，1 个包含两个实心心形和三个空心心形的生命值槽，1 个微小的版本标签“ALOKU ver 1.00”，1 个右侧垂直文字“INSERT ME IN YOUR HEART♡”，1 个右侧中心附近的对话气泡，内含日文“まだ 終われない。”，1 个垂直排列的四个小骷髅图标，1 个“CHAPTER_01”区块，1 个底部包含“YES”和“NO”两个按钮的选择提示，以及 1 个左下角显示“RARE”的稀有度徽章。\n文字内容：主标题必须是横跨底部中心的大号发光像素文字，内容为 {argument name=\"game title\" default=\"ロスト・セーブ\"}，下方直接标注英文副标题“LOST SAVE”。在其下方添加“> PRESS START_”。右下角包含简短的日文点缀文字：“データが見つかりません だってボクは ‘バグった主人公’だから。” 左下角 RARE 徽章下方添加两个小型项目符号标签：“MUSIC JACKET” 和 “PIXEL EMO”。\n视觉风格：高细节动漫主视觉图，光泽感数字绘画与像素艺术 HUD 结合，霓虹青色排版，黑色与青色调街机界面，损坏的存档文件美学，情感丰富且俏皮的故障主角氛围，戏剧性的景深，强烈的屏幕光晕，细微的像素噪点，破碎的 UI 片段，避免使用现代简洁 UI。\n约束：保留上述 14 个 UI 元素的精确数量，确保所有文字清晰可辨并像游戏开始界面一样排列，避免添加额外角色，避免写实摄影，避免添加与设计无关的水印或 Logo。",
+      "title_en": "",
+      "id": "p7db9c2e76621",
+      "title": "游戏素材 - 故障风格“Lost Save”动漫游戏封面"
+    },
+    {
+      "author": "Zayan",
+      "prompt": "将超细节的蓝色圆珠笔插画转换为单色黑色墨水风格，采用密集的交叉排线和精细的阴影处理，呈现复杂的圆珠笔素描质感、极致的线条刻画、雕刻般的轮廓渲染、手绘笔触美学、富有表现力的有机线条、超现实主义编辑构图、高细节面部渲染、分层的速写本构图线条，以及纯白色的复古技术涂鸦和手写笔记，置于 {argument name=\"background color\" default=\"bold red background\"} 之上，白色排版注释融入背景，地下杂志海报美学，原始且不完美的墨迹，鲜艳红色背景下高对比度的黑色墨水主体，实验性平面设计，先锋杂志封面风格 --ar 9:16 --stylize 750。",
+      "title_en": "",
+      "id": "p80af824a1ea6",
+      "title": "漫画 / 故事板 - 单色圆珠笔手绘风格杂志海报"
+    },
+    {
+      "author": "🐹🐹",
+      "prompt": "创作一张竖版动漫专辑封面插画，采用靛蓝色与古象牙色的单色调，呈现出如同在陈旧纸张上绘制的精细钢笔蚀刻画效果。画面展示了 {argument name=\"character name\" default=\"一位金发年轻男子\"} 从一座废弃古典宅邸中央敞开的窗户向外倚靠。他有着凌乱的浅金色头发、柔和的蓝灰色双眼，带着淡淡的平静微笑，一只手托着脸颊，另一只手臂叠放在窗台上。他身着整洁的深色三件套西装，搭配白衬衫和领带，优雅而略带忧郁。宅邸外观对称且细节丰富：顶部有带小尖塔的三角形山花、华丽的檐口、高大的长方形窗框、风化的石材或砖块纹理，以及两扇用对角木板封住的侧窗。中央敞开的窗户隐约露出昏暗的室内，可见吊灯和古老房间的细节。建筑周围环绕着茂密的深色植被，枝叶勾勒出左、右和底部的边缘。屋顶上方是一轮明亮的满月，部分被深蓝色星空中的薄云环绕。运用细腻的交叉排线、精细的建筑线条、微妙的纸张纹理、高对比度的月光，营造出浪漫的哥特式氛围。画面中无可见标题文字、无 Logo、无水印；构图为 9:16 比例，人物居于中下方的窗户，月亮位于右上角附近。",
+      "title_en": "",
+      "id": "p81e2e68312b7",
+      "title": "漫画 / 故事板 - 月光哥特式宅邸动漫封面"
+    },
+    {
+      "author": "にゃんこ☆@たまにいる",
+      "prompt": "{argument name=\"character and action\" default=\"莉莉丝在编辑部打电话\"}。{argument name=\"department\" default=\"神秘学杂志编辑部\"}。无日语",
+      "title_en": "",
+      "id": "p8215174f86cc",
+      "title": "漫画 / 故事板 - 神秘学杂志编辑部"
+    },
+    {
+      "author": "Feyber | AI Creator",
+      "prompt": "A beautiful young {argument name=\"subject\" default=\"East Asian woman\"} with fair skin, delicate facial features, large soft brown eyes, and a gentle smile looking at the camera. She has long wavy chestnut-brown hair styled in a high ponytail with soft bangs framing her face. {argument name=\"hair accessory\" default=\"Black sunglasses\"} rest on top of her head. She is seated in a modern café, leaning slightly forward with her right hand lightly touching her chin in a cute, playful pose.\\n\\nShe wears a fashionable loose-fitting, semi-sheer long-sleeve top with {argument name=\"top colors\" default=\"horizontal stripes in varying shades of blue and white\"}. The top has an asymmetrical off-shoulder design on one side, revealing a black tank top strap underneath, and a knotted tie detail at the waist on the other side. She pairs it with high-waisted white shorts. Delicate jewelry includes a thin gold necklace and small hoop earrings. A thin bracelet is visible on her right wrist.\\n\\nThe background shows a bright, contemporary café interior with wooden tables, brown leather chairs, a coffee machine, and a chalkboard menu on the wall. Soft natural lighting, shallow depth of field, high-resolution, realistic photography style, fashion lookbook aesthetic.",
+      "title_en": "",
+      "id": "p824833331f74",
+      "title": "社交媒体帖子 - Stylish Woman in Modern Cafe"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 手写食谱 → 专业食谱页面 上传一份凌乱的手写家庭食谱；模型会搜索准确的现代计量/营养信息，然后生成一份精致的杂志风格双页跨页，包含分步平铺图、完美的食材标签和卡路里分解。 [INSERT_RECIPE_LINK] [English] Handwritten Recipe → Professional Cookbook Page Upload a messy handwritten family recipe; the model searches for accurate modern measurements/nutrition, then generates a polished, magazine-style double-page spread with step-by-step flat lays, perfect ingredient labels, and calorie breakdowns. [INSERT_RECIPE_LINK]",
+      "title_en": "手写食谱变身杂志级跨页",
+      "id": "p852254b6d684",
+      "title": "文档设计"
+    },
+    {
+      "author": "Heisenberg",
+      "prompt": "Vertical studio portrait in a 3:4 format. The frame is shot approximately from the waist up, with a slight camera tilt or dynamic diagonal composition. The main subject is positioned in the center, slightly shifted to the right, with his body subtly turned toward the viewer. The background is a {argument name=\"background\" default=\"solid, saturated red\"} with a grainy texture, creating the feeling of a vintage magazine cover or music poster. Main Subject: Use the person from the attached reference as the main character. Accurately reproduce his facial features and identity. Preserve his distinctive look: mysterious, confident, slightly detached expression, with his gaze partially concealed by narrow dark sunglasses. Pose: The subject stands in a relaxed yet expressive pose. His head is tilted slightly forward and to the side, as if he is intently listening during a phone conversation. With one hand, he holds a telephone receiver to his ear; with the other, he holds the other part of the telephone. The pose should feel effortless, fashionable, and cinematic. Clothing & Accessories: The subject wears a {argument name=\"outfit\" default=\"black oversized blazer\"} or jacket with a deep neckline, worn over bare skin or with no visible shirt underneath. The look is minimalist and dark, contrasting sharply against the vivid red background. He wears narrow black vintage-style sunglasses. In his hand is a {argument name=\"accessory\" default=\"wired telephone receiver\"} with a coiled cord. Additional Details: A visible coiled telephone cord connects the receiver to the device. The subject's hair is dark messy with well groomed beard. The lighting emphasizes his face, lips, and part of his neck, while the clothing nearly merges into the deep shadows. The red background should be rich and slightly rough, with vintage film noise. Photography Style: Fashion editorial photography Inspired by the 1980s-1990s, with the aesthetic of a glossy magazine, music album cover, or art poster. High contrast, deep shadows, pronounced grain, and a subtle film texture. Visual style: retro-futurism, fashion portrait, analog photography, dramatic studio lighting. Atmosphere: The atmosphere should feel mysterious, bold, and stylish. The image should evoke the feeling of nighttime urban culture, music, fashion, and a secretive phone conversation. The subject should appear charismatic, confident, slightly dangerous, and cinematic. Image Quality: Highly detailed image with pronounced film grain, deep shadows, and a vivid red background. Sharp focus on the face, sunglasses, hands, and retro telephone device. Preserve the vintage texture while maintaining high image quality, strong visual impact, and a polished fashion/editorial aesthetic",
+      "title_en": "",
+      "id": "p8543101da112",
+      "title": "个人资料 / 头像 - Retro Studio Magazine Portrait"
+    },
+    {
+      "author": "lovimg_com",
+      "prompt": "创作一张 4:5 垂直构图的高级复古日本旅行日志编辑拼贴画，包含四个独特的城市板块：泰国曼谷、葡萄牙里斯本、摩洛哥马拉喀什、土耳其伊斯坦布尔。每个板块将温暖的写实纪实街拍照片与相匹配的、带有瑕疵的手绘丝网印刷插图相结合，非对称地排列在做旧的奶油色纸张上，并辅以撕纸层、档案边框、细微的铅笔痕迹、打字机标题、褪色的墨水、纸张纤维以及真实的 35mm 胶片颗粒感。曼谷：神龛、缠绕的电线、热带绿植、青色摩托车；里斯本：黄色电车、陡峭的鹅卵石街道、阳台和河景；马拉喀什：赤陶色麦地那、棕榈树、地毯和华丽的宣礼塔；伊斯坦布尔：陡峭的石街、加拉塔塔、博斯普鲁斯海峡和复古踏板车。使用鼠尾草绿、赭石色、赤陶色、芥末黄、炭灰色和暖象牙色的克制调色板，呈现精致的编辑艺术指导、柔和的对比度、自然光、手工制作的瑕疵感以及博物馆级的旅行杂志美学。",
+      "title_en": "",
+      "id": "p8703d9412e4a",
+      "title": "信息图 / 教育视觉图 - 复古旅行日志编辑拼贴画"
+    },
+    {
+      "author": "Affan Imran",
+      "prompt": "创建一张高分辨率、照片级逼真的日式餐厅桌面菜单卡片图像，该餐厅位于多伦多。菜单放置在木质表面上，采用充满活力的设计来推广“Lemon Sour”。\n布局与文字：\n- 顶部标题：“A TASTE OF JAPAN, NOW IN TORONTO!”（日本风味，现已登陆多伦多！），并配有加拿大国家电视塔（CN Tower）剪影。\n- 主标题：大号毛笔字体“LEMON SOUR”，其中“Lemon”中的字母“O”被一片橙子图形替代。左侧包含竖排日文“レモサワ”（Remosawa），右侧包含竖排日文“サレモン”（Saremon）。\n- 副标题：“One of Japan's most popular drinks.”（日本最受欢迎的饮品之一。）\n- 价格标签：一个黑色圆圈，显示“$9.25”。\n- 左列图标：三个黄色图标及要点说明：“Light on calories & sugar”（低卡路里和低糖）、“Packed with Vitamin C & citric acid”（富含维生素 C 和柠檬酸）、“Light, refreshing, and easy to enjoy”（轻盈爽口，易于享用）。\n- 中心视觉元素：两个装满冰块、柠檬片和薄荷装饰的大玻璃杯，带有 Sapporo 啤酒标志。\n- 底部区域：“WHAT'S INSIDE?”（内含成分？）横幅，列出配料并配有小图标：Shochu + Lemon + Home made syrup + Soda（烧酒 + 柠檬 + 自制糖浆 + 苏打水）。\n- 页脚文字：“Crisp. Citrusy. Refreshing. The perfect companion to your favorite bowl of ramen.”（清爽、柑橘香、提神。是您最爱的一碗拉面的完美伴侣。）旁边有一个圆形印章图形，写着“PERFECT WITH RAMEN”（拉面绝配）。\n风格：专业美食摄影，明亮照明，色彩丰富且令人食欲大开。",
+      "title_en": "",
+      "id": "p877c0ba30438",
+      "title": "产品营销 - 日式餐厅柠檬沙瓦菜单"
+    },
+    {
+      "author": "小小东",
+      "prompt": "围绕任意主体对象，生成一张极具静谧感、大面积留白的封面风格图像：第一眼看到的是明亮开阔的留白与克制的排版秩序，第二眼才落入底部细密精致的图形。顶部放置一行极细、字距宽疏的信息文字；中央标题采用高挑纤细的衬线体或轻盈的手工排版字体，字距开阔、笔画浅淡、层级分明，让文字仿佛静静悬浮于空中，而非压在画面上。不要直接堆砌主体对象，而是将其转化为一种自下边缘生长出的象征性承载结构：以清晰的深色线描勾勒出有机的脉络，斜向贯穿留白区域，与低处的浅色叙事层、微小的比例标尺以及局部的建筑或器物细节相互配合，营造出静观的节奏感；图形密度集中在底部与一侧，边缘可做裁切处理，让留白去承载庄重、停顿与余韵。绘制质感介于东方水墨与木刻线描之间，线条带有手工毛边与轻微的套印偏差，浅色图层透明叠压，纸面细腻但保持洁净。色彩从主题本身的材质、情绪、季节与文化信号中提取；大面积高明度底色负责透气，少量低饱和中间色支撑叙事层，明确的深色承担线条骨架与文字信息，极少量的主题点缀色仅置于视觉停顿处；整体保持清、静、明、净，温和地拉开冷暖距离，质感切忌浑浊、烟熏或过度做旧。",
+      "title_en": "",
+      "id": "p936e2241ea3d",
+      "title": "信息图 / 教育视觉图 - GPT Image 2 极简美学提示词"
+    },
+    {
+      "author": "小小东",
+      "prompt": "目标：创建一个简洁现代的中文 PPT 封面，主题为 {argument name=\"topic\" default=\"柠檬的妙用\"}，采用国际瑞士风格的模块化网格、清新的柠檬黄点缀、柔和的淡色块，以及明亮的健康/生活方式编辑风格。\n画布：16:9 宽屏演示幻灯片，米白色背景，留白充裕，排版清晰，无水印。采用非对称平衡布局：左侧为大面积文字排版，右侧为大尺寸圆角照片构图。\n布局：左侧包含标题堆叠和四个功能卡片。右侧包含一个占据幻灯片宽度约一半的大型圆角柠檬摄影面板。右下角设有黑黄配色的页面标签栏。底部边缘添加细微的垂直基线/网格刻度。\n文字内容：主标题使用超大加粗黑色中文字体：{argument name=\"headline text\" default=\"柠檬的妙用\"}。下方添加一条短促的荧光黄下划线，随后是副标题：{argument name=\"subtitle text\" default=\"10 页现代信息演示\"}。副标题下方放置一个圆角荧光黄胶囊形状标签，内含 4 个由居中圆点分隔的分类词：{argument name=\"category text\" default=\"清洁 · 饮食 · 保鲜 · 美容\"}。底部页面标签显示一个位于荧光黄圆角矩形上的大号黑色“01”，以及一个位于黑色圆角矩形上、白色字体的“封面”。\n功能卡片：在分类胶囊下方横向排列 4 个圆角淡色卡片，每张卡片包含一个简约黑色线条图标、加粗中文标签和两行描述：1) 喷雾瓶闪光图标，标签“清洁”，描述“天然去污 / 安全环保”；2) 柠檬片碗图标，标签“饮食”，描述“增添风味 / 丰富营养”；3) 冰箱图标，标签“保鲜”，描述“延长保鲜 / 减少浪费”；4) 带闪光的侧脸图标，标签“美容”，描述“自然呵护 / 焕亮肌肤”。卡片颜色从左至右依次为：淡柠檬黄、淡紫色、淡蓝色、淡柠檬黄。\n右侧图像构图：使用在浅色石材表面拍摄的清新高调柠檬摄影素材：右上角为一个带绿叶的完整大柠檬，前景中心为一个可见多汁放射状果肉的半个柠檬，右下角为一个柠檬角，背景为一个柔焦的黄色柠檬。叠加现代圆角半透明几何面板：左上角为一个带有微小手绘柠檬涂鸦的垂直淡紫色圆角矩形，以及一个覆盖在照片左下角、带有绿色叶片穿插的大型半透明荧光黄圆角方块/矩形。保持照片边角为大圆角。\n装饰细节：左上角添加一个 3×3 的点阵图案，共 9 个点，交替使用柠檬黄、淡紫色和淡蓝色。所有图标保持单线黑色，排版加粗且现代，强调对齐并留有充足的空白。避免添加多余文字或额外卡片。",
+      "title_en": "",
+      "id": "p960242c8493f",
+      "title": "信息图 / 教育视觉图 - 现代柠檬妙用 PPT 封面"
+    },
+    {
+      "author": "Aniya Intelligence",
+      "prompt": "创建一个高端、超写实的时尚编辑风格杂志封面，使用我的 {argument name=\"identity reference\" default=\"上传的女性面部\"} 作为主要女性主体的唯一身份参考。精准保留我的面部特征和自然外观——包括面部结构、肤色、眼睛、眉毛、鼻子、嘴唇、颧骨、下颌线、面部比例、自然的皮肤纹理以及整体相似度。确保我具有极高的辨识度。请勿进行美化、重塑、女性化、衰老、减龄或改变我的面部特征。在保持参考图像的整体构图、时尚美学、光影效果、排版布局和编辑氛围的同时，创作出一个原创设计。姿势与造型：一位优雅的女性时尚模特，采用精致的四分之三侧面姿势，视线略微向左。她佩戴一顶夸张的宽檐雕塑感帽子，身着奢华飘逸的时尚服装，颈部配有高领垂坠设计。服装应体现前卫、优雅和高级定制感。配色方案：{argument name=\"colors\" default=\"深勃艮第红、深红、酒红和黑色\"}，并带有微妙的色调渐变。使用戏剧性的电影级光影，面部带有柔和的高光，阴影强烈，营造出神秘的奢华时尚氛围。背景：极简主义的深勃艮第红编辑背景，带有平滑的渐变，底部过渡至近黑色。干净、精致、高端的时尚杂志美学。排版：在左上方创建一个优雅的大号衬线杂志标题，文字为“{argument name=\"magazine name\" default=\"FASHION\"}”，采用精致的编辑排版。添加：“NEW FASHION”、“NEW COLLECTION”。包含一个小型的编辑文本框，内容为：“MORE THAN 20 BEST BODY OUTFIT”。在下方中心附近，添加标题：“SECRETS OF”、“BEAUTY”。在下方添加一行小巧的手写风格标语：“IT’S ALL ABOUT FASHION”。排版应看起来专业、平衡、精致，并自然地融入构图中。避免出现乱码或拼写错误。摄影风格：超写实专业时尚摄影、奢华杂志编辑风格、电影级影棚灯光、真实的皮肤纹理、细腻的织物细节、微妙的阴影、高动态范围、精致的构图、高级印刷质量。构图：垂直杂志封面布局，主体位于右侧，左侧留有充足的负空间用于排版。确保帽子帽檐下的面部清晰可见。具备强烈的视觉层级，呈现出媲美《Vogue》或《Harper’s Bazaar》的精致编辑水准。",
+      "title_en": "",
+      "id": "p96a419213e88",
+      "title": "产品营销 - 奢华时尚杂志封面生成器"
+    },
+    {
+      "author": "Anissa",
+      "prompt": "创作一张真实、高端的电影感美食摄影图像，展示 {argument name=\"menu name\" default=\"[菜单名称]\"}，比例为竖向 3:4。如果提供了参考食物照片，请精准匹配其食材、形状、摆盘、色彩、质感和构图；否则，请根据菜单名称创作一个写实版本。将菜品优雅地摆放在质朴的木桌上，并配以合适的道具。使用来自右上方的柔和自然窗光，营造温暖的高光和冷色调柔和阴影，采用浅景深、细腻的胶片颗粒感、真实的质感、升腾的热气，以及 50mm 镜头视角，并辅以略微俯视的平视角度。遵循三分法构图。在左上方以纤细优雅的宫书体（Gungsuh-style）显示 {argument name=\"language\" default=\"韩语\"} 菜单名称，下方配以简短且富有情感的 {argument name=\"language\" default=\"韩语\"} 标语，并在左下方添加简洁的 {argument name=\"language\" default=\"韩语\"} 菜品描述。所有文字均使用柔和的色彩。在图像周围添加一个纤细的双矩形边框，要求对齐且完整。请勿包含任何其他文字、Logo、价格或水印。整体风格应呈现出奢华、温暖、自然且具有编辑感，如同高端美食广告一般。",
+      "title_en": "",
+      "id": "p974c078e8ead",
+      "title": "电商主图 - 电影感美食摄影菜单"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 创建一个明朝朱元璋登基之后的X帖子页面 [English] Create an X post page of Zhu Yuanzhang after his ascension to the throne in the Ming Dynasty",
+      "title_en": "朱元璋登基后的推特主页",
+      "id": "p99f26b66aa66",
+      "title": "文档设计"
+    },
+    {
+      "author": "simeon-sanai",
+      "prompt": "创作一张 4:5 竖版当代国家艺术印刷品，灵感源自瑞士平面设计、地形图、现代编辑海报以及高端户外测绘。\n核心概念：通过地形、坐标和地理标识来呈现 {argument name=\"country\" default=\"[国家]\"}，而非地标或旅游景观。\n背景：干净的暖白色 / 极浅象牙色纸张，带有细腻的触感纹理。\n地图构图：使用 2–3 个局部裁剪的高细节黑灰色地形等高线图，代表 {argument name=\"country_name\" default=\"[国家名称]\"} 的重要地理区域。进行非对称排列，并留出充裕的留白。\n在最重要的地理位置上放置一个大型半透明圆形装饰。该圆圈应呈现出现代测绘位置标记的质感，而非普通的地图大头针。\n排版：\n在画面中心，放置一个巨大的粗体压缩无衬线标题：\n{argument name=\"country_title\" default=\"[国家]\"}\n排版应部分覆盖等高线图，营造出引人注目的编辑构图。\n在海报周围添加小型的技术性地理信息：\n[纬度]° [经度]°\n位置：[城市 / 区域]\n海拔：[海拔] 米\n首版：[年份]\n在角落处加入一个微小的极简主义地球仪 / 指南针 / 地理坐标符号。\n添加一个非常小的次要排版元素：\n[国家] / 地形研究 / No. 01\n调色板：以黑色、白色和柔和的灰色为主，搭配一种醒目的 {argument name=\"accent color\" default=\"柔和的强调色\"} —— 深红色、焦橙色、森林绿、钴蓝色或赭石色。强调色仅用于圆形地理标记。\n设计语言：\n瑞士国际主义平面设计风格 × 当代测绘 × 复古地形测量 × 极简主义编辑设计 × 奢华户外杂志。\n重要提示：等高线必须密集、有机、符合地理逻辑且细节精美。它们应成为艺术品的主要视觉纹理。\n无国旗 • 无旅游地标 • 无插画 • 无照片 • 无装饰边框 • 无冗余文字 • 无渐变 • 无杂乱。\n氛围：知性 • 地理感 • 现代 • 冒险 • 建筑感 • 收藏级 • 高端。\n最终呈现：将印刷品展示为一张干净的画廊/产品照片，钉在或悬挂在简洁的建筑墙面上，配以柔和的定向照明和细腻的自然阴影。",
+      "title_en": "",
+      "id": "p9a52b97cce2d",
+      "title": "信息图 / 教育视觉图 - 地形国家测绘艺术印刷品"
+    },
+    {
+      "author": "Wareen AI 💟",
+      "prompt": "High-fashion editorial photograph of a stylish young woman with a {argument name=\"hair style\" default=\"bright purple bob haircut\"} and chic sunglasses. She is wearing a {argument name=\"clothing\" default=\"deep blue velvet sleeveless jumpsuit\"} and holding out a large, luxurious {argument name=\"accessory\" default=\"emerald green leather handbag\"} with a gold metal clasp towards the camera. Low-angle perspective. Set inside an elegant classical European palace with stone arches, tall French windows, and soft natural sunlight. Photorealistic, 8k resolution, cinematic lighting, sharp focus, fashion magazine cover style.",
+      "title_en": "",
+      "id": "p9ad07d0ffd0c",
+      "title": "产品营销 - Palace Fashion Magazine Cover"
+    },
+    {
+      "author": "Abkr Sadiq",
+      "prompt": "请使用上传的图片作为主体面部特征的参考。准确保留其自然的脸部结构、肤色、发型、面部比例以及整体个人特征。创作一张超写实的高端时尚杂志风格人像，主体为 {argument name=\"subject\" default=\"一位时尚的年轻非洲裔男性\"}，他自信地坐在干净的摄影棚地板上，姿态放松且精致。他身穿 {argument name=\"outfit\" default=\"一件鲜艳的粉色短袖质感外搭，内衬一件干练的白色长袖衬衫，搭配宽松的浅蓝色牛仔裤、干净的白色袜子以及高档棕褐色皮革系带靴\"}。他佩戴着时尚的黑色长方形太阳镜和一块低调的高级金表，增添了一抹精致的现代感。他的姿势自然而自信，一只手臂随意地抬起靠近头部，另一只手支撑着放松的坐姿。保持得体、端庄、精致的形象，避免过度裸露。场景设定为 {argument name=\"background\" default=\"极简明亮的婴儿蓝摄影棚背景，配以同色系的无缝背景地板\"}，采用柔和的专业漫射光，带有细微的自然阴影，呈现出干净的奢侈时尚大片美学。构图应体现出年轻、时尚、自信、现代和高端的质感，色彩平衡，视觉和谐。主体需保持清晰对焦，呈现真实的皮肤纹理、自然的五官、准确的身体比例、细腻的织物与牛仔纹理、照片级的材质感、电影感且柔和的灯光，以及专业的高端时尚摄影品质。全身构图，竖向人像，杂志编辑风格，奢侈时尚大片，超细节，照片级真实，4K 分辨率，逼真的人体结构，自然姿态，高端摄影棚摄影，构图简洁。",
+      "title_en": "",
+      "id": "p9af560e65add",
+      "title": "电商主图 - 高端时尚杂志人像摄影"
+    },
+    {
+      "author": "WeWant Mars",
+      "prompt": "A dark, cinematic, hyper-realistic fantasy-warrior portrait of a battle-worn, long-haired male warrior sitting calmly amid the ruins of a burning battlefield. He is positioned centrally in a powerful seated pose, leaning slightly forward with an exhausted but intimidating expression, his head subtly lowered and eyes staring intensely toward the viewer. He has long, messy, wavy dark-brown hair, strands falling naturally across his face, a thick rugged beard, weathered skin, subtle dirt and soot across his forehead and cheeks, and a hardened expression suggesting years of war.\nHe wears a tattered, ancient crimson-red robe/cloak draped loosely around his body, layered over a worn beige or earth-toned tunic. The fabric is heavily weathered, dusty, scorched, frayed, and stained from battle, with realistic folds and dramatic flowing fabric around his legs. One bare foot is partially visible against the ruined ground.\nThe warrior is holding a large modern military-style rifle diagonally across his body, gripping it naturally with both hands. The firearm has realistic metallic construction, detailed mechanical components, rails, magazine, barrel, scratches, worn surfaces, subtle grime, and battle damage. Keep the weapon physically believable and integrated naturally into the pose.\nHe sits upon charred rubble, broken stone, fragments of destroyed structures, and partially burned debris. Around him, an enormous battlefield is engulfed in flames. Thick layers of volumetric smoke, fire, ash, glowing embers, sparks, and atmospheric haze fill the background. Intense orange and deep red firelight illuminates the right side of the scene while cooler smoky teal-gray shadows surround the left side, creating dramatic cinematic color contrast.\nStrong warm rim lighting from the flames outlines his hair, shoulders, robe, and weapon. A subtle soft light falls across his face, revealing detailed skin texture, beard strands, individual hairs, wrinkles, pores, dirt, and sweat. His face remains partially shadowed, creating a mysterious and intimidating atmosphere.\nThe composition should feel like a dark biblical-warrior meets post-apocalyptic military artwork, combining ancient clothing with modern battlefield technology. The overall mood is solemn, powerful, tragic, epic, and haunting rather than action-oriented.\nHighly detailed cinematic realism, photorealistic textures, realistic human anatomy, intricate fabric texture, individual hair strands, realistic metal reflections, physically accurate fire and smoke, volumetric lighting, atmospheric perspective, dramatic chiaroscuro, deep shadows, glowing embers floating through the air, subtle film grain, muted cinematic color grading, rich reds, burnt orange, charcoal black and smoky teal tones, shallow depth of field, dramatic contrast, painterly cinematic finish, epic concept-art quality, 8K detail, ultra-sharp subject",
+      "title_en": "",
+      "id": "pa82a854bcec1",
+      "title": "漫画 / 故事板 - Dark Fantasy Battlefield Warrior"
+    },
+    {
+      "author": "boB",
+      "prompt": "使用提供的参考图像，将主体及其狗转化为高奇幻风格的“古老地图”插画。保留角色的特定服装——绿色帽子、面罩、橙黑相间的图案球衣和蓝色牛仔裤——以及那只毛茸茸的白色小狗，但将他们置于烛光摇曳的中世纪书房中。男子应俯身在木桌上的一张巨大且风化的羊皮纸地图上，手持羽毛笔仿佛在绘制航线，而狗则坐在他身旁抬头仰望。在场景周围堆叠古老的皮革装订书籍、黄铜指南针和点燃的蜡烛。添加装饰性的墨水手绘边框，包含龙、帆船和城堡元素以框定构图。使用温暖的金色灯光和陈旧纸张纹理。",
+      "title_en": "",
+      "id": "pa87e093bdf46",
+      "title": "漫画 / 故事板 - 奇幻制图师与爱犬"
+    },
+    {
+      "author": "小小东",
+      "prompt": "目标：创建一个 16:9 的电影感历史 PowerPoint 封面，主题为 {argument name=\"historical event\" default=\"1938 年长沙文夕大火\"}，采用厚重的档案拼贴美学，营造庄重、沉痛且引人深思的氛围。\n画布：宽屏演示幻灯片，1200×675 或 16:9。使用陈旧的米色纸张背景，带有淡淡的网格线、划痕、污渍、折痕、灰尘和磨损的印刷纹理。整体色调为深褐色、炭黑色、砖红色、烟灰色和深青色。\n布局：设计一张类似海报的密集型幻灯片，包含 5 个主要视觉区域：1) 最左侧一条狭窄的砖红色垂直长条，带有模糊的城市影像和垂直排列的中文文本；2) 占据幻灯片左侧和中部的巨大标题；3) 横跨下半部分和右中部的城市废墟全景；4) 右上角的撕裂纸质地图拼贴；5) 右下角的深青色撕裂纸质信息块。\n文本内容：在左上角设置小号的双语/地点文本：“长沙 CHANGSHA”，随后是“1938”和“WENXI FIRE”，以细横线分隔。主标题必须是巨大的中文字体“文夕大火”，其中“文夕”为做旧黑色，“大火”为做旧深红色。标题下方放置一条米色标签，写着“1938 年长沙的伤害、余痛与重生”。下方添加较小的副标题：“一场由战时决策失控引发的城市灾难”。在其下方添加一个黑色小矩形标签，写着“课件视觉图组”。在右上角添加粗体的“1938”以及红色小标签“WENXI FIRE”，并配有一个垂直的、类似中文印章的边框标签“长沙文夕大火”。在右下角添加一个大的页面指示符“01 / 10”。在青色面板上包含一段简短的垂直手写风格中文注释，营造微妙的氛围感。\n主体细节：城市场景应展示旧长沙的街道废墟、行走的人群剪影、受损的传统与近代建筑、电线杆、瓦砾堆，以及一座燃烧的大型建筑，橙色的火焰和浓重的黑烟升入天空。在城市照片与纸张背景的交界处使用撕裂的拼贴边缘。包含 1 处明显的火苗、1 处巨大的烟柱、左下角前景处 1 处瓦砾堆、右上角 1 片撕裂的地图碎片，以及右下角 1 个青色撕裂纸块。\n视觉风格：厚重的历史美学、档案纪录片海报、中国现代主义编辑设计、做旧凸版印刷字体、旧报纸拼贴、撕裂纸张、颗粒感半色调、划痕、柔和的对比度、沉痛的纪念氛围。使用带有粗糙墨迹侵蚀和印刷磨损的粗体几何中文字体。保持构图的戏剧性，同时确保易读性。\n约束：不要使其看起来现代、光亮或整洁。避免使用额外的装饰性图标、人物肖像、水印或随机的英文填充文本。保持精准的 Slides/页面感和庄重的历史基调。",
+      "title_en": "",
+      "id": "paab908e6fc56",
+      "title": "信息图 / 教育视觉图 - 文夕大火历史主题 Slides 封面"
+    },
+    {
+      "author": "エル💙way",
+      "prompt": "目标：为名为 {argument name=\"headline text\" default=\"Miami Night\"} 的热带合成波舞曲创作一张方形转竖版的霓虹音乐封面海报，将女性跳舞剪影与迈阿密天际线双重曝光效果融合。\n画布：竖版 4:5 海报，高分辨率，光面电影质感。使用鲜艳的日落至夜晚渐变背景：地平线附近为热情的橙色和洋红色，顶部为深紫色和海军蓝的星空。\n主体图像：画面中心为一名全身女性舞者剪影，侧身向右，双臂高举过头顶，呈现舞蹈姿态。她长发飘逸，随风向左飞扬。她的身体是一个深色剪影，内部填充了双重曝光的城市景观：发光的摩天大楼、微小的窗户灯光、粉色的屋顶灯、棕榈树、滨水倒影以及躯干和腿部内波光粼粼的海湾水面。保持轮廓清晰优雅，并带有强烈的背光效果。\n背景环境：展示夜晚的迈阿密滨水天际线，两侧有棕榈树，模糊的城市建筑、闪烁的灯光以及水面上的霓虹倒影。前景中包含 2 棵显眼的棕榈树剪影（左右各一），以及天际线附近较小的远景棕榈树。上方添加星空。\n主体艺术上的排版：在舞者和天际线之上，放置醒目的发光手写草书霓虹文字 {argument name=\"neon script text\" default=\"Miami Night\"}。字体应呈现明亮的粉白色，如同霓虹灯管，横跨画面近全宽并穿过中心。\n底部信息面板：在海报底部约四分之一处添加一个深海军蓝的长方形面板。包含 6 个排列整齐的文字/图标元素，呈现音乐宣传卡片样式：1) 一个粉色音符图标，后接白色标题文字 {argument name=\"track title\" default=\"MiamiNight\"}；2) 粉色副标题文字 {argument name=\"challenge text\" default=\"“Dance party” Challenge\"}；3) 一条带有中心小闪光点的细装饰水平分割线；4) 白色艺术家署名行 {argument name=\"artist line\" default=\"— Crystal Dragon Lancer エル\"}；5) 两个粉色标签 \"#Suno\" 和 \"#AI音楽\"；6) 右下角小字白色制作信息 \"Direction / Prompt: Elle\"。\n视觉风格：复古迈阿密夜生活、合成波专辑封面艺术、霓虹粉紫配色、电影级双重曝光、光面反射、高对比度、梦幻热带派对氛围、简洁的社交媒体封面设计。\n约束：保持所有列出的文字清晰易读并按描述位置放置。不要添加额外的标志、水印或不相关的文字。请保留默认文本中出现的日文字符。",
+      "title_en": "",
+      "id": "pad2735d8f684",
+      "title": "YouTube 缩略图 - 迈阿密之夜舞蹈封面"
+    },
+    {
+      "author": "Zephyra Leigh",
+      "prompt": "超写实的摄影编辑类杂志封面，主角是一位富有创意的韩国女性，身着全黑休闲装，眼睛紧贴索尼 A7R VI 无反相机的取景器，搭配大尺寸 G Master 镜头，正在捕捉画框外的某个瞬间，完全沉浸在构图中。皮肤呈现自然光泽，妆容极简符合创作者身份，头发随意束起。背景为情绪化纪实风格的暗调影棚，带有戏剧性的单侧逆光轮廓光，光源处有镜头光晕划过。“DIGITAL PHOTO PRO”刊头采用简洁的编辑类无衬线字体，并配有“SENSOR REVOLUTION ISSUE”副标题。50mm 镜头视角，极致细腻的索尼机身纹理与镜头玻璃元素，8K 照片级真实感。\n负面提示：卡通、模糊、相机形状错误、水印、扭曲。9:16",
+      "title_en": "",
+      "id": "paf86c2e5f2df",
+      "title": "社交媒体帖子 - 超写实杂志封面：摄影师透过取景器拍摄"
+    },
+    {
+      "author": "MTkapi",
+      "prompt": "以提供的参考图作为植物素材，将原本随意的花园特写照片转化为精致的编辑级产品风格场景。保留铁线莲藤蔓的原始特征、洋红色花朵、绿叶、花蕾、种子头以及质朴木质花架的质感，并将它们重新构图，组合成一个精心布置的微型花园。\n目标：根据参考照片创作一个优雅的摄影棚植物立体模型。\n构图：将植物直立放置在方形米色石质花盆底座上，盆内填满土壤并点缀少量绿植，木质花架立于其后。采用等轴测四分之三视角，使底座、花架、花朵和藤蔓清晰可见。\n花卉结构：保留 3 朵盛开的洋红色铁线莲作为核心视觉焦点，并自然排布未开放的花蕾和种子头。\n背景：将杂乱的真实花园背景替换为无缝的暖米白色摄影棚背景。\n光影：采用柔和的自然编辑级光影，呈现细腻的阴影，展现花瓣和叶片的真实质感，营造出精致的杂志静物摄影风格。\n风格：照片级真实感，简洁，高端植物编辑风格，细节丰富且布局清爽。\n限制：请勿添加文字、标签、人物、昆虫、花瓶或其他装饰性道具。在确保植物与 REFERENCE_0 保持一致的前提下，使场景呈现出精心布置的专业摄影效果。",
+      "title_en": "",
+      "id": "paf9de1efb81b",
+      "title": "产品营销 - 编辑级铁线莲花园立体模型"
+    },
+    {
+      "author": "Aijaz",
+      "prompt": "创作一张电影质感的 2×2 杂志风肖像拼贴画，主角为同一位虚构的年轻男性模特，四个画幅中的面部特征与发型保持一致。他留着整洁的深色侧分发型，五官轮廓分明，面部剃须干净，表情严肃且深沉。忧郁的 {argument name=\"era\" default=\"1970 年代风格\"} 企业时尚摄影，{argument name=\"background color\" default=\"蓝绿色\"} 影棚背景，戏剧性的定向光，细腻的胶片颗粒感，深邃的阴影，柔和的色调，真实的皮肤质感，高端时尚杂志美学。\n左上：特写肖像，身穿 {argument name=\"suit color\" default=\"深森林绿\"} 定制西装，搭配白色衬衫和酒红色领带，单手整理领带，可见复古腕表。\n右上：坐在木椅上，身体前倾，神情沉思，手托下巴，身穿同款绿色西装、白衬衫和酒红色领带，黑色长裤，可见腕表。\n左下：自信站立，绿色西装外套搭在肩上，袖口卷起，白衬衫搭配酒红色领带，脖子上挂着复古胶片相机，黑色长裤。\n右下：身穿白衬衫搭配酒红色领带，袖口卷起，绿色西装外套搭在手臂上，单手穿过头发，表情沉思。\n对称的 2×2 网格布局，画幅间有细白线分割，角色一致性，写实摄影，50mm 镜头感，浅景深，电影级灯光，细腻的模拟胶片质感，精致的复古氛围，超精细，照片级真实，4K。",
+      "title_en": "",
+      "id": "pb4d6b96cde78",
+      "title": "漫画 / 故事板 - 复古杂志风肖像拼贴"
+    },
+    {
+      "author": "知识分享官",
+      "prompt": "主题：{argument name=\"subject\" default=\"文化评论\"} / 英语等级：{argument name=\"English level\" default=\"B2\"} / 字数：{argument name=\"word count\" default=\"400\"}\n生成一份高端黑白社论风格的英文文章排版，类似于高级文学杂志、文化期刊或报纸专题页面。\n文章语言必须为英语，写作必须严格遵循第一行指定的 CEFR 英语等级。英语等级可选 A1、A2、B1、B2、C1 或 C2；“主题”为文章话题；“字数”为目标英文单词数。\n英语难度要求：\n- A1：非常基础，使用高频词汇和简单的短句。\n- A2：常用生活词汇，简单的连接词和基础复合句。\n- B1：更丰富的日常和抽象词汇，包含原因、示例和观点。\n- B2：成熟的论证表达，词汇丰富，句式结构复杂且逻辑层次分明。\n- C1：高级、准确且自然的英语，具备文学品质。\n- C2：近乎母语者的文化评论或文学社论水平，运用细腻的修辞和抽象概念。\n文章必须围绕指定主题展开，字数控制在目标字数的 ±10% 以内。排版应包含顶部的简洁报头（例如“THE LITERARY REVIEW”）、主标题使用优雅的高对比度衬线字体、作者署名以及三栏式社论网格。左侧包含一段醒目的粗体斜体引语，中心配有一张大型黑白纪实照片及说明文字。整体美学应克制、理性且具有学术感，使用带有轻微油墨晕染和颗粒感的米白色新闻纸纹理。仅限使用黑色、深灰色和米白色。底部应设有一个包含大型斜体行动号召（Call to Action）的信息框。",
+      "title_en": "",
+      "id": "pb5fb5adc2e2c",
+      "title": "信息图 / 教育视觉图 - 英文社论报纸排版"
+    },
+    {
+      "author": "Taaruk",
+      "prompt": "创建一个高级复古旅行日志编辑页面，比例为 4:5，左侧为一张温暖的写实纪录片风格照片，展示了一个宁静的 {argument name=\"location\" default=\"曼谷街区街道\"}，背景中矗立着一座 {argument name=\"monument\" default=\"宏伟的金色佛像\"}，画面包含交错的架空电线、混凝土电线杆、茂盛的热带绿植、风化的墙壁、狭窄的小巷，以及前景中停放的一辆 {argument name=\"vehicle\" default=\"橙红色小踏板摩托车\"}，在柔和的午后阳光下拍摄，带有怀旧的胶片颗粒感和略微褪色的暖色调；右侧为同一场景的极简手绘丝网印刷插画，使用粗犷的墨水轮廓，采用柔和的橄榄绿、赭金、赤陶色、炭灰色和奶油色，呈现出斑驳的墨迹和可见的暖象牙色纸张纹理，周围留有充足的负空间，并配有优雅的小型等宽打字机风格档案文字，内容为“Bangkok, Thailand / No. 035 / temple · alley · everyday / 2026”；精致的日式旅行杂志与复古剪贴簿美学，考究的编辑排版，真实的陈旧纸张质感，细微的印刷瑕疵，地道的模拟胶片感，照片与插画的完美转化，低调的排版设计，电影感且自然，高细节，高级杂志设计，无水印，无 Logo，无多余元素。",
+      "title_en": "",
+      "id": "pb6bebe12c412",
+      "title": "社交媒体帖子 - 复古旅行日志剪贴簿页面"
+    },
+    {
+      "author": "Aatif J",
+      "prompt": "一张照片拼贴画，包含 {argument name=\"number of scenes\" default=\"六个\"} 不同的场景，主角均为同一位 {argument name=\"subject\" default=\"微笑女性\"}，身穿各种 {argument name=\"outfit color\" default=\"红色\"} 裙装：在铺满鹅卵石的欧洲街道上拎着小篮子包漫步；在开满绣球花和玫瑰的郁郁葱葱的花园里，优雅地坐在木椅上怀抱鲜花；在日落时分的屋顶露台上欢快旋转，背景是城市天际线；站在崎岖的海岸悬崖上眺望大海，身后是山峦与波涛；在温馨且充满书籍的咖啡馆里，一边阅读一边手持咖啡杯开怀大笑；以及在黄昏时分，在阳光明媚的野花和罂粟花丛中嬉戏奔跑。",
+      "title_en": "",
+      "id": "pb8c83d7f7ea2",
+      "title": "漫画 / 故事板 - 身穿红裙的微笑女性拼贴画"
+    },
+    {
+      "author": "Elvorya",
+      "prompt": "基于上传的参考图，创作一张超写实的 {argument name=\"style\" default=\"奢华时尚杂志风人像\"}。面部：保留参考图中完全一致的面部特征——相同的脸型、眼睛、眉毛、鼻子、嘴唇、颧骨、下颌线、比例以及自然的皮肤纹理。面部保持 100% 不变，无需任何美颜或脸型重塑。发型：{argument name=\"hair style\" default=\"长而浓密、富有光泽的深棕色/黑色秀发，带有柔和蓬松的波浪卷\"}，优雅地拨向一侧肩头。妆容：精致的魅力妆容——轮廓分明的眉毛、柔和的棕色烟熏眼妆、精准的眼线、透亮底妆、淡雅的腮红与修容，以及哑光珊瑚玫瑰色亮面唇釉。姿势：优雅地坐在现代黑色椅子上，双腿自然交叠。一只手拿着时尚的细框眼镜置于脸侧，另一只手随意搭在交叠的膝盖上，握着一部现代智能手机。自信地直视镜头。服装：别致的单色 {argument name=\"outfit color\" default=\"象牙白/米色\"} 奢华套装——修身缎面吊带迷你裙，肩上披着剪裁利落的奶油白色西装外套，搭配修身的高筒奶油色过膝靴。配饰：叠戴精致的银色/钻石项链、小巧闪亮的耳钉、双腕佩戴宽版银色金属手镯、优雅的奢华腕表以及简约戒指。手中持有智能手机。背景：深炭黑色无缝摄影棚背景，带有微妙的渐变过渡，营造出戏剧性的奢华氛围。光影：专业摄影棚美妆灯光，从左前方照射，柔和的主光照亮面部与身体，发丝和西装外套边缘带有柔和的轮廓光，阴影控制得当，缎面和珠宝上呈现微妙的光泽高光。构图：9:16 竖构图全身时尚人像，相机位于腰部略上方，主体居中，精致的杂志风取景，比例写实。摄影风格：高端时尚杂志广告大片，奢华商业摄影，电影级景深，85mm 镜头，浅景深，超细节写实皮肤毛孔，发丝清晰可见，真实的织物纹理，物理精确的珠宝反射，自然的手部和手指，细微胶片颗粒感，照片级真实，8K。负面提示词：改变面部、不同身份、面部特征改变、脸型重塑、过度美颜滤镜、塑料感皮肤、不切实际的身体比例、手部畸形、多余手指、腿部畸形、眼镜扭曲、手机变形、悬浮物体、假发、CGI、卡通、过度平滑、面部模糊、水印、文字、Logo。",
+      "title_en": "",
+      "id": "pbd02645974d3",
+      "title": "社交媒体帖子 - 奢华时尚杂志风人像"
+    },
+    {
+      "author": "Torishima / INTP",
+      "prompt": "一张逼真的照片，展示了日式餐厅的外立面，其中包含两个不同的招牌元素。背景中，安装在深色木质柜台上方粉色墙壁上的是一块大型菜单板，分为垂直的颜色编码列（黄色、白色、蓝色、红色）。这些列中的文字列出了诸如“狸猫乌冬面”、“拌乌冬面”、“油荞麦面”和“蘸面”等面条菜品，价格标注为 380 日元。前景中，立在人行道上的是一个黑色 A 型立式广告牌，以 2x2 网格形式展示了四款促销套餐。每个象限都配有诱人的食物碗照片（面条和猪肉饭），并伴有醒目的文字，宣传将面条与“猪肉盖饭”结合的“500 日元”套餐。光线为自然日光，捕捉了街道背景下招牌的鲜艳色彩。",
+      "title_en": "",
+      "id": "pbea188041365",
+      "title": "产品营销 - 日式面馆招牌"
+    },
+    {
+      "author": "Ayushi Srivastava",
+      "prompt": "主体：一位 23 岁的美丽地中海女性，拥有优雅纤细的轮廓、匀称的身材以及自信而温柔的气质。她展现出精致的现代夏日时尚美感。外貌：白皙且被阳光亲吻过的肤色，精致的鹅蛋脸，自然的五官，明亮且富有表现力的双眸，柔和的珊瑚色双唇，长长的黑发打理成微湿的自然波浪卷，垂落在肩头。几缕发丝自然地修饰着脸庞。时尚造型：她身着一件优雅的珊瑚橙色及膝夏季裹身裙，剪裁精致，面料轻盈飘逸，腰部设计修身。裙摆随海风自然摆动。她佩戴着精致的贝壳珠手链和小型金质圆环耳环。姿态与表情：她赤脚站在浅海水中，在迈步间自然停顿。重心微微前倾，仿佛正准备继续行走。右手轻轻拨开脸颊旁的一缕湿发。身体略微侧向，脸部转向镜头。表情放松且自信，带着淡淡的自然微笑。环境：纯净的白色沙滩在地中海沿岸延伸至远方。柔和的波浪层层叠叠地涌向岸边。清澈的绿松石色海水环绕着她的双脚，阳光在水面上闪烁。场景充满活力、宁静、惬意且奢华。光影：明亮的地中海正午阳光照亮了整个场景。来自水面的自然反射在她的脸庞、秀发和珊瑚橙色连衣裙上营造出细腻的高光。逼真的阴影、自然的对比度和明亮的夏日氛围。构图与摄影：50mm 专业时尚摄影，自然视角，四分之三身位构图。女性是清晰的焦点，背景中的海滩和海洋清晰可见。大光圈，浅景深，奶油般自然的虚化效果，焦点精准对准她的眼睛和面部。风格与品质：高端地中海夏日生活方式时尚大片。照片级真实感，真实的皮肤质感，自然的细节发丝，逼真的面料动态，物理精确的阳光与水面反射，高级的色彩渲染，电影级摄影质感，细腻的胶片颗粒感，优雅的奢侈杂志美学，超高细节，专业摄影，4K。",
+      "title_en": "",
+      "id": "pc0372b71e2de",
+      "title": "社交媒体帖子 - 地中海夏日时尚大片"
+    },
+    {
+      "author": "AI Qoro",
+      "prompt": "创作一张超写实的时尚摄影作品，主角为 {argument name=\"character\" default=\"[PRIMARY_CHARACTER]\"}，面部特征需 100% 还原参考图，不得改变人物面部身份。呈现瓷感水光肌，搭配 {argument name=\"makeup style\" default=\"韩式粉嫩透亮妆容\"}，肤质光洁细腻，脸颊带有柔和的粉色腮红，双唇呈现自然水润的粉色光泽，散发年轻明亮的水光感。人物梳着 {argument name=\"hair style\" default=\"凌乱的高丸子头，脸侧留有卷曲的碎发修饰脸型\"}，发色为浅栗棕色，表情沉思，侧目而视。",
+      "title_en": "",
+      "id": "pc0fc9cc7fb48",
+      "title": "社交媒体帖子 - 韩式水光肌时尚杂志人像"
+    },
+    {
+      "author": "Sairah",
+      "prompt": "创作一张怀旧编辑风格的剪贴簿图像，将一张主写实生活方式照片与下方的手绘插图部分相结合。\n顶部 50–55% 区域应呈现电影感、高度写实的 {argument name=\"subject\" default=\"[主体 / 场景]\"} 照片，捕捉如同真实胶片摄影般的质感。采用自然抓拍构图，营造温暖怀旧的氛围，柔和的漫射光，细腻的胶片颗粒感，逼真的纹理，略微褪色的复古色调，秋季/暖土色系，在适当位置使用浅景深，构图精美但不过度修饰。\n底部 45–50% 区域应看起来像一页复古手工剪贴簿 / 旅行日记页，印在温暖的奶油色纹理纸上。将照片中的小元素重新创作成松散的彩色铅笔和水彩涂鸦插图，排列成整洁的 3×3 网格或平衡布局。包含与场景相关的简单手绘物体，例如 {argument name=\"object_1\" default=\"[物体 1]\"}、{argument name=\"object_2\" default=\"[物体 2]\"}、{argument name=\"object_3\" default=\"[物体 3]\"}。使用不完美的素描线条、细微的铅笔笔触、水彩晕染、略不均匀的上色以及真实的手工瑕疵。\n在插图部分的顶部添加一个简短的手写标题：“{argument name=\"title\" default=\"[标题]\"}”，采用随意、不完美的黑色/灰色手写字迹。在插图周围添加微小的装饰元素，如爱心、圆点、云朵、树叶、星星、波浪或小涂鸦。\n在最底部，添加一个小手写说明文字：“{argument name=\"caption\" default=\"[简短说明]\"}”。\n整体美学：舒适的 Pinterest 编辑风格，怀旧的旅行日记，复古胶片摄影 + 儿童素描本插图，温暖的模拟记忆，高端生活方式杂志构图，触感纸张纹理，低调优雅，情感温暖，真实而非过度数字化。\n构图：垂直 4:5 比例，照片与插图之间有清晰的分隔，平衡的留白，照片与绘图之间保持一致的视觉叙事。\n重要提示：保持顶部区域的写实摄影效果；不要将照片转化为插图。下部区域应明显呈现手绘风格。避免过多的文字、扭曲的字体、写实风格的涂鸦、CGI 外观、过饱和色彩、杂乱无章或过于完美的矢量图形。",
+      "title_en": "",
+      "id": "pc271b6abc593",
+      "title": "社交媒体帖子 - 怀旧编辑风格剪贴簿模板"
+    },
+    {
+      "author": "Sawchang",
+      "prompt": "为 {argument name=\"playlist title\" default=\"FUNK GUERRA!\"} 创建正方形 Spotify 播放列表封面艺术，风格设定为大胆的复古丝网印刷海盗放克专辑海报。使用黑色背景，搭配暖奶油色和鲜艳红橙色的受限色调，呈现厚重的做旧墨迹质感、粗糙的半调/颗粒感、锐利的高对比度矢量形状以及戏剧性的漫画书式光影。中心主体是一位侧脸向右的凶猛海盗船长，留着长长的黑色辫子和浓密胡须，佩戴圆环耳环，头戴印有骷髅交叉骨标志的三角帽，身穿带有奶油色轮廓和纽扣的深色海军大衣。他在右下角前景处紧握一个巨大的船舵。在他身后，包含 2 个海盗符号：一个位于帽子上，另一个位于右侧的黑色旗帜上。在左上角海盗身后添加一个巨大的红橙色做旧月亮。在右上角放置一个小的长方形红橙色轮廓标签，内含以粗体大写字母书写的 {argument name=\"duration label\" default=\"1 HOUR\"}。下半部分由超大的堆叠排版占据：第一个单词 {argument name=\"top title word\" default=\"FUNK\"} 为奶油色，第二个单词 {argument name=\"bottom title word\" default=\"GUERRA!\"} 为红橙色，两者均采用巨大的压缩无衬线板式/块状字体，字间距紧凑。整体构图应呈现出具有侵略性的朋克放克海盗宣传画风格，确保在缩略图尺寸下清晰易读，且不包含额外文本、水印、写实照片渲染或额外角色。",
+      "title_en": "",
+      "id": "pc30f0414db1d",
+      "title": "社交媒体帖子 - 海盗放克播放列表封面"
+    },
+    {
+      "author": "Fav Prompt",
+      "prompt": "拍摄一位真实的成年女性（20 多岁）作为角色概念，身穿指定的服装、假发与发色。将她置于场景中，道具自然地摆放在周围。采用指定姿势，并根据景别构图，确保整套服装完整可见，人物比例真实自然，符合成年人特征。布光需模拟真实的 Cosplay 摄影棚拍效果：使用柔和的定向影棚灯光搭配窗户漫射补光，呈现细腻的阴影以及金属和玻璃上逼真的反光。清晰展现面料质感、缝线细节、假发纤维、妆容纹理以及服装材质上的细微瑕疵。将配色方案应用于整个场景与服装，但画面不能有明显的人工调色痕迹。最终成片应呈现出精致的漫展人像或杂志级 Cosplay 摄影质感，而非插画或 3D 渲染图。道具外观须安全无害，不含任何血腥元素。画面中不得出现文字、水印或 Logo。\n请使用以下细节：\n角色概念：\"{argument name=\"character concept\" default=\"成人复古医院护士 Cosplay\"}\"\n服装：\"{argument name=\"costume\" default=\"收腰短款白色护士裙，领口保守得体，配白色护士帽、薄透丝袜和实用的白色护士鞋\"}\"\n假发与发色：\"{argument name=\"wig hair color\" default=\"铂白色短款微卷波波头假发\"}\"\n道具：[{argument name=\"props\" default=\"复古金属医药箱、写字板和听诊器\"}]\n场景：\"{argument name=\"setting\" default=\"精心布置的 1950 年代风格医院病房场景，配有瓷砖墙面、金属检查床和磨砂玻璃门\"}\"\n姿势：\"{argument name=\"pose\" default=\"站在检查床旁，一手轻搭在写字板上，神情平静自信\"}\"\n景别：\"{argument name=\"shot type\" default=\"9:16 全身人像\"}\"\n配色方案：\"{argument name=\"color palette\" default=\"白色、米白色、柔和的青绿色和拉丝金属色\"}\"",
+      "title_en": "",
+      "id": "pc36964352092",
+      "title": "个人资料 / 头像 - 复古医院护士 Cosplay 提示词"
+    },
+    {
+      "author": "VoxCat",
+      "prompt": "{argument name=\"character\" default=\"[角色描述]\"}，真人角色，使用 Nokia 拍摄。\n柔和的角色设定肖像 × 日式平面杂志排版 × 带有细腻发丝渲染的平滑数字渐变 × 面部连续微妙的光影渐变塑造。\n正面全柔光，几乎没有明显的阴影断裂。\n整体配色采用雾紫色 / 象牙白 / 浅灰色，极低饱和度的冷色调。\n主体居中，采用正面头肩特写构图，面部结构清晰，边缘留出空间用于小字排版和档案标签区域。",
+      "title_en": "",
+      "id": "pc446e2de903b",
+      "title": "个人资料 / 头像 - 雾紫灰调日式杂志风人像"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 태조 이성계의 X  페이지(위화도 회군을 벌이기 직전- 최영 장군과 서로 디스하는 내용이 담긴 게시글들)을 만들어 주세요. [English] Please create an X page of King Taejo Yi Seong-gye (right before carrying out the Wihwa Island Retreat - containing posts where he and General Choi Yeong are dissing each other).",
+      "title_en": "威化岛回军前夕李成桂动态",
+      "id": "pc5e84003bc66",
+      "title": "文档设计"
+    },
+    {
+      "author": "Sairah",
+      "prompt": "将上传的照片转化为一张时尚的 OUTFIT OF THE DAY（今日穿搭）编辑风时尚拼贴画，采用 3:4 竖版构图。\n上半部分（50%）：\n生成一张人物全身高端时尚大片，穿着与参考图中完全一致的服装。保留人物的面部特征、发型、服饰、色彩、配饰、鞋履及自然身材比例。使用干净温暖的象牙白摄影棚背景、柔和的自然光线，以及轻松自然的模特姿态。\n下半部分（50%）：\n在一个精致的大号陶瓷盘上，创作一幅充满创意的平铺时尚情绪板（moodboard）。将各个穿搭单品以逼真的纸质剪贴贴纸形式呈现，带有细微的白边和柔和阴影，包括：\n- 人物的剪贴肖像。\n- 上衣、裤子或裙子。\n- 鞋子和袜子。\n- 帽子、包包、珠宝及配饰。\n- 画面中可见或与穿搭相关的其他物品。\n将所有元素在盘中进行美学排布，仿佛在展示一份完整的穿搭配方。\n设计与细节：\n在盘子上方添加优雅的复古风字体，内容为“{argument name=\"caption\" default=\"OUTFIT OF THE DAY\"}”。使用马卡龙条纹背景，盘子两侧放置超大号的银色刀叉，并点缀小巧的手绘闪光和俏皮的涂鸦。\n视觉风格：\n韩国高端时尚杂志美学，Pinterest 风格的编辑设计，温暖的奶油色调，柔和的马卡龙色系，逼真的产品摄影，手账拼贴风，纸质剪贴贴纸效果，柔和阴影，俏皮灵动的构图与精致的复古格调。\n重要提示：自动识别上传照片中的服装与配饰。请勿凭空捏造不同的穿搭，也不要改变人物身份。平铺图中的每一件物品都必须与实际穿搭或其可见配饰一一对应。\n超精细质感，精致的平面设计，均衡的构图，3:4 竖版海报。",
+      "title_en": "",
+      "id": "pc938aa0ff24a",
+      "title": "社交媒体帖子 - OOTD 时尚拼贴编辑风提示词"
+    },
+    {
+      "author": "狗哥笔记",
+      "prompt": "输入文章，经过三轮问答，直接输出可用于图像生成的封面提示词。无需懂设计，无需自己写提示词，比例固定为 3:4，且能保持人脸一致性。👇 👹 完整工作流如下：1. 技能安装与首次配置（保存一张你自己的脸部照片 + 确认图像生成模型） 2. 将文章内容交给 Agent，它会自动阅读并提炼 3. 第一轮：根据内容推荐构图风格（10 种可选）+ 自动构思候选标题 4. 第二轮：上传人脸参考图 + UI 截图/产品图等素材 5. 第三轮：一次性选定表情、背景色调、字体及字体颜色，或者如果你想偷懒，直接交给模型决定 6. 输出完整提示词：包含 3:4 构图、安全区、Image 1（人脸）+ Image 2（素材）的多参考图写法 7. 拿到即梦 / 纳豆 / GPT-Image 中生成图片（如果你的 Agent 配置了图像生成 API，可直接在对话中生成） 8. 检查标题是否有错别字，对不满意的部分进行重新生成。🧐 小贴士：必须选择支持多参考图的图像生成模型，否则无法保证人脸一致性。该技能内置了 8 组从真实热门封面中反向工程得到的示例提示词，模型会自动将其作为参考，将图像细节拉满。",
+      "title_en": "",
+      "id": "pcaa26797a8d1",
+      "title": "YouTube 缩略图 - 社交媒体封面一致性 Agent 技能"
+    },
+    {
+      "author": "HeisenLegacy",
+      "prompt": "一张超写实的电影感夜景照片，描绘了一位二十岁出头、容貌出众的英俊年轻男子，在午夜时分坐在一条空旷城市街道上的复古红色电话亭里。他留着浓密自然的黑色波浪卷发，眉毛浓黑，深褐色的双眸深邃迷人，下颌线条清晰立体，脸上带着淡淡的自然胡茬，皮肤质感真实细腻，毛孔清晰可见，五官精致且充满男性魅力。他手持一部老式黑色电话听筒贴近耳边，神情神秘而若有所思，目光微微投向布满雨滴的玻璃窗。\n窗外大雨倾盆，雨珠顺着玻璃面板滑落，浓厚的雾气笼罩着电话亭，柔和地遮蔽了空荡的街道。潮湿的路面反射出电话亭温暖的琥珀色光芒和远处路灯的微光。背景中的复古城市建筑逐渐隐没在迷雾之中。细微的霓虹倒影、电影感的轮廓光、柔和的体积光束、深邃的阴影、忧郁的午夜蓝氛围、潮湿表面上的真实反射、浅景深效果、85mm 镜头、f/1.4 光圈、戏剧性的胶片颗粒感、高动态范围、逼真的皮肤质感、复杂的织物细节、精致的黑色电影美学、神秘而富有情感的氛围、高端杂志摄影风格、8K 分辨率、超高细节、自然比例、无文字、无水印、无女性人物。",
+      "title_en": "",
+      "id": "pcb93a82a26f7",
+      "title": "YouTube 缩略图 - 电影感雨夜电话亭"
+    },
+    {
+      "author": "Mr.pinecone",
+      "prompt": "创建一个以营销和运营设计为核心的直播封面系统主图，主题为“{argument name=\"直播主题\" default=\"每周三晚 8 点，跟随甜点师将失败的蛋糕变成下一个惊喜\"}”。视觉效果并非单一封面，而是一个包含六个垂直封面的矩阵，具有统一的频道语言，如同钉在烘焙工作台的项目板上。每个封面展示一个从失败场景（例如：塌陷的奶油、开裂的戚风、焦糊的焦糖、失败的饼干）到成功的转变瞬间，保持轻松、专业且真实的氛围。构图以一个放大的主封面为中心，其余封面围绕排列，边缘带有小的集数、时长和栏目徽章。每张封面内的光线略有不同，但统一为厨房暖白光和不锈钢表面的反射。色彩系统必须包含以下十六进制数值：奶油白 #F3E9DA、黄油金 #D9B46B、焦糖棕 #9A6644、不锈钢灰 #B8BABC、浆果深红 #8F4B4E、薄荷灰绿 #9AA99B。材质重点包括 {argument name=\"材质细节\" default=\"奶油质感、烘焙纸、搅拌碗反射、糖霜颗粒和频道卡片覆膜\"}。需要少量中文文本用于系列名称、集数和时间，并配以简短的英文副标题，采用适合社交平台分发的统一布局。",
+      "title_en": "",
+      "id": "pce5ab4109987",
+      "title": "YouTube 缩略图 - 甜点直播品牌封面系统"
+    },
+    {
+      "author": "Elvorya",
+      "prompt": "仅将参考图像用作身份参考。严格保留女孩的面部身份、五官结构、眼睛、鼻子、嘴唇、肤色及可识别特征，避免任何身份漂移。创作一张全身时尚编辑摄影作品，完整呈现从头部到脚部的形象，确保双脚清晰可见。\n一位引人注目的年轻女性自信地站立在一个超凡脱俗的奢华时尚摄影棚中，身着一件由流动半透明银色面料和精致金属花瓣制成的前卫雕塑感礼服，采用不对称剪裁、建筑感肩部设计，点缀微妙的晶体装饰，展现优雅的高级时装风格，搭配顺滑深色头发、极简银色首饰和自然自信的表情。面料随微风轻柔飘动。背景为反光黑色地板，几何建筑阴影交错，营造出精致的未来主义氛围，呈现高端高定编辑风格，具备逼真的面料纹理、自然的皮肤毛孔与细腻的面部细节，手部与手指形态真实，人体比例解剖学正确，照片级写实摄影，全身构图，相机位于视线水平且距离足够远以捕捉全身无裁切画面，85mm 时尚摄影镜头，柔和的方向性影棚布光，超高清细节，8K 分辨率，奢华杂志美学，保持同一参考面孔，身份一致，无面部改动。\n负面提示词：\n身份漂移，不同面孔，改变的五官，面部变形，头部被裁切，脚部被裁切，半身像，特写，解剖结构扭曲，四肢拉长，比例失调，多余手指，畸形手部，重复肢体，塑料质感皮肤，过度平滑的皮肤，CGI，卡通，不真实的面料，模糊的脸部，不对称的眼睛，低分辨率，文字，标志，水印。",
+      "title_en": "",
+      "id": "pcf9c86be44ba",
+      "title": "社交媒体帖子 - 前卫银色礼服时尚大片"
+    },
+    {
+      "author": "Aniya Intelligence",
+      "prompt": "创作一张 9:16 竖屏格式的优质、超写实电影感旅行杂志海报。\n场景：一个令人叹为观止的高山湖泊，湖水清澈见底，呈蓝绿色，四周环绕着壮丽的雪山、茂密的常青松林和陡峭的岩壁。湖面完美地倒映着山峦与天空。右侧岸边坐落着一间质朴的小木屋，前景中一个木质码头旁系着一艘传统的木制划艇。\n前景中央，展示一名独自旅行者坐在木码头上，背对镜头，平静地望向远山。旅行者穿着 {argument name=\"traveler outfit\" default=\"棕色宽檐帽、焦橙色户外夹克、米色/棕色登山背包以及中性色户外服装\"}。比例自然写实，衣物纹理细腻。\n构图：电影级广角摄影，旅行者位于下方中央，小船位于右下方，广阔的湖泊与山脉占据背景。景深感强，透视自然，景观层次分明，营造出宁静而充满冒险气息的氛围。\n光影：柔和的清晨金光，湛蓝的天空点缀着蓬松的云朵，山间弥漫着淡淡的薄雾，阳光与自然阴影真实自然。色彩丰富且真实，蓝绿色的湖水、大地色的前景、郁郁葱葱的森林、冷蓝色的山脉。\n字体：在图像上方添加优雅的旅行海报字体：\n小型大写文字：“COLLECT”\n大型时尚手写/书法字体：“{argument name=\"script text\" default=\"Moments\"}”\n下方中型大写文字：“{argument name=\"tagline\" default=\"NOT THINGS\"}”\n极简装饰横线及一个小爱心符号\n小型大写标语：“TRAVEL • EXPLORE • LIVE”\n使用精致的深青色字体，间距整洁，采用高端杂志排版，层级平衡，文字清晰易读，装饰极简且有品位。\n风格：奢华旅行杂志、电影摄影、超细节、照片级真实感、专业单反摄影、HDR、逼真的水面反射、自然的皮肤/衣物纹理、细腻的电影感调色、大气景深、高级 Pinterest 旅行美学，氛围感强且宁静。\n避免：人物扭曲、多余肢体、不切实际的建筑、过度饱和、细节模糊、卡通感、虚假的水面、杂乱的排版、Logo、水印。",
+      "title_en": "",
+      "id": "pd015f161ce4c",
+      "title": "产品营销 - 高山湖泊旅行杂志海报"
+    },
+    {
+      "author": "✨💖 きらりあ・ネオン 💖✨",
+      "prompt": "目标：创作一张照片级逼真的竖版图像，展示一个用于可爱未来感动漫联动咖啡厅的透明亚克力桌面菜单牌，采用发光的柔和霓虹图形和日式咖啡厅菜单排版风格。\n画布：竖版 3:4 构图，特写产品摄影视角。亚克力菜单牌居中并占据画面大部分空间，立在木质咖啡桌的透明底座上。背景为柔和虚化的温暖咖啡厅光斑，右侧有一杯拿铁，一个猫爪印花盆栽的多肉植物，粉色花朵，柔和的窗光，远处有隐约发光的猫耳形状。\n主菜单牌：一块带有圆角、细微反光、光泽边缘的透明矩形亚克力项目，印有看起来像霓虹灯的柔和图形。使用粉色、青色、薰衣草色和白色的发光效果，仿佛图形是从内部发光一样。\n标题文字：顶部的大号发光标题：{argument name=\"cafe name\" default=\"Kiraria Neon\"}。下方是发光的副标题：{argument name=\"event subtitle\" default=\"Collaboration Cafe\"}。在下方包含日文联动文本：「きらりあ・ネオン × サイバー猫アシスタント」和「コラボカフェ」。\n装饰：在顶部区域包含 2 个角色贴纸：左侧为 1 个柔和荷叶边猫耳发箍贴纸，右侧为 1 个可爱的蓝色赛博猫机器人 Agent 贴纸。在标题附近包含 2 个猫爪图标，以及许多小星星闪光、小爱心、花朵和全息装饰。沿两条垂直边缘放置重复的发光三角形图标（粉色和青色）；总共放置 10 个大三角形轮廓，左侧边缘 5 个，右侧边缘 5 个。\n菜单布局：亚克力上印有白色半透明菜单面板，带有两个居中的霓虹灯风格分区标题。\n分区 1 标题：“SWEETS” 附带闪光符号。包含 3 个甜点项目，每个项目包含日文名称、英文名称、简短日文描述，价格右对齐：\n1. 「ネオンのきらめきベリーパフェ」 / “Neon Shimmer Berry Parfait” / 价格 “¥980”。\n2. 「ミニAI猫ユニットパンケーキ」 / “Mini AI Cat Unit Pancake” / 价格 “¥900”。\n3. 「きらきら星のわたあめクレープ」 / “Sparkling Star Cotton Candy Crepe” / 价格 “¥850”。\n分区 2 标题：“DRINKS” 附带闪光符号。包含 3 个饮品项目，每个项目包含日文名称、英文名称、简短日文描述，价格右对齐：\n1. 「サイバーにゃんラテ」 / “Cyber Nyan Latte” / 价格 “¥700”。\n2. 「きらりあソーダ」 / “Kiraria Neon Soda” / 价格 “¥680”。\n3. 「デジタルミルクティー」 / “Digital Milk Tea” / 价格 “¥650”。\n底部备注：添加一个带有柔和轮廓的方框，标注为 “SPECIAL COLLAB NOTES”。内部包含 3 行备注： 「ご注文はカウンターまで」、“Please order at the counter”，以及 「期間限定 7/7〜」 和标签 “#きらりあネオンカフェ”。在最底部，添加一条简短的日文支持信息：「サポートはおまかせにゃ！ キラキラ＆もふもふお待ちにゃん♡」。\n视觉风格：超精细逼真的咖啡厅摄影与可爱赛博霓虹平面设计相结合，浅景深，柔和的粉色系灯光，清晰易读的印刷文字，光泽透明亚克力，梦幻光斑，舒适的木质桌面，无人，无水印。保持菜单可爱、精致且高度清晰。",
+      "title_en": "",
+      "id": "pd1d87673494d",
+      "title": "电商主图 - Kiraria Neon 联动咖啡厅菜单"
+    },
+    {
+      "author": "Snow",
+      "prompt": "时尚杂志风格摄影，主体为 {argument name=\"subject\" default=\"一位留着凌乱深色卷发的年轻男子\"}，拥有古铜色橄榄肤色、轮廓分明的下颌线、短茬胡须和八字胡、浓密的深色眉毛以及棕色眼睛，佩戴着一副微微下移的深色太阳镜。他身穿 {argument name=\"outfit\" default=\"一件栗色短袖 Polo 衫\"}，将其束进宽腿米色/灰白色长裤中，系着棕色编织皮带，脚穿棕色流苏乐福鞋。他侧身站立，身体前倾，一只手撑在木制吧台凳的座面上，头部向下倾斜。{argument name=\"background\" default=\"简约柔和的中性灰摄影棚背景\"}，柔和均匀的摄影棚布光，极简主义高端时尚广告审美，使用中画幅相机拍摄，浅景深，干净的商业质感。",
+      "title_en": "",
+      "id": "pd37b4fd52ca1",
+      "title": "产品营销 - 男士时尚杂志大片拍摄"
+    },
+    {
+      "author": "lovimg_com",
+      "prompt": "一个宁静的 {argument name=\"setting\" default=\"盛开着花朵的花园废墟中的文学之旅\"}，在这里，安静的书页与永恒的白日梦交织在一起。场景设定在阳光明媚、常春藤覆盖的石拱门下，一位 {argument name=\"subject\" default=\"留着深色短发的年轻女性\"} 正沉浸在 {argument name=\"journal type\" default=\"乡村风格的日记本和经典文学作品\"} 中。她身穿印花复古吊带裙，搭配棕色皮靴，周围环绕着茂密的绿色植物和娇嫩的粉色玫瑰。奇思妙想的插画气泡在头顶飘浮，象征着想象力与故事叙述。黄金时刻的阳光透过古树过滤，在鹅卵石小径上投下温暖而梦幻的光芒。",
+      "title_en": "",
+      "id": "pd4c0dd1d2458",
+      "title": "漫画 / 故事板 - 宁静的文学花园之旅"
+    },
+    {
+      "author": "simeon-sanai",
+      "prompt": "创作一张精美、具有电影感的旅行照片：一个人舒适地坐在世界著名地标前的小木凳上，在大型速写本上绘制该地标的精细手绘作品。\n人物从背后或略微侧面的角度呈现，手持铅笔或彩色铅笔，一边抬头参照真实的建筑，一边仔细勾勒地标。身旁放着打开的速写本、散落的彩色铅笔、几支蜡笔和一个小画袋。\n地标是视觉焦点：在背景中突出展示真实的地标，确保建筑风格真实、比例准确、色彩还原且细节可辨。速写本上的画作应与真实地标高度相似，在艺术家的绘画与现实之间建立美好的视觉联系。\n艺术风格：逼真的旅行摄影与细腻的色彩铅笔及蜡笔美学相融合。可见的铅笔笔触、有质感的纸张、柔和的手绘阴影以及微妙的艺术瑕疵。\n氛围：温暖的黄金时刻阳光、柔和的阴影、宁静的微风，营造出梦幻而可信的旅行氛围。包含反映地标实际位置和文化的小型环境细节。\n构图：垂直 4:5 格式，高端旅行杂志封面风格，前景为坐着的艺术家，速写本清晰可见，宏伟的地标矗立在背景中。\n色调：暖米色、柔和粉彩、大地色系，以及受目的地启发的自然鲜艳色彩。\n最终图像应给人艺术、情感丰富、宁静且视觉上引人入胜的感觉，如同旅途中捕捉到的美好回忆。\n避免扭曲的地标、虚构的建筑、夸张的奇幻元素、多余的手指、杂乱的构图以及看起来不自然的纹理。保持人物、绘画材料和地标的自然与真实感。",
+      "title_en": "",
+      "id": "pd57abde164fc",
+      "title": "社交媒体帖子 - 电影感旅行艺术家地标写生"
+    },
+    {
+      "author": "Laraib Fatima‎",
+      "prompt": "创作一张极具写实感的时尚杂志风格照片，展示一位年轻女性与她身边一位手绘插画女孩，后者是前者的微型视觉镜像。画面中仅包含 2 个形象：右侧为 1 位真实的年轻女性，左侧为 1 位手绘女孩。这位真实女性是一位身材苗条的东亚年轻女性，留着 {argument name=\"hair style\" default=\"微卷的深棕色长发，配有柔和的刘海\"}，戴着圆形金属细框眼镜，面带温柔微笑，姿态放松，双手插在夹克口袋里，低头看向旁边的插画女孩。她穿着 {argument name=\"outfit\" default=\"钴蓝色工装夹克，内搭海军蓝横条纹米色毛衣，下身着象牙白百褶长裙，搭配白袜、酒红色乐福鞋，并背着一个小巧的棕褐色圆型斜挎包\"}。插画女孩身材更矮小，带有童趣，采用素描铅笔轮廓和柔和的水彩阴影绘制，戴着大圆眼镜，脸颊红润，留着凌乱的深色长发，并穿着同款缩小版服装：蓝色夹克、条纹上衣、象牙白百褶裙、白袜、酒红色乐福鞋和棕褐色斜挎包。让插画看起来像是真实存在于同一空间，站在地面上并保持透视一致，但需保留清晰的墨水笔触和纹理质感。将两人置于 {argument name=\"background\" default=\"一面带有细微灰泥纹理的素色灰色混凝土墙前，地面为粗糙的石板路\"}。采用柔和的自然日光，使用低饱和度的杂志色调，在两人下方添加写实的阴影，并采用简洁的竖构图，在人物上方和周围留出充足的留白。整体氛围应兼具奇幻、宁静与时尚杂志感，将写实摄影与迷人的童书插画风格无缝融合。画面中不含文字、水印、额外人物或斜挎包以外的道具。",
+      "title_en": "",
+      "id": "pd6281606380c",
+      "title": "社交媒体帖子 - 真人与手绘双胞胎"
+    },
+    {
+      "author": "Gadgetify",
+      "prompt": "创作一个从打开的书本中物理浮现出的照片级逼真电影感立体模型。自动推断：HERO_ENTITY（英雄实体）、TITLE（标题）、WORLD（世界）、TITLE_MATERIAL（标题材质）、FOREGROUND_EVENT（前景事件）、MINIATURE_ACTORS（微缩演员）、PROP_SET（道具集）、LIGHT_DNA（光影基因）、FX_DNA（特效基因）。构图：- 打开的精装书占据画面下方大部分区域 - 书页物理转化为 {argument name=\"topic\" default=\"scifi book\"}，而非保持干净的纸张状态 - TITLE 成为嵌入地形中的大型独立 3D 排版 - TITLE 的材质和结构根据 TOPIC 推断 - HERO_ENTITY 以巨大的相对比例在排版后方、上方、穿过或周围升起 - FOREGROUND_EVENT 作为微缩叙事场景在首页展开 - 仅在语义上有用时才推断微缩演员、载具、工具、植被、碎片、结构或道具 - 书页边缘保持可见，以确保“世界从书中浮现”的错觉真实可信。光影：根据 TOPIC 推断的电影级实用光影，以及可信的环境照明。渲染：微距实拍效果摄影、真实的纸张纤维、物理微缩材质、接触阴影、灰尘和表面瑕疵、大气深度、高端手工立体模型质感。不包含硬编码的标题、角色、环境、材质、动作、载具或视觉特效。",
+      "title_en": "",
+      "id": "pda1051935ac7",
+      "title": "产品营销 - 科幻书籍电影感立体模型"
+    },
+    {
+      "author": "Aijaz",
+      "prompt": "创作一幅电影感的高级时尚编辑肖像，描绘一位英俊的男士回头望向镜头（使用图像作为面部参考）。他留着短而略显凌乱的纹理发型，蓄着修剪整齐的浓密胡须，五官轮廓深邃且充满男性魅力，佩戴着一副未来感十足的黑色墨镜。他身穿一件复古蓝色牛仔夹克，展现出逼真的褪色质感、缝线细节以及磨损的面料纹理。\n在他身后，创建一个巨大的半透明重影双重曝光效果，呈现同一位男士略微朝向相反方向的姿态，为构图增添神秘的运动轨迹感。背景采用浓郁发光的焦橙色/琥珀色摄影棚渐变色调，伴有微妙的大气雾感和温暖的电影级布光。强烈的暖色轮廓光勾勒出头发和肩部的线条，柔和的方向性光线则照亮面部和牛仔面料的质感。\n高端时尚杂志美学，照片级真实的皮肤和头发，极其细腻的面料细节，戏剧性的对比度，浅景深，微妙的胶片颗粒感，精致的色彩分级，清晰的面部焦点，体积光，精致的商业摄影，奢华眼镜广告大片，动态分层构图，人像摄影，4:5 竖屏比例，无文字，无标志，无水印。",
+      "title_en": "",
+      "id": "pdbdd7392c420",
+      "title": "产品营销 - 高级时尚编辑风双重曝光"
+    },
+    {
+      "author": "HeisenLegacy",
+      "prompt": "超写实电影感欧洲秋季时尚大片，画面主体为一位 {argument name=\"subject\" default=\"20 出头的帅气年轻男子\"} 独自漫步在 {argument name=\"setting\" default=\"一条被高大的橙色、铜色和金色树木环绕的狭窄鹅卵石路上\"}。他留着浓密自然的黑色波浪卷发，有着深邃传神的棕色眼睛、浓密的眉毛、突出的颧骨、轮廓分明的男性下颌线以及淡淡的自然胡茬。他身着 {argument name=\"clothing\" default=\"一件驼色长款双排扣大衣、黑色高领毛衣、修身黑色长裤、擦得锃亮的切尔西皮靴\"}，并佩戴着一块经典的复古腕表。他单手随意地提着一个深色皮质公文包。落叶铺满了道路，微风拂过，几片落叶在他身边盘旋。温暖的黄金时刻阳光穿过树木，营造出戏剧性的光束和长长的电影感阴影。远处有淡淡的薄雾，散发着优雅的欧洲乡村气息，呈现出精致的“老钱风”审美、静奢质感和从容自信，采用时尚杂志构图，具备真实的皮肤纹理、清晰的发丝细节、自然的比例，浅景深，85mm 镜头，电影胶片颗粒感，HDR，照片级真实感，垂直 9:16，无文字，无水印，非 AI 感面孔。",
+      "title_en": "",
+      "id": "pde065fcb4af0",
+      "title": "产品营销 - 欧洲秋季时尚大片"
+    },
+    {
+      "author": "Derek Wen｜德里克文",
+      "prompt": "生成一张高端流行偶像排版封面海报。\n主题：{argument name=\"theme\" default=\"音乐封面 / 偶像视觉 / 流行编辑 / 活动概念\"}\n方向：{argument name=\"style direction\" default=\"动态红色排版封面 / 红色背景聚焦肖像封面 / 动态偶像舞台海报 / 耳机流行编辑封面\"}\n主标题：{argument name=\"main title\" default=\"[填写主标题]\"}\n副标题：[填写简短副标题]\n版本小字：[填写期号 / 版本 / 次要信息]\n主体：[成年年轻女偶像 / 成年年轻男偶像 / 流行艺人 / 来自不同国家的表演者]\n国家背景：[中国 / 韩国 / 日本 / 泰国 / 法国 / 美国 / 巴西 / 阿根廷 / 英国等]\n氛围：[大胆 / 时尚 / 情感化 / 动感 / 青春 / 图形化 / 编辑风格]\n色彩系统：[红色 / 白色 / 黑色 / 深红色 / 柔白色]\n整体效果应类似于高端流行音乐视觉封面或时尚杂志海报。\n将超大排版作为视觉结构的一部分，而不仅仅是简单的标题。\n通过遮挡、交织、裁剪、透视、空间分层、局部模糊以及前景/背景关系，使主体与文字产生显著的交互。\n布局应简洁且具有冲击力，仅保留少量辅助文字。\n从以下四个方向中选择一个：\n1. 动态红色排版封面\n使用白色或米白色背景，搭配超大号加粗红色文字。展示一位成年年轻女偶像或男偶像的动态姿势，与文字产生强烈的交互。\n2. 红色背景聚焦肖像封面\n使用浓郁的红色背景，搭配偶像的特写或半身肖像。包含优雅的白色衬线字体，并在眼睛上方设置微妙的焦点框；营造梦幻氛围，眼神清晰。\n3. 动态偶像舞台海报\n使用强烈的表演姿势和夸张的透视（例如：腿部、靴子或手臂靠近镜头）。大号文字被身体部分遮挡，营造出舞台视觉或演唱会海报的感觉。\n4. 耳机流行编辑封面\n展示一位佩戴耳机的偶像特写或半身照。结合与主体轮廓交互的高大垂直文字，搭配 1-2 个小型标签文本框，呈现时尚、不拥挤的视觉效果。\n避免：廉价模板感、过多的细小文字、杂乱的构图、弱势字体、虚假品牌 Logo、肢体变形、手指错误、塑料感皮肤或堆砌的贴纸元素。\n要求：大胆、简洁、现代且具有设计感。仅生成一张高质量的独立海报。",
+      "title_en": "",
+      "id": "pe17f8e24164f",
+      "title": "YouTube 缩略图 - 流行偶像排版封面艺术"
+    },
+    {
+      "author": "lookmybio.com",
+      "prompt": "一张高角度、逼真的照片，展示了沐浴在温暖斑驳阳光下的质朴木桌。画面左侧放着一张垂直的菜单卡，印在奶油色纸张上，带有细深绿色双线边框。卡片上的文字排列如下：顶部是小写衬线字母“HARBOR STREET COFFEE”；其下方是大而优雅的深绿色衬线字体“Fall Menu”；接着是一条装饰性水平线，中间有一个叶子图案。菜单项目以深绿色衬线文本列出：“Maple Oat Latte $5.50”、“Pumpkin Cold Brew $5.00”和“Cardamom Bun $4.25”。卡片底部还有另一个叶子图案以及文字“Open daily 7am - 3pm”。菜单右侧是一个装满拿铁的陶瓷马克杯，上面有复杂的白色玫瑰拉花艺术。左上角可以看到部分盆栽植物的叶子，在场景中投下柔和的阴影。",
+      "title_en": "",
+      "id": "pe3c8349f26d1",
+      "title": "社交媒体帖子 - Harbor Street Coffee 秋季菜单"
+    },
+    {
+      "author": "Elvorya",
+      "prompt": "使用上传的图像作为精确的视觉参考。以最大程度的身份一致性和构图一致性重现同一位女性。\n一幅高度逼真的奢华时尚杂志人像，描绘了一位优雅的年轻成年女性，她拥有浅绿灰色的眼睛、精致的面部特征、轮廓分明的颧骨、自然温暖的白皙皮肤、清晰的眉毛以及饱满的深酒红色嘴唇。保留参考图像中精确的面部比例和整体外观。\n她的头发是深酒红/棕褐色，梳理成抛光复古的好莱坞波浪卷，富有光泽的雕塑感卷发环绕在脸庞两侧。她身穿一件精致的深酒红色定制西装外套，具有结构化的肩部、宽大的翻领和微蓬的袖子，搭配精致的金色圈形耳环和一条细金项链。\n姿势与构图：特写时尚人像，可见头部和肩部，身体略微倾斜，脸部转向镜头，表情自信平静，直视镜头。保持与参考图像相同的取景和比例。\n背景：干净极简的暖白色/米白色摄影棚背景。\n灯光：柔和的奢华美容灯光，面部和头发上有温和的方向性高光，微妙自然的阴影，立体感的皮肤，精致的杂志氛围。\n相机：专业 85mm 人像镜头，浅景深，锐利的眼睛，真实的皮肤毛孔，根根分明的发丝，物理准确的织物纹理，高动态范围，高端时尚杂志摄影，超逼真，电影级细节，8K 画质。\n负面提示词：扭曲的脸，改变的面部比例，不对称的眼睛，塑料般的皮肤，过度修图，模糊的眼睛，多余的手指，多余的珠宝，文字，标志，水印，CGI 外观，人造皮肤，过饱和的颜色。",
+      "title_en": "",
+      "id": "pe439076f7da4",
+      "title": "社交媒体帖子 - 奢华时尚杂志人像提示词"
+    },
+    {
+      "author": "宝玉",
+      "prompt": "A beautiful woman wearing a pink cheongsam, floral headwear with colorful flowers in her hair, and an elegant white lace collar around her neck. She is holding large butterflies in one hand. The photography style features high-definition details, resembling a fashion magazine cover design. The text \"FASHION DESIGN\" is displayed at the top center of the photo. The background is a minimalist, light gray solid color, designed to highlight the model.",
+      "title_en": "",
+      "id": "pe8e13456fe46",
+      "title": "fashion magazine cover"
+    },
+    {
+      "author": "小小东",
+      "prompt": "@Create Image\n利用主题的核心文字或符号，以强烈的笔触形成巨大的视觉锚点。让字形充当画面的垂直建筑骨架，在尺度上进行碰撞、重叠，并部分跨越主图边界。将主体概括为夸张、放大的扁平剪影，通过锐利的留白线条、有限但分层的色块以及清晰的边界来组织画面。让环境支撑形式，在主体周围营造出前中后景关系，同时保持中心呼吸区。采用非对称构图，高密度的主体形式在边缘形成强烈的裁切，而次要主体则跨越中心轴进入留白区域。底部由更宽的支撑形状稳固。阅读流自然地从高对比度的锚点通过图像事件向下移动至下方的资讯区。使用深沉、低饱和度的主题色来增加结构重量，用温暖的近白色来打开空间，并在同一色调内使用更明亮或更温暖的焦点色来标记主题事件。使用接近黑色的文字以实现最大可读性。让与主题相关的手写或印章式文化符号成为情感锚点，与主体并置。精致的标题、描述、诗句和签名作为低调的编辑注释，适配文本系统的结构。通过尺度、密度、方向和重量，形成主字符骨架与次要字符呼吸的多重节奏，让文字主动穿插于色块、图像和留白之间，营造出克制、生动且具有叙事张力的编辑视觉。\n主题：{argument name=\"subject\" default=\"苏轼的一生\"}\n用途：{argument name=\"purpose\" default=\"课件 PPT 封面\"}。\n共 10 张图片。\n注意：无需序号或编码逻辑，达到获奖课件级别。",
+      "title_en": "",
+      "id": "peb0aa580af0c",
+      "title": "信息图 / 教育视觉图 - 编辑风 PPT 封面设计"
+    },
+    {
+      "author": "dangjin",
+      "prompt": "创作一个3D场景，展示一本摊开的古书，书页泛黄，边缘破损，放在木桌上。左页为密密麻麻的古文排版，右页呈现微缩场景，带有裸眼3D效果：一个庭院，庭院内有盛开的樱花树，粉色花瓣飘落，草地上站着一位身穿粉色汉服的女子，手持扫帚，正在清扫落花。庭院背景有一座传统中式建筑，红柱青瓦，周围有小树和岩石装饰。书页周围有微弱光晕，营造立体感，桌上散落几片樱花瓣，背景为柔和的米黄色，整体氛围充满古风诗意和历史感。细节精致，色彩淡雅，展现古书的沧桑感和庭院的宁静美感。",
+      "title_en": "",
+      "id": "peb8aa40210cd",
+      "title": "摊开的古书"
+    },
+    {
+      "author": "藏师傅",
+      "prompt": "一个逼真且充满趣味的微型现代咖啡馆，热闹地呈现在一个盛满咖啡的马克杯里。这微缩咖啡馆包含一个迷你吧台，上面可能有微小的咖啡机和磨豆机，几张小桌子旁坐着微缩的顾客人偶，墙上（马克杯内壁）或许有迷你的菜单板或装饰画。真实的咖啡液面构成了咖啡馆的\"地板\"，上面可能还漂浮着微小的\"拉花\"图案。马克杯放在一张咖啡桌或吧台上，旁边可能是一个真实的羊角面包、笔记本电脑或糖罐，形成了微缩商业空间与日常饮品间的超现实对比。超写实风格、微距摄影、浅景深（焦点集中在咖啡馆内生动的场景和人物上）、明亮而柔和的、模拟咖啡馆的自然采光或室内灯光、高细节（体现在微缩设备的金属质感、人物的姿态和咖啡馆的装饰细节上）。",
+      "title_en": "",
+      "id": "pecd30f474930",
+      "title": "微观世界"
+    },
+    {
+      "author": "Elvorya",
+      "prompt": "超写实电影感 2×2 编辑照片拼贴画，描绘了一位年轻东亚女性穿着紧身的蜘蛛侠灵感连体衣，红蓝相间的纹理面料带有精致的黑色蛛网图案，棕色长发，自然妆容，优雅的面部特征，温暖的肤色，高度逼真的皮肤质感。\n左上角：极端特写侧面肖像，她的脸部充满画面，柔和的影棚灯光，光泽的眼睛，微妙的表情，红色蛛网图案的手套轻轻贴在脸颊上，浅景深。\n右上角：全身构图，她优雅地坐在复古木制电视柜上，一只膝盖抬起，穿着完整的红蓝套装，配有匹配的蛛网图案手套和靴子。一台老式复古 CRT 电视机放在她下方，屏幕上显示着蜘蛛侠。极简米色影棚背景，电影感阴影，时尚编辑美学。\n左下角：她平静地睡着，头枕在折叠的手臂上，趴在复古 CRT 电视机上，红色蛛网图案的手套自然地垂在前边缘。电视屏幕显示着蜘蛛侠，温暖怀旧的灯光，舒适的电影氛围。\n右下角：优雅的三分之四肖像，女子站在温暖的米色墙壁前，长发自然飘动，戴着手套的双手举在脸附近，自信地看向镜头。强烈的定向影棚灯光在墙上投下逼真的阴影。\n整体：摄影级真实感，电影构图，高端时尚杂志美学，逼真的面料纹理，复杂的蛛网细节，自然的皮肤毛孔，逼真的发丝，柔和温暖的影棚灯光，微妙的胶片颗粒，高动态范围，85mm 镜头效果，浅景深，专业色彩分级，高度详细，4K，所有四个面板具有统一的视觉风格，对称的 2×2 布局，无文字，无水印。",
+      "title_en": "",
+      "id": "pf07057d9483c",
+      "title": "社交媒体帖子 - 适用于 Nano Banana Pro 的蜘蛛侠风格编辑拼贴画提示词"
+    },
+    {
+      "author": "Tree.ai",
+      "prompt": "目标：为 {argument name=\"magazine title\" default=\"深夜便利店 (Midnight Mart)\"} 设计一款粗粝、高对比度的杂志封面。\n画布：竖版人像构图，采用米白色纹理纸张背景，搭配浓重的半调网点图案与做旧破损边缘。\n排版与字体：\n1. 顶部页眉：粗大的黑色日式书法风格文字“深夜便利店”横跨顶部。角落处点缀小号无衬线字体：“VOL.07 CITY CULTURE MAGAZINE”（左上角）与“2024 WINTER ISSUE”（右上角）。\n2. 左栏：粗黑无衬线字体纵向排列堆叠：“24H / OPEN / CITY / LIGHTS /”。下方是一条便利店货架的竖向照片，其上叠加亮霓虹绿色的泼墨效果。\n3. 右栏：沿边缘纵向排列日文“シティー・ナイト・マート”。一幅风格化的黑白汽水罐插画。一份日文商品清单（咖啡、饮料、零食、烟草、日用品）。一个霓虹绿色的高亮框，内含手写风格的日文“都市の不眠時間”。\n4. 底部区域：巨大的粗黑无衬线字体“MIDNIGHT MART”横跨底部。右侧配有一个小条形码，以及一幅带粉色点缀的便利店外观线稿插画。\n主体细节：\n中心图像：一张写实照片，画面中是一位年轻的亚洲女性，留着凌乱的深色短发，灰色连帽卫衣外搭深色牛仔夹克，脖子上挂着耳机。她神情淡然，略带忧郁，直视镜头。她站在灯火通明的便利店内，倚靠着玻璃门或窗框。背景是虚化的店铺货架与霓虹灯光。\n视觉风格：\n- 赛博朋克/街头潮流感，融合复古印刷纹理。\n- 配色方案：黑色、白色/米白色、亮粉色与霓虹青柠绿。\n- 特效：半调网点、泼墨飞溅、撕裂纸边与高对比度颗粒感。\n- 纹理：在字体与背景上叠加做旧的 Grunge 肌理。\n限制条件：\n- 确保中心照片被图形元素环绕衬托，且不可遮挡人物面部。\n- 严格遵守色彩规范：粉色用于高光/阴影，绿色用于点缀/泼墨。\n- 主标题须使用地道的日式字体排版。",
+      "title_en": "",
+      "id": "pf12e9e9b2114",
+      "title": "社交媒体帖子 - gritty 午夜便利店杂志封面"
+    },
+    {
+      "author": "Taaruk",
+      "prompt": "创作一张受所提供参考照片启发的连贯编辑风旅行日志图像：将 {argument name=\"subject\" default=\"真实的咖啡馆瞬间\"} 与同一场景的极简手绘插图配对，并以 {argument name=\"layout\" default=\"精致的分屏布局\"} 排列。左侧展示一张温暖的纪实风格照片，画面为咖啡师的手握着一杯透明的冰咖啡，旁边是一台专业咖啡机，可见冰块、浓郁的琥珀棕色咖啡、逼真的倒影、不锈钢设备以及细腻的咖啡馆细节；右侧以 {argument name=\"sketch style\" default=\"纹理暖象牙色纸张上的写意复古水墨速写\"} 风格重现相同的构图，保留玻璃杯、手、咖啡机、透视关系及关键细节，同时使用不完美的黑色线条，并点缀克制的土赭色和柔和的蓝色。采用地道的独立咖啡馆旅行杂志美学，保留自然瑕疵、柔和颗粒感、略微褪色的胶片摄影感、触感纸张纹理、编辑风排版、充足的留白、小巧低调的地点/日期/说明文字、平衡的非对称构图、怀旧的 2020 年代旅行日记氛围、高级艺术指导，实现写实摄影与手工插画的无缝对比，采用柔和的土色调、柔和的自然光、细腻的胶片颗粒、高细节度、4:5 竖构图，无 Logo，无水印。",
+      "title_en": "",
+      "id": "pf1838c207ba7",
+      "title": "社交媒体帖子 - 编辑风旅行日志分屏布局"
+    },
+    {
+      "author": "藏师傅",
+      "prompt": "生成一张图片，宽高比为 2:3，图片内的文字请使用英文。这张图片要模拟一位读者为小说《The Shadow over Innsmouth》制作的个人笔记页面。风格： 拼贴画/剪贴簿美学，手绘元素与粘贴物品混合，背景为有纹理的纸张（例如像 Moleskine 笔记本或牛皮纸）。请包含以下元素：手写引语： 几段来自小说的经典或有冲击力的英文句子，用清晰但带有个人风格的手写字体书写。人物涂鸦： 2-3位主要人物的简单涂鸦式头像速写，不必非常写实，更像是快速的印象捕捉。人物关系图： 在人物涂鸦之间绘制箭头，并附有简短的手写英文文字标签，说明他们之间的关系（例如：\"Siblings\", \"Lovers\", \"Mentor & Student\", \"Rivals\"）。粘贴的书页一角： 一小块看起来很逼真的、模拟从实际小说书页上撕下或剪下的角落（上面能看到一些印刷的英文文字），看起来像是用胶带或胶水贴在笔记页面上的。（可选）批注： 可能在引语或人物旁边有一些小的手写笔记或问号。布局： 各元素应有机地排列，或许可以略微重叠，营造出一种经常使用的个人日记页面的感觉。整体感觉： 引人思考的，分析性的，个人化的，视觉上吸引人的。",
+      "title_en": "",
+      "id": "pf4995afb3ddc",
+      "title": "手帐玩法"
+    },
+    {
+      "author": "オオトリヒカリ🐦‍🔥",
+      "prompt": "生成一张高分辨率横版图片，在纯白背景上并排展示六本风格各异的杂志封面。所有封面的主角均为同一位动漫风格的年轻女性——齐肩棕发、蓝色眼眸，但每本封面都根据杂志类型为她搭配了不同的服装与造型。\n从左至右，各封面内容如下：\n1. 女性时尚：标题为“凛と日和”。她身穿珊瑚色上衣搭配白色长裤，手提一款包包。\n2. 动漫/游戏：标题为“アニマギア”。她身着未来感十足的霓虹紫色偶像打歌服，点缀着发光细节。\n3. 商业：标题为“週刊ビジネス羅針盤”。她穿着干练的深灰色职业套装，手持一台平板电脑。\n4. 旅行：标题为“旅色めぐり”。她身穿休闲橙色外套，以群山风景为背景站立。\n5. 烹饪：标题为“おいしい毎日”。她在黄色衬衫外系着围裙，站在摆满新鲜食材的厨房中。\n6. 神秘学：标题为“異界探訪”。她身穿暗红色维多利亚风格长裙，置身于神秘幽暗的场景之中。\n每本封面都必须包含地道的日文排版、醒目标题以及真实杂志常见的小字文本块。",
+      "title_en": "",
+      "id": "pf9da204ccb83",
+      "title": "产品营销 - 六款杂志封面"
+    },
+    {
+      "author": "Aatif J",
+      "prompt": "超写实奢华男装时尚大片摄影，8K HDR，超高细节，Vogue 杂志品质。一位英俊的 {argument name=\"age\" default=\"25 岁\"} 男士，留着浓密且自然造型的深色头发，下颌线轮廓分明，带有淡淡的胡茬，眼神温暖，自信地站在 {argument name=\"setting\" default=\"奢华现代顶层公寓\"} 中，落地玻璃窗外是黄金时刻令人惊叹的城市天际线。他身穿一件优质的 {argument name=\"overcoat color\" default=\"深酒红色\"} 双排扣羊毛大衣，剪裁完美，内搭修身黑色高领毛衣、黑色修身西裤和抛光黑色切尔西靴。大衣敞开穿着，展现出优雅的叠穿风格。他一只手随意插在大衣口袋里，另一只手自然垂在身侧，展现出沉稳的自信与毫不费力的精致感。柔和的自然阳光透过窗户洒入，在奢华的室内空间营造出温暖的高光和细腻的阴影。公寓内饰包括大理石地板、设计师家具、现代装饰、环境暖光以及高端专属氛围。时尚大片摄影，电影级构图，85mm 镜头，f/1.8，浅景深，焦点清晰对准模特，超写实皮肤纹理，高级面料细节，奢华调色，真实比例，构图简洁，杂志封面品质，杰作，奢华男装广告，照片级真实，超高细节，8K HDR。",
+      "title_en": "",
+      "id": "pfbe76cb8e5f1",
+      "title": "产品营销 - 奢华顶层公寓男装时尚大片"
+    },
+    {
+      "author": "Soulful Ai",
+      "prompt": "高级时尚大片摄影，超现实主义室内设计。一位年轻女子（参考照片）坐在圆桌旁。桌上铺着鲜艳的红白格纹桌布，摆放着一把光泽莹润的绿色茶壶和几只黄色茶杯。她坐在红色椅子上，身旁是一张线条流畅的红色弧形沙发。背景是色彩对比强烈的色块拼接角落，一侧为亮橙红色墙面，另一侧为深钴蓝色墙面。地面铺设着绿、蓝、红相间的彩色格纹瓷砖。高反差定向光投射出戏剧性的阴影，电影感构图，韦斯·安德森式对称美学，超精细细节，8k 分辨率。\n高级时尚大片摄影，活力超现实主义。一张对称式棚拍肖像：一位女子（参考照片）挺直腰背坐在白色椅子上阅读报纸。背景是一面纯深宝蓝色墙壁，两侧各挂着一幅带框波普艺术画作：左侧是重复排列的红色爱心图案，右侧是绿茎上的风格化红色郁金香。椅子两旁立着两个红色基座，上面摆放着插满鲜艳粉色玫瑰的红色花瓶。地面为纯正浓郁的绿色。线条利落，大胆的原色与间色配色方案，商业影棚布光，超精细细节，8k 分辨率。\n高级时尚大片摄影，超现实主义棚拍肖像。一位女子居中站立，背景为纯宝蓝色。她身穿红色高领内搭，外搭剪裁利落的红绿格纹西装（西装外套搭配阔腿裤），佩戴鲜艳的红色太阳镜、夸张的大号圆形金色耳环以及红色尖头鞋。她双手在胸前举起一幅带框画，画中呈现“画中画”效果——画面里的她身穿纯红色西装外套，背景为纯绿色。大胆的色块碰撞，线条利落，高反差影棚布光，超精细细节，8k 分辨率。",
+      "title_en": "",
+      "id": "pfcd36c3dc5f6",
+      "title": "产品营销 - GPT Image 2 波普艺术编辑风格提示词"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "为抽卡风格的角色 MV 结果创建一个方形动漫音乐封面。主体是一位特写单色偶像歌手，{argument name=\"character name\" default=\"Ninaranai Hikari\"}，一位年轻的动漫少女，留着非常浅的银白色头发，扎成两条粗辫子，凌乱的长刘海遮住部分脸庞，一只眼睛眨眼，另一只眼睛睁开，露出鲜艳的青蓝色闪亮虹膜。她一只手拿着精致的手持麦克风靠近嘴边，另一只手摸着耳朵，仿佛在监听自己的声音。在她的左侧头部添加白色和青色的花朵发饰、垂坠的宝石耳环、蓝色小吊坠项链、光泽美甲、黑色蝴蝶结装饰、链条、绑带，以及一套时尚的露肩黑白舞台装。视觉风格为高细节的日本动漫插画，以黑、白、灰度为主，辅以电光青色高光、光泽金属反射、锐利的墨水质感、半色调噪点、油漆飞溅、碎玻璃碎片、对角线图形条、星光闪烁、波形标记以及混乱的专辑封面排版。\n画布与构图：方形 1:1 封面艺术，强烈的特写肖像占据画面大部分，脸部位于中心偏上方，麦克风从右下方指向嘴部，辫子环绕胸前，大型标题排版横跨下三分之一处。背景是分层的垃圾风格拼贴画，包含黑白碎玻璃、抽象纸张纹理、青色笔触、故障划痕、对角线箭头和音乐 UI 装饰。\n文本内容：包含以下主要文本元素：左上角小标签“TRACK”位于大号“01”上方；下方为“LIMIT BREAK”、一个小型青色波形以及小行歌词“I won't be just background noise anymore”；左侧中间堆叠的黑色标签，带有白色文字“BREAK / THE / SILENCE”；右上角带框的稀有度徽章，白色文字“SUPER”和青色文字“RARE”，下方有一排六颗星，最后一颗星为青色；底部巨大的标题文字“{argument name=\"main title\" default=\"GLASS SIGNAL\"}”，采用粗体斜体裂纹显示字体，白色带有黑色阴影和青色内部点缀；标题下方是小型间距的日语副标题“声 に な ら な い 光”；左下角迷你音频卡片显示“WAVEFORM:”，带有青色波形、“BPM 128”和“KEY Cm”，以及小字“sound becomes light. light becomes me.”；右下角结果面板显示“RESULT”、“SUPER RARE”、“STYLE: MONOCHROME SPARK”和“TYPE: MUSIC JACKET”。\n约束：仅使用一个角色、一个麦克风、一个带框稀有度徽章、一个曲目编号块、一个“打破沉默”标签、一个迷你波形卡片和一个结果面板。调色板保持近乎单色，仅以青色作为强烈的强调色。确保排版与高级收藏级音乐封面融为一体，具有强烈的对比度，且背景无留白。",
+      "title_en": "",
+      "id": "pfff4a5ed07f6",
+      "title": "产品营销 - 单色动漫音乐封面"
+    }
+  ]
+}

@@ -1,0 +1,678 @@
+{
+  "version": 1,
+  "category": "other",
+  "items": [
+    {
+      "author": "カーブミラー",
+      "prompt": "一位 {argument name=\"current job\" default=\"法师冒险者\"}，曾担任 {argument name=\"former role\" default=\"坦克\"}",
+      "title_en": "",
+      "id": "p007e7537558a",
+      "title": "游戏素材 - 前坦克型法师冒险者"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 9:16 的图片比例，生成一张抖音直播的截图，里面是 xxx 在直播，xxx 手里拿着牌子，牌子里写着 xxxx。 [English] 9:16 aspect ratio, generate a screenshot of a Douyin live stream, inside is xxx live streaming, xxx is holding a sign in their hand, the sign says xxxx.",
+      "title_en": "抖音直播截图画面",
+      "id": "p016ac4b355aa",
+      "title": "其他"
+    },
+    {
+      "author": "岩田 拓靖",
+      "prompt": "{argument name=\"subject\" default=\"大教堂骑士\"}\n一座位于中心位置、极具装饰性的巴洛克风格哥特式骑士雕塑。覆盖全身的重型板甲上布满了精细的金属雕刻和漩涡状的金银丝装饰。",
+      "title_en": "",
+      "id": "p042064dca870",
+      "title": "游戏素材 - 巴洛克哥特式骑士雕塑"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "一个穿着万圣节狼主题连衣裙的女孩。\n这套服装是一件深藏青色的露肩迷你裙。领口、袖口和裙摆处饰有厚实的灰色毛边。\n裙身上印着巨大的白色狼牙和狼爪图案。\n腰间系着一根细黑丝带，末端挂着一个狼牙形状的吊坠。\n肩上披着一件短款毛皮斗篷。\n头上没有戴耳朵发饰。头发上别着小狼牙发夹。\n整体配色为藏青色、灰色、白色和夜蓝色。\n全身可见，毛边装饰与狼牙图案清晰呈现。脸上带着一抹略带野性的微笑。",
+      "title_en": "",
+      "id": "p09bc82ce6e4b",
+      "title": "游戏素材 - 万圣节狼装女孩"
+    },
+    {
+      "author": "sayobonita",
+      "prompt": "{argument name=\"atmosphere\" default=\"Whimsical\"} miniature world depiction of a {argument name=\"subject\" default=\"grand botanical greenhouse conservatory\"} imagined and rendered in an {argument name=\"style\" default=\"artistic clockpunk style\"}",
+      "title_en": "",
+      "id": "p0ab5376ef2e4",
+      "title": "游戏素材 - Clockpunk Miniature Greenhouse"
+    },
+    {
+      "author": "みゆー|AI×おじぎねこサロンアンバサダー/Miricanvas公式サポーター",
+      "prompt": "在霓虹闪烁的近未来城市屋顶高速奔跑，连接跳跃、跑墙、落地滑行等动作，配合跟拍镜头与极具速度感的电影级 MV\n─────────────────\n视频生成：fal ai (MiniMax H3 Max)\n图像生成（服装）：ChatGPT img2\n分镜脚本：GPT-5.6 Sol\n✴︎────────────────✴︎",
+      "title_en": "",
+      "id": "p0f4f6088b94d",
+      "title": "YouTube 缩略图 - 赛博朋克城市跑酷 MV"
+    },
+    {
+      "author": "-Zho-",
+      "prompt": "一颗上为星巴克绿下为透明的小药丸，上面印有星巴克logo，里面有很多咖啡豆\n说明（小字）：请在悲伤难过时服用，一日三次，一次两粒\n购买按钮 和 药丸颜色一致，下面价格：$9，请遵循医嘱酌情购买",
+      "title_en": "",
+      "id": "p0f5e96c6ef13",
+      "title": "速效快乐胶囊"
+    },
+    {
+      "author": "元荒川ちゃん❤",
+      "prompt": "{argument name=\"action\" default=\"漂浮\"} 在 {argument name=\"lighting\" default=\"黑暗\"} 环境中",
+      "title_en": "",
+      "id": "p1259f01dd064",
+      "title": "社交媒体帖子 - 暗色背景中的漂浮女学生"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 给”埃隆·马斯克”设计一组篆刻印章 [English] Design a set of seal carving stamps for \"Elon Musk\"",
+      "title_en": "马斯克专属篆刻印章设计",
+      "id": "p1394fe266bd4",
+      "title": "其他"
+    },
+    {
+      "author": "クラリネットクラリオンNOBU",
+      "prompt": "{argument name=\"style one\" default=\"赛博朋克\"} {argument name=\"style two\" default=\"超现实主义\"} {argument name=\"artist\" default=\"萨尔瓦多·达利\"}",
+      "title_en": "",
+      "id": "p13c38f919b50",
+      "title": "社交媒体帖子 - 赛博朋克超现实主义达利风格"
+    },
+    {
+      "author": "samdape",
+      "prompt": "Turn my 4 images into 4 classic, single-color postage stamps using detailed lines and shading. Give each their own color, Add a stamp value and fitting vintage-style text based on the subject. Make the image 3:4",
+      "title_en": "",
+      "id": "p14115b3d8c6a",
+      "title": "邮票"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] でChatGPTで画像を作成してもらって、今日また作成してもらったらGPT image 2かもしれず、出来が変わったように見えるのでメモ 左の水色と黄色のが先週 右の紫のが今日 右のは透明感とか解像度、緻密さが違うような気がする… プロンプト 曼荼羅の近未来SF版を描いて [English] I had ChatGPT create images, and when I had it create them again today, it might be GPT image 2, and it seems like the quality has changed, so I'm making a note of it The light blue and yellow one on the left is from last week The purple one on the right is from today I feel like the transparency, resolution, and fineness are different for the one on the right. Prompt Draw a near-future sci-fi version of a mandala",
+      "title_en": "赛博朋克科幻曼荼罗",
+      "id": "p156e66b9bc54",
+      "title": "其他"
+    },
+    {
+      "author": "カーブミラー",
+      "prompt": "Blueprint for a robot from the '{argument name=\"organization name\" default=\"Metropolitan Police Heavy Equipment Task Force Robot Unit\"}'",
+      "title_en": "",
+      "id": "p19ae9b2fc35f",
+      "title": "信息图 / 教育视觉图 - Police Robot Blueprint"
+    },
+    {
+      "author": "あいめら",
+      "prompt": "2026 年甲子园高中棒球决赛的转播截图。高中棒球转播画面，角落显示比分“{argument name=\"score\" default=\"8 局下半，智辩和歌山 2-2 高崎健大\"}”，包含 2 出局、满垒及局数显示。具有 NHK 地面波转播特有的透明叠加效果。",
+      "title_en": "",
+      "id": "p1e9d5509a1d5",
+      "title": "社交媒体帖子 - 甲子园棒球转播画面"
+    },
+    {
+      "author": "lovimg_com",
+      "prompt": "一只可爱的虎斑猫漂浮在黑色太空背景的中心，身体轮廓散发着温暖的琥珀色光晕。硕大而有光泽的黑色眼睛、微微上扬的小嘴和柔软的粉色圆脸颊营造出一种卡哇伊的表情；半透明的边缘和细腻的内部渐变，呈现出类似发光凝胶或抛光树脂的质感，并在表面下方呈现出柔和的散射效果。数十个微小的金色颗粒在不同深度环绕着主体，包括锐利的四角星芒和柔和的失焦火花，勾勒出空间深度感。明亮的正面主光在顶部和下边缘形成了平滑的高光，集中的光芒向周围的黑暗中辐射开来。* 风格：迪士尼风格，精致 CGI * 关键元素：维纳斯个性、光泽感双眼、粉色脸颊、闪烁颗粒、深色太空背景 * 灯光：温暖的金色正面光，径向背光，约 3000 K * 镜头：中心特写，标准镜头，平视角度",
+      "title_en": "",
+      "id": "p201dd3749909",
+      "title": "个人资料 / 头像 - 可爱的悬浮光泽太空虎斑猫"
+    },
+    {
+      "author": "SSSS.CRYPTOMAN⚡️AI",
+      "prompt": "构思一个独特的愚人节假新闻创意。生成一张日本电视新闻的截图。不要出现“愚人节”字样。日期设定为 4 月 1 日。",
+      "title_en": "",
+      "id": "p207060e24177",
+      "title": "YouTube 缩略图 - 愚人节假新闻图像生成提示词"
+    },
+    {
+      "author": "あいぼりー",
+      "prompt": "\"The Last Gear\"\n机械之城已停止运转。\n我轻轻拾起最后一枚齿轮。\n若它能重新咬合，\n这个世界必将再次转动。\n⚙️💧✨",
+      "title_en": "",
+      "id": "p22965f6eb840",
+      "title": "YouTube 缩略图 - 蒸汽朋克《最后的齿轮》提示词"
+    },
+    {
+      "author": "岩田 拓靖",
+      "prompt": "{argument name=\"subject\" default=\"Cathedral Knight\"}\nA highly decorative baroque-style gothic sculpture of a knight statue standing in the center. The heavy plate armor covering the entire body is filled with detailed metal carvings and swirling filigree decorations.",
+      "title_en": "",
+      "id": "p2b69996cf482",
+      "title": "游戏素材 - Baroque Gothic Knight Sculpture"
+    },
+    {
+      "author": "Michael H. Lester",
+      "prompt": "住持\n疏于打理酒窖\n鼠群\n安享腐坏葡萄\n肆意横行其间",
+      "title_en": "",
+      "id": "p2c7b0708f68c",
+      "title": "社交媒体帖子 - 关于被遗忘酒窖的俳句"
+    },
+    {
+      "author": "カーブミラー",
+      "prompt": "一台巨大的双足警用机器人矗立在雨中的东京街头，身形高耸入云。它由重型工业机械部件拼装而成，裸露的齿轮、液压活塞清晰可见，粗黑的线缆将分节式的白色装甲板串联在一起。它没有人类的面孔，头部取而代之的是一个矩形传感器阵列，上面密布着多个摄像头镜头。双肩与胸前的红色警示灯不停闪烁。躯干和大腿的白色装甲板上，用黑色模板喷涂着“警視庁 MPD”（东京警视厅）字样。前景中，湿漉漉的柏油路面倒映着周围警车与交通信号灯的蓝红光芒。几名身穿深色战术装备的人类警察站在机器人脚边，身形显得格外渺小，愈发衬托出它的庞大体量。右侧立着一块蓝色路牌，标示着通往“Tokyo Sta.”（东京站）和“Ginza”（银座）的方向。灰蒙蒙的阴沉天空中，一架直升机正在盘旋。",
+      "title_en": "",
+      "id": "p2d32690287d8",
+      "title": "YouTube 缩略图 - 雨中东京的巨型 MPD 机器人"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成一个抖音直播的截图 ，一个美女在直播，美女手里拿着牌子，上面写着：谢谢行者大哥的大火箭！ [English] Generate a screenshot of a TikTok live stream, a beautiful woman is live streaming, the beautiful woman is holding a sign in her hand, on which it says: Thank you Brother Xingzhe for the big rocket!",
+      "title_en": "美女举牌感谢大哥打赏大火箭",
+      "id": "p2f491bc97e73",
+      "title": "其他"
+    },
+    {
+      "author": "Abkr Sadiq",
+      "prompt": "将 {argument name=\"object\" default=\"汽车\"} 的颜色从当前颜色更改为 {argument name=\"target color\" default=\"霓虹黑\"}。请保留该物体的原始形状、纹理、材质、高光、阴影、反射和精细细节。使新颜色与现有光照自然融合。请勿修改背景或图像的任何其他部分。",
+      "title_en": "",
+      "id": "p31976424b8c6",
+      "title": "产品营销 - 一键式物体颜色重塑转换"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 帮我生成xxxx真迹图片 [English] Help me generate xxxx authentic picture",
+      "title_en": "大师级真迹复刻",
+      "id": "p32e660ebd4ac",
+      "title": "其他"
+    },
+    {
+      "author": "Mainstream Madness",
+      "prompt": "荷鲁斯之乱的最终决斗。在燃烧中的泰拉轨道上，人类帝皇于复仇之魂号内直面他曾经最宠爱的儿子——已被混沌彻底吞噬的战争领主荷鲁斯。",
+      "title_en": "",
+      "id": "p34fc84d7fac0",
+      "title": "YouTube 缩略图 - 荷鲁斯之乱最终决斗"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成一个抖音直播的截图 里面是一个美女在直播 [English] Generate a screenshot of a Douyin livestream, inside there is a beautiful woman livestreaming",
+      "title_en": "抖音直播间的绝美女主播",
+      "id": "p35cb85576d83",
+      "title": "其他"
+    },
+    {
+      "author": "Mainstream Madness",
+      "prompt": "她神圣的链锯剑已破碎，浑身是血，被敌人包围且寡不敌众。然而，在圣塞莱斯汀炽热的注视下，这位战斗修女重新站起，手中的爆弹枪轰鸣作响，口中高呼帝皇之名。",
+      "title_en": "",
+      "id": "p3aeb94627822",
+      "title": "YouTube 缩略图 - 浴火重生的战斗修女"
+    },
+    {
+      "author": "Tokomotism News",
+      "prompt": "一位男士站在 {argument name=\"location\" default=\"德黑兰阿扎迪广场\"}，呈现出 {argument name=\"era\" default=\"70 年代\"} 真实且经典的男士风范",
+      "title_en": "",
+      "id": "p3b0a7a75c25c",
+      "title": "社交媒体帖子 - 德黑兰阿扎迪广场的经典男士"
+    },
+    {
+      "author": "元荒川ちゃん❤",
+      "prompt": "{argument name=\"theme\" default=\"镜中世界 2\"} 与 {argument name=\"object\" default=\"无限镜像\"}",
+      "title_en": "",
+      "id": "p3dfcdd317211",
+      "title": "社交媒体帖子 - 无限镜像世界概念"
+    },
+    {
+      "author": "Heather Green",
+      "prompt": "A close-up, eye-level shot captures a {argument name=\"subject\" default=\"European hamster\"} in a field of dry grass. The hamster, with its distinctive brown and black fur, is positioned slightly to the left of the frame, facing right. Its tiny paws are holding a small {argument name=\"food item\" default=\"green leaf\"}, which it appears to be eating. The hamster's dark, beady eyes are sharp and focused, and its long whiskers are prominent.",
+      "title_en": "",
+      "id": "p404c189536ab",
+      "title": "社交媒体帖子 - European Hamster Wildlife Macro Shot"
+    },
+    {
+      "author": "Heather Green",
+      "prompt": "一幅精细的 {argument name=\"subject\" default=\"各种甲虫和昆虫\"} 布局，采用 {argument name=\"style\" default=\"柔和的粉彩粉笔画风格\"} 创作，可见细腻的粉笔灰和纹理纸张质感。色彩和谐且过渡柔和，置于 {argument name=\"background\" default=\"青柠绿色背景\"} 上，以精准的平铺网格风格排列着手绘甲虫和昆虫，中心有一只绘制精细的大型甲虫作为视觉焦点，高分辨率插图，留白干净，俯视视角。",
+      "title_en": "",
+      "id": "p482f76d58e84",
+      "title": "信息图 / 教育视觉图 - 粉彩昆虫平铺艺术"
+    },
+    {
+      "author": "sayobonita",
+      "prompt": "Whimsical miniature world depiction of a {argument name=\"subject\" default=\"grand botanical greenhouse conservatory\"} imagined and rendered in an {argument name=\"art style\" default=\"artistic clockpunk\"} style.",
+      "title_en": "",
+      "id": "p4a628df65dec",
+      "title": "游戏素材 - Clockpunk Miniature Botanical Greenhouse"
+    },
+    {
+      "author": "Heather Green",
+      "prompt": "A close-up, side-profile view of a human brain sculpture made of dried flowers and feathers. The brain's shape is clearly defined, with the cerebrum and cerebellum visible. The cerebrum is adorned with an arrangement of delicate, dried flowers in various shades of white, cream, peach, and muted red. Some of the flowers appear to be roses and peonies, while smaller, clustered blossoms add texture. The cerebellum is represented by a cluster of blue-green, feather-like elements, and a striking peacock feather is positioned at the base of the cerebellum, its eye-like pattern prominent. The entire sculpture is set against a dark distressed and grainy background, emphasizing the intricate details and textures of the materials used.",
+      "title_en": "",
+      "id": "p4a856c942304",
+      "title": "信息图 / 教育视觉图 - Dried Flower Brain Sculpture"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成一套亚马逊 A+=详情图 [English] Generate a set of Amazon A+= detail images",
+      "title_en": "亚马逊详情图设计",
+      "id": "p4df379d0e347",
+      "title": "其他"
+    },
+    {
+      "author": "MoodLock｜AI画像の惜しいを直す",
+      "prompt": "Wardrobe: Outerwear / layers: One solid pistachio short-sleeve crochet cardigan built from fine softly matte yarn. Upper-hip length with a close straight body, lightly shaped waist, and two independent front panels. A deep rounded V opening continues into narrow scalloped front bands. Two short set-in sleeves have compact fitted upper sections, softly expanded lower edges, and narrow scalloped cuffs. The body and sleeves use a consistent openwork construction of slim vertical chain ladders alternating with dense shell-like crochet columns, preserving small irregular apertures and a clearly fibrous looped surface. A narrow scalloped crochet border completes the neckline, both front edges, cuffs, and lower hem. Five evenly spaced pistachio four-hole buttons run down one front band, with aligned crochet buttonholes on the opposite band; all five buttons remain released. Keep the open cells distinct, the shell columns vertically coherent, the front panels balanced, the buttons flat and evenly aligned, and the soft yarn texture clean rather than fuzzy or melted together. Dress / all-in-one: One olive-green, smoky-charcoal, muted-lavender, beige, and black spaghetti-strap mini dress made from lightweight fine-gauge semi-sheer mesh with soft fluid drape. Across the complete plaid shell, an all-over oblique multiscale check places broad smoky-charcoal bands, narrower muted-lavender bands, and fine beige lines over an olive ground, creating a regular field of unequal rectangular cells with stable band order and crisp intersections. The dress is close through the shaped bust and waist, then widens immediately below the fitted waist into a full upper-thigh-length skater skirt with rounded fluid flare and unpleated volume. The front upper edge forms a deep sweetheart V from two shaped bust panels, while the rear upper edge follows a low soft curve. Shaped front, side, and rear bodice panels continue below the curved underbust line, and the fitted torso releases into the full bias-cut skirt with evenly distributed soft folds. Two very narrow constant-width straps join the upper front corners to corresponding rear anchors. Black scalloped floral lace traces the complete bust edge and rear upper edge; a broader black scalloped lace band follows the curved underbust seam, with a compact flat black ribbon knot at the center front. A narrow black mesh binding finishes the full undulating hem. Elastic recovery in the lace bands and pliant bias mesh forms a clean pull-on closure with a continuous fitted upper circuit. The rear lace edge and underbust band continue uninterrupted between the paired strap anchors, and the checked skirt retains its full flare across the rear. Preserve the fine mesh grain, slight translucency through single layers, denser tone at overlaps, delicate lace openwork, crisp scallops, slim seam allowances, stable check-band widths, and thin flexible edge depth throughout. Footwear: One matching pair of solid dark brown platform Mary Jane shoes built from smooth low-luster structured upper material with shallow natural creasing, clean rounded edge returns, and dense molded dark brown rubber at the base. Each shoe has a broad rounded-square overall front envelope and a low substantial platform profile. The low upper opening has a shallow curved rear arc and continues forward into two narrow transverse unfilled instep slots. A broad rounded-square closed toe box and low side quarters form the upper, while a one-piece platform sole follows the full perimeter, projects slightly beyond the toe and sides, and combines a softly rounded sidewall with a nearly level lower profile and a low integrated heel. One wide flat crosswise instep strap spans between the two open slots and anchors directly into both side quarters. The anatomical mirror counterparts use identical toe width, opening geometry, strap position, upper-panel seams, platform depth, and edge finish. Keep the toe boxes broad but not bulbous, the strap planes flat, the instep slots sharply bounded, the upper surfaces smooth, and the sole sidewalls dense and cleanly molded. Belt: Styling: - Belt placement: Place the complete belt as one flat diagonal closed circuit on the outermost surface of Mini dress, with the wearer-left upper-hip side distinctly lower than the wearer-right side. Maintain the same wearer-left-downward diagonal across the front and back; do not mirror it to image-left or twist the band. Preserve any separately selected buckle or knot position and tail treatment, and do not invent unregistered hardware. One pistachio crochet cord belt built from a long slender round braided cord and a dimensional yarn rosette. The flexible cord forms one complete adjustable circuit and retains a consistently narrow circular section. A large rosette is constructed from three concentric tiers of tightly crocheted scalloped petals around a compact spiral center. Two narrow unequal free tails end in clean bound yarn terminals, with the longer tail substantially exceeding the rosette diameter. Beside the rosette, the cord and tails are secured into a compact single-loop knot. Keep the cord smooth and untwisted, the knot compact, the petal tiers clearly separated, the spiral center legible, and the yarn color and stitch scale consistent across every component. Necklace: One fine silver-tone oval-link pendant necklace with a compact single-loop envelope; the pendant is distinctly broader than the chain and its drop remains short compared with the complete chain circuit. Small polished black bead stations punctuate the fine link path. The central pendant is a solid polished black heart with two rounded upper lobes and one clean lower point, framed by a narrow silver-tone rim and joined to the chain by a compact polished bail. Keep the links fine and individually resolved, the bead stations spherical, the heart face smooth and opaque, the rim uniform, and the metal joins precise with controlled reflections. Earrings: One matching pair of small pale warm-gold-tone round stud earrings, each constructed with one compact domed front face carrying subtle fine textured relief, one concealed straight post, and one matching friction clutch. Keep both earrings identical in diameter, section thickness, mounting depth, color, finish, and fastening construction. Complete the rear surfaces, post anchoring, clutches, hidden joins, and polished edges as one coherent matching pair with no chain, drop, pearl, colored enamel, readable branding, or additional component. Preserve precise bilateral matching, clean circular geometry, secure post construction, consistent relief depth, uniform plated finish, and restrained material-correct highlights. Bracelet: Styling: - Bracelet placement: VIEW-CONDITIONAL HARD SIDE MAP — choose one case by facing direction. FRONT OR NEAR-FRONT: IMAGE-RIGHT wrist = TARGET and IMAGE-LEFT wrist = NON-TARGET. BACK OR NEAR-BACK: IMAGE-LEFT wrist = TARGET and IMAGE-RIGHT wrist = NON-TARGET. PROFILE, CROSSED ARMS, OR AMBIGUOUS IMAGE SIDE: trace the subject's left arm from the left shoulder to its wrist; do not choose by screen side. TARGET is always the subject's anatomical left wrist; NON-TARGET is the anatomical right wrist. Render one complete instance of the registered bracelet item described directly below around TARGET only; keep NON-TARGET free of this bracelet and do not duplicate it. Preserve the registered design and count. Keep other separately selected wrist items unchanged. One delicate gold-tone chain bracelet with a fine flexible closed circuit and a sparse sequence of small translucent oval beads separated by exposed chain spans. The bead sequence alternates emerald green, pale rose, and deep plum accents, each bead secured by tiny gold wire loops and remaining distinctly la",
+      "title_en": "",
+      "id": "p5699ba15f7cc",
+      "title": "电商主图 - Pistachio Crochet Cardigan and Plaid Mini Dress"
+    },
+    {
+      "author": "Artingent",
+      "prompt": "以艺术森林朋克风格呈现的雨林盆地野生动物观测站奇幻微缩世界。",
+      "title_en": "",
+      "id": "p5c3c99d5ad36",
+      "title": "社交媒体帖子 - 雨林野生动物观测站微缩世界"
+    },
+    {
+      "author": "sayobonita",
+      "prompt": "{argument name=\"atmosphere\" default=\"奇幻\"} 微型世界描绘，主体为 {argument name=\"subject\" default=\"宏伟的植物温室\"}，以 {argument name=\"style\" default=\"艺术感发条朋克风格\"} 构思并渲染",
+      "title_en": "",
+      "id": "p5df0e2e6d5d7",
+      "title": "游戏素材 - 发条朋克风格微型温室"
+    },
+    {
+      "author": "Saki H. 咲希",
+      "prompt": "优雅的 {argument name=\"color\" default=\"黑色\"} {argument name=\"material\" default=\"欧根纱\"} 丝带",
+      "title_en": "",
+      "id": "p5ec75b406539",
+      "title": "产品营销 - 优雅黑色欧根纱丝带"
+    },
+    {
+      "author": "MoodLock｜AI画像の惜しいを直す",
+      "prompt": "受保护的服装规则 — 最高优先级：将每项服装描述视为不可更改的原始标识。保留其结构、部件、五金件、材质、图案以及每一处已登记的图形或标记——包括其表面、侧面、朝向、比例、颜色、内容、拼写和数量——除非后续指令明确更改了颜色、材质或穿着状态。材质更改仅替换明确指定的原始材质短语，并保留所有其他服装属性。最终穿着状态仅覆盖所指项目的用途、位置、侧面、朝向、扣合方式、叠穿、褶皱、塞入、打结和垂坠感。原始服装标签描述的是未造型的单品，而非最终的剪影效果。请勿重新设计、添加、移除、镜像、复制、重定位或重绘受保护的细节。\n服装：\n外套 / 层叠：\n一件超大款及大腿长度的机能飞行员夹克，采用高光热紫红色、光泽中性黑色、鲜艳青色、银灰色、柔和黄色以及少量白色点缀。夹克版型为宽大的廓形，配有宽大的层叠式上开口带、落肩设计、两个极具体积感的灯笼袖以及前中开襟。躯干外部由光滑的黑色拼接面料构成，双袖由热紫红色涂层壳料制成，并聚拢成深邃的圆形褶皱。每只袖口均配有宽大的热紫红色罗纹针织袖口。双肩育克和外侧上袖处采用层叠的黑色拼接、弧形轨道、窄带、小型深色圆环、银灰色网格、热粉色色块、柔和黄色标记以及紧凑的非文字块状与线条图形进行加固，并排列成密集的无规则拼贴贴花。在穿着者左上袖外侧设置一个带黑色边框的圆形功能面板，内嵌半透明光泽粉色视窗，并保留沿面板边缘固定的短黑色饰片和小型深色紧固件；穿着者右上袖的外侧加固处不设对应的视窗面板。内前侧和侧面区域采用鲜艳的青色布料，缝制成大型长条状菱形绗缝通道。后下部横跨一个宽大的青色绗缝矩形区域，并在其上安装一个大型居中的热紫红色凸起装甲功能面板，面板边缘配有黑色转角加固件和一个紧凑的凸起黑色矩形底座。每个前下角延伸出一根纤细的青色织带，每个开口末端均配有紧凑的黑色加固终端。安装一条全开式前拉链，配有冷银色齿、深色拉链带、一个深色拉链头和一个窄条功能拉片。使用中等厚度的涂层壳料，具有强烈的湿润感反光、柔软的压缩折痕和富有弹性的体积感；袖口采用缓冲罗纹针织；均匀填充低光泽青色绗缝；边缘包边整洁；附着缝线密集；且每个外部拼接、贴花和内衬区域之间界限清晰。\n最终穿着状态：\n- 肩部 / 领口 / 肩带：最终状态：双臂保持在原始袖子内。双肩缝线及相连的领口或翻领位于对应肩点下方，即近端外上臂处，由其支撑服装。服装主体保持连续，且单独选择的前襟闭合方式保持不变。\n- 整体效果 — 休闲：保持所选锚点稳固，同时允许出现由重力引导的宽大松弛感、松散的不对称悬垂部分以及少量的大型塌陷体积，且不改变服装的整体定位。\n上衣：一件修身短款吊带背心，采用柔和冷白色、中性黑色和半透明银灰色。服装版型为直筒紧凑躯干，配有浅而近乎平直的上边缘、两条窄细的固定黑色肩带以及短小的分段下摆。前部采用宽大的柔和白色中心部分，由垂直中心接缝和几条紧凑的窄条凸起褶裥通道分隔。中心部分两侧各嵌入一个光滑的凸面黑色胸部拼接，并将两侧黑色部分向后延伸至简单的柔性背部结构。将穿着者右侧的黑色拼接面料收窄为一个尖头下饰片，并在该饰片末端附近放置一个小型冷银色圆铆钉。白色中心部分末端处理为几片相邻的矩形下摆，长度略有不同，包括穿着者左前下摆下方的一片窄条半透明银灰色图案延伸部分。白色上边缘采用窄条同色包边处理，双侧黑色袖口采用纤细的黑色包边。使用轻质不透明白色机能布料，具有细微的垂直纹理、干练的窄褶和低漫反射光泽；光滑的黑色涂层弹力面料，具有柔和圆润的镜面高光和良好的回弹性；半透明银灰色图案拼接；精准的同色缝线；以及整洁的颜色分界。\n下装：一条修身超短款柔和冷白色短裤，剪影紧凑贴合，双腿长度相等，下边缘平直窄细。前部由两块主拼接面料通过一条前中缝连接，每侧前上四分之一处由一条浅弧形拼接缝塑形，并通过两条侧缝延伸至两块光滑的后拼接面料。上边缘处理为窄条连续的同材质弹力边，每个裤脚开口处均配有纤细的直筒翻边。在穿着者左前上拼接处放置一个微小的深色角形缝合标记，并沿选定的前缝连接处分布少量孤立的小型深色和冷银色圆铆钉。在穿着者右前下侧和侧下边缘添加一套单侧黑色吊带组件：两条窄带从独立的黑色锚点模块向下延伸，穿过紧凑的矩形配件，并以小型黑色连接片结尾。穿着者左下边缘不设对应的吊带组件。使用中轻量级不透明弹力机能布料，表面光滑，具有低缎面光泽、稳固的版型回弹性、浅层张力褶皱、浅灰色同色明线以及整洁窄细的接缝浮雕效果。\n腿部服饰：\n一对配套的泡泡糖粉色罗纹针织短袜，包含两个解剖学镜像的独立单品。每只袜子均设计为直筒缓冲管状，配有一个向外翻折一次的深层全周袖口，以及由相同针织工艺制成的简单封闭式足部。整件产品采用密集的垂直罗纹工艺，并在翻折的袖口处轻微压缩罗纹间距。在每只袖口外侧相同高度处固定一个小型哑光黑色不规则圆形徽章贴花，中心带有模糊的深色标记。使用厚实柔软的粉色纱线，罗纹纹理清晰，带有淡淡的绒毛光晕，低漫反射光泽，圆润的压缩感，富有弹性的拉伸回弹力，且除解剖学镜像外，整对袜子的颜色、袖口深度、徽章比例和结构均保持一致。\n一只特意单侧穿着的深烟熏李子黑色大腿袜，采用长款紧凑锥形管状设计，配有窄条平直上边缘，以及由相同针织工艺制成的简单封闭式足部。上开口处采用纤细的自针织弹性边缘处理，袜子主体为光滑连续的无图案部分，并向末端逐渐收窄。使用细针距半透明弹力针织面料，针脚密集均匀，呈统一的李子黑色，具有柔软的弹性回弹力、内敛的缎面雾感以及在单色区域内微妙的色调深度。\n最终穿着状态：\n仅针对上述第二项物品描述：\n视图条件下的身体侧面映射：正面视图 — 穿着者左侧即图像右侧；背面视图 — 穿着者左侧即图像左侧。在侧面、交叉肢体或存在歧义的情况下，请从肩部或臀部开始连续追踪指定的肢体。状态仅应用于指定的解剖侧；切勿镜像或复制。\n- 层叠：将此腿部服饰穿在内",
+      "title_en": "",
+      "id": "p633cdab512dc",
+      "title": "电商主图 - 赛博朋克机能飞行员夹克"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 李白在抖音直播月下起舞 [English] Li Bai dancing under the moon during a Douyin livestream",
+      "title_en": "诗仙李白月下直播起舞",
+      "id": "p63d5967f3c10",
+      "title": "其他"
+    },
+    {
+      "author": "ひでもん | AI開発@ニュース発信",
+      "prompt": "使用以下内容，以黑板风格、手写体的外观总结新闻，并像老师写的一样，用图表和易于理解的表达方式进行分解。\n—-\nGrok 的搜索结果",
+      "title_en": "",
+      "id": "p6422b1a0bd30",
+      "title": "黑板风格的 AI 新闻摘要"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "一个穿着万圣节南瓜裙的女孩。\n服装是一件自然米色的露肩迷你连衣裙。裙摆呈圆形蓬松的南瓜造型，带有细密的竖向凹槽。凹槽为蜜糖色。裙子表面有一个小小的南瓜灯（Jack-o'-Lantern）图案，采用压花工艺而非刺绣。腰间系着一条宽厚的橙色丝带。\n肩上披着一件短款自然米色斗篷。头上没有戴帽子。整体配色为自然米色、蜜糖色、浅橙色和夜蓝色。\n全身正面视角，清晰展现南瓜形裙摆。表情开心，面带微笑。",
+      "title_en": "",
+      "id": "p646e5a17cb26",
+      "title": "个人资料 / 头像 - 南瓜裙万圣节提示词"
+    },
+    {
+      "author": "Buble AI",
+      "prompt": "{argument name=\"setting\" default=\"玻璃工作室\"}, {argument name=\"canvas\" default=\"全息画布\"}, {argument name=\"lighting\" default=\"钨丝灯与青色混合光效\"}.",
+      "title_en": "",
+      "id": "p6a6421f38458",
+      "title": "游戏素材 - 全息画布玻璃工作室"
+    },
+    {
+      "author": "もしもし@Aiart",
+      "prompt": "星夜沙漠与神秘戒指\n银河倾泻于沙漠之上的那个夜晚，\n三位旅人来到了 Crash Cafe。\n一位身披灰袍的老巫师，\n还有两个年轻的霍比特人。\n他们似乎正踏上一段漫长的旅途，\n奔赴遥远的国度。\n旅人们喝着热咖啡稍作歇息，\n猫咪店长却似乎心事重重。\n年轻人的胸前，一条金链隐隐泛着微光，\n底下藏着一个神秘的秘密。\n即便是这些背负着世界命运的旅人，\n也唯有今夜，时光静好 ⭐\nGPT Image2，5k",
+      "title_en": "",
+      "id": "p6d5b9cb88b26",
+      "title": "社交媒体帖子 - 霍比特人与巫师齐聚的奇幻沙漠咖啡馆"
+    },
+    {
+      "author": "getimg.ai",
+      "prompt": "{argument name=\"subject\" default=\"办公室咖啡机\"} 呈现为 {argument name=\"theme\" default=\"科幻 Boss 战\"}，电影级火花，夸张的比例，醒目的标题空间，16:9",
+      "title_en": "",
+      "id": "p6ec76ff5a67e",
+      "title": "YouTube 缩略图 - 科幻风格咖啡机 Boss 战"
+    },
+    {
+      "author": "Michael H. Lester",
+      "prompt": "包裹送达…\n一个无线门铃摄像头\n附带说明书\n如果字迹不是小到无法阅读\n这些说明本会让人困惑",
+      "title_en": "",
+      "id": "p76cd730247c0",
+      "title": "漫画 / 故事板 - 无线门铃摄像头说明书提示词"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 杠精视角文案 + GPT Image 2 [English] Troll perspective copywriting + GPT Image 2",
+      "title_en": "杠精视角的独特文案创意",
+      "id": "p77a1dd3ab4e3",
+      "title": "其他"
+    },
+    {
+      "author": "MoodLock｜AI画像の惜しいを直す",
+      "prompt": "ワードローブ： トップス： スタイリング： - フロントクロージャー：フロント中央のクロージャーの上部約3分の1だけを開け、胸より下のクロージャーはすべて裾まで留めたままにする。上部の開口部は左右対称に保つ。開口部を下部まで広げたり、上部を閉じ直したりしない。 - 袖：各袖口を外側にちょうど2回折り返し、両腕にダブルロールのバンドを作る。両方のバンドを前腕の中ほど、肘の折り目より下で手首より上の位置に配置する。他のスタイリング指示で衣服が肩から下がった場合でも、この巻き数と高さを維持する。袖を肘まで押し上げたり、袖口を隠したりしない。 - 仕上げ — ナチュラル： - フロントクロージャー：選択した上部開口部のみを外し、下の留め具はすべて留めたままにする。その間隔を変更せず、固定された留め状態に隣接するパネルのドレープのみを調整する。 - 袖：選択した数、位置、向き、レイヤー順序を変更しない。固定された袖の高さより下のロール構造のみを調整し、元の袖口を保持する。適度な重なりとわずかな非対称性を持つ柔らかい折り目を使用する。 淡いスカイブルーと白の垂直ピンストライプの長袖クロップドボタンアップシャツ。軽量なポプリン風の織物で、パリッとしたマットな質感。ボクシーなシルエットで、ウエストより上で終わる裾を持つ。白いポインテッドカラーと、小さな白いボタンが並ぶフロント前立てを備える。袖山に軽いギャザーがあり、広いピンストライプのバレルカフスはボタンで閉じられている。左胸にパッチポケットがあり、全体に白い植物風の刺繍やオープンワークが施されている。左胸ポケットには、半透明の花びらのアップリケやビーズを用いた立体的な装飾が集中している。ジッパーや余計な装飾のない、一貫したデザインのシャツである。 ボトムス：淡いクールグレーのハイライズフレアミニスカート。中重量のコンパクトなポンチニット製で、マットな質感。太もも上部丈のスケーターシルエット。伸縮性のあるアッパーバンドを備え、複数のパネルとシームラインで構成されている。ポケットやジッパーのないプルオンタイプで、素材の厚みと放射状のフレアを維持している。 レッグウェア：温かみのある白のショートクルーソックス。上質な垂直リブニット製で、左右対称の設計。リブ編みのアッパーカフと補強されたかかと・つま先を持ち、装飾のないシンプルなデザイン。適度な不透明度とストレッチ性を備えている。 フットウェア：温かみのあるアイボリーのロートップチャンキーレザースニーカー。丸いつま先と厚いプラットフォームソールが特徴。アッパーはスエード調の素材とオフホワイトのメッシュを組み合わせ、幾何学的なオーバーレイを配置。オフホワイトの靴紐が左右対称に通されている。頑丈なラグトレッドを備えた厚底ソールを持ち、細部まで一貫した配色と質感で仕上げられている。 バッグ： スタイリング： - バッグの持ち方：ストラップを左肩からのみ下げ、バッグ本体を左脇腹に置く。胸を横切らせず、手は添えない。バッグとストラップは衣服の外側に完全に露出させ、衣服の下や中を通さないこと。 - 仕上げ — ナチュラル：選択したストラップのルートに沿って、素材に忠実な緩みと体への接触のみを調整する。選択したルートとすべての取り付けを維持する。",
+      "title_en": "",
+      "id": "p77e8434baa54",
+      "title": "产品营销 - Pinstriped Button-Up Shirt Design"
+    },
+    {
+      "author": "Heather Green",
+      "prompt": "一幅静物构图，主体为一簇 {argument name=\"mushroom color\" default=\"蓝色伞盖\"} 的蘑菇，带有精致的白色菌褶，点缀着干野花和细小的 {argument name=\"flower color\" default=\"紫色\"} 花朵。蘑菇是画面的核心，伞盖舒展，菌柄向上延伸。背景为深色纹理渐变，营造出一种忧郁而富有氛围的效果。左下角的表面上散落着一片破碎的蘑菇伞盖。",
+      "title_en": "",
+      "id": "p79800ab568c5",
+      "title": "社交媒体帖子 - 蓝色蘑菇静物画"
+    },
+    {
+      "author": "MoodLock｜AI画像の惜しいを直す",
+      "prompt": "Wardrobe:\nTop:\nStyling — highest priority:\n- Layering: Layer this garment outside Dress across the upper body regardless of whether either garment has a front opening. Preserve each garment's selected or source-default closure state and keep both garments' necklines, collars, shoulders, straps, sleeves, torso panels, and hems physically separate. Change only the inside-outside order; do not invent an opening or fastening, merge the garments, or route either garment through the other's neckline, armhole, sleeve, seam, or panel.\n- Finish — Natural: Adjust only contact pressure and broad overlap slack at the exact selected layer boundary. Keep the selected layer relation exact while allowing soft contact pressure and limited broad overlap drape.\nOne solid ivory-white fitted long-sleeve top built from fine stretch lace with a sheer mesh ground and dense raised rose-and-leaf motifs, the relief yarns softly matte while the ground remains visibly open. Upper-hip length with a close straight body and narrow sleeves. An even shallow crew neckline forms the upper opening. Continuous floral lace forms the front, sides, rear, and two sleeves; each sleeve tapers evenly to a narrow straight opening. Slim opaque white stretch bindings finish the neckline and both sleeve ends, and a narrow clean turned lace hem closes the lower boundary. The resilient lace and bound edges provide pull-on construction. Keep the floral repeat crisp at the mesh scale, the relief evenly raised, the transparent cells clean, and the bindings flat without distorting the motifs.\nDress / all-in-one:\nStyling — highest priority:\n- Layering: Layer this garment underneath Top across the upper body regardless of whether either garment has a front opening. Preserve each garment's selected or source-default closure state and expose only the inner garment's neckline, collar, cuffs, sleeves, or hem where the outer garment does not physically cover them. Change only the inside-outside order; do not invent an opening or fastening, merge the garments, or route either garment through the other's neckline, armhole, sleeve, seam, or panel.\n- Finish — Natural: Adjust only contact pressure and broad overlap slack at the exact selected layer boundary. Keep the selected layer relation exact while allowing soft contact pressure and limited broad overlap drape.\nOne black sleeveless dress built from fine floral mesh lace, compact matte elastic textile, and crisp low-luster woven fabric. Knee length and closely fitted through the bodice, then expanding immediately below the waist into a very full rounded A-line skirt with a freely hanging lower edge. A broad deep scoop neckline, two wide shoulder straps, and a deep flat waist section define the upper and waist geometry. The upper body uses black mesh lace with dense corded floral motifs and open cells left unfilled by integral material, while the lower body forms one continuous full skirt. Curved opaque underbust bands sweep from the side seams toward a shallow center point, and the smooth elastic waist section joins the lace body to the skirt. Dense even gathers span the complete skirt join and release into broad vertical folds; a narrow clean turned hem follows the rounded lower boundary. The resilient lace and waist section provide pull-on construction. The rear lace body continues between the two straps and the waist section beneath a clean bound upper edge. Keep the lace openwork, curved-band geometry, waist join, gather density, crisp fold mass, and hem thickness clean and stable.\nFootwear: One anatomically mirrored pair of open-toe slide sandals in clear molded polymer and opaque white sole material. Each shoe has a slim square-toe sole profile with a tall straight rectangular clear block heel. The upper opening is backless and unobstructed. A single broad transparent vamp band spans the toe box with parallel upper and lower edges and curved side returns fixed directly into the white footbed. The footbed rests on a narrow white square-perimeter sole layer, while the rear underside is supported by the clear heel with crisp vertical faces and a broad flat contact base. The fixed vamp band forms the complete upper retention structure. Render optically clear polymer with consistent section thickness, clean molded edges, restrained reflections, and no milky distortion; keep the white sole layers opaque, flat, and sharply separated.\nBag:\nStyling — highest priority:\n- Bag carry: Use the item's registered carrying strap or chain as one continuous untwisted path joined to its original two side attachment fittings. Support it on the wearer-right shoulder, cross the anatomical front centerline exactly once, and suspend the center of the bag body at the wearer-left front hip with its rear panel toward the body and its front panel outward. Keep it below the lower ribs and above the upper thigh. Do not move it to the left shoulder, right side, center chest, abdomen, or back; do not twist, detach, duplicate, shorten, merge, or hand-hold the strap or bag.\n- Finish — Natural: Adjust only material-correct slack and body contact along the exact selected strap route. Keep the selected route and all attachment points exact while allowing limited material-correct slack and natural body contact.\nOne small black circular bag in structured leather-like sheet with fine pebbled grain, a semi-gloss surface, and firm shape retention. The body forms a shallow cylindrical drum whose circular face diameter visibly dominates its sidewall depth. A finished access opening follows the upper arc of the continuous curved sidewall. Separate circular front and rear panels join that sidewall, and the front panel is framed by two concentric raised piping circuits. One long narrow black strap connects to two silver-tone side fittings, and one small rectangular slider is integrated into the strap path. The center of the front panel carries the single clearly legible outlined uppercase word `A` in large black-on-black raised stitching with a bright edge highlight, accompanied by one small raised four-point sparkle near the word's upper-right corner. The word and sparkle remain confined inside the innermost piping circuit. The access opening closes with a black zipper fitted with a compact silver-tone pull, and the rectangular slider provides continuous strap-length adjustment without changing the fixed attachment points. Render firm circular geometry, even piping, clean edge finishing, realistic pebbled grain, precise metal connections, a smooth zipper path, and sharply legible front lettering.\nNecklace: One fine silver-tone cable-chain necklace with a two-piece pendant cluster suspended from adjacent small connector loops. The cluster combines one smooth solid teardrop drop and one round coin medallion of similar overall height; the teardrop is narrower with a softly convex face, while the medallion has a crisp circular rim, a shallow recessed inner border, and compact dark linear relief at its center. The paired drops remain physically separate with a small gap and independent movement, and their combined width occupies only a compact portion of the complete chain circuit. Preserve uniform small chain links, precise connector geometry, clean medallion relief, softly rounded teardrop edges, and restrained polished-metal reflections.\nEarrings: One matching pair of compact stud earrings built from polished rose gold metal and tiny clear stones. Each has a shallow low-profile envelope whose full face is only moderately wider than its center setting. One complete floral rosette forms each face, with a tiny round clear center stone and four evenly spaced rounded rose gold petals bounded by slim polished edges; a compact rear support completes the assembly. Both earrings use the identical component count, geometry, fin",
+      "title_en": "",
+      "id": "p79dabf0b233e",
+      "title": "电商主图 - Ivory Lace Top and Black Mesh Dress Specification"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成一系列五一劳动节的手举牌设计 [English] Generate a series of hand-held sign designs for May Day Labor Day",
+      "title_en": "五一劳动节手举牌创意设计集",
+      "id": "p7d486582dd2a",
+      "title": "其他"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成一个抖音直播的截图 里面是一个美女在直播，在卖丝袜和内衣，她的在线人数是99996，热度是18+，有个叫小互的大哥，给她刷了一个飞机礼物 [English] Generate a screenshot of a Douyin live stream featuring a beautiful woman live streaming, selling pantyhose and underwear, her online viewer count is 99996, the popularity rating is 18+, a big brother named Xiao Hu sent her an airplane gift",
+      "title_en": "热度爆表的美女内衣直播间",
+      "id": "p823db9c17105",
+      "title": "其他"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 玄武门之变的朋友圈 [English] WeChat Moments of the Xuanwu Gate Incident",
+      "title_en": "大唐玄武门之变的朋友圈",
+      "id": "p83693bdb4a1b",
+      "title": "其他"
+    },
+    {
+      "author": "larped",
+      "prompt": "带有以下标题的荒诞模因：{argument name=\"caption\" default=\"sans serif\"}",
+      "title_en": "",
+      "id": "p85c49a6924ba",
+      "title": "社交媒体帖子 - 带有自定义标题的荒诞模因"
+    },
+    {
+      "author": "@flowersslop",
+      "prompt": "一个《杀手》关卡：你身处 OpenAI 总部，任务是在不被发现的情况下偷走 GPT-6",
+      "title_en": "",
+      "id": "p881487c08926",
+      "title": "《杀手》风格游戏画面"
+    },
+    {
+      "author": "Flutterwhat",
+      "prompt": "{argument name=\"subject\" default=\"Union member field critic\"} with {argument name=\"equipment\" default=\"cooling gear\"}, airport ready.",
+      "title_en": "",
+      "id": "p8933c8e2cc17",
+      "title": "游戏素材 - Airport Ready Cooling Gear Critic"
+    },
+    {
+      "author": "Alexandra Aisling",
+      "prompt": "一份关于 {argument name=\"invention\" default=\"INVENTION\"} 的复古专利文件，其风格仿照 19 世纪末美国专利局的备案文件。页面上印有精确的技术图纸，并带有编号标注（图 1、图 2、图 3），展示了正面、侧面和分解视图。钢笔墨水手写批注描述了机械装置。纸张呈陈旧的象牙色，带有锈斑和柔和的折痕。角落处有一个官方浮雕印章和红色蜡封。底部有发明者的手写签名和日期。整个图像给人一种从档案中找回的权威、历史且略带神秘感的文件之感。",
+      "title_en": "",
+      "id": "p8a1b63bacd55",
+      "title": "一项发明的复古专利文件"
+    },
+    {
+      "author": "野田吾郎",
+      "prompt": "一位 23 岁的日本女性。Cosplayer。黑色短发。身穿 Sunshine Ikezaki 的 Cosplay 服装，位于她独自居住的公寓内。",
+      "title_en": "",
+      "id": "p8b14759958ba",
+      "title": "个人资料 / 头像 - 房间内 Cosplayer 模型对比"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 苏轼被贬第一天小红书截图 [English] Su Shi's first day of exile Xiaohongshu screenshot",
+      "title_en": "苏轼被贬首日朋友圈曝光",
+      "id": "p8cba5887228e",
+      "title": "其他"
+    },
+    {
+      "author": "Yeti Images",
+      "prompt": "一位 {argument name=\"hair color\" default=\"银发\"} 的 {argument name=\"profession\" default=\"女战士\"} 站在 {argument name=\"location\" default=\"雾气森林\"} 中，清冷的月光照亮了她的盔甲，精灵之光在她的法杖顶端舞动。",
+      "title_en": "",
+      "id": "p8dbc4eb8cdde",
+      "title": "漫画 / 故事板 - 月光森林中的银发女战士"
+    },
+    {
+      "author": "Amira Zairi",
+      "prompt": "A claymation-style grumpy wizard, sculpted with rough fingerprints, hand-painted imperfections, and smudges. Set in a diorama of earthy textures and pastel backdrops, giving it a tangible, handmade feel.",
+      "title_en": "",
+      "id": "p9851c010525a",
+      "title": "claymation"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 9:16 的图片比例，生成一张抖音直播的截图，里面是 刘亦菲 在直播，刘亦菲 手里拿着牌子，牌子里写着 今晚直播，欢迎来参亦菲畅聊！ [English] 9:16 aspect ratio, generate a screenshot of a Douyin live stream, inside is Liu Yifei live streaming, Liu Yifei is holding a sign in her hand, the sign says Tonight's live stream, welcome to join Yifei for a chat!",
+      "title_en": "刘亦菲抖音直播畅聊中",
+      "id": "p999e4ed57e85",
+      "title": "其他"
+    },
+    {
+      "author": "一抹のFun",
+      "prompt": "{argument name=\"song title\" default=\"Istanbul Mambo\"} ({argument name=\"artist\" default=\"Eiichi Ohtaki\"})",
+      "title_en": "",
+      "id": "p9c686e5f22be",
+      "title": "YouTube 缩略图 - 歌曲转图像可视化"
+    },
+    {
+      "author": "𝐌",
+      "prompt": "创建一个高端 4:3 香氛提案项目，使用 {argument name=\"grid layout\" default=\"3x4 网格（12 帧）\"}、编辑类布局、{argument name=\"aesthetic style\" default=\"Aesop/Byredo 风格\"} 以及 {argument name=\"color palette\" default=\"米色 + 薰衣草色调\"}。结构流程：引言 → 仪式 → 蜕变 → 升华 → 结语。",
+      "title_en": "",
+      "id": "p9dcc6d696f54",
+      "title": "漫画 / 故事板 - 奢华香氛项目布局"
+    },
+    {
+      "author": "Artingent",
+      "prompt": "以艺术化巴洛克朋克风格呈现的宏伟楼梯大厅及游行队伍的异想天开微缩世界描绘。",
+      "title_en": "",
+      "id": "p9e515e175c30",
+      "title": "社交媒体帖子 - 异想天开的微缩巴洛克楼梯大厅"
+    },
+    {
+      "author": "Arzoo Ai",
+      "prompt": "创建一个高度细节化的电影感奇幻微缩世界，构建在一个巨大的半切猕猴桃内部。猕猴桃变成了一座被波光粼粼的水面环绕的微型热带岛屿度假村。顶部有一座美丽的乡村风格竹制茅草屋，挂着写有 \"Kiwi Relax Resort\" 的木牌。一位身穿米色服装的女士正躺在系于小屋的吊床上放松，手中拿着一杯绿色饮品。在她身旁的小木平台上坐着一只杰克罗素梗犬。小屋左侧有一根高大的木制指示牌，列出了五个打勾项：\"Good Day ✓\", \"Good Food ✓\", \"Less Stress ✓\", \"More Sleep ✓\", \"Happy Me ✓\"。在猕猴桃表面的右侧，有一个由猕猴桃汁制成的小游泳池，一把条纹躺椅置于提基伞下，还有一块写着 \"Good Night ♡\" 的黑板标牌。一座木桥连接着各个区域。猕猴桃切片被放置在周围作为桌子或装饰。一道绿色的猕猴桃汁瀑布从猕猴桃边缘倾泻入周围的水中。在前景左下角，有一盏灯笼和一块写着 \"Small Moments Big Happiness ♡\" 的木牌。右下角漂浮着一艘小木船，上面写着 \"Tiny Adventures\"。背景是海面上的日落景象，远处有岛屿点缀。光线温暖，呈现黄金时刻的氛围。",
+      "title_en": "",
+      "id": "p9ef8a0d3dfcd",
+      "title": "产品营销 - 迷你猕猴桃岛屿度假村"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成一张言叶之庭2026年4月19日单日日历 [English] Generate a single-day calendar for The Garden of Words on April 19, 2026",
+      "title_en": "言叶之庭春雨绿意单日历",
+      "id": "pa17cfe82b2bb",
+      "title": "其他"
+    },
+    {
+      "author": "@umesh_ai",
+      "prompt": "Transform the image into an ancient treasure map drawn on aged parchment. The map contains detailed elements such as sailing ships on the ocean, ancient ports or castles along the coastline, dotted-line paths leading to a marked treasure location with a large \"X\", mountains, palm trees, and a decorative compass rose. The overall style is reminiscent of old pirate adventure movies.",
+      "title_en": "Google Maps to Ancient Treasure Map",
+      "id": "pa87743d2ffa6",
+      "title": "谷歌地图变古代藏宝图"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "一个女孩穿着万圣节僵尸风格的连体连衣裙。\n这套服装是一件米白色的露肩迷你裙。肩部、腰部和裙摆的多处都设计了刻意撕裂的开口，布料边缘呈卷曲状。\n透过撕裂的部分，可以看到里面浅紫色的内衬。\n撕裂的边缘带有细密的黑色缝线。\n颈部系着一条小巧的绷带风格丝带（干净整洁）。\n头上没有戴帽子。\n配色为米白色、浅紫色、黑色和夜靛蓝。没有污渍或血迹。\n全身视角，能清晰看到撕裂设计。可爱的脸庞上带着一丝困扰的表情。",
+      "title_en": "",
+      "id": "pac8177360752",
+      "title": "产品营销 - 万圣节僵尸女孩服装提示词"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "异质感oc，绝美红妆女子，位于彼岸花丛中，张力。 唐琬《钗头凤·世情薄》 世情薄，人情恶，雨送黄昏花易落。晓风干，泪痕残。欲笺心事，独语斜阑。难，难，难！",
+      "title_en": "彼岸花丛中的红妆女子",
+      "id": "pad7897ac57af",
+      "title": "其他"
+    },
+    {
+      "author": "Perspective AI",
+      "prompt": "一个 {argument name=\"color\" default=\"绿色\"} 的玻璃弹珠，放置在 {argument name=\"surface\" default=\"湿润的黑色石板\"} 上",
+      "title_en": "",
+      "id": "pb2bd0dc0389f",
+      "title": "游戏素材 - 黑色石板上的玻璃弹珠"
+    },
+    {
+      "author": "Howard Chen",
+      "prompt": "make her [10, 20, 30, 40] years old",
+      "title_en": "",
+      "id": "pb4e26bc974db",
+      "title": "Changer ages"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成快手内容截图：主题：直播离婚预告，iPhone尺寸 [English] Generate Kuaishou content screenshot: Theme: Live divorce announcement, iPhone size",
+      "title_en": "快手直播离婚预告手机截图",
+      "id": "pb8684c621425",
+      "title": "其他"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 杜甫发朋友圈吐槽房顶被风刮没了 [English] Du Fu posting on WeChat Moments complaining about his roof being blown away by the wind",
+      "title_en": "杜甫朋友圈吐槽茅屋被掀翻",
+      "id": "pba7b0277537f",
+      "title": "其他"
+    },
+    {
+      "author": "@marmaduke091",
+      "prompt": "在《塞尔达：王国之泪》游戏里，林克坐在一列由他自己制造的 e531 系列列车里",
+      "title_en": "",
+      "id": "pc2c0b3e567d6",
+      "title": "《塞尔达传说：王国之泪》风格"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 模仿《无畏契约》的风格，生成一个三国神话的 FPS 游戏 [English] Imitating the style of Valorant, generate a Three Kingdoms mythological FPS game",
+      "title_en": "神话三国枪战世界",
+      "id": "pc358d2f73a53",
+      "title": "其他"
+    },
+    {
+      "author": "Flutterwhat",
+      "prompt": "{argument name=\"subject\" default=\"工会成员现场评论员\"}，配备 {argument name=\"equipment\" default=\"冷却装备\"}，机场适用。",
+      "title_en": "",
+      "id": "pc4c3900f3265",
+      "title": "游戏素材 - 机场适用冷却装备评论员"
+    },
+    {
+      "author": "Heather Green",
+      "prompt": "一只迷人的幽灵戴着一顶装饰有 {argument name=\"flower\" default=\"雏菊\"} 的 {argument name=\"hat type\" default=\"女巫帽\"}，伫立在野花丛中。幽灵呈苍白、半透明的白色，双眼是两个简单的黑点。女巫帽为黑色尖顶设计，帽檐上装饰着一圈白色小雏菊和黄色点缀。周围的田野里长满了茂密的草丛、花瓣洁白花蕊金黄的雏菊，以及成簇的小黄花。背景为深色的纯色，使幽灵和花朵格外醒目。整体氛围奇幻而略带诡异，透着一丝秋日的美感。",
+      "title_en": "",
+      "id": "pcb2425c10127",
+      "title": "社交媒体帖子 - 野花丛中奇幻的幽灵"
+    },
+    {
+      "author": "Prompt Llama",
+      "prompt": "一只羊驼正在经历狂野魔法变身，伴随着附魔藤蔓、发光的羽毛、龙鳞以及元素火焰……",
+      "title_en": "",
+      "id": "pce6747a050fb",
+      "title": "YouTube 缩略图 - GPT Image 2 提示词：神奇的羊驼变身"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "一个女孩穿着滴蜡造型的连衣裙庆祝万圣节。服装是一件蜂蜜色的露肩迷你裙。肩膀和裙摆边缘装饰着仿白色蜡油滴落的立体细节。蜡面带有微微的光泽，上面零星点缀着小火焰图案。\n腰间系着一条细黑丝带。没有披风。头上没戴帽子。脖子上挂着一个蜡烛小吊坠。\n颜色：蜂蜜色、白色、浅橙色、夜蓝色。全身视角，角度需能清晰展现滴蜡细节。恬静的微笑。",
+      "title_en": "",
+      "id": "pd083fd42ef70",
+      "title": "个人资料 / 头像 - 蜂蜜蜡烛裙万圣节女孩"
+    },
+    {
+      "author": "thoufic",
+      "prompt": "{argument name=\"subject\" default=\"RAM altman 的脖子太高了，像长颈鹿一样\"}",
+      "title_en": "",
+      "id": "pd1a7cc60b184",
+      "title": "社交媒体帖子 - Sam Altman 长颈鹿脖子梗图"
+    },
+    {
+      "author": "@ProperPrompter",
+      "prompt": "生成一张单图，里面包含 100 个完全不同的像素风物品，并且每个物品都带有有意义的标签",
+      "title_en": "",
+      "id": "pd265a031ffa6",
+      "title": "100 个像素风物品网格"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "一个穿着万圣节绷带束腰连衣裙的女孩。\n这套服装是一条米色迷你裙。洁白的绷带像束腰一样整齐地缠绕在躯干上。透过绷带的缝隙可以看到裙子的颜色，打结处在腰间形成了一条丝带。同样的绷带在手臂上缠绕一圈作为点缀。面部清晰可见。\n没有披风。头上没有戴帽子。配色为米色、白色、浅紫色和夜蓝色。\n正面全身视角，绷带束腰清晰可见。表情略带苦恼，但十分可爱。",
+      "title_en": "",
+      "id": "pd4fb63926939",
+      "title": "社交媒体帖子 - 万圣节绷带紧身胸衣连衣裙提示词"
+    },
+    {
+      "author": "俺の娘たち / AIエンジニア",
+      "prompt": "生成一张日式电视节目风格的图像。\n让 AI 构思图像的整体氛围，包括与以下细节相关的字幕和采访内容/回答：\n{argument name=\"theme\" default=\"NISA 贫困。早间新闻节目。一位 20 岁的女性偶像在女性家中接受采访。\"}",
+      "title_en": "",
+      "id": "pd6c827ba38da",
+      "title": "YouTube 缩略图 - 日式电视节目风格图像生成"
+    },
+    {
+      "author": "Umesh",
+      "prompt": "Turn the drawings into stunning  photographs",
+      "title_en": "",
+      "id": "pdada6053dc5c",
+      "title": "Turn drawings into stunning photographs"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 帮我生成一张特朗普对战哈梅内伊在英雄联盟中路对线的截图。 [English] Help me generate a screenshot of Trump versus Khamenei in the mid lane in League of Legends.",
+      "title_en": "英雄联盟特朗普中路对决哈梅内伊",
+      "id": "pe10512b9eb63",
+      "title": "其他"
+    },
+    {
+      "author": "@chetaslua",
+      "prompt": "整部《超人》电影的拼贴图，一次输出，一张图完成",
+      "title_en": "",
+      "id": "pe3312ec65022",
+      "title": "电影拼贴图"
+    },
+    {
+      "author": "Mainstream Madness",
+      "prompt": "Brian Pulido 创作的 Lady Death（Hope）斩杀数个长角恶魔和低阶魔物。",
+      "title_en": "",
+      "id": "pe4faab68c4ec",
+      "title": "YouTube 缩略图 - Lady Death 大战恶魔"
+    },
+    {
+      "author": "Heather Green",
+      "prompt": "一个 {argument name=\"subject\" default=\"麻布巫毒娃娃\"}，带有 {argument name=\"heart detail\" default=\"中心缝制的红色爱心\"}。娃娃有黑色的十字形眼睛和缝合的嘴巴。几根 {argument name=\"pins\" default=\"大头针扎在娃娃身上：左腿上有一根粉色大头针，右腿上有一根蓝色大头针，右臂上有一根红色大头针\"}。娃娃表面布满了细小的短线缝合，呈现出丰富的纹理感。",
+      "title_en": "",
+      "id": "pe666f5dda172",
+      "title": "游戏素材 - 缝合麻布巫毒娃娃"
+    },
+    {
+      "author": "@underwoodxie96",
+      "prompt": "帮我生成一张《英雄联盟》中路对线截图，画面内容是特朗普对阵哈梅内伊",
+      "title_en": "",
+      "id": "ped21525ed117",
+      "title": "《英雄联盟》上路对线截图"
+    },
+    {
+      "author": "sayobonita",
+      "prompt": "一个奇思妙想的微缩世界描绘，主体为 {argument name=\"subject\" default=\"宏伟的植物温室\"}，并以 {argument name=\"art style\" default=\"艺术感发条朋克\"} 风格进行构思与渲染。",
+      "title_en": "",
+      "id": "pf3eb1fce2118",
+      "title": "游戏素材 - 发条朋克微缩植物温室"
+    },
+    {
+      "author": "Chetaslua",
+      "prompt": "在 {argument name=\"channel\" default=\"youtube channel\"} 上进行 {argument name=\"people\" default=\"sam vs dario\"} 直播辩论的截图，包含准确的细节，16:9 画幅，主题为 {argument name=\"topic\" default=\"agi\"}",
+      "title_en": "",
+      "id": "pf4142e33c3a1",
+      "title": "YouTube 缩略图 - YouTube 直播辩论截图"
+    },
+    {
+      "author": "AI Art Alley",
+      "prompt": "夜晚的废墟教堂。月光穿过玫瑰窗，将花窗格影投射在过道上宛如一条小径，一位兜帽旅人伫立其上。",
+      "title_en": "",
+      "id": "pf4c45c579e55",
+      "title": "个人资料 / 头像 - 废墟教堂中的兜帽旅人"
+    },
+    {
+      "author": "Michael H. Lester",
+      "prompt": "一位男士出现\n身着棕色风衣\n气质优雅迷人\n尽管他手持绿色保龄球\n脚穿多彩保龄球鞋",
+      "title_en": "",
+      "id": "pfa5f59624ca8",
+      "title": "漫画 / 故事板 - 优雅男士保龄球装备提示词"
+    },
+    {
+      "author": "Min Choi",
+      "prompt": "create action figure pack based on my conversations",
+      "title_en": "",
+      "id": "pfb9e048a90e4",
+      "title": "action figure pack"
+    },
+    {
+      "author": "Heather Green",
+      "prompt": "一座异想天开的、{argument name=\"style\" default=\"gothic-style\"} 风格的鬼屋坐落在 {argument name=\"location\" default=\"rocky hill\"} 之上，周围环绕着挂满灯笼、扭曲且光秃秃的树木。这座房子高大而歪斜，拥有多个尖顶、一个冒烟的烟囱，以及许多闪烁着 {argument name=\"light color\" default=\"warm, yellow\"} 光芒的窗户。一条石阶蜿蜒盘旋在山丘上通向入口，台阶部分被一棵古老大树裸露的根部遮挡。",
+      "title_en": "",
+      "id": "pfbd64eebddd4",
+      "title": "漫画 / 故事板 - 哥特式异想天开的鬼屋"
+    },
+    {
+      "author": "Cheer Cheung",
+      "prompt": "一位 {argument name=\"person\" default=\"日本女性主播\"} 正在直播间内对着 {argument name=\"microphone\" default=\"ASMR 麦克风\"} 说话。",
+      "title_en": "",
+      "id": "pfebb57914274",
+      "title": "YouTube 缩略图 - 日本 ASMR 主播工作室"
+    }
+  ]
+}

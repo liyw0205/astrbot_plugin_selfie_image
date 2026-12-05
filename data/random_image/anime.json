@@ -1,0 +1,1049 @@
+{
+  "version": 1,
+  "category": "anime",
+  "items": [
+    {
+      "author": "ManuAGI 🤖 - ( ManuIn )",
+      "prompt": "中世纪风格戏剧卡通静态宣传好莱坞电影预告片横幅，画面中包含一位 {argument name=\"adventurer\" default=\"留着凌乱棕色头发的勇敢冒险家\"}，他带着自信的微笑，身穿敞开的狩猎衬衫和皮夹克；以及一位 {argument name=\"heroine\" default=\"留着被风吹乱深色头发的活力女主角\"}，她双眼明亮，身穿实用而时尚的卡其色服装。两人坐在一起，位于 {argument name=\"setting\" default=\"异国丛林营地\"} 内的一个风化木箱上。将他们置于轻松、冒险、幽默的互动场景中，两人全身可见，神态放松，并清晰地展现出彼此分享兴奋之情。以 20 世纪 50 年代初夸张的动画讽刺漫画风格设计人物：清晰的黑色轮廓线、高度简化的解剖结构、优雅的棱角剪影、富有表现力的眉毛、风格化的面部形状、优雅的手势以及欢快易读的表情。整个图像采用统一的传统赛璐珞动画美学进行渲染，背景遵循与角色相同的风格化视觉语言，使用平坦的不透明色彩、极简的硬边阴影、简化的家具和装饰、细腻的手绘质感、受控的透视以及清晰的戏剧化构图。使用大胆的冒险配色方案，包括暖卡其色、深绿色、柔金色和奶油色，并保持诙谐、迷人且视觉上干练的氛围。",
+      "title_en": "",
+      "id": "p000c88009bce",
+      "title": "YouTube 缩略图 - 中世纪风格戏剧卡通横幅"
+    },
+    {
+      "author": "Jex",
+      "prompt": "根据附带的角色参考表，创建该角色的极致特写肖像。将该参考表视为角色身份和设计的绝对权威：保留其面部、面部比例、肤色、发型/发色、眼睛、耳朵或其他角色特征，以及任何可见的服装/配饰。不要重新设计角色。\n第二张附带的肖像仅作为渲染质量参考。不要复制该角色的身份、面部、头发、颜色、服装、配饰、表情、姿势或构图。仅将其作为细节密度和完成度的目标：高度定义的面部特征、立体感的动漫阴影、精细的眼睛和睫毛、逐根绘制的发丝、微妙的皮肤高光和温暖感、精致的灯光、深度、材质定义以及极其精致的电影级动漫渲染效果。\n将主体从大约上胸部/锁骨到头发/耳尖进行非常紧密的取景，使面部占据图像的主导地位。使用平视相机和直接的眼神交流。赋予他们一个自然的微笑和淡淡的红晕。在保持可识别的动漫面部比例的同时，增加显著更多的立体定义和精细细节；不要让面部变得照片般真实。\n使用简单的黑暗氛围背景，并采用与角色现有调色板相得益彰的电影级灯光。保持眼睛、面部和最近的发丝异常清晰，其他地方则有柔和的深度衰减。\n不要显示腰部、臀部、腿部或全身。不要创建详细的环境。不要复制第二张肖像的场景或角色。\n角色表 = 角色是谁。第二张肖像 = 仅为渲染质量的水平。\n现在生成肖像。",
+      "title_en": "",
+      "id": "p003b1f29da1c",
+      "title": "个人资料 / 头像 - 动漫角色肖像提示词"
+    },
+    {
+      "author": "Lio K",
+      "prompt": "一张高质量的 3D 角色设计图，呈现了一位动漫风格的年轻男性冒险者。画面采用横向排列的四个不同视角，背景为干净的中性浅灰色影棚底色。从左至右依次为：第一个视角标注为“FRONT”，展示角色双臂微张的正面站姿；第二个视角标注为“RIGHT”，展示右侧面轮廓；第三个视角标注为“BACK”，展示背面视角；第四个视角为半身特写，标注为“HEAD 3/4”。该角色留着一头凌乱的深蓝灰色短发，拥有一双硕大的琥珀色眼睛。他身穿一件青蓝色短披肩，两侧饰有白色新月图案，中央以圆形青铜搭扣固定，内搭一件卷起袖口的白色翻领衬衫。一条棕色皮带斜跨胸前。下身穿着带有多口袋设计的深藏青色工装裤，腰系棕色皮带并配有一个小皮袋，双手戴着深色半指手套，脚穿米白色高筒靴，配有棕色绑带与金属扣。整体光线柔和均匀，细腻地凸显出衣物与肌肤的光滑质感。",
+      "title_en": "",
+      "id": "p003e4df3839f",
+      "title": "游戏素材 - 动漫冒险者角色设定图"
+    },
+    {
+      "author": "Popcraft AI",
+      "prompt": "一幅极具张力的动漫风格插画：身穿曼城球衣的 Erling Haaland 双手紧抓头发，愤怒地嘶吼着。他正与一名光头裁判对峙，裁判背对观众，抬起一只手示意他冷静下来。画面右侧隐约可见另一名球员的身影。场景设定在一场雨中的比赛里，雨滴纷纷落下，球场灯光在背景中晕染出朦胧的光影。",
+      "title_en": "",
+      "id": "p03761ff9e759",
+      "title": "社交媒体帖子 - 哈兰德动漫风格对决"
+    },
+    {
+      "author": "宝玉",
+      "prompt": "讽刺漫画，川普手上拿着扑克牌，显示扑克牌背面，马斯克正在对川普耳语，头顶有气泡文字（中文）\n川普：我手里有牌\n马斯克：别忘了你手里的牌是Made In China",
+      "title_en": "",
+      "id": "p05ff78ff631c",
+      "title": "讽刺漫画"
+    },
+    {
+      "author": "Nisho 👦🏻🙀",
+      "prompt": "目标：创作一幅细节丰富的手绘奇幻生物群像，采用奇思妙想的绘本动画风格，画面中心为 {argument name=\"central creature\" default=\"一只巨大的毛茸茸奶油白色兔子，长着竖立的长耳朵、小小的黑色椭圆形眼睛和温柔的微笑\"}，周围环绕着许多友好的虚构动物。\n画布：宽幅 3:2 横向插画，全出血，高细节，无边框，无文字。构图为紧凑、对称的合影，中心兔子略微靠前并居中，后方由较大的生物环绕，前景则分布着较小的生物。\n场景：一片郁郁葱葱的魔法草甸，边缘是一处浅浅的倒影池塘，长满了芦苇、青草、长满苔藓的岩石、热带叶片、粉色莲花状花朵、紫色花簇，水边散落着小花瓣。背景左上方放置一棵被风吹拂的树，后方有仙人掌状植物和灌木，远处是柔和的蓝色山丘、淡蓝色的天空和蓬松的白云，右侧有一座遥远的雪山。使用 {argument name=\"background setting\" default=\"一片明亮的阿尔卑斯奇幻草甸，带有池塘、开花植物、一棵孤树和一座雪山\"}。\n生物群：包含 26 个可见生物，排列如下：1. 中心的一只巨大奶油色兔子；2. 右后方两只巨大的蓝色犀牛状三角龙，带有鹅卵石般的皮肤、角、喙和带刺的褶边；3. 左后方三只巨大的灰色毛茸茸巨魔怪，有着橙色眼睛和露齿的笑容；4. 中左下方一只棕色鬃毛狮子；5. 兔子右侧坐着一只白灰相间的虎斑猫；6. 兔子胸前抱着一只黑色小猫；7. 前方中心一只矮胖的黄色三角龙幼崽，长着两只侧角；8. 右下方一只巨大的黄色美西螈状微笑生物，四肢末端为黑色；9. 中右侧一只亮蓝色微笑幼龙；10. 最右侧前景一只红色带刺的狐狸蜥蜴生物；11. 左中前景一只灰色鸭嘴鸟类生物，张着喙；12. 左中下方一只蓝色青蛙状生物，长着黄色眼睛；13. 蓝色青蛙旁边的岩石上有一只绿色小青蛙；14. 最左侧前景一只长长的红色蝾螈龙，长着胡须和宽大的嘴；15. 左下方一只长颈绿色小蜥蜴；16. 左下中心一只棕色圆形蝾螈；17. 旁边一只灰色圆形蟾蜍；18. 下方中心坐着一只黄色斑点壁虎；19. 右下中心一只微小的白色海豹状团子生物，长着粉色耳朵；20. 右下方紫色花朵旁站着一只微型企鹅状鸟类；21. 左侧花朵旁栖息着一只白色小鸟；22. 灰色巨魔附近的花丛中探出一只老鼠状小生物；23. 巨魔肩膀上栖息着一只猫头鹰状小生物；24. 右侧天空/草地区域有一只飞行的翼龙状爬行动物；25. 最右侧一只长肢橙色飞行昆虫生物；26. 左侧青蛙群后方的叶丛中探出一个灰色河马状小脑袋。\n视觉风格：保留温暖、怀旧的手绘动画概念艺术外观，具有明显的笔触、水彩水粉质感、柔和的墨水般轮廓、绘画感植被、自然材质渲染、生动可爱的表情和友好的奇幻比例。使用 {argument name=\"color palette\" default=\"柔和的天蓝色、苔藓绿、暖黄色、大地棕、珊瑚红和粉色花朵点缀\"}。光线为左上方投射的明亮自然日光，带有柔和的阴影和细腻的大气深度。氛围为 {argument name=\"mood\" default=\"欢快、神奇、温柔且引人入胜\"}。\n约束：保持所有生物可爱且平易近人，不要显得可怕，使用圆润的形状和生动的眼睛。保持拥挤但清晰的群像构图，最大的角色构成后排，最小的角色沿前景池塘边缘排列。不要添加文字、标志、水印、人类、建筑物或现代物品。",
+      "title_en": "",
+      "id": "p080e1bb32271",
+      "title": "社交媒体帖子 - 奇幻生物草甸合影"
+    },
+    {
+      "author": "レティシア・ノエル",
+      "prompt": "Goal: Create a vertical fantasy manga page about a young witch traveling to the Lion's Gate under a giant crimson moon, in a richly detailed anime style with dramatic lighting and Japanese speech bubbles.\nCanvas: Tall vertical comic page, smartphone ratio about 9:16, full bleed art with thin black outer border. Use four diagonal manga panels separated by thick white gutters slanting downward from left to right. Color palette: deep violet night sky, magenta clouds, glowing red moon, blue-black castle silhouettes, warm gold magical light.\nLayout and panels: Use exactly 4 panels.\n1. Top wide establishing panel: a vast alternate-world sky city beneath an enormous red full moon. Floating gothic castles, spires, magical purple circles, bats, debris, and multiple witches flying on broomsticks. Show about 7 visible flying witch silhouettes at different depths, with one larger blonde witch on a broom in the left foreground seen from behind. Add a vertical narration box on the right with {argument name=\"opening narration\" default=\"地球とは異なる世界――『紅き月』\"}.\n2. Second wide panel: rear view of the same blonde witch standing before a gigantic ancient stone gate with ornate pillars and a glowing red portal inside. Her long blonde hair streams in the wind, she wears a large black witch hat and dark academy robe, and holds a staff with a small blue gem. Around the gate are 3 glowing pink magic circles and floating rocks. Add a vertical narration box on the left with {argument name=\"gate narration\" default=\"年に一度だけ開く、蒼き星への門\"}. The gate itself has faint Japanese-style lettering carved above the arch.\n3. Third medium panel: conversation scene with exactly 5 young witches visible. Left foreground: back/side of the blonde protagonist with her black hat and golden hair. Facing her are 4 witch classmates: a purple-haired serious girl, a silver-haired girl in a pointed hat, a small pink-haired girl, and a long dark-haired girl in a pointed hat. All wear dark magical school uniforms with capes and gold trim. Include two speech bubbles: one near the group with {argument name=\"classmate line\" default=\"とうとう修行の日ね。\"}, and one near the protagonist with {argument name=\"protagonist reply\" default=\"うん！\"}.\n4. Bottom large hero panel: close-up of the blonde protagonist smiling brightly with sparkling red-gold eyes, long flowing blonde hair, black witch hat with red lining, black robe, white collar, and large crimson bow. She raises one fist excitedly. Behind her, the red moon and the blazing golden Lion's Gate form a radiant circular halo. Add one large vertical speech bubble on the right with {argument name=\"final speech\" default=\"蒼き星へ行ってきます！\"}.\nSubject details: The protagonist is a cheerful teenage witch with fair skin, very long wavy blonde hair, amber-red eyes, a black pointed witch hat, black magical academy uniform, red bow tie, and adventurous expression. The atmosphere should feel like a polished serialized Japanese fantasy manga, cinematic, highly detailed, luminous, emotional, and magical.\nConstraints: Keep exactly 4 panels, exactly 5 witches in the third panel, and exactly 5 text boxes/bubbles total. Use Japanese text only inside the specified narration and speech areas. Do not add extra captions, logos, watermarks, or page numbers.",
+      "title_en": "",
+      "id": "p08bcbfc80ec6",
+      "title": "漫画 / 故事板 - Crimson Moon Witch Manga Page"
+    },
+    {
+      "author": "StudioYebisu",
+      "prompt": "创作一幅精致的奇幻动漫角色插画，采用竖构图，展示一位自信的巫女兼宝藏守护者，身处古老的石砌寺庙内。主体为 {argument name=\"character name\" default=\"一位优雅的年轻神殿巫女\"}，留着极长的 {argument name=\"hair color\" default=\"深紫罗兰色\"} 头发，发型为标准的 2 个高双马尾，每个马尾都系着巨大的金属金蝴蝶结，外加 2 条垂在胸前的短卷侧辫。她拥有明亮的翡翠绿双眸，带着一丝心领神会的浅笑，肤色白皙，表情略显高傲但又不失亲和力。身穿合身的白色礼仪长袍裙，配有宽袖、高领蕾丝颈圈、金色镶边、华丽的镂空花纹以及中央超大的金色十字吊坠；包含 3 颗显眼的绿色宝石：左手掌心托着 1 颗椭圆形宝石，胸前 1 颗三叶草形宝石，腰部装饰上 1 颗大型宝石。添加金链、垂坠挂饰、珍珠手链以及复杂的宗教遗物图案。她站在雕刻石台后，右手搭在一个厚重的长方形石质青铜宝箱上；宝箱主体为老旧的灰色岩石，配有青铜护角、雕刻的几何符号，顶部有一个圆形插槽，仿佛那颗绿色宝石就是钥匙。背景：华丽的古老圣殿，有高大的雕花立柱、透出温暖阳光的拱形格子窗、漂浮的尘埃，右侧有一扇巨大的圆形机械石门或徽章。使用高细节的 gpt-image-2 动漫渲染，线条清晰，皮肤光泽感强，发丝高光细腻，金色装饰丰富，石材质感真实，柔和的暖色背光，电影级的景深效果，呈现出高级收藏卡插画的质感。构图保持从大腿中部向上，以角色和宝箱为中心，无文字，无水印，无多余角色，且手部不得变形。",
+      "title_en": "",
+      "id": "p09631fca9eb9",
+      "title": "漫画 / 故事板 - 动漫寺庙宝藏巫女"
+    },
+    {
+      "author": "zayan",
+      "prompt": "Make a same 100% with object!\n超高级 {argument name=\"style\" default=\"anime-inspired\"} 半写实插画，融合了精致的漫画美学，结合了干净的线条艺术、柔和的绘画渲染和优雅的编辑级角色设计。明亮的粉彩色调，以暖象牙色、奶油米色、柔和腮红粉、灰玫瑰色、柔和樱花粉、冷银灰色、珍珠白和微妙的灰褐色为主，保持了柔和的对比度和和谐的色彩平衡。\n极其细腻的头发渲染，拥有数千根超细的独立发丝，丝滑的直发质感，平滑的层次感刘海，精准的发丝分离，柔和自然的蓬松感，轻盈的碎发，干净的渐变发梢，冷灰棕色和烟灰色调，精致的银色高光，微妙的中性阴影，以及保持轻盈丝滑外观的光泽反射。头发呈现出清晰的定向流动感和完美的发丝定义。\n面部采用高级动漫写实风格渲染，配有 {argument name=\"eyes\" default=\"超大晶莹剔透的眼睛\"}、柔和光泽的虹膜、精致的睫毛、精雕细琢的眉毛、半透明的皮肤阴影、脸颊和鼻尖上柔和的玫瑰色腮红、平滑的渐变过渡、微小的镜面高光和自然柔和的嘴唇。皮肤具有瓷器般的质感，带有微妙的暖色底调和精致的绘画式混合效果。\n超干净的线条，使用纤细、自信的笔触，具有精准的轮廓和极少的视觉噪点。柔和的赛璐珞阴影与绘画式渐变相结合，在保持插画清晰度的同时产生平滑的过渡。织物褶皱采用优雅的线性阴影和微妙的纹理渲染，在不产生强烈对比的情况下强调体积感。\n光线柔和、漫射且明亮，具有温和的环境照明，带有精致的暖色高光和冷色中性阴影。整体氛围明亮、通透、干净且精致，没有戏剧性的光影效果。\n背景保持极简，采用 {argument name=\"background\" default=\"暖象牙色或奶油色调\"}，具有微妙的纸质柔和感，留有充足的负空间，没有复杂的环境元素，使主体保持视觉焦点。\n奢华动漫插画，高级角色艺术美学，超干净渲染，丝滑细腻的头发，优雅的粉彩和谐，精致的漫画风写实，柔和的编辑级质感，清晰的线条质量，杰作，高度细节，8K 画质。",
+      "title_en": "",
+      "id": "p0b5c9746e55d",
+      "title": "漫画 / 故事板 - 高级动漫写实插画"
+    },
+    {
+      "author": "Harf_Done",
+      "prompt": "创作一张细节丰富的动漫风格竖版肖像，描绘 {argument name=\"character name\" default=\"一位年轻女性\"} 在质朴的乡村厨房里插野花。画面展示她腰部以上、向右侧身四分之三的侧影，她带着温柔专注的微笑，皮肤白皙，脸颊微红并带有雀斑，戴着圆形细框眼镜，留着 {argument name=\"hair color\" default=\"温暖的栗棕色\"} 头发，有细碎的刘海，肩上垂着一条长而松散的侧编辫。她穿着浪漫的田园风服饰：白色泡泡袖衬衫，领口有荷叶边蕾丝装饰，外搭一件深 {argument name=\"dress color\" default=\"宝蓝色\"} 的德恩德尔式围裙裙，配有系带胸衣、褶皱裙摆和背后的蝴蝶结。她的双手正细致地整理着木桌上奶油色陶瓷壶里的花束，壶身带有蓝色花卉图案。花束中包含 3 种清晰可见的花卉：白色小雏菊、柔和的蓝色野花和淡黄色的小枝，配有绿色的茎叶；花朵要保持朴素自然，不要过于鲜艳。背景是一个温暖的老式农舍厨房，有木制橱柜、搁板、模糊的罐子和陶器，左侧有一扇洒满阳光的窗户，柔和的晨光中夹杂着尘埃，横贯整个场景。采用绘画感高细节动漫插画风格，真实光影，细腻的线条，浅景深，温暖的金色高光，自然的皮肤纹理，复杂的发丝，营造出舒适怀旧的氛围，肖像构图，无文字，无水印。",
+      "title_en": "",
+      "id": "p0c645ec0b41c",
+      "title": "漫画 / 故事板 - 田园风动漫花艺"
+    },
+    {
+      "author": "open-design",
+      "prompt": "apply the walking animation of @anim excatly as it is to @char7 . the camera tracks the character exactly in place, camera angle does not change",
+      "title_en": "Animation transfer and camera tracking prompt",
+      "id": "p0d8b9a9bc4b9",
+      "title": "视频模板 - 动画"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成高质量美女（宅男必备） [English] Generate high-quality beautiful girl (otaku must-have)",
+      "title_en": "宅男必看绝美二次元少女",
+      "id": "p0db750309d2c",
+      "title": "其他"
+    },
+    {
+      "author": "Simply Ray",
+      "prompt": "请将上传的参考图作为严格的身份和服装参考，用于生成写实的 {argument name=\"subject\" default=\"日本女性\"}，并精准保留其面部特征、面部比例、眼型、鼻型、唇形、肤色、发型、发色、可见配饰、整体氛围以及服装。请勿虚构或硬编码参考图中不存在的特征。创作一张高质量的竖版混合媒介肖像，画面中一位写实的全身日本女性站在 {argument name=\"shadow style\" default=\"黑色手绘涂鸦阴影\"} 版本的自己身旁，阴影直接绘制在 {argument name=\"background\" default=\"干净的白色、米色或浅灰色室内墙面\"} 上。真人女性应保持写实风格，穿着与参考图相同的服装和造型，表情可爱、略显困惑且带有一丝尴尬，仿佛在疑惑为什么自己要配合这个调皮的阴影。涂鸦阴影应为该日本女性的生动黑色素描版本，在发型、服装轮廓和整体身份上保持一致，但需带有夸张的卡通表情和充满活力的动作，周围环绕着漫画风格的动态线条、爱心、闪光、星星和漫画符号。在每次生成时，请构思一个全新的俏皮姿势，让真人女性与涂鸦阴影在互动主题上保持一致，但不要完全镜像。避免重复使用指点动作、手枪手势或僵硬的站姿，应创造出如跳舞、平衡、潜行、比大爱心、躲猫猫、戏剧性夸张反应或其他可爱的捣蛋姿势等新鲜有趣的动作。将真人女性放置在画面一侧，涂鸦阴影置于她身旁的墙上，使两者的互动一目了然。使用干净的白色、米色或浅灰色室内墙面，背景尽量简洁，采用柔和的自然日光、轻微的投影以及精致的编辑摄影风格。最终图像应超高清、适合社交媒体发布，与上传的日本女性高度相似，忠实还原服装，将写实摄影与富有表现力的黑色素描线条艺术相结合，构图高级，且无 AI 生成痕迹。避免出现无关的服装更换、写实的第二个人物、普通阴影、恐怖元素、彩色插画、非涂鸦风格的动漫人物、相似度低、背景杂乱、重复姿势、文字、Logo、水印、解剖结构扭曲、多余肢体、多余手指或手部绘制粗糙等问题。",
+      "title_en": "",
+      "id": "p0dd28d7cc2bb",
+      "title": "漫画 / 故事板 - 女性漫画涂鸦阴影"
+    },
+    {
+      "author": "ねね*",
+      "prompt": "创作一张超精细的竖版动漫奇幻插画，画面中仅有一位优雅的女性武士公主，{argument name=\"character name\" default=\"未命名\"}，以极近距离的戏剧性侧脸呈现。她拥有飘逸的 {argument name=\"hair color\" default=\"粉色\"} 长发、精致的绿色双眸、光泽的双唇，表情冷静而深邃。她身着华丽的层叠式 {argument name=\"kimono color palette\" default=\"红、黑、紫、白和金色\"} 花卉和服，和服上布满了樱花、菊花、锦缎、流苏、珠饰、金线刺绣、漆器装饰和华丽的发簪。构图：采用低角度电影感视角，画面前景由一把武士刀占据，刀身从底部边缘斜向延伸至她位于上方中央的手部；刀刃光亮如镜且散发光芒，刀鞘或刀脊饰有繁复的金丝、红花、黑漆及珠宝般的细节。她靠近镜头的手伸向观众，指甲修剪精致。背景：一座极尽华丽的夜间节日宫殿城市，充满了金色灯笼、黑金屏风、樱花、悬挂饰品、桥梁和闪烁的微粒；画面中必须包含一轮满月、月亮附近一条盘旋的金龙、右侧一只飞翔的白鹤、左下方屏风上的虎纹图案，以及三座清晰可见的多层宝塔。风格：高分辨率 gpt-image-2 动漫主视觉图，极繁主义日本奇幻风格，明亮的金色高光，飘落的粉色花瓣，棱镜镜头光晕，清晰的面部细节，前景刀剑采用浅景深效果，超复杂的纹理，珠宝般的灯光，无文字，无水印。",
+      "title_en": "",
+      "id": "p1071eeaf5c31",
+      "title": "漫画 / 故事板 - 华丽的粉发武士公主"
+    },
+    {
+      "author": "Toudaiji",
+      "prompt": "一幅全身动漫风格插画，描绘了一位开朗的年轻女子站在铺满黄色银杏落叶的小径上。她拥有一头飘逸的金色长发，扎成双马尾，还长着尖尖的精灵耳。透过红色圆框眼镜，可以看到她明亮的绿色双眼，正开心地张嘴笑着。她身穿一件独特的棕色连帽斗篷，上面布满白色斑点图案（形似鹿皮花纹），兜帽上带有动物耳朵装饰，颈部系着一个大大的粉色蝴蝶结。斗篷里面搭配着一条棕色格纹短裙。腿上穿着宽松的棕色及膝长靴，内搭白色罗纹袜。背景是蓝天下成排的明艳黄叶银杏树，几片落叶在空中轻盈飘舞。",
+      "title_en": "",
+      "id": "p11f0992be869",
+      "title": "个人资料 / 头像 - 动漫少女鹿纹披风秋日穿搭"
+    },
+    {
+      "author": "𝕵𝖎𝖓𝖜𝖔𝖔 🖤",
+      "prompt": "Create a cinematic anime short-film still of a dynamic jewelry heist fight inside a luxurious modern shopping mall. The frame is a horizontal 16:9 shot with a slightly wide-angle camera, shallow depth of field, subtle motion blur, and bright afternoon sunlight streaming through a huge glass skylight ceiling. In the foreground, show a sleek illuminated glass jewelry display case filled with white velvet trays, gold necklaces, rings, and sparkling diamonds; the main character is an athletic anime heroine, {argument name=\"character name\" default=\"Rin\"}, wearing a black cyber-ninja streetwear outfit with cropped top, arm straps, short skirt panels, thigh straps, and chunky black sneakers with pink accents. She is mid-leap on top of the glass case, one knee raised, long flowing {argument name=\"hair color\" default=\"black\"} hair whipping dramatically behind her, holding a small black pistol or tactical gadget while twisting away from an attacker. Include exactly 1 masked robber in the left foreground, dressed head-to-toe in matte black tactical clothing and balaclava, crouching and lunging toward her. Background details: a high-end mall atrium with polished floors, curved balconies, warm ceiling lights, glass railings, a tiered crystal perfume display tower at center, elegant jewelry counters, and one visible luxury storefront sign reading {argument name=\"storefront sign\" default=\"DANCE\"}. Mood is fast, glamorous, and tense, like a 15-second anime action clip frozen at the most exciting moment. Color palette: warm champagne mall lighting, creamy whites, reflective glass, black clothing, pink shoe accents, and sparkling highlights. Add a video-player style presentation around the image: black dotted interface background, rounded-rectangle preview frame with thin gray border, small camera icon and title text at top left reading {argument name=\"video title\" default=\"Anime Mall Jewelry Heist Fight\"}, a small expand icon in the top-right corner of the preview, a circular right-arrow button outside the preview on the right, and a thin progress scrubber with a white handle on the left edge. Keep all text crisp and minimal, no extra logos or watermarks.",
+      "title_en": "",
+      "id": "p130449b82e3d",
+      "title": "YouTube 缩略图 - Anime Mall Jewelry Heist Fight"
+    },
+    {
+      "author": "Derek Wen｜德里克文",
+      "prompt": "生成一套四格日式温馨漫画，干净的手绘动漫线条风格，温暖的米棕色和浅棕色单色调，柔和的奶油色背景，简单的柔和阴影，整体氛围温暖治愈。纵横比：正方形 1:1，标准的 2x2 四格布局，各分格间以细棕色边框分隔。顶部标题：大字“{argument name=\"title\" default=\"情侣的一天\"}”，两侧各有一个小爱心，呈现手写深棕色质感。\n[四格内容]\n第 1 格：一对年轻亚洲情侣的站立肖像。{argument name=\"male character\" default=\"男性\"} 站在 {argument name=\"female character\" default=\"女性\"} 身后，双手轻轻搭在她的肩膀上，两人都对着镜头微笑。\n第 2 格：情侣坐在舒适的室内，双手捧着马克杯，相视而笑。女性上方有一个清晰的中文对话气泡：“谢谢你一直陪着我。”白色圆角对话气泡，清晰的黑色文字。\n第 3 格：情侣在厨房一起做饭。并肩站在炉灶前，男性在搅拌，女性在帮忙，表情专注而幸福。\n第 4 格：情侣紧紧拥抱。男性低头轻轻亲吻女性的额头，女性闭着眼睛微笑。\n[角色一致性强制要求]\n两个角色在第 1 格到第 4 格中必须保持完全相同的面部、发型、服装和身体比例。严禁角色走样。\n男性：短发，长相温柔，穿着简单的毛衣或衬衫。\n女性：中长发，长相温柔，穿着居家风格的衣服。\n[风格与质感]\n干净的手绘动漫线条艺术，单色温暖米棕色 + 浅棕色 + 奶油白，简单的阴影，类似于日式生活漫画或治愈系插画。\n[文字要求]\n对话气泡中的中文必须准确、清晰，不得出现乱码或变形。避免：写实摄影、3D 渲染、鲜艳色彩、复杂背景、角色面部崩坏、乱码文字、廉价贴纸感。",
+      "title_en": "",
+      "id": "p15d131c5ed79",
+      "title": "漫画 / 故事板 - 治愈系日式四格漫画"
+    },
+    {
+      "author": "open-design",
+      "prompt": "Live-Action Anime Adaptation · Breathing Technique Decisive Battle (15 seconds · Super Burning Special Effects Version)\n【Core Focus】: Water Breathing (Blue Water Dragon) VS Thunder Breathing (Golden Lightning), live-action extreme speed duel.\n【Style】: Hollywood live-action anime adaptation film quality, dark samurai style, 4K ultra-clear, extreme fast cuts, explosive particle light effects, no gore.\n【Duration】: 15 seconds\n【Scene】: Misty forest under the moonlight, muddy ground, falling leaves.\n[00:00-00:05] Shot 1: Water Melody Prelude · Starting Stance (Sense of charging)\nVisuals: A young samurai wearing a green and black checkered haori (jacket), lowering his center of gravity under the moonlight, gripping his sword with both hands.\nAction: He takes a deep breath, and the surrounding air instantly solidifies. As he draws his sword, a giant blue water dragon, condensed from high-pressure water flow, appears out of thin air, rotating rapidly around his body and blade, emitting the roar of flowing water.\nSpecial Effects Details: The water flow has a realistic sense of splashing, illuminating the dark forest.\n[00:05-00:10] Shot 2: Thunder Flash · Charge (Sense of extreme speed)\nVisuals: The opponent, a blonde swordsman wearing a yellow triangular patterned haori, is crouched extremely low, adopting the posture of Iaijutsu (sword drawing technique).\nAction: The ground suddenly explodes, and he instantly transforms into a dazzling golden lightning afterimage, refracting and charging through the forest in a \"Z\" shape at a speed undetectable by the naked eye.\nSpecial Effects Details: Golden electric arcs and scorched fallen leaves remain in the places he passes.\n[00:10-00:15] Shot 3: Water and Thunder Collision · Final Sound (Ultimate move clash)\nVisuals: Extreme speed collision. The young samurai swings the giant blue water dragon down to meet the attack, and the blonde swordsman, transformed into lightning, crashes into him head-on.\nAction: The two swords violently collide in the center of the frame.\nSpecial Effects Spectacle: The blue water dragon and the golden lightning instantly explode, forming a massive water-thunder energy storm that spreads outwards. The surrounding large trees are snapped in half by the energy wave, and mud and light obscure the camera. The scene ends in an extremely dazzling blue, yellow, and white light.",
+      "title_en": "Live-Action Anime Adaptation: Water vs. Thunder Breathing Duel",
+      "id": "p191250d876a5",
+      "title": "视频模板 - 动漫改编"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "柔和粉彩动漫风格。一位身穿“不给糖就捣蛋”主题万圣节连衣裙的女孩。\n服装为自然米色的露肩迷你连衣裙。裙摆一侧有一个类似零食袋的大口袋。\n糖果和小饼干从口袋开口处探出。\n腰间系着一条细橙色丝带。\n肩部披着短披风，披风末端像束口袋一样打结。\n头上没有戴帽子。一只手拿着零食袋，另一只手展示口袋。\n背景是夜晚房屋前，有灯光点缀。\n配色包括自然米色、蜂蜜色、淡橙色和夜蓝色。\n全身构图，女孩正试图分享甜点，脸上洋溢着幸福的笑容。",
+      "title_en": "",
+      "id": "p1a30c0e286e9",
+      "title": "个人资料 / 头像 - 万圣节糖果口袋连衣裙提示词"
+    },
+    {
+      "author": "🐹🐹",
+      "prompt": "Goal: Create a grayscale Japanese manga page about {argument name=\"character name\" default=\"Hamster who suddenly came back\"}, featuring a quiet traditional room, a tiny hamster, and a beautiful long-haired man in a kimono gently trying to coax it.\nCanvas: Vertical manga page, portrait orientation, clean white margins, black panel borders, delicate pencil-and-ink shading, soft screentone gradients, high-detail shoujo manga style. Add a small handwritten-style Japanese title at the top left reading 「ひっくりかえったハムスター」 and a page number at the top right reading 「1/6」. Add a small footer centered at the bottom reading 「はむwithOpus4.6」.\nLayout: Use exactly 5 panels arranged from top to bottom. Panel 1 is a wide establishing panel across the top, showing a traditional Japanese veranda and garden. Panel 2 row has two side-by-side panels: left wider panel with the man seen from behind sitting on the veranda facing the hamster; right narrower panel with a closer view of the man by the sliding door. Panel 3 is a wide horizontal close-up panel of the man speaking softly. Panel 4 is a final wide, low horizontal panel showing the hamster rolling over.\nPanel details: Panel 1: an empty tatami-and-wood Japanese room opening onto a sunlit garden with hydrangeas, leafy trees, a bamboo fence, and a stone lantern. On the right, an open shoji doorway reveals shelves with books and stacked items inside. On the wooden veranda near the right side sits a small round hamster. Above it place a vertical ellipsis 「・・・・・・」. Dappled sunlight and leaf shadows fall across the floor.\nPanel 2 left: the long-haired man sits with his back to the viewer on the veranda, wearing a loose dark haori over a pale kimono. He has very long pale hair braided down his back. The tiny hamster faces him from several feet away. The garden foliage fills the background. Panel 2 right: close portrait of the man standing or leaning by the shoji frame, one hand touching the sliding door. He has pale messy bangs partly covering tired, gentle eyes, a long side braid, a composed slightly melancholic expression, and elegant facial features. Add a vertical speech balloon with 「・・・・・・おや。」.\nPanel 3: wide close-up of the man from chest up, angled slightly left, with soft white bokeh/snowlike dots in the background. His expression is kind, calm, and mildly concerned. Use exactly 2 vertical speech balloons: left balloon text 「話したくなくても、ここにいるよ。」 and right balloon text 「・・・・・・話したくなったら、ここにいるよ。」.\nPanel 4: minimal pale background with floor line, showing the fluffy hamster lying on its side/back after rolling over, small motion lines near its body. It has round glossy black eyes, tiny ears, soft fur, and an adorably defeated expression. Add large vertical Japanese sound effect text 「ころん」 on the right.\nSubject details: The male character should look like an ethereal adult bishounen with {argument name=\"hair color\" default=\"very pale blond or white\"} long messy hair, a thick braid over one shoulder or down his back, slim build, and wearing {argument name=\"outfit\" default=\"a white kimono with a dark haori\"}. The hamster should be {argument name=\"hamster appearance\" default=\"a small round fluffy white hamster with black eyes\"}.\nVisual style: Fine monochrome manga line art, elegant shoujo proportions, delicate crosshatching, soft gray washes, detailed botanical background, peaceful atmosphere, subtle humor, readable Japanese lettering, no color.\nConstraints: Use exactly 5 panels, exactly 1 hamster, exactly 1 human character, exactly 5 visible text elements inside the story panels: 「・・・・・・」, 「・・・・・・おや。」, 「話したくなくても、ここにいるよ。」, 「・・・・・・話したくなったら、ここにいるよ。」, and 「ころん」. Do not add extra characters, extra animals, modern objects, watermarks, or English dialogue.",
+      "title_en": "",
+      "id": "p1cc0e3abd434",
+      "title": "漫画 / 故事板 - Quiet Hamster Manga Page"
+    },
+    {
+      "author": "Bry",
+      "prompt": "创作一幅电影感暗黑动漫风格的宽银幕画面，主体为 {argument name=\"character description\" default=\"一位留着超长直黑发和齐刘海的年轻女性\"}，以左侧面姿态蹲伏或前倾，占据画面左侧三分之一，正点燃唇边的香烟。她呈现出一种忧郁的朋克风格，带有精致的面部穿孔、大圆环耳环、清晰可见的手臂纹身、长指甲和裸露的肩膀，整体渲染为深蓝黑色的剪影，辅以细腻的墨水质感线条。她合拢的双手在烟头处映出一抹微小的暖橙红色火光，这是场景中唯一的暖色调。背景充斥着浓郁的漂浮烟雾或迷雾，在冰蓝色的柔和背光下，从左侧的苍白薄雾渐变为右侧的深海军蓝阴影。采用 2.35:1 的电影画幅比例，低调照明，胶片颗粒质感，柔和朦胧感，氛围深度，强烈的剪影效果，面部细节极简，营造出忧郁的深夜氛围。调色盘：钴蓝色、午夜海军蓝、青色迷雾、黑色阴影、微小的余烬橙色。无文字，无水印，无额外角色。",
+      "title_en": "",
+      "id": "p1e4a2a97fe83",
+      "title": "漫画 / 故事板 - 蓝烟动漫香烟场景"
+    },
+    {
+      "author": "TT",
+      "prompt": "1980 年代动漫定格画面，粉笔蜡笔画风，拳击手出拳瞬间，汗水飞溅，粗糙纸张纹理",
+      "title_en": "",
+      "id": "p1f0a51dda87a",
+      "title": "漫画 / 故事板 - 动漫定格粉彩艺术"
+    },
+    {
+      "author": "シオナイ",
+      "prompt": "生成一幅纵向多格漫画风格的连环画，采用复古手绘美学。画风需具备粗黑轮廓线、柔和低饱和色调（青绿色天空、赤陶色屋顶、奶油色背景），以及圆点眼睛的简约角色设计。\n**布局：**\n- **第 1 格（左上）：** 一个男孩站在屋顶上，仰望延伸至天空的梯子。竖排日文文本：\"どこかに 行ける気がした\"。\n- **第 2 格（右上）：** 男孩与一只黑猫并肩坐在屋顶上，注视着一条在云层中游动的大白鱼。竖排日文文本：\"屋根の上で 魚が泳いでいた\"。\n- **第 3 格（中左）：** 红色瓦片屋顶的特写，上面有一个黑洞。两双白色的小眼睛从洞内的黑暗中向外窥视。竖排日文文本：\"中から 誰かが見ていた\"。\n- **第 4 格（中右）：** 男孩坐在洞口旁，手持鱼竿，钓线垂入洞中。旁边放着一个水桶。竖排日文文本：\"釣り糸を垂らすと 穴が開いた\"。\n- **第 5 格（底部左侧 - 上方）：** 一个角色从洞中探出身子。这个角色以白色咖啡杯为头，杯口冒着热气，身体是黑色的。男孩一脸惊讶。竖排日文文本：\"君もここに 住むといいよ\"。\n- **第 6 格（底部右侧 - 上方）：** 杯子头角色和男孩面对面坐在屋顶上。竖排日文文本：\"出てきたのは カップの人だった\"。\n- **第 7 格（底部左侧 - 下方）：** 两个角色仰躺在屋瓦上，悠闲放松。背景中的烟囱上停着一只鸟。竖排日文文本：\"そうして二人は 星になるまで 何も しなかった\"。\n- **第 8 格（底部右侧 - 下方）：** 夜景。深蓝/漆黑的天空中点缀着繁星和一弯新月。杯子头角色和男孩并肩而坐，仰望夜空。竖排日文文本：\"屋根の上は 夜になると 宇宙になる\"。",
+      "title_en": "",
+      "id": "p1f508f8a55fc",
+      "title": "漫画 / 故事板 - 复古漫画：屋顶上的男孩与杯子人"
+    },
+    {
+      "author": "ManuAGI 🤖 - ( ManuIn )",
+      "prompt": "为名为“{argument name=\"film title\" default=\"THE TINY INVENTOR AND THE SLEEPING SUPERHERO\"}”的 3D 动画短片第 2 部分，创作一张高细节的专业分镜故事板图像。\n此分镜故事板必须涵盖 {argument name=\"timestamp\" default=\"0:15\"} 的内容",
+      "title_en": "",
+      "id": "p204581c34891",
+      "title": "漫画 / 故事板 - 动画电影分镜故事板"
+    },
+    {
+      "author": "Sairah",
+      "prompt": "使用上传的图片作为主要参考。将人物转换为 {argument name=\"art style\" default=\"可爱的、手绘动漫/Q 版角色\"}，同时保留原人物可辨认的面部特征、发型、服装、姿势和配饰。\n一位可爱的年轻女性站在蓝调时刻的现代城市街道上，周围环绕着高耸的照明摩天大楼和节日圣诞装饰。一棵巨大的发光 {argument name=\"centerpiece\" default=\"圣诞树\"} 覆盖着温暖的金色灯光，矗立在她身后，营造出神奇的节日氛围。街道上充满了优雅的装饰灯、行人、现代建筑和柔和的城市夜景照明。\n以迷人的 {argument name=\"illustration style\" default=\"日式手绘动漫/Q 版插画风格\"} 渲染角色，具有富有表现力的大眼睛、脸颊上的柔和腮红、精致的面部细节、带纹理的铅笔和墨水轮廓、微妙的水彩感着色以及略显不完美的纯手工素描细节。保持背景写实且高度精细，在插画角色与现实环境之间形成鲜明的对比。\n电影级构图、自然视角、柔和的夜间照明、温暖的圣诞光芒、逼真的背景深度、细腻的服装纹理、舒适的冬季氛围、高细节、美观、竖向人像构图。",
+      "title_en": "",
+      "id": "p205963afd842",
+      "title": "个人资料 / 头像 - Q 版动漫城市变身"
+    },
+    {
+      "author": "ManuAGI 🤖 - ( ManuIn )",
+      "prompt": "Create a single high-detail professional animation storyboard sheet in a clean 16:9 widescreen landscape format for an original {argument name=\"genre\" default=\"dark-fantasy\"} 2D animated short titled: “{argument name=\"title\" default=\"The Boy Who\"}",
+      "title_en": "",
+      "id": "p21d8bfa47713",
+      "title": "漫画 / 故事板 - Dark Fantasy Animation Storyboard Sheet"
+    },
+    {
+      "author": "Echosphere",
+      "prompt": "Create a vertical anime-style cinematic illustration of {argument name=\"character name\" default=\"a young female military cadet\"} kneeling on a dark wooden floor inside a cramped old room at night, viewed from a high overhead angle looking down at her face and body. She has short layered {argument name=\"hair color\" default=\"deep teal hair with lime-green streaks\"}, bright green eyes, pale skin, and a quiet serious expression as she looks slightly upward and to the side. She wears a fitted dark green military-inspired uniform dress with gold piping, brass buttons, red-trimmed shoulder epaulettes, a high collar with a small insignia, black gloves, and structured sleeves with red cuffs. Her right hand holds one bright flashlight aimed downward, casting a warm circular glow across the floor and papers; include a second flashlight partially visible at the lower left edge as if held by someone just outside the frame. Scatter exactly 4 visible sheets of music notation on the wooden floor: 2 sheets on the left side near the wall, 1 sheet illuminated near the bottom center, and 1 partially cropped sheet at the lower left. The room should have vertical wooden wall panels, floorboards with strong perspective, a heavy red curtain on the left, and a small window in the upper right showing a dark blue starry night. Use dramatic chiaroscuro lighting, warm flashlight glow against cool moonlight rim lighting, glossy highlights on the hair and uniform, detailed linework, polished modern anime rendering, intimate mystery atmosphere, no text, no watermark, no extra characters visible except the cropped second flashlight hand/object at the edge.",
+      "title_en": "",
+      "id": "p222050505909",
+      "title": "漫画 / 故事板 - Anime Cadet Night Search Scene"
+    },
+    {
+      "author": "AI Guide-Note - 実務で使えるAI活用メディア",
+      "prompt": "[产品与文案]\n- 主文案：{argument name=\"main copy\" default=\"超轻量，大音量！最新款便携式扬声器\"}\n- 音效/拟声词：{argument name=\"sfx\" default=\"BOOM!!\"}\n- 对话框文字：{argument name=\"bubble text\" default=\"太棒了！\"}\n[质量、效果与构图]\n- 风格：复古波普艺术插画，采用半调网点纹理和强烈的黑色轮廓线，呈现出 Roy Lichtenstein 或美式漫画的风格。\n- 主体：产品被绘制成从中心强力跃出的样子。放射线（聚焦线）从产品后方散开，增强动态感。\n- 排版与对话框（适用于 GPT-image / Nano Banana Pro）：拟声词“{argument name=\"sfx\" default=\"BOOM!!\"}”以大型、多彩的 3D 漫画风格字体绘制，文字“{argument name=\"bubble text\" default=\"太棒了！\"}”放置在经典的对话气泡内。屏幕顶部设计有“{argument name=\"main copy\" default=\"超轻量，大音量！最新款便携式扬声器\"}”的横幅。\n- 色彩与色调：明亮、高对比度的波普艺术色彩，如黄色、红色、蓝色和黑色。\n[严格的布局与输出限制（必填）]\n- 输出成品平面 2D 设计本身，填满整个画布。允许包含上述描述的设计内部场景元素（墙壁、房间、阴影）。绝对禁止使用海报样机照片：不得包含相框、墙上海报或桌上海报的拍摄效果，不得有透视变形或艺术品边缘的投影。\n- 长宽比：\"--ar 1:1\" 或 \"--ar 4:3\"",
+      "title_en": "",
+      "id": "p23786a5a3476",
+      "title": "产品营销 - 漫画波普艺术风格产品广告"
+    },
+    {
+      "author": "@venturetwins",
+      "prompt": "创作一篇关于 GPT-Image-2 今天发布的八格漫画",
+      "title_en": "",
+      "id": "p2385aaa1e82c",
+      "title": "GPT Image 2 发布八格漫画"
+    },
+    {
+      "author": "あいびぃ",
+      "prompt": "一张高分辨率的动漫风格肖像，描绘了一位可爱的女孩，她留着长而蓬松的白色双马尾发型。她有着大而富有表现力的红色眼睛，身穿一件黑红相间的哥特洛丽塔连衣裙，裙子上饰有精致的蕾丝细节、心形扣环和多条丝带。背景为纯色的色度键绿幕。",
+      "title_en": "",
+      "id": "p24c35199fa67",
+      "title": "游戏素材 - 绿幕上的动漫少女"
+    },
+    {
+      "author": "寝ろ",
+      "prompt": "创作一张电影感的动画主视觉图，用于一部名为 {argument name=\"series title\" default=\"負けヒロインが多すぎる!\"} 的校园恋爱喜剧系列，背景设定在明亮但略带忧郁的日间教室。采用 16:9 宽屏构图，运用来自大窗户的柔和自然光、冷蓝灰色的阴影、细腻的背景绘画以及精致的现代动画角色渲染。画面中需包含 3 名学生：1) 左前方，一名开朗的蓝发女学生，留着凌乱的长深蓝色头发，蓝色眼睛，脸颊绯红，带着戏谑的微笑，单手托腮，身穿白色短袖校服衬衫并系着蓝色领结，课桌上放着一个粉色便当盒和一块揉皱的粉色布；2) 中央，一名紧张的黑发男学生，带着担忧的神情向侧面瞥视，身穿白色短袖衬衫和深绿色领带，坐在她身后，课桌上放着一盒带有吸管的粉色草莓酸奶；3) 右侧，一名内向的短酒红色头发女学生，戴着发夹，半躲在一本浅色书本或笔记本后，看起来既恼火又尴尬，旁边放着一个深海军蓝色的书包。背景中包含 2 张海报，均属于同一系列：一张柱子上的竖版海报，采用日式排版，内容关于“即使失败青春仍在继续”，并配有小的英文副标题“Too Many Losing Heroines!”；另一张是右上角倾斜的海报，上面写着简短的励志日文标语。添加 3 条带有弯曲箭头的白色手写注释：左侧靠近蓝发女孩的注释写着 {argument name=\"left annotation\" default=\"やっぱ私は負けヒロインなんだよね〜\"}，中央靠近男孩的注释写着 {argument name=\"center annotation\" default=\"また始まった…\"}，右侧靠近酒红色头发女孩的注释写着 {argument name=\"right annotation\" default=\"別に気にしてない\"}。在左上角添加主日文 Logo {argument name=\"logo text\" default=\"負けヒロインが多すぎる!\"}，采用蓝色和粉色的书法字体，下方附带小的罗马音/英文文本：“MAKEINE Too Many Losing Heroines!” 保持教室的写实感，包含窗框、混凝土柱子、远处的城市和山脉，使用浅景深，线条细腻，无锯齿边缘，无多余角色，无水印。",
+      "title_en": "",
+      "id": "p25085f3c7084",
+      "title": "YouTube 缩略图 - 《败犬女主太多了！》动画教室主视觉图"
+    },
+    {
+      "author": "🐹🐹",
+      "prompt": "Goal: Create a monochrome manga page titled {argument name=\"manga title\" default=\"谷戸の夏休み〜八月一日（土）〜\"}, page indicator “1/5”, adapting a quiet summer-vacation short story into a detailed Japanese comic page.\nCanvas: Vertical manga manuscript page, black-and-white ink with grayscale screentone, clean white margins, thin black outer border around each panel, reading as a polished printed manga page. Top margin shows the title at upper left and “1/5” at upper right. Bottom center credit reads “はむ（台本：Opus5）”.\nLayout: Use exactly 4 panels arranged in three tiers: Panel 1 is a wide full-width establishing shot across the top; Panel 2 is a wide full-width panel across the middle; Panels 3 and 4 are two equal vertical panels side by side on the bottom row.\nMain character: A small fluffy hamster-like creature named {argument name=\"character name\" default=\"はむ\"}, round body, soft fur, tiny feet, black bead eyes, wearing a broad straw hat with a dark ribbon, carrying a small vintage travel suitcase. The character appears exactly 3 times: once in Panel 1 sitting at a railroad crossing, once in Panel 2 climbing steps, and once in Panel 3 seen from behind in a wooded path. Panel 4 contains no character, only the empty path.\nPanel details:\n1. Top panel: A coastal railway crossing at Kamakura/Koshigoe in midsummer, with crossing gates, signal lights, wooden posts, station sign, rails, and the bright ocean beyond. A large cumulus cloud floats over the sparkling sea; distant coastline visible. The hamster sits near the foreground facing the sea, suitcase beside it. Include two vertical caption boxes: right box says “八月一日（土）はれ”; left box says “江ノ電を降りると、線路の向こうに海が光っていた”.\n2. Middle panel: The hamster walks up a stone stairway bordered by hydrangeas and dense summer greenery, handrail on the left, old houses and a narrow lane visible at the top of the stairs. Include one vertical caption box on the right saying “改札を出て、潮の匂いのする坂をのぼる”.\n3. Bottom-left panel: A shaded old stone path leading toward a tiled-roof gate or small temple entrance deep in a quiet valley, dappled sunlight through trees. The hamster stands in the foreground from behind holding the suitcase and looking ahead. Include one vertical caption box on the left saying “蝉の声が一段深くなる。谷戸の奥。お屋敷はそこにある”. Include one rounded thought bubble near the hamster saying “門のところに……誰か、立っている？”.\n4. Bottom-right panel: A narrow, empty, darker cut-through path with steep stone walls and thick foliage on both sides, strong shadow and bright opening in the distance. Include one vertical caption box on the right saying “途中から人気がなくなって、切通しの暗がりを抜ける”. Add small sound-effect text in the foliage reading “ジイ……ジイ……”.\nVisual style: Highly detailed hand-drawn manga linework, realistic backgrounds with nostalgic Showa-era atmosphere, cinematic perspective, delicate hatching, screentone shading, high contrast summer sunlight, quiet mysterious mood, no color. The page should feel like a gentle literary slice-of-life mystery set in Kamakura during summer.\nConstraints: Preserve all visible Japanese text exactly as written. Do not add extra panels, characters, speech balloons, modern UI elements, watermarks, or color. Keep the page readable as Japanese manga with vertical caption boxes.",
+      "title_en": "",
+      "id": "p25ac67a9e168",
+      "title": "漫画 / 故事板 - Monochrome Summer Hamster Manga Page"
+    },
+    {
+      "author": "studioあぽろん",
+      "prompt": "创作一幅细节极其丰富的竖版可爱风动漫插画，场景设定在一个充满泰迪熊和闪亮装饰的柔粉色卧室中。画面中心是一位可爱的动漫少女，名为 {argument name=\"character name\" default=\"Astra\"}，留着蓬松的长双马尾，发色为 {argument name=\"hair color\" default=\"泡泡糖粉\"}，拥有亮泽的洋红色双眼、白皙的皮肤、微微嘟起的小嘴和略显羞涩的表情。她身穿精致的粉色偶像洛丽塔裙，配有层叠的荷叶边、蕾丝花边、粉色格纹布料、蝴蝶结、褶皱腕饰、束腰式腰带、白粉相间的过膝袜以及多个泰迪熊配饰。她的双马尾上系着两个超大的粉色格纹蕾丝蝴蝶结，每个蝴蝶结上都装饰着一个小熊脸挂件；头顶上方加一撮卷曲的呆毛。她正对着镜头坐在柔软的粉色房间里，胸前拿着一块白色长方形牌子，上面用粗体亮粉色笔触手写着日语文字 {argument name=\"sign text\" default=\"あすとら\"}，并配有小涂鸦：蝴蝶结、皇冠、爱心、星星、波浪线和一个简单的小熊脸。她的右手指向牌子，左手握住牌子。周围环绕着 6 只清晰可见的泰迪熊：左下方 1 只大熊正举起双臂，左侧中部 1 只中型熊在牌子旁，左上方背景处 1 只熊在探头，右上方背景处 1 只熊，右侧中部 1 只欢快的熊正举起一只爪子，右下方 1 只大熊正举起双臂；所有泰迪熊均为米色，系着粉色领结，表情欢快。在角色周围，特别是在左右边缘，添加白色和粉色的装饰性闪光图标、爱心涂鸦和强调符号。背景：梦幻般的粉色卧室，配有柔焦窗帘、毛绒寝具或靠垫、暖色台灯、粉色家具以及更多粉色装饰细节，背景需进行虚化处理，以保持焦点集中在角色身上。视觉风格：精致的现代动漫主视觉图，超萌梦幻可爱风（yume-kawaii）美学，柔和粉色调，明亮的高光，柔光效果，亮泽的双眼，细腻的线条，密集的蕾丝和布料细节，高分辨率，3:4 竖构图，无水印，除牌子外无其他可读文字。",
+      "title_en": "",
+      "id": "p284672192c11",
+      "title": "个人资料 / 头像 - 粉色可爱风动漫少女与泰迪熊"
+    },
+    {
+      "author": "𝑨𝒇𝒓𝒊𝒏",
+      "prompt": "空灵的海洋奇幻动漫插画，描绘了一位美丽的年轻女性，采用 9:16 竖构图。她拥有精致年轻的面容、大而富有表现力的蓝灰色眼睛、柔和的桃色皮肤、小巧优雅的鼻子和明亮温柔的微笑。她的头发长而蓬松 {argument name=\"hair color\" default=\"水蓝色和绿松石色\"}，仿佛被水下洋流带动，在身体周围戏剧性地飘动。松散的卷发环绕在脸颊两侧，编织着装饰性的发辫，并点缀着海洋风格的小饰品。\n她身穿一件优雅飘逸的 {argument name=\"gown color\" default=\"海蓝色\"} 奇幻礼服，灵感源自 {argument name=\"aesthetic\" default=\"古希腊和美人鱼\"} 美学。礼服采用贴身的浅水色抹胸上衣，配有柔和的褶皱面料和细腻的半透明层叠设计。宽大的华丽腰带环绕腰间，装饰着金绳、贝壳状细节、珍珠和精致的金属饰品。裙摆长而飘逸，轻盈灵动，层叠的半透明蓝色面料向外大幅度展开。\n配饰\n精致的金色额饰\n层叠的珍珠和绿松石项链\n小贝壳和花朵发饰\n金手镯和细手环\n优雅的装饰性耳环\n全身点缀着精细的金色细节\n姿势\n她优雅地站立，双臂举过头顶，双手轻轻交叠，勾勒出优雅流动的轮廓。身体微微转向，脸部看向观众。她蓝色的长发和裙摆在周围剧烈飘动，营造出动感和魔法能量。\n背景\n一个奇幻的海洋环境，充满了汹涌的绿松石色波浪、泡沫状的白水、漂浮的水滴、柔和的薄雾以及流动的蓝色水带。构图仿佛她正从神奇的海洋中浮现。白色的负空间与浅水色调形成了鲜明的对比，与生动的绿松石色元素相得益彰。\n艺术风格\n高细节日本奇幻插画，优雅动漫角色艺术，水彩和水墨画，细腻的线条，柔和的赛璐珞阴影，绘画质感，发光高光，飘逸的面料，动态的头发运动，复杂的服装设计，神奇的海洋氛围，优雅的女性构图，梦幻般的奇幻海报美学。\n调色板：绿松石色、水蓝色、浅青色、象牙白、柔和金色、细腻的桃色肤色。\n负面提示词：写实照片、3D CGI、塑料质感、现代服装、暗淡色彩、解剖结构扭曲、多余的手指、畸形的手、不对称的眼睛、凌乱的面部特征、低细节、模糊的艺术作品、粗重的轮廓线、文字、水印、标志。",
+      "title_en": "",
+      "id": "p2b79ad8c279d",
+      "title": "漫画 / 故事板 - 空灵海洋奇幻动漫插画"
+    },
+    {
+      "author": "ヤノ",
+      "prompt": "目标：创作一张电影感动漫教室剧照，呈现精致的日式校园恋爱喜剧风格，拥有柔和的日光、富有表现力的角色以及类似宣传海报的日文排版。\n画布：宽幅 16:9 横向画幅，1200×675 构图，平视镜头，浅景深电影感，冷蓝灰色阴影与暖色日光高光。\n场景与布局：白天，现代高中教室内部。三名学生坐在靠近大窗户的课桌旁。窗外背景展示了明亮的天空、远处的建筑、绿植和混凝土结构的校舍。前景的课桌横贯画面底部，桌上摆放着学校用品。氛围苦涩中带有喜剧色彩，角色周围漂浮着手写体评论。\n角色：共 3 名动漫学生。1) 左侧前景：一位开朗的蓝发女学生，作为主体，单手托腮，带着放松而俏皮的微笑，蓝色双眸微微泛泪；留着凌乱的长深蓝色头发，配有刘海，身穿白色短袖校服衬衫，系蓝色领结，领口有黄色小饰品或丝带。她看起来自信且爱捉弄人。2) 中央：一位棕发男学生，身穿白色短袖衬衫和深绿色领带，坐在她身后稍远处，侧头看着她，表情焦虑尴尬，脸上带着一滴小汗珠。3) 右侧背景：一位留着酒红色短发、戴着发夹的矮个子女生，独自坐在窗边，弓着身子躲在小书或手机后，投来安静的嫉妒或尴尬的斜视目光。\n物品：包含 5 个显著的前景物品：左侧课桌上的粉色便当盒、一块折叠的粉白相间布料、男孩面前插着吸管的小盒草莓酸奶、右侧课桌上的深蓝色书包，以及酒红色头发女生手中的小书或手机。\n文字与图形元素：在左上角添加一个动漫标题 Logo，主标题为 {argument name=\"title logo text\" default=\"負けヒロインが多すぎる!\"}，下方附带罗马字副标题“MAKEINE Too Many Losing Heroines!”。在后墙或窗柱上添加一张教室海报，标语为 {argument name=\"poster slogan\" default=\"負けても、きっと、青春は、終わらない。\"}，并附带英文副标题“Too Many Losing Heroines!”。在每个角色附近添加白色的日文手写注释，配以弯曲箭头和虚线，包括蓝发女生旁边的 {argument name=\"blue-haired girl annotation\" default=\"やっぱ私は負けヒロインなんだよね〜\"}，男生旁边的 {argument name=\"boy annotation\" default=\"また始まった…\"}，以及右侧女生旁边的 {argument name=\"right girl annotation\" default=\"別に気にしてない\"}。手写体应保持轻盈、随意，并融入场景中，而非看起来像 UI 标签。\n视觉风格：高质量 2D 动漫主视觉图，细腻的线条，自然的皮肤阴影，精致的头发高光，窗户透出的柔和光晕，细微的胶片颗粒感，柔和的大气雾感，真实的教室透视，以冷色调为主，饱和的蓝发作为视觉焦点。\n限制：使用上述指定的 3 名角色和 5 个显著的桌面/手持物品。不要添加额外的学生。保持构图为单张动漫宣传剧照，而非拼贴画。避免水印、真实工作室的 Logo 或无法辨认的故障噪点。",
+      "title_en": "",
+      "id": "p2d61c249a26b",
+      "title": "YouTube 缩略图 - 动漫《败北女角太多了！》教室剧照"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "adult anime fashion model, original kinetic couture inspired by China, pale blue as the only retained heritage color, combined with graphite gray, frost white and restrained burnished copper, premium anime key visual, futuristic elegance, strong heroine presence,",
+      "title_en": "",
+      "id": "p2eccdfd5398d",
+      "title": "产品营销 - 动漫动能高定时装模特"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "🕸️ 月光下的万圣节舞会 - 蜘蛛网蕾丝连衣裙\n[宽高比] 4:5 竖版\n[最重要：角色还原]\n将附带的角色图像作为最重要的参考。\n忠实保留面部特征、眼睛颜色与形状、发型、发色、刘海、轮廓、年龄感以及人物柔和的气质。不要改变身份。\n高清粉彩少女漫画/动漫风格。精致的线条艺术和透明、柔和的上色。\n[主题]\n一位可爱的成年女性前往月光下的万圣节舞会。\n在优雅浪漫的氛围中，通过蜘蛛网蕾丝增添微妙的哥特风情。\n[服装]\n淡紫色露肩迷你连衣裙。\n胸前有精致的荷叶边和小珍珠装饰。\n腰间系一条细黑色缎带，以强调纤细的剪影。\n裙摆由柔软的淡紫色面料制成，外层覆盖透明的奶油色薄纱，营造出蓬松、展开的设计效果。\n🕸️ 蜘蛛网刺绣（重要）\n将蜘蛛网表现为象征万圣节的美丽刺绣，而不仅仅是蕾丝图案。\n在裙摆底部均匀分布各种尺寸的精致蜘蛛网刺绣。\n在裙子中部间隔添加更多蜘蛛网刺绣。\n蛛丝以接近白色的奶油色为主，部分区域使用极细的墨黑色线。\n确保蛛网的放射状和弧形线条清晰可见，形成自然优美的形状。\n中等密度的刺绣。在面料上保留足够的留白和透明度。\n通过重叠的蕾丝层，使蜘蛛网呈现出立体突出的效果。\n确保与背景的淡紫色保持适度对比，以便从远处也能识别出蜘蛛网图案。\n[短披肩]\n肩部搭配短款奶油色披肩。\n沿边缘应用精致的蜘蛛网刺绣，并在多处织入极细的墨黑色线。\n与裙子的蜘蛛网主题保持一致，呈现轻盈优雅的质感。\n[配饰]\n不戴帽子。\n颈部佩戴小巧可爱的变形蜘蛛胸针。结合黑色和淡紫色宝石的精致设计。\n披肩边缘悬挂一个小蜘蛛吊坠。\n发饰为低调的奶油色丝带。\n鞋子是带有丝带的淡紫色高跟鞋。\n[姿势与表情]\n构图使全身看起来自然。\n双手轻轻提起裙摆两端，展示蜘蛛网刺绣的美丽展开效果。\n一只脚略微向前的优雅自然站姿。\n面向观众，带着安静、快乐的微笑。\n符合成年女性特征的匀称身材和肢体比例。\n[背景]\n被巨大满月照亮的万圣节夜晚。\n深蓝色夜空中有薄云和小星星。\n背景中是灯光柔和的哥特式豪宅。\n远处只放置一个小型杰克南瓜灯。\n保持背景低调以突出服装，使人物和蜘蛛网蕾丝成为主要焦点。\n[配色方案]\n主色：淡紫色\n辅色：近白色奶油色\n点缀色：细墨黑色\n背景色：深夜蓝\n光线：柔和银白色月光\n不要使用鲜艳的橙色、过多的黑色或过强的对比度。\n[完成效果]\n优雅、可爱且充满幻想色彩的粉彩万圣节风格。\n蜘蛛网刺绣清晰可见，但不会覆盖整条裙子。\n以高清方式描述精致的蕾丝、柔软的荷叶边和月光下透光的薄纱。\n平衡“可爱舞会礼服”和“万圣节蜘蛛网氛围”的一张美丽单图。\n无文字。无帽子。无过多的蜘蛛或南瓜装饰。自然的手指和腿部。全身完整包含在画面内。",
+      "title_en": "",
+      "id": "p300e6604585c",
+      "title": "个人资料 / 头像 - 万圣节蜘蛛网蕾丝连衣裙提示词"
+    },
+    {
+      "author": "Zayan",
+      "prompt": "采用半写实手法的现代漫画插画风格，结合粗犷的墨线勾勒与干净锐利的边缘，高对比度的动态赛璐璐光影效果，在保持图形化漫画美感的同时对皮肤进行微妙的绘画式融合处理，色彩鲜艳且略带颗粒感，强烈的轮廓光与戏剧性高光，具有英雄比例的风格化解剖结构，细节丰富的头发呈现流动的发丝与锐利的高光，纹理笔触飞溅与墨点装饰以增强动态效果，极简浅色背景以突出主体，电影级构图，超精细细节，高分辨率，图像小说品质。ar 9:16!",
+      "title_en": "",
+      "id": "p30fdbdb19798",
+      "title": "漫画 / 故事板 - 现代漫画插画风格提示词"
+    },
+    {
+      "author": "Blitzer",
+      "prompt": "图像 1 — 漫画：《最后的信号》创作一幅原创电影级科幻漫画插画，16:9 横屏，超高分辨率，设计为专业的独立漫画分镜。场景：一位虚构的年轻女性太空工程师在夜晚站在废弃的轨道研究站内。她身后巨大的裂纹观测窗外，一颗巨大的蓝色行星占据了背景。她发现了一个散发着金色微粒的神秘悬浮全息球体。视觉风格：高端现代图像小说，半写实角色，高度细节化的环境，戏剧性的电影构图，真实的材质，大气深度，体积光，细腻的胶片颗粒感，丰富的阴影，发光的各种全息特效，精致的漫画墨线与阴影处理。全息球体照亮了她的脸庞，而空间站的其他部分则处于黑暗中。微小的灰尘和碎片在她周围失重漂浮，营造出一种宁静而神秘的氛围。添加一个简洁的漫画对话气泡，内容仅包含：“还有人在那里。” 无真实人物，无名人肖像，无参考图像，完全原创的角色与艺术作品。无 Logo，无水印，无版权角色。保持构图简洁且视觉冲击力强。图像 2 — 漫画：《答案》创作一幅原创电影级科幻漫画插画，16:9 横屏，超高分辨率，设计为专业图像小说的第二个戏剧性独立分镜。场景：同一位虚构的女性太空工程师站在废弃轨道站巨大的观测窗前。神秘的全息球体突然打开，变成了一个灿烂的宇宙传送门。在传送门内，成千上万的微小金光汇聚成一座漂浮在群星间的遥远未来城市形状。当金色能量温柔地环绕她时，她的表情从恐惧转为惊叹。原本黑暗的空间站现在被传送门照亮，金属地板、玻璃和机械上呈现出逼真的反射效果。视觉风格：高端现代图像小说，半写实电影级角色，极其细节化的科幻环境，戏剧性的透视，真实的灯光，体积照明，大气深度，精致的漫画线条与阴影，强烈的蓝金能量特效。添加一个简洁的漫画对话气泡，内容仅包含：“我们从未孤单。” 无真实人物，无名人肖像，无参考图像，完全原创的角色与艺术作品。无 Logo，无水印，无版权角色。保持精致专业的漫画审美。",
+      "title_en": "",
+      "id": "p311a42830a84",
+      "title": "漫画 / 故事板 - 科幻漫画分镜插画"
+    },
+    {
+      "author": "Jema Christian",
+      "prompt": "一幅全身动漫风格插画，描绘了一位美丽的新娘站在纯白背景前。她留着深棕色头发，梳成优雅的发髻，几缕松散的刘海轻拂脸庞，头上点缀着精致的花朵头饰，耳畔垂着长长的耳坠。她的双眼大而灵动，妆容淡雅，神情柔和又自信。婚纱细节极为丰富：抹胸心形领口上衣带有繁复的系带束腰设计，边缘装饰着立体花卉贴花。丰盈的落肩袖自然垂下，化作极具张力的层叠荷叶边，顺着裙身两侧倾泻而下。高开叉设计展露出她线条优美的一条腿，裙摆上蔓延着拖尾般的花卉装饰。长长的裙裾在底部铺展开来，由多层轻盈飘逸的面料堆叠而成。她脚踩尖头高跟鞋，脚踝处系着小巧的蝴蝶结。一层薄透的头纱从脑后垂落，轻轻披覆在双肩与背部。画风线条利落、赛璐璐上色平滑流畅，配色精致典雅，以白色、米色和温暖的肤色为主调。",
+      "title_en": "",
+      "id": "p31a1c269f14e",
+      "title": "个人资料 / 头像 - 身着荷叶边婚纱的动漫新娘"
+    },
+    {
+      "author": "あぽろ",
+      "prompt": "目标：为京都清水寺打造一个内容丰富、信息密集的竖版旅游落地页（LP）。\n画布：竖版比例（约 4:5），采用动漫插画与写实摄影的活力混搭风格，以干净的白色为背景，点缀橙色和紫色的笔触。\n布局：\n1. 头部导航：顶部导航栏左侧为 Logo“あぽろ塾 APOLLO JUKU”，中间为菜单项（Search、Model Course、Spot、Gourmet、Access），右侧为橙色 CTA 按钮“今すぐ旅に出る”。\n2. 首屏区域（Hero Section）：大标题“清水寺 Kiyomizu-dera”使用粗体黑色衬线字体。副标题为“京都・東山の絶景と歴史をめぐる”。画面中央是一位动漫角色（橙色头发、猫耳、印有“KYOTO”字样的街头风外套）手指向右方，身旁伴有一只燕尾服猫。背景是京都红叶与古塔交相辉映的全景图。悬浮的手写文字：“見たことのない京都に、きっと出会える。”和“ここにしかない景色がある。”。地点信息区块：“京都・東山”、“早朝散策がおすすめ”、“春は桜、秋は紅葉が人気”。世界遗产徽章及坐标“34.9945, 135.7843”。\n3. 亮点区域（“見どころ”）：横向可滑动卡片，展示“清水の舞台”、“音羽の滝”、“三年坂・二年坂”、“京都の街並みを一望”、“世界遺産”的照片。每张卡片包含一张照片、标题和简短描述。\n4. 应用与功能区域：左侧是一部智能手机样机，屏幕显示地图应用界面，标注了清水寺、音羽瀑布等地点的图钉。中间一列列出“アプリの主な機能”（App 主要功能）并配有图标：Spot Search、Model Course、Favorites、Offline Map。右侧为“モデルコース”（推荐路线），用编号步骤 01-04 展示路线缩略图。\n5. 季节推荐区域（“おすすめの季節”）：四个鲜明的季节区块（春、夏、秋、冬），分别配有对应的风景照片和简短的文字描述。\n6. 交通指南区域（“アクセス”）：右下方区域列出交通方式（电车、公交、自驾），并标明具体车站名称和步行时间。包含一个小小的古塔剪影和“Kyoto”字样。\n视觉风格：现代日式网页设计美学。色彩丰富的动漫吉祥物与宁静写实的摄影作品形成强烈对比。使用橙色（约 #FF5722）和紫色作为点缀色。正文采用干净的无衬线字体，标题则使用优雅的衬线字体。\n文本内容：请完全按照图片所示保留所有日文文本，包括“見どころ”、“モデルコース”、“アクセス”等版块标题以及具体的地名。",
+      "title_en": "",
+      "id": "p3acb57cab3d0",
+      "title": "信息图 / 教育视觉图 - 动漫吉祥物版清水寺旅游 LP"
+    },
+    {
+      "author": "ヌケがら🔥",
+      "prompt": "一张高分辨率的 3 岁女孩动漫角色设定图，采用柔和的粉彩美学风格渲染。版面划分为以下几个区域：左上角：哭泣女孩的大幅特写，棕色波波头，红色眼睛，身穿粉色碎花连衣裙，正伸出双手。标注“3歳”（3 岁）与“災害シーン用キャラクターシート”（灾害场景用角色设定表）。右上角：四个较小的表情分镜，分别标注为“泣く”（哭泣）、“怯える”（害怕）、“驚く”（惊讶）和“普段の笑顔”（日常微笑）。左下角：全身三视图，分别标注“正面”（Front）、“側面”（Side）和“背面”（Back）。她身穿樱花图案的层叠荷叶边连衣裙，搭配白色短袜和粉色运动鞋。右下角：细节特写，分别标注“瞳ディテール”（眼部细节）、“口ディテール”（嘴部细节）、“髪飾り”（发饰——花朵发夹）、“服ディテール”（服装细节——蝴蝶结）、“靴ディテール”（鞋子细节）以及“生地の柄”（面料图案）。",
+      "title_en": "",
+      "id": "p3be2c48067e0",
+      "title": "信息图 / 教育视觉图 - 动漫角色设定图：哭泣的女孩"
+    },
+    {
+      "author": "JimmyAI｜AI Prompt",
+      "prompt": "《葬送的芙莉莲》中的芙莉莲，夜晚坐在现代东京一家便利店的窗边吧台上吃着 melon pan（蜜瓜包），银色双马尾，尖尖的精灵耳，白金相间的法师斗篷，法杖斜靠在身旁，雨滴打在玻璃上，窗外霓虹闪烁的街道，温暖的荧光灯照明，官方动画主视觉图风格，干净利落的线条， 4:5 竖版构图。",
+      "title_en": "",
+      "id": "p3e1ce3f33c8d",
+      "title": "社交媒体帖子 - 芙莉莲动漫风格对比提示词"
+    },
+    {
+      "author": "Zayan",
+      "prompt": "电影感 2D 数字插画，{argument name=\"style aesthetic\" default=\"精致的半写实动漫美学\"}，干净利落的粗线条，平滑的赛璐珞阴影与柔和的绘画感渐变融合，富有表现力的精细面部渲染，略微夸张的比例，明亮的双眼，自然的皮肤纹理，具有立体感且发丝分明的头发，{argument name=\"lighting\" default=\"温暖的轮廓光，忧郁的青橙色调分级\"}，柔和的复古色调，柔和的环境阴影，轻微的颗粒感，{argument name=\"mood\" default=\"怀旧的 1990 年代/2000 年代杂志海报氛围\"}，大气室内光，高度精致的角色艺术，清晰的细节，深度与电影感构图，竖屏 9:16。",
+      "title_en": "",
+      "id": "p409d2ce8fdbf",
+      "title": "个人资料 / 头像 - 电影感 2D 动漫插画"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "成人动漫时尚模特，原创流体动力学高定设计，灵感源自荷兰，以纯白作为唯一保留的传承色调，搭配深邃海洋蓝、柔和海藻绿与内敛风化黄铜色，高级动漫主视觉图，优雅海岸风情",
+      "title_en": "",
+      "id": "p40cf8a67c3c0",
+      "title": "社交媒体帖子 - 海浪裙装动漫少女"
+    },
+    {
+      "author": "角煮星丸",
+      "prompt": "以 REFERENCE_0 为基础角色设定图，将其重新生成为更整洁、更高分辨率的日式动漫制作设定图，且不得更改角色、服装、布局、颜色、姿势、标签或属性。保持相同的白色背景布局以及四个精确的标注视图：1) 正面 (FRONT)，2) 背面 (BACK)，3) 面部特写 (FACE CLOSE-UP)，4) 头盔特写 (HELMET CLOSE-UP)。保留右侧的三行属性信息：年龄：29 岁，身高：190 cm，性格：好斗。保留标题文字 {argument name=\"title text\" default=\"CHARACTER SHEET\"}，并维持相同的橄榄球盔甲设计、红/白/黑配色、数字 99、头盔标记、面部伤疤、肌肉体型以及面板排列。仅提升渲染质量：线条清晰利落、动漫阴影更平滑、细节更锐利、高光更精致、减少颗粒感/噪点，并呈现出专业的 4K 角色设定图效果。请勿添加新元素，请勿更改比例，也请勿对设计进行重新诠释。",
+      "title_en": "",
+      "id": "p438cf1225d41",
+      "title": "漫画 / 故事板 - 动漫角色设定图精修"
+    },
+    {
+      "author": "かきみ～ら🍁sports🍡🐬",
+      "prompt": "创作一张温馨的电影感动漫插画，场景设定在黄昏时分的日式榻榻米房间内。画面中需精确呈现三名女孩：左侧房间内有两名身穿和服的日本女孩，正对着障子推拉门窃窃私语；右侧门外有一名金发蓝眼的外国女仆，正透过半透明的纸门窥视，并用一根手指抵在唇边。最左侧的女孩留着凌乱发髻的深色头发，身穿素雅的紫色和服，一只手遮在嘴边，表情惊讶地低语。第二名女孩大部分背对镜头，身穿绿色和服，戴着花朵发饰，身体前倾，耳朵贴近墙壁或门，仿佛在偷听。门外的女仆拥有 {argument name=\"hair color\" default=\"金色\"} 头发、大大的蓝色眼睛、带有荷叶边的白色女仆头饰、黑白配色的女仆装，表情略显天真而神秘。在两名和服女孩上方的灰泥墙上，添加垂直的黑色书法文字 {argument name=\"wall calligraphy\" default=\"壁に耳あり 障子にメアリー\"}。画面右半部分为木质障子格栅门，纸屏风后透出柔和的剪影和温暖的背光。前景：一张部分虚化的矮木桌，桌上有两个蓝白相间的茶杯、一小碟甜点，左下角有一个虚化的花瓶。背景：素雅的挂轴和简约的插花。风格：高质量日本动漫主视觉图，绘画感光影，柔和的景深，右下角温暖的灯笼光，细腻的木纹，精致的布料褶皱，舒适的古典室内环境，幽默的视觉双关氛围，无现代物品，无水印。",
+      "title_en": "",
+      "id": "p4573534d4957",
+      "title": "漫画 / 故事板 - 障子门前的低语动漫场景"
+    },
+    {
+      "author": "码农暖爸",
+      "prompt": "Remove the background, table, and plants, keeping only the {argument name=\"character\" default=\"Miao Miao Jiang character\"} and the {argument name=\"item\" default=\"cat paw cup\"} in her hand. Ensure the edges are clean and suitable for use on a transparent background.",
+      "title_en": "",
+      "id": "p46f7ccb8d9d3",
+      "title": "产品营销 - Anime Character Background Removal"
+    },
+    {
+      "author": "たねもみ 2.0 / Tanemomi Ver2.0",
+      "prompt": "一幅极具动态感的动漫插画，描绘了两名少女在传统木质道场内进行激烈武术对决的场景。在前景中，一名留着 {argument name=\"character 1 hair\" default=\"黑色高丸子头配红色丝带\"} 的少女摆出强有力的低位武术架势，正奋力挥拳。她身穿 {argument name=\"character 1 outfit\" default=\"带有红色流苏的白色中式上衣和红色宽松长裤\"}，强烈的红色能量斩击环绕着她挥动的四肢。在右侧半空中，一名留着 {argument name=\"character 2 hair\" default=\"浅紫色双丸子头\"} 的少女优雅地跃起，自信地微笑着，身穿 {argument name=\"character 2 outfit\" default=\"带有金色刺绣的深绿色连衣裙和黑色紧身裤\"}，伴随着扫过的蓝色水流状能量轨迹。背景是质朴的木质寺庙内部，上方悬挂着一块写有“{argument name=\"sign text\" default=\"武術会\"}”的醒目招牌。场景充满了爆发性的动作感，飞扬的尘土、破碎的木质地板、发光的彩色粒子特效，以及将角色与精细背景完美区分开来的戏剧性低角度光影。",
+      "title_en": "",
+      "id": "p4c4bacf98ed6",
+      "title": "动漫武术对决"
+    },
+    {
+      "author": "Harf_Done",
+      "prompt": "创作一张精致的竖版动漫风格插画，描绘一位年轻女性在现代阳光明媚的家庭厨房中，将餐具放入嵌入式洗碗机。她以四分之三侧面站立在洗碗机旁，洗碗机门已打开，拉篮已拉出，她正轻轻地将一个白色大盘子放入前排架子中；画面中可见 4 个白色盘子：1 个在她手中，3 个已放置在下层架子上。这位女性留着 {argument name=\"hair color\" default=\"深棕色近乎黑色\"} 的头发，带有柔和的刘海和两条松散的辫子，戴着精致的圆框眼镜，皮肤白皙，面带平静的微笑，营造出温馨的居家氛围。她身穿白色短袖罗纹亨利衫，带有小纽扣和细微的荷叶边，下身搭配高腰蓝色牛仔裙和棕色腰带。厨房狭窄且充满现代感，左侧有光泽的深色台面、炉灶边缘、黑色玻璃水壶、白色电热水壶或咖啡壶、一个小瓶子，上方有橱柜，背景中有一个虚化的冰箱，右侧是明亮的洗涤区，窗边摆放着一盆植物。利用午后温暖的阳光从右侧射入，背景虚化，光影和反射真实，线条干净利落，衣物褶皱和牛仔布纹理细节丰富，呈现优雅的日本动漫插画品质，肖像构图，无文字，无水印，无多余角色。",
+      "title_en": "",
+      "id": "p4d2acf39055d",
+      "title": "漫画 / 故事板 - 动漫少女装洗碗机"
+    },
+    {
+      "author": "フグリーナ",
+      "prompt": "一幅充满活力的波普艺术风格插画，描绘了 Suica 企鹅吉祥物站在繁忙的秋叶原街道中央。这只企鹅被拟人化，拥有黑色皮肤和白色眼睛，身穿一件时髦的黄色棒球夹克，内搭印有粉色星星的白色 T 恤，下穿带黄色星星的青绿色工装裤，脚踩彩色运动鞋。它脖子上挂着一副大耳机，手里提着一个标有“メイド CAFE”（女仆咖啡厅）字样的购物袋。画面左侧是一列绿白相间的山手线列车，显示屏上写着“AKIHABARA AKB”。背景中布满了色彩鲜艳的竖立招牌，上面绘有动漫角色，并写有“電気街”（电器街）、“PCパーツ”（电脑配件）、“アニメ”（动漫）和“ゲーム”（游戏）等字样。整体视觉呈现高对比度、高饱和度的色彩搭配，并辅以粗线条轮廓。",
+      "title_en": "",
+      "id": "p506b3e10b330",
+      "title": "产品营销 - 秋叶原的 Suica 企鹅"
+    },
+    {
+      "author": "レティシア・ノエル",
+      "prompt": "一张超写实、电影感的动作镜头，展示了一位年轻日本女战士身处混乱的中世纪战场之中。她留着黑色长发，用两个金色发夹束起，身穿深蓝色水手服风格的改良校服（seifuku），肩部和手臂配有厚重的皮革护甲加固。她的脸上沾满烟灰和血迹，神情激烈而坚定，正向前突进。前景中，模糊的类僵尸生物正在发起攻击。背景描绘了一个燃烧的村庄，木质建筑倒塌，浓烟升腾至天空，其他士兵也在混乱中激战。光线戏剧化且粗粝，强调了场景的真实感。",
+      "title_en": "",
+      "id": "p51ff4caf8a2b",
+      "title": "YouTube 缩略图 - 中世纪战场上的写实动漫战士"
+    },
+    {
+      "author": "Selina",
+      "prompt": "Create a wholesome, cinematic anime-inspired lifestyle portrait of a {argument name=\"subject\" default=\"cute young woman with a short pastel-pink bob haircut\"}. She is wearing an oversized vintage red plaid flannel shirt, relaxed baggy blue jeans, and classic canvas sneakers. Beside her is a {argument name=\"animal\" default=\"fluffy gray-and-white British Shorthair cat\"} wearing a tiny matching plaid bandana.\nThey are naturally interacting in a warm, candid moment, illuminated by soft golden-hour sunlight against a clean minimalist beige wall. The sunlight creates long, gentle shadows on the wall and ground.\nAdd a whimsical magical element: the {argument name=\"special effect\" default=\"shadows are transformed into playful hand-drawn manga illustrations\"}. The woman's shadow becomes an adorable chibi anime version of herself in a joyful, energetic pose. The cat's shadow transforms into a funny cartoon version of the cat, playfully waving, dancing, or reaching toward her.\nThe illustrated shadows should feel naturally integrated into the real environment, as if the pencil-drawn characters are emerging directly from the shadows. Include delicate pencil-sketch linework, expressive manga motion marks, tiny hearts, stars, butterflies, and spontaneous doodles woven organically into the shadow shapes.\nOverall aesthetic: cozy slice-of-life anime, modern manga illustration blended with premium editorial photography, whimsical storytelling, minimalist composition, warm cinematic lighting, authentic candid emotion, dreamy atmosphere.\nHighly detailed realistic fur, natural skin texture and tones, realistic fabric details, subtle environmental textures, soft atmospheric depth, realistic sunlight and shadow behavior, shallow depth of field, 50mm photography look, Kodak Portra 400-inspired color rendering, photorealistic subject combined with hand-drawn manga shadow art, sophisticated visual balance, premium composition, ultra-detailed, cinematic, magical yet believable, masterpiece quality, 8K.",
+      "title_en": "",
+      "id": "p53a29630a733",
+      "title": "漫画 / 故事板 - Anime Lifestyle Portrait with Manga Shadows"
+    },
+    {
+      "author": "レティシア・ノエル",
+      "prompt": "一幅竖版 Webtoon 风格的插画，描绘了一位正在投掷棒球的动漫女性角色。该角色拥有银色长发、猫耳和紫色眼睛。她戴着一顶印有标志的橙色棒球帽，身穿印有 'SynClub' 字样的白色球衣，搭配带橙色条纹的白色长裤，并戴着黑色手套。她的右手向前伸出，释放出一个发光的棒球，周围环绕着旋转的紫色能量和黑暗的狐灵。背景是座满观众体育场，上方是蓝天白云。左侧有三个较小的分镜：一个展示她震惊的面部表情，另一个展示远处的全身镜头，第三个则是紫色能量的特写。右上角有一个包含日语文本的对话气泡。底部有大型风格化日语文本“狐火トルネード・タイプ3”。整体风格动感十足且充满活力，是典型的运动漫画风格。",
+      "title_en": "",
+      "id": "p58763396ea69",
+      "title": "漫画 / 故事板 - 动漫少女投掷棒球"
+    },
+    {
+      "author": "レティシア・ノエル",
+      "prompt": "一幅竖构图肖像，描绘了一名可爱的日本高中女生坐在教室的课桌前。主体采用半写实的柔和动漫风格绘制，皮肤光滑细腻，阴影层次丰富；而背景则呈现为黑白漫画素描效果。她留着深棕色长发，扎成低双马尾，配有粉色发饰，拥有一双大大的紫色眼睛，神情若有所思。她身穿传统的藏青色与白色相间的水手服（seifuku），系着红色领结，脚穿白色及膝袜。她的右手握着一支笔靠近太阳穴，低头注视着灰色金属课桌上摊开的笔记本。在她的左侧桌面上放着一个铅笔盒。背景中可以看到其他学生，但仅以灰度线条勾勒，形成了前景彩色角色与单色环境之间的鲜明对比。",
+      "title_en": "",
+      "id": "p58e7215f16d1",
+      "title": "个人资料 / 头像 - 素描教室中的半写实动漫少女"
+    },
+    {
+      "author": "新清士@AIコンテンツ開発者",
+      "prompt": "创作一张 16:9 的电影感动画主视觉图，主题为 {argument name=\"anime title\" default=\"Too Many Losing Heroines!\"}，背景设定在午后阳光明媚的日本高中教室。画面中需包含 3 名坐在课桌前的学生：1) 左前方是一名开朗的蓝发少女，在画面中占比最大，留着凌乱的深蓝色长发，蓝色双眸，脸颊微红，身穿白色短袖校服衬衫，系着蓝色领结，单手托腮，露出调皮的坏笑；2) 中间偏后是一名紧张的黑发少年，身穿白色短袖衬衫和深绿色领带，侧头看向蓝发少女，表情担忧并带有一滴冷汗；3) 右后方是一名文静的酒红色短发少女，留着波波头，戴着小发夹，身穿白色校服衬衫，缩在课桌后，用浅色手机挡住嘴巴，假装没注意到周围。画面中需包含 5 个显眼的课桌物品：蓝发少女面前的粉色便当盒、课桌最左侧揉皱的粉白相间布料或餐巾、少年附近插着吸管的小盒草莓酸奶、酒红色短发少女面前的深蓝色书包，以及她手中拿着的浅色手机。教室有宽大的落地窗和混凝土柱子，窗外可见明亮的蓝天及远处的学校或城市建筑，光线柔和自然，阴影柔和，呈现出宁静的校园生活氛围。在角色周围添加风格化的手写日文对话注释，左上角添加一个类似海报的标题设计。左上角标题应显示为 {argument name=\"Japanese title text\" default=\"負けヒロインが多すぎる!\"}，下方附带小号罗马字文本“MAKEINE / Too Many Losing Heroines!”。添加符合构图的手写字幕：在蓝发少女附近添加一句俏皮的话，如 {argument name=\"blue girl caption\" default=\"やっぱ私は負けヒロインなんだよね〜\"}；在少年附近添加一句焦虑的小字，如 {argument name=\"boy caption\" default=\"また始まった…\"}；在酒红色短发少女附近添加一句冷淡的话，如 {argument name=\"red girl caption\" default=\"別に気にしてない\"}。此外，在右侧墙壁上加入两个垂直的海报或引语区，写上关于“败犬女主”的日文励志风格文字，使其保持微妙且与背景融为一体。采用精致的现代电视动画制作水准，线条细腻，表情生动，教室光影真实，景深浅，避免照片级写实。避免出现额外角色或清单以外的道具，所有可见文字应为手绘或海报风格，而非规整的商业字体。",
+      "title_en": "",
+      "id": "p59947b446661",
+      "title": "YouTube 缩略图 - 《败犬女主太多了！》动画主视觉图"
+    },
+    {
+      "author": "あいぼりー",
+      "prompt": "一幅全身动漫风格插画，描绘了一位年轻女性站在极简明亮的室内空间中，大窗户在地板上投下柔和阴影。她留着齐肩粉色头发，发梢呈青蓝色，拥有蓝色眼睛，正回头以平静的表情看向观众。她身穿挺括的白色纽扣衬衫，塞进高腰黑色阔腿裤中，裤子侧面有开叉设计，搭配厚底黑色高跟短靴。一只手随意插在口袋里，另一只手自然垂在身侧。光线自然且漫射，营造出干净、现代的时尚美感。",
+      "title_en": "",
+      "id": "p5ca43ef8ba91",
+      "title": "个人资料 / 头像 - 交叉腿时尚姿势的动漫女孩"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "淡雅的粉彩动漫风格。\n一位为万圣节装扮成木乃伊的女孩，身上松散地缠绕着米色棉线。\n缠绕物并非医用白色绷带，而是细长的米色棉线。\n棉线不均匀地分布在手臂、腿部和躯干上，稀疏如缝线般。\n她自己捏着一根松开的线头，线头勾在手指上。\n服装内层是一件浅紫色无袖连衣裙。\n透过棉线的缝隙隐约可见。\n头部并未完全覆盖；仅刘海和一只眼睛被棉线遮挡。\n另一只眼睛清晰可见。她头旁放着一个小木线轴。\n配色：米色、浅紫色、木色、夜蓝色。\n无血迹、伤口或污渍。\n全身构图，表情略带困扰但十分可爱。",
+      "title_en": "",
+      "id": "p5cd3c500a680",
+      "title": "社交媒体帖子 - 粉彩动漫风格的万圣节木乃伊少女"
+    },
+    {
+      "author": "바스",
+      "prompt": "在纯白色背景上创建一个可爱的像素艺术游戏精灵：一个正面朝向的 Q 版水系史莱姆吉祥物，形状像一个有光泽的圆形水滴，颜色为 {argument name=\"slime color\" default=\"bright cyan blue\"}，带有深蓝色像素轮廓和柔和的内部阴影。该角色头顶有一个由短颈连接的小水滴触角，两只大椭圆形动漫眼睛，配有深海军蓝瞳孔和明亮的白色方形高光，脸颊上有两个粉色方形腮红，还有一个带有深色轮廓和粉色舌头的小巧快乐张开的嘴。使用清晰的 16 位/32 位像素艺术，具有可见的方形像素、厚实的阶梯状边缘、高对比度高光和干净的居中构图。在身体和水滴的左上侧添加有光泽的白色反射，并在下边缘周围添加浅蓝色边缘高光。无文字、无道具、无环境、无阴影、无水印；保持精灵独立并居中于 {argument name=\"canvas size\" default=\"1024x1024\"} 的正方形画布中，适合作为游戏素材图标。",
+      "title_en": "",
+      "id": "p5df413be8997",
+      "title": "游戏素材 - 可爱的蓝色像素史莱姆精灵"
+    },
+    {
+      "author": "open-design",
+      "prompt": "Hyper-detailed nightclub event flyer, a Black woman with sleek long braids and bold red lipstick photographed in a confident chin-up power pose looking directly at camera, wearing a fitted black blazer with gold chain, dramatic red rim light from behind creating glowing edge, harder key light from front-left. Subject cut out over deep oxblood-red textured background with heavy film grain and subtle smoke haze. Behind her the massive display word \"FRIDAY\" in tall condensed slab serif, cream-white with grungy distressed edges, partially occluded by her shoulders and hair. Secondary script tagline \"the night belongs to you\" in elegant gold cursive. Bottom info block: \"NOV 14 · 10PM · DOORS AT 9 · UPTOWN CLT\". Scattered accents: small gold sparkle stars, one circled date stamp, thin gold scribble line. Palette strictly oxblood red, cream-white, gold, deep black. Warm cinematic grade. 4:5 vertical, 2048x2560, club poster quality. Negative: smooth AI skin, generic stock, watermarks. Animate only the background and atmospheric elements — subject, typography, and outfit remain completely locked. Slow rolling smoke haze drifts horizontally across the lower third of the frame behind her, low-opacity, dreamy. Red rim light behind her subtly pulses brighter then dimmer once over 5 seconds, like a slow heartbeat. Tiny gold sparkle particles float upward slowly from bottom edge. Film grain flickers naturally. Cream \"FRIDAY\" letters behind her have an almost imperceptible texture shimmer. Camera fully locked off, no pan, no zoom. 24fps, 5 seconds, cinematic nightclub mood. Negative: subject moving, face changing, lips moving, hands deforming, text warping.",
+      "title_en": "Nightclub Flyer Atmospheric Animation",
+      "id": "p5dfd2b34420c",
+      "title": "视频模板 - 动画"
+    },
+    {
+      "author": "まゆひらa",
+      "prompt": "Create a soft, detailed anime-style illustration of a young girl sitting on a wooden park bench beside a calm pond in a lush Japanese garden. The girl is centered slightly left, with {argument name=\"hair color\" default=\"warm brown\"} hair in twin low pigtails tied with white ribbon bows, large gentle brown eyes, a small smile, and a peaceful, shy posture with both hands folded on her lap. She wears a light blue sleeveless dress with tiny white floral patterns, a white cardigan, tan strappy sandals, and a small pale yellow crossbody satchel. The setting is a bright spring or early summer park with dappled sunlight, dense green trees, flowering plants, grasses, lily pads, and a reflective pond behind her. Include exactly one wooden arched bridge in the mid-background crossing the water, exactly one small pavilion or gazebo on the far right bank, exactly one large tree trunk on the far left foreground, and exactly one small wooden sign at the lower left with simple Japanese characters and a pink flower symbol. Use a square canvas, warm daylight, soft watercolor-like rendering, delicate linework, rich foliage detail, sparkling reflections on the water, and a wholesome nostalgic mood. Avoid modern city elements, extra characters, logos, watermarks, or random added text beyond the small sign.",
+      "title_en": "",
+      "id": "p600d55807db1",
+      "title": "个人资料 / 头像 - Anime Girl on Garden Bench"
+    },
+    {
+      "author": "🐹🐹",
+      "prompt": "创作一张优雅的竖版动漫插画，描绘一位身着半透明花纹和服、处于月光幻想夜景中的精致中性风年轻贵族。角色拥有 {argument name=\"hair color\" default=\"银白色\"} 的中长发，扎成低马尾并带有随风飘动的发丝，皮肤苍白，五官精致，露出一只紫色的眼睛，带着平静而略显神秘的微笑。以四分之三背影姿态呈现，脸部转向观众，手持一把遮住嘴部的折扇；折扇为奶油色，配有深色木质扇骨，绘有白色花朵和绿叶，手柄处悬挂着一个小流苏挂饰。他身穿层叠的紫色内袍，外罩一件由薄纱般织物制成的飘逸透明和服，上面覆盖着凸起的植物图案：下摆和肩部区域清晰可见三朵巨大的紫色铁线莲状花朵，以及较小的紫色叶片、枝条和捕捉光线的华丽金属金色花卉刺绣。外层织物应像透明丝带一样在前景中戏剧性地飘动，展现出重叠的褶皱、微妙的虹彩和金色蕾丝质感。背景设定为深海军蓝和烟紫色，左侧可见部分巨大的暗淡月亮或行星，点缀着纤细的金色云纹、散落的浅色花瓣和柔和的天体光芒。采用奢华的日式幻想美学，高细节的动漫绘画渲染，精细的线条，头发和织物上的发光轮廓光，柔和的阴影，闪烁的金粉，优雅的动态，浪漫的氛围，以及 2:3 的竖构图。无文字，无水印，无现代物品。",
+      "title_en": "",
+      "id": "p630060cdcb85",
+      "title": "个人资料 / 头像 - 月下花纹和服贵族"
+    },
+    {
+      "author": "ManuAGI 🤖 - ( ManuIn )",
+      "prompt": "Mid-century theatrical cartoon still promotional Hollywood movie trailer banner featuring a {argument name=\"adventurer\" default=\"daring adventurer with tousled brown hair\"} and a confident smile, wearing an open safari shirt and leather jacket, and a {argument name=\"heroine\" default=\"spirited heroine with wind-swept dark hair\"} and bright eyes, wearing a practical yet stylish khaki outfit, seated together on a weathered crate inside a {argument name=\"setting\" default=\"exotic jungle camp\"}. Stage them in a lighthearted, adventurous, good-humored interaction, with both characters fully visible, relaxed, and clearly reacting to each other with shared excitement. Design the figures with exaggerated early-1950s animation caricature: clean black contour lines, sharply simplified anatomy, elegant angular silhouettes, expressive eyebrows, stylized facial shapes, graceful hand gestures, and cheerful readable expressions. Render the entire image in a unified traditional cel-animation aesthetic, with the background following the same stylized visual language as the characters, using flat opaque colors, minimal hard-edged shading, simplified furniture and décor, subtle hand-painted texture, controlled perspective, and crisp theatrical staging. Use a bold adventure palette of warm khaki, deep green, soft gold, and cream and maintain a witty, charming, visually snappy mood.",
+      "title_en": "",
+      "id": "p66378b772c12",
+      "title": "YouTube 缩略图 - Mid-Century Theatrical Cartoon Banner"
+    },
+    {
+      "author": "OwO",
+      "prompt": "目标：创建一个电影感的 3×3 动漫关键视觉拼贴，展示 {argument name=\"character name\" default=\"一位未命名的银发少女\"} 在九个情感分镜中的表现，类似于音乐视频分镜或视觉小说结局蒙太奇。\n画布：宽屏 16:9 图像，约 1200×675，由粗黑边框分割成 9 个矩形面板，排列为 3 列 3 行。使用黄昏至夜晚的忧郁色调，带有柔和光晕、胶片颗粒、浅景深、雨/雪状粒子以及高细节的动漫渲染。\n主角：一位年轻动漫少女，皮肤白皙，凌乱的长 {argument name=\"hair color\" default=\"银白色\"} 双马尾，系着黑色丝带，琥珀色金眸，面容精致，表情忧郁。服装为暗黑街头风：超大号黑色露肩夹克、黑色吊带、部分分镜中穿着破洞牛仔裤、全身镜头中穿着运动鞋、在演唱分镜中佩戴耳机。确保她在九个面板中形象保持一致。\n布局与面板内容：使用 9 个独立面板。\n1. 左上：正面特写，少女向观众伸出一只手，前景手指柔和模糊；背景为苍白天空。添加日文文本「まだ、終わってない。」及小型英文副标题“Not yet. The story goes on.”\n2. 中上：侧视图，少女坐在日落时的屋顶或阳台边缘，远处是城市天际线和天线，橙紫色云朵。添加大型手写日文文本「どこまで行けるんだろう」及微型英文副标题，暗示“What a beautiful sunset.”\n3. 右上：侧卧面部特写，琥珀色眼睛突出，右侧为深色背景。添加日文文本「きっと、わたしはわたしでいい。」及英文副标题“It’s okay to be me.”\n4. 左中：雨夜霓虹城市中的侧面半身像，头向后仰，闭眼，发丝飘动，背后是发光的摩天大楼灯光。添加日文文本「痛みだって歌になる。」及英文副标题“Even pain can be a song.”\n5. 正中：强烈的正面特写，仅露出眼睛和深色衣袖上方的上半脸，背后是抽象的黑色笔触涂鸦；无需大型副标题。\n6. 右中：破碎的镜面场景，她映在多个碎片中，一只手伸向碎玻璃；冷蓝色灯光。添加日文文本「いくつもの、わたし。」及英文副标题“So many me. Still me.”\n7. 左下：录音室场景，侧视图，她对着大型电容麦克风和防喷罩深情歌唱，佩戴黑色包耳式耳机。添加日文文本「声になりたかった。」及英文副标题“I wanted to be a voice.”\n8. 中下：背面全身镜头，她独自走在布满涂鸦的隧道或地下通道中，走向明亮的出口，超大号夹克从肩头滑落。添加非常大的白色手写日文文本「また、行ける。」及小型英文副标题“Go to the next. On to the next.”\n9. 右下：温暖亲密的特写，她躺在枕头或床上，带着疲惫而柔和的表情看向观众。添加日文文本「また、どこかで。」及英文副标题“See you somewhere again.”\n排版：混合优雅的竖排日文明朝体和富有表现力的白色手写笔刷字体。英文翻译应为小型衬线体，放置在日文下方或附近。保持文字清晰，同时融入电影感图像中。\n视觉风格：超细节现代动漫插画，情感化 J-pop 专辑封面美学，发丝上的柔和轮廓光，琥珀色眼睛中的闪烁高光，绘画感背景，写实光影，戏剧性裁剪，黑色面板边框，细微的色差，无标志或水印。\n可定制情绪：整体感受应为 {argument name=\"emotional tone\" default=\"苦乐参半、坚韧且静谧的希望\"}。",
+      "title_en": "",
+      "id": "p685a1d3302ac",
+      "title": "漫画 / 故事板 - 九宫格动漫分镜拼贴"
+    },
+    {
+      "author": "xiaomiaode",
+      "prompt": "为原创 {argument name=\"genre\" default=\"高能动作冒险\"} 短片创作一个 16:9 的电影级动画开发项目",
+      "title_en": "",
+      "id": "p6a017df5395d",
+      "title": "漫画 / 故事板 - 电影级动作冒险项目"
+    },
+    {
+      "author": "Chiyo",
+      "prompt": "创作一幅电影感动漫风格插画，展现黄昏时分安静的列车车厢，营造出忧郁而梦幻的氛围。场景视角位于几乎空无一人的通勤列车内部，横跨长长的深蓝色长椅和大型矩形车窗。一位娇小的少女坐在长椅右侧附近，双手交叠放在膝上，神情平静而孤独，微微侧头凝视。她身着全黑哥特风格服饰：黑色贝雷帽、带有丝带细节的深色衬衫、黑色长裙、深色长袜和黑色系带靴；她的 {argument name=\"hair color\" default=\"黑色\"} 头发编成两条长辫，皮肤白皙，有着精致的动漫五官。透过车窗，展现宁静的日本湖畔景观，远处的 {argument name=\"mountain\" default=\"富士山\"} 位于画面中心，柔和地倒映在水中，岸边有小巧的宝塔剪影和树梢。窗外天空呈现粉彩色的暮色，带有薰衣草蓝的色调、粉色的云朵，左上方窗户附近悬挂着一轮巨大的圆形 {argument name=\"sun or moon\" default=\"粉色落日\"}；左上角点缀着几枝粉色的樱花和花瓣。列车内部光线极其昏暗且清冷，少女大部分处于阴影中，与窗外明亮的景色形成对比。画面包含天花板附近清晰可见的三个吊环、长椅后方的一扇大型多格窗户，以及右侧一扇带有狭长窗户的列车门。采用 16:9 宽画幅构图，使用柔和的赛璐珞动漫渲染风格，内部阴影为柔和的深蓝色，外部光线为粉彩粉色与蓝色，无文字，无水印，无其他乘客。",
+      "title_en": "",
+      "id": "p6a1e596e47b7",
+      "title": "漫画 / 故事板 - 黄昏时分的动漫列车与富士山"
+    },
+    {
+      "author": "𝑨𝒇𝒓𝒊𝒏",
+      "prompt": "一幅精美的数字绘画，主角是一位令人惊艳的年轻 {argument name=\"subject\" default=\"东亚女性\"}，她那浓密且波浪般的黑色长发在脸庞周围随风飘动，正视前方，神情平静而超凡脱俗。她身着一件现代风格的传统 {argument name=\"outfit\" default=\"白色长袍\"}，袖口宽松，采用深交叉领口设计，腰间系着一条宽大的黑色腰带，并打成蝴蝶结。背景中，一轮明亮的满月在她脑后形成光环，映衬着 {argument name=\"background\" default=\"崎岖且覆盖着积雪的山脉\"}、带有红叶的秋色树木以及漂浮的云朵。优雅的动漫与艺术结合风格，电影级柔和光影，动态的风感，极其细腻的织物褶皱，大师级品质。",
+      "title_en": "",
+      "id": "p6a69cd7b3956",
+      "title": "个人资料 / 头像 - 动漫艺术风格月光山脉"
+    },
+    {
+      "author": "じょにがたロボ",
+      "prompt": "Create a warm, cozy hand-drawn anime illustration in a soft watercolor-and-ink style, viewed from a high overhead three-quarter angle inside a small reading room. The scene shows exactly one young person with {argument name=\"hair color\" default=\"messy dark brown hair\"} sleeping curled on a cream-colored three-seat sofa, wearing loose {argument name=\"pajama pattern\" default=\"white pajamas with thin pale blue vertical stripes\"}, barefoot, hugging exactly two beige rabbit plush toys against their chest, with their head resting on one white pillow at the right end of the couch. The room has honey-toned wooden plank flooring, beige walls, and gentle afternoon sunlight entering through one centered window behind the sofa with sheer white curtains and heavier cream curtains. Include exactly two tall bookcases, one on the left wall and one on the right wall, both filled with neatly arranged books; add two small wall shelves on the upper left with books, a potted plant, and a framed picture. Add exactly three visible potted plants: one on the windowsill, one on a shelf, and one trailing ivy plant near the upper right bookcase. Place a wooden desk and one simple wooden chair on the left side, with an open notebook or papers on the desk. On the floor in front of the sofa, include one woven rectangular rug with fringed edges, exactly one pair of socks lying near the sofa, one small closed book near the rug center, and one brown leather satchel bag to the right. Add one upholstered armchair at the lower right corner, partially cropped. Use a gentle nostalgic palette of cream, tan, caramel wood, muted greens, and soft shadows; linework should be delicate and slightly sketchy, with detailed textures on fabric, rug, books, and wood grain. The mood should feel peaceful, intimate, and sleepy, like a quiet afternoon nap in a home library. No text, no watermark, no modern electronics, no harsh contrast.",
+      "title_en": "",
+      "id": "p6c1e56eb47d2",
+      "title": "漫画 / 故事板 - Cozy Anime Reading Room Nap"
+    },
+    {
+      "author": "Harf_Done",
+      "prompt": "创作一张高度精细的竖版动漫风格田园肖像，画中是一位年轻女性，留着 {argument name=\"hair color\" default=\"暖浅棕色\"} 的头发，编成辫子垂在一侧肩头，配以柔和的碎刘海、白皙的皮肤、蓝色的眼睛和精致的圆形细框眼镜。她正蹲在阳光明媚的野花草地上，身体微微转向观众，仿佛刚刚回过头，表情温柔好奇，嘴唇微张。她身穿传统的欧洲乡村服饰：带有蕾丝花边的白色泡泡袖衬衫、深蓝色紧身胸衣配交叉系带、长深色裙子外罩蓝色围裙，穿着白袜和黑色搭扣鞋。她的手中捧着一束花，其中清晰可见 5 种花卉：白雏菊、黄色雏菊状花朵、蓝色矢车菊、粉色小花以及纤细的绿茎。她周围的草地上散落着雏菊和野花，画面右侧矗立着一株高大的向日葵。背景展示了一个柔焦的乡村，有小屋、远处的树木和起伏的田野，天空湛蓝，飘着蓬松的白云。采用温暖的自然日光、柔和的逆光、浅景深、绘画感写实动漫渲染、发光的皮肤、精细的发丝细节、细腻的织物纹理，营造出宁静的夏季氛围。竖构图，主体占据大部分画面，电影感且治愈，无文字，无水印。",
+      "title_en": "",
+      "id": "p6cdf5e18a989",
+      "title": "个人资料 / 头像 - 野花草地上的动漫少女"
+    },
+    {
+      "author": "lovimg_com",
+      "prompt": "一幅风格化的数字动漫插画，描绘了一位神情严肃、目光坚定的东亚少女，双臂交叉抱在胸前。她留着凌乱的黑色短发，部分扎成松散的丸子头，几缕发丝垂在脸颊两侧；她有着深邃传神的双眸和白皙的皮肤。她身穿一件宽松的深森林绿武术和服，内衬为浅鼠尾草绿，袖口宽大且有折叠设计，腰间系着黑色腰带（obi），胸前饰有醒目的金黄色闪电图案。背景采用大胆的黑色、白色和鲜艳的暖黄橙色调，呈现动态的墨迹飞溅效果。作品融合了矢量艺术与漫画插画风格，采用赛璐珞阴影、锐利的轮廓线、写意的笔触、戏剧性的光影以及高对比度，竖构图肖像 --ar 1:2 --v 6.0",
+      "title_en": "",
+      "id": "p71fdd0c3f5e1",
+      "title": "漫画 / 故事板 - 风格化武术动漫少女"
+    },
+    {
+      "author": "Popcraft AI",
+      "prompt": "目标：为《电锯人》中的 {argument name=\"character name\" default=\"Makima\"} 创建详细的动漫角色设计表和服装分解。\n画布：垂直肖像布局，背景为略带纹理的米白色纸张。风格简洁、专业，类似概念艺术参考页。\n布局：角色全身插图位于中心。周围环绕着带有线条草图和中英文描述文本的标注部分。细红线将她的服装特定部位连接到相应的细节框。\n主体细节：Makima 自信地站立，身穿黑色长尾外套，内搭挺括的白色纽扣衬衫，系着细黑领带，穿着高腰黑色长裤和擦亮的黑色皮鞋。她留着齐肩的红棕色头发，有直刘海和两缕垂在脸侧的发辫。她的眼睛是金黄色的，具有明显的同心圆环。\n部分：\n- 左上角：标题 \"真纪真 MAKIMA\" 和副标题 \"角色设定 · 服饰解析 / CHARACTER SETTING · COSTUME BREAKDOWN\"。下方有一句引言：\"人类……终极的滋味是绝望。\"\n- 左列（从上到下）：五个矩形面板，详细说明服装单品：衬衫（白色长袖）、领带（黑色窄款）、西装外套（黑色长尾）、西装裤（高腰）、皮鞋（黑色）。每个面板包含该单品的草图和双语描述。\n- 右列（从上到下）：六个面板，详细说明特征：档案（隶属：公安对魔特异课，身份：支配恶魔，能力：支配）；发型（红发，脑后编成单股辫）；瞳色（深邃的金黄色眼睛）；武器/锁链（由支配之力具现化的锁链）；历史参考（灵感源自中世纪锁链和手铐）；配饰（极简主义风格）。\n- 左下角：一个名为 \"Historical Reference\" 的部分，展示三张穿职业装女性的照片小图，参考昭和时代的美学风格。\n- 底部中央：Logo \"チェンソーマン CHAINSAW MAN\"。\n- 右下角：最后两个面板：道具（带印章的合同文件）和配色方案（红色、米色、白色、黑色、金色的色块）。下方是一个关键词部分，列出：Control, Rationality, Calm, Mystery, Danger。\n视觉风格：高质量数字插画与技术图表美学相结合。英文文本使用衬线字体，中文标签使用标准无衬线字体。",
+      "title_en": "",
+      "id": "p73c935d0ca89",
+      "title": "信息图 / 教育视觉图 - 动漫角色设计表提示词"
+    },
+    {
+      "author": "𝑨𝒇𝒓𝒊𝒏",
+      "prompt": "一幅风格化的数字动漫插画，描绘了一位神情严肃、目光坚定的 {argument name=\"ethnicity\" default=\"东亚\"} 少女，双臂交叉抱在胸前。她留着凌乱的黑色短发，部分头发扎成随意的丸子头，几缕发丝垂在脸颊两侧，有着深邃传神的双眼和白皙的皮肤。她身穿一件宽松的 {argument name=\"outfit color\" default=\"深森林绿\"} 武术和服长袍，内衬为浅鼠尾草绿，袖口宽大且有折叠设计，腰间系着黑色腰带（obi），胸前饰有醒目的 {argument name=\"pattern\" default=\"金黄色闪电\"} 图案。背景采用大胆的黑色、白色和鲜艳的暖黄橙色调，呈现出动态的墨迹飞溅效果，融合了矢量艺术与漫画插画风格，运用赛璐珞阴影、锐利轮廓、绘画笔触、戏剧性光影及高对比度，竖向肖像 --ar 1:2 --v 6.0",
+      "title_en": "",
+      "id": "p773db7b0b4ed",
+      "title": "个人资料 / 头像 - 动漫武术少女插画"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "一位可爱的成年女性，身穿万圣节黑猫主题连衣裙。\n服装是一件纯黑与深藏青色拼接的一字肩迷你裙。外扩的裙摆边缘点缀着蓬松的黑色绒毛和白色肉垫刺绣。背后优雅地延伸出一条形似黑猫长尾的装饰。腰间系着一个带有金色铃铛的大号黑色蝴蝶结。胸前别着一枚绿宝石眼睛的黑猫胸针。肩上搭着米色短款小披肩，内衬印有猫咪剪影图案。\n头上戴着毛茸茸的黑猫耳发箍。耳朵内侧呈浅粉色，根部系着黑色小蝴蝶结和金色铃铛。整体造型俏皮可爱，黑猫风格与发饰自然融为一体。她一手拿着鱼形糖果，另一只手比出猫爪姿势。\n背景是满月映照下的夜晚小巷。脚边卧着一只小黑猫。\n全身构图，从头到脚完整呈现。微微回眸，露出黑猫尾巴和肉垫。脸上挂着调皮又可爱的笑容。",
+      "title_en": "",
+      "id": "p79062fcec00d",
+      "title": "游戏素材 - 黑猫万圣节连衣裙动漫少女"
+    },
+    {
+      "author": "ICREAT AI",
+      "prompt": "90 年代复古动漫风格插画；从 DJ 台向上仰视的低角度鱼眼镜头；一位俏皮的女孩留着长长的灰棕色高马尾，明亮的绿色双眸对着镜头露出狡黠的微笑；她身穿白色短款连帽衫（帽子放下，露出腰部），一只手臂在发光的转盘设备（配有红色防滑垫）上动态伸展；背景是星光熠熠的金色花环下的夜间音乐节，巨大的彩色烟花绽放出洋红色、绿色和橙色，远处是城市灯光和虚化的摩天轮；深红、海军蓝、青色和亮粉色的粗线条色块；强烈的红色轮廓光突显出她的脸庞和白色连帽衫；粗犷、干净的线条；丝网印刷质感；动态的荷兰式倾斜构图；1980 年代城市流行（city-pop）专辑封面氛围。风格统一，视觉连贯性极佳，EDM，Stories 风格动画，手持摄影，音乐感，科技浩室（tech-house），派对，跳跃，晃动的镜头，动态运动，风吹效果，透视缩短，手部舞蹈，非语言，镜头左右摇摆，不稳定的镜头，鱼眼镜头有节奏地上下和前后移动，打碟，主要是舞蹈动作，耸肩（抖动肩膀），双手向上举起，镜头跟踪和旋转，鱼眼镜头，流畅优雅的流动动作，手指顺着身体线条滑动，镜头跟随手部移动，面向观众的瞬间姿态，闪烁/抖动的线条艺术，闪烁/抖动的点画阴影，闪烁/抖动的艺术媒介，闪烁/抖动的笔触纹理，传统绘画媒介，半素描风格。",
+      "title_en": "",
+      "id": "p797f088eaea4",
+      "title": "社交媒体帖子 - 90 年代复古动漫 DJ 女孩"
+    },
+    {
+      "author": "そらいろパキラ",
+      "prompt": "创作一张充满活力的竖版动漫插画，主角是 {argument name=\"character name\" default=\"Morina\"}，一位可爱的松鼠女孩龙骑士，正骑着一只巨大的淡粉色巨龙飞翔在湛蓝的天空中。构图采用动态且略带低角度的视角，巨龙从右上角向左下角斜向俯冲向观众，其巨大的头部占据了画面下半部分，张开的嘴里露出细小的尖牙，黄绿色的眼睛带有明亮的高光，额头上有粉色的角板，带有紫色阴影，腹部呈淡蓝色分段状，长着小巧的爪子，宽大的蝙蝠状翅膀部分延伸至左右边缘之外。骑手坐在靠近画面上方中心的龙背上，兴奋地微笑着看向前方；她是一位娇小的 Q 版动漫女孩，留着 {argument name=\"hair color\" default=\"pink\"} 的短蓬松发，有着紫色的大眼睛、猫耳/松鼠耳、一条卷曲的大松鼠尾巴、白色花朵发饰和红润的脸颊。她的服装是可爱的奇幻骑士装：白色与粉色相间的连衣裙，带有百褶裙摆，胸前系着巨大的粉色蝴蝶结，肩部有小巧的金色护甲，穿着白色袖子或手套，配有粉色丝带装饰，以及白色过膝长靴。采用干净的日系可爱奇幻风格，线条粗犷深邃，使用亮面赛璐璐阴影、高饱和度的粉彩色调、闪烁的高光以及充满活力的动感线条。背景是清澈的青蓝色天空，周围环绕着白色的旋转风弧和蓬松的云朵，强调高速飞行的感觉。画面中无文字、无水印、无边框；保持图像清晰、俏皮、充满冒险感，并聚焦于两个核心角色：一位松鼠女孩骑手和一只粉色巨龙。",
+      "title_en": "",
+      "id": "p7a4763883795",
+      "title": "社交媒体帖子 - 松鼠女孩与龙骑士"
+    },
+    {
+      "author": "養分",
+      "prompt": "创作一张细节丰富的竖版动漫奇幻插画，描绘两名年轻女性在建于巨大森林城市高处露台的一间小型木质咖啡馆桌旁放松的场景。前景中，准确展示 2 个角色：左侧是一位身穿绿色斗篷的棕发女孩，单手托腮，面带微笑，手中拿着茶杯；右侧是一位身穿蓝米色冒险家服装的金发女孩，双手捧着杯子，面对着她的朋友。桌上应包含 5 个清晰可见的桌面物品：一个深绿色茶壶、两个茶杯、一个小糕点盘和一个发光的灯笼。周围布置木质栏杆、花箱、绿植、帆布遮阳棚和温暖的斑驳阳光。露台之外，展现一座宏伟的垂直精灵/树屋大都市，它建立在巨大的古树之间，拥有无数舒适的房屋、尖塔、市场帐篷、悬挂的旗帜、发光的窗户，以及层层叠叠延伸至远方的木质高架桥和轨道。在高架轨道上不同深度处，准确展示 5 辆带有温暖灯光车窗的电车。添加几只在阳光中飞翔的小白鸟。采用令人惊叹的高角度构图，展现巨大的纵深感、错综复杂的建筑、穿过茂密绿色树冠的金色晨光、柔和的大气薄雾、绘画风格的动漫艺术、电影级的奇幻世界观构建，线条极其精细且干净，氛围温暖宜人，无文字，无水印。自定义槽位：城市应呈现为 {argument name=\"fantasy city type\" default=\"精灵森林电车城市\"} 的感觉，前景角色应为 {argument name=\"main characters\" default=\"两位正在喝茶的年轻女性冒险者\"}，光影应为 {argument name=\"lighting mood\" default=\"穿过叶片的金色晨光\"}，场景细节应强调 {argument name=\"architectural focus\" default=\"木质桥梁、树屋塔楼和高架电车轨道\"}，艺术风格应为 {argument name=\"art style\" default=\"高度精细的绘画风动漫奇幻插画\"}。",
+      "title_en": "",
+      "id": "p7e1fb5376f22",
+      "title": "漫画 / 故事板 - 动漫森林电车城市咖啡馆"
+    },
+    {
+      "author": "禍津 黒乃/まがつ くろの（セフィ）",
+      "prompt": "这是一张年轻动漫少女的特写肖像，她留着深色长发，扎成双马尾。她有着引人注目的异色瞳：左眼是发光的红色，带有垂直的狭缝状瞳孔；右眼则是明亮的蓝色，同样具有狭缝状瞳孔。她的表情温柔，嘴角带着淡淡的微笑，露出小小的尖牙。她身穿一件华丽的维多利亚风格连衣裙，配有高领白色蕾丝、深蓝色紧身胸衣，颈部装饰着一个大蓝色蝴蝶结，上面镶嵌着一颗紫色宝石吊坠。她的耳朵上挂着配套的紫色宝石耳环，精致的银色链条垂落在发间。背景是柔和失焦的紫色和蓝色光斑散景效果。",
+      "title_en": "",
+      "id": "p7fda8aa49892",
+      "title": "游戏素材 - 异色瞳动漫少女肖像"
+    },
+    {
+      "author": "naisute",
+      "prompt": "目标：为一部名为 {argument name=\"series title\" default=\"負けヒロインが多すぎる!\"} 的校园恋爱喜剧创作一张电影质感的动画主视觉图，营造出一种忧郁又不失趣味的课堂氛围，并呈现出精致的电影级光影效果。\n画布：16:9 宽屏横向构图，1200×675 比例，柔和的景深，清冷的日光从宽大的教室窗户射入。使用写实的现代日本高中教室场景，包含混凝土立柱、窗框，窗外可见城市建筑和淡蓝色的天空。\n布局：在教室课桌周围放置 3 名学生。左前方是女主角，在画面中占比最大，单手托腮，露出戏谑且略带爱慕的微笑。中间是坐在她身后的男生，神情不安且尴尬，额头带有一滴小汗珠。右侧是第二名女生，体型较小且略显孤立，坐在一个深色书包后，用浅色智能手机遮住嘴部，表情嫉妒或冷漠。保持课桌边缘位于画面底部前景。\n角色：女主角留着凌乱的长深蓝色头发，蓝色眼睛，脸颊红润，身穿白色短袖校服衬衫，佩戴蓝色丝带和黄色小饰品；她单手托腮，带着得意的微笑看向观众。男生留着深棕色短发，身穿白色校服衬衫，系绿色领带，神情担忧地看向侧面。右侧女生留着酒红色短波波头，别着两个黄色小发卡，身穿白色校服衬衫，手机上方露出的双眼微眯。\n可见物品（课桌上共 5 件）：蓝发女孩面前放着 1 个粉色便当盒、1 块揉皱的粉白相间布料或餐巾、1 个印有草莓图案并带有日文标签的粉色小酸奶盒；酒红发女孩面前放着 1 个深海军蓝大书包，且她手中拿着 1 部带有装饰的浅色智能手机。\n文字叠加（共 6 处）：1. 左上角标题 Logo，显示 {argument name=\"title logo text\" default=\"負けヒロインが多すぎる!\"}，下方带有小型罗马音/英文副标题；2. 蓝发女孩附近的手写白色对话，内容为 {argument name=\"heroine speech\" default=\"やっぱ 私は負けヒロインなんだよね〜\"}，并带有弯曲箭头；3. 男生附近的小型白色内心独白，内容为 {argument name=\"boy thought\" default=\"また始まった…\"}；4. 男生身后墙上的垂直海报，带有日文标语及英文副标题“Too Many Losing Heroines!”；5. 右上角的手写白色标语，内容为 {argument name=\"upper right slogan\" default=\"それでも、好きな気持ちは、きっと、負けじゃない。\"}；6. 酒红发女孩附近的小型手写白色文字，意为她假装没注意到，并带有虚线和弯曲箭头。\n视觉风格：高质量日本动画电影剧照，精致的线条，自然的皮肤阴影，富有表现力的眼睛，微妙的腮红，充满氛围感的教室光影，窗户处有轻微的光晕，柔和的蓝色与灰色与女主角鲜艳的蓝发及酒红发女孩的发色形成对比。添加海报设计风格的排版和融入场景的手写标注图形。\n约束：除上述 6 项外，不得添加额外角色、额外课桌物品或额外文字元素。确保所有文字清晰可辨，但在适当位置保持自然的手写感。禁止添加水印，禁止写实风格，禁止 3D 渲染。",
+      "title_en": "",
+      "id": "p812ba059c2a7",
+      "title": "YouTube 缩略图 - 《败犬女主太多了！》动画课堂主视觉图"
+    },
+    {
+      "author": "𝑨𝒇𝒓𝒊𝒏",
+      "prompt": "一张复古现代风的动漫数字绘画，描绘了一位时尚年轻女性，采用极具戏剧性的低角度视角。凌乱的深色 {argument name=\"hair style\" default=\"齐肩波浪卷\"} 头发，笔直细碎的微刘海，佩戴银色圆环耳环，妆容清透温婉，正低头俯视镜头，神情冷静而疏离。身穿一件 {argument name=\"outfit\" default=\"宽松的黑色大廓形高领毛衣\"}，袖口垂坠，下摆塞进高腰黑色休闲裤中，双手插兜。氛围感 {argument name=\"lighting color\" default=\"霓虹分色光\"}，温暖的粉色轮廓光与深紫色及午夜蓝的环境阴影形成对比，边缘线条干净利落，赛璐珞动漫风格，背景为平滑的钴蓝色到热粉色渐变，合成波配色，电影级布光，杰作。",
+      "title_en": "",
+      "id": "p8372b0820563",
+      "title": "个人资料 / 头像 - 复古现代风霓虹动漫插画"
+    },
+    {
+      "author": "Androot~",
+      "prompt": "创作一张精致的动漫风格肖像，采用低角度拍摄，描绘一位优雅的年轻女性，背景是充满发光粉色积云和点点繁星的戏剧性暮色天空。她拥有长长的、随风飘动的 {argument name=\"hair color\" default=\"薰衣草紫\"} 卷发，发丝凌乱，柔和的刘海半遮住一只眼睛，明亮的紫罗兰色双眸，白皙的皮肤，以及温柔自信的微笑。她身着一件浪漫的露肩 {argument name=\"dress color\" default=\"深紫色\"} 晚礼服，紧身胸衣搭配随风飘动的裙摆；请包含 5 个清晰可见的服饰和配饰细节：1 露肩荷叶边袖口，2 胸前的一条细银带，3 中央的椭圆形宝石胸针，4 带有小水滴吊坠的精致项链，以及 5 两只发光的粉色垂坠耳环。构图应为竖向，在大腿处略微裁剪，上半身居中，裙摆在画面下方呈对角线扫过。利用夕阳云彩的明亮背光，在她的头发和肩膀上营造柔和的轮廓光，展现光泽感的面料高光，细腻的线条，淡淡的腮红，梦幻的紫粉色调，高细节动漫渲染，电影级氛围，且画面中不含任何文字或水印。",
+      "title_en": "",
+      "id": "p85a82eba61f3",
+      "title": "个人资料 / 头像 - 暮色中的薰衣草色动漫少女"
+    },
+    {
+      "author": "フレアの日常",
+      "prompt": "Create a cinematic anime-style wide shot of two female cyclists standing on a mossy stone path in a dense green forest, facing a bright multi-tier waterfall. The scene contains exactly 2 visible characters: 1 tall young woman on the left with very long flowing {argument name=\"hair color\" default=\"black\"} hair, seen mostly from behind in a white short-sleeve cycling jersey, black cycling shorts, white socks, black cycling shoes, and fingerless gloves; 1 shorter young woman near the center with short {argument name=\"second cyclist hair color\" default=\"red\"} hair, turned back toward the viewer while gesturing with one hand, wearing a red cycling jersey with a large white star graphic on the back, black cycling shorts, black socks, black cycling shoes, and fingerless gloves. Place them in the foreground from a low rear three-quarter angle, with the taller cyclist on the left looking toward the shorter cyclist and waterfall, and the shorter cyclist making eye contact with the viewer as if introducing the scenic stop. The background is a lush, shadowy mountain forest with thick foliage, vines, moss-covered rocks, old stone steps and a small weathered post on the left, and a bright waterfall cascading down dark wet rock into a shallow pool. Use dramatic sunlight filtering through leaves from the upper right, glowing mist, wet reflective stones, deep emerald greens, high contrast, detailed foliage, realistic water highlights, and a polished Japanese animation key-visual look. Wide 16:9 composition, no bicycles visible, no text, no logos, no watermark.",
+      "title_en": "",
+      "id": "p8920bfefb057",
+      "title": "漫画 / 故事板 - Anime Cyclists at Forest Waterfall"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "目标：为 {argument name=\"character name\" default=\"Nozomu\"} 创建一款优雅的动漫风格“首发限量收藏礼盒”产品模型，主题围绕蓝色绣球花、蝴蝶、柔软缎面以及精致的许愿氛围。\n画布：方形图像，高分辨率，四分之三俯视产品摄影构图。收藏礼盒呈开启状态，占据画面大部分空间，放置在淡蓝白色的缎面织物上，周围散落着蓝色绣球花、丝带和柔和的闪光虚化效果。光线通透、柔和且明亮，带有细腻的阴影和珍珠般的光泽。\n主包装：一个大型淡蓝色与白色相间的铰链式收藏礼盒，配有金属蓝色饰边、半透明光泽边缘以及花卉图案的隔层。内盖展示了精致的标题设计：醒目的日文标题「のぞむ」，下方配有小号罗马拼音“Nozomu”、英文副标题“In the light of a wish”，以及一行简短的日文许愿语句。内盖艺术画周围环绕着蓝色、淡紫色和白色的绣球花簇、小蝴蝶以及精美的装饰边框。在右侧添加一个吊牌，上面写有「限定生産」和“Limited Edition”，并装饰着一只小蝴蝶和精致的金色花丝。\n角色艺术：使用柔和、忧郁的动漫少女插画，灵感来源于 {argument name=\"character vibe\" default=\"一位梦幻般的银发蓝眼少女，发间点缀着绣球花\"}。她拥有飘逸的银紫色长发、明亮深邃的蓝色大眼睛、白皙的皮肤、温柔忧郁的表情，身着露肩荷叶边蓝白连衣裙。她的头发和肩部覆盖着蓝色绣球花。以精致的少女漫/动漫周边风格渲染，呈现半透明水彩渐变、光泽高光和复杂的花卉细节。\n礼盒内容：在定制隔层中整齐排列 8 件收藏品：左侧 1 个大型亚克力立牌，展示角色侧面，配有标有「のぞむ」和“Nozomu”的铭牌；中央 1 本小册子或艺术卡片堆，印有角色肖像和标题「のぞむ」；右上角 3 张长方形肖像卡或明信片，略微扇形展开，每张均展示相同的绣球花角色艺术，最前方一张标有「のぞむ」；下方中央 2 枚圆形徽章，每枚均印有角色肖像；右下方 1 个亚克力钥匙扣，配有金属环、蓝色透明挂件、蝴蝶图案和「のぞむ」字样；最右下方 1 个透明长方形名片或证书盒，标有「のぞむ」和“Nozomu”。\n额外散件：在礼盒前方的缎面织物上放置 2 张独立的感谢/留言卡。左侧卡片带有蓝色蝴蝶结，日文内容以深情的留言开头；右侧卡片以优雅的字体书写“Special Thanks”，下方配有简短的日文文本和蝴蝶图标。两张卡片均带有淡雅的花卉边框和蓝色绣球花角饰。\n视觉风格：高端限量版动漫周边摄影，淡蓝与白色调，浪漫的绣球花主题，精致的银金色装饰线条，光泽亚克力表面，透明塑料包装，柔焦效果，梦幻般的景深，细节丰富且整洁。全程使用 {argument name=\"main color palette\" default=\"粉蓝色、淡紫色、白色和银色\"}。\n文本内容：保留重要的日文品牌标识「のぞむ」和「限定生産」。为“Nozomu”、“Limited Edition”、“In the light of a wish”和“Special Thanks”等英文短语使用优雅的衬线字体和手写体。确保所有文字装饰性强且清晰易读，避免过于拥挤。\n约束条件：产品应看起来虚构但具有商业真实感，如同高端首发收藏礼盒。请勿添加额外角色、超出上述数量的周边商品、水印、Logo、条形码或现代 UI 元素。保持统一的绣球花与蝴蝶主题，以及柔和感性的氛围。",
+      "title_en": "",
+      "id": "p8aa1200be1d4",
+      "title": "电商主图 - 绣球花动漫收藏礼盒"
+    },
+    {
+      "author": "LANDCÄSTER.EXE",
+      "prompt": "一张极具戏剧性的漫画风格肖像，主角是一位神情严峻的 {argument name=\"gender\" default=\"male\"} 超级英雄，身穿一件高领 {argument name=\"suit color\" default=\"深祖母绿色\"} 战衣，佩戴着时髦的黑绿配色眼罩，胸前饰有发光的圆形徽章。他伫立在夜晚阴暗的城市小巷中，采用略微仰视的近景半身构图。他留着干练的深色短发，发丝随风飘动，下颌线条硬朗，表情坚毅。光影效果充满电影质感，面部一侧带有温暖的琥珀色高光，战衣上映射出冷峻的绿色反光。背景以黑色为主，点缀着高耸的垂直建筑和几处明亮的矩形灯光，营造出粗粝的夜间城市氛围。风格：现代数字漫画插画，锐利的墨线轮廓，绘画感阴影，细腻纹理，丰富的对比度，英雄气概中透着忧郁，具备精致的图像小说封面艺术水准。",
+      "title_en": "",
+      "id": "p8bc66c253100",
+      "title": "漫画 / 故事板 - 暗黑漫画风格超级英雄肖像"
+    },
+    {
+      "author": "河合聖人🩷",
+      "prompt": "Create a square, soft pastel anime close-up portrait of a cute chibi-style girl with {argument name=\"hair color\" default=\"bubblegum pink\"} hair in twin ponytails, large glossy blue eyes, tiny pouty mouth, and heavily blushed cheeks. She rests her chin on one hand in a shy, sleepy, slightly mischievous pose, looking forward with a dreamy expression. Add a small white cat mascot sleeping on top of her head, with pink inner ears and a curled tail, and place one yellow star hair clip on the right ponytail plus two small glowing yellow sparkle shapes on the left side. The girl wears a simple white long-sleeve top with soft folds. Use a warm indoor background with blurred wooden tones and a bright window-like area, shallow depth of field, creamy lighting, high-key pastel colors, delicate line art, glossy highlights in the hair and eyes, soft blush gradients, and a kawaii Japanese anime screenshot aesthetic. Include exactly 4 distinct decorative elements: 1 sleeping white cat on her head, 1 yellow star hair clip, and 2 yellow sparkle shapes. No readable text, no watermark, no extra characters.",
+      "title_en": "",
+      "id": "p8da7512a65e5",
+      "title": "个人资料 / 头像 - Pastel Anime Girl With Cat"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "一位动漫风格的女孩穿着万圣节弗兰肯斯坦风格的连身裙。\n服装是一件米色露肩迷你连衣裙。粗黑的缝线横跨手臂、腰部和裙摆。\n这些缝线均匀分布作为服装装饰，而非伤口。\n颈部有两个小螺栓形状的胸针。\n肩上披着一条短米色披风，披风上也有相同的缝线。\n头上没有戴帽子。头发中系着一条细绿色丝带。\n颜色：米色、黑色、浅绿色、夜蓝色。\n全身镜头，双臂微微抬起以展示缝线。表情快乐。",
+      "title_en": "",
+      "id": "p8f2e8fe2f1d6",
+      "title": "个人资料 / 头像 - 万圣节弗兰肯斯坦风格连衣裙女孩"
+    },
+    {
+      "author": "hayabunbun",
+      "prompt": "Create a vertical anime-style fantasy illustration of {argument name=\"character name\" default=\"a young clockwork princess\"} standing in three-quarter back view and looking gently over her shoulder toward the viewer. She has very long flowing {argument name=\"hair color\" default=\"pale silver-blonde\"} hair blown leftward by wind, soft blue-gray eyes, delicate facial features, and a calm wistful expression. Dress her in an ornate Victorian steampunk gown in {argument name=\"dress colors\" default=\"dusty navy blue, ivory lace, and pale pink translucent fabric\"}, with layered ruffles, lace hems, sheer ribbons streaming in the wind, large blue bows at the waist and sleeve, gold chains, filigree trim, and multiple visible gear ornaments. Include exactly 6 prominent clockwork decorations on her outfit and accessories: 1 intricate gear hairpiece on the right side of her head, 1 mechanical shoulder pauldron, 1 gear-and-bracelet assembly on her forearm, 1 gear medallion on the lower blue skirt, and 2 small circular gear ornaments along the front lace panel. The background is a towering Gothic steampunk clock-tower interior made of dark metal pipes, riveted columns, gears, and a large antique clock face on the right side, with a pale luminous lattice window or filigree structure behind her. Use dreamy backlighting from the upper left, warm haze, soft mist, fine dust, translucent highlights, and highly detailed linework. Composition: full-body to knee-length figure centered slightly right, flowing skirt sweeping across the lower half, hair and ribbons extending left, tall architecture rising on the right. Style should be elegant, intricate, painterly anime key art, ethereal, romantic, high detail, muted pastel palette, no text, no watermark.",
+      "title_en": "",
+      "id": "p8f35e5f8c470",
+      "title": "漫画 / 故事板 - Steampunk Clockwork Princess"
+    },
+    {
+      "author": "Meipuru",
+      "prompt": "创作一张电影级动漫主视觉图，画面中心为 {argument name=\"character name\" default=\"一位年轻的犬耳女剑客\"}，她正站在混乱的霓虹赛博朋克战场中央。她留着一头飘逸的 {argument name=\"hair color\" default=\"浅金色\"} 长发，发丝戏剧性地向左飘动，前额扎着两条粗辫子，有着下垂的动物耳朵、疲惫的青蓝色双眼，表情空洞冷漠，脸上带有细小的伤口和血迹。她身穿一件深色修身军装夹克，内搭一件染血的白衬衫，配有黑色战术绑带和腰带，穿着深色长裤，整体轮廓饱满且带有战斗磨损感。画面中必须清晰呈现两把剑：一把武士刀斜挎在背上，刀柄上系着红色流苏；另一把剑或武器收在鞘中，通过链条悬挂在身体左侧低处。背景为抽象的废墟未来城市或数字虚空，充斥着强烈的动态模糊、故障伪影、色差效果、水平扫描线碎片、黑色碎片剪影，以及爆炸般的红、洋红、紫、蓝、青和橙色光束。在她头后放置一个明亮的白色圆形光环，右侧有垂直的蓝色结构，左侧则是温暖的红色混乱景象。采用深色高对比度调色，强调戏剧性的轮廓光，运用绘画风格的动漫渲染，刻画锐利的面部细节，展现动态发丝、电影级景深、充满活力的构图以及悲剧性的末日氛围。画面中无任何可读文字，无水印，采用 3:2 宽屏比例。",
+      "title_en": "",
+      "id": "p8f3ace7840a1",
+      "title": "YouTube 缩略图 - 赛博朋克犬耳女剑客"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "可爱年轻女性，自然妆容，波浪卷发，伫立在美丽的秋日树下。\n她身穿一件亮红色收腰短款廓形外套，内搭奶油色柔软针织连衣裙，裙身点缀精致蕾丝细节，脚踩黑色尖头靴，手提米色小手袋。\n大胆又可爱的 2026 秋季约会穿搭。\n精美动漫插画，细腻线条，柔和上色，面料纹理细节丰富，优雅时尚造型，温暖秋日光线，色彩和谐，氛围迷人，构图时尚，杰作，最高画质",
+      "title_en": "",
+      "id": "p8f89d86cadfe",
+      "title": "社交媒体帖子 - 动漫秋日约会穿搭提示词"
+    },
+    {
+      "author": "ぐはぁ",
+      "prompt": "一幅四格竖版漫画，主角是一个可爱的 Q 版女孩角色，身穿毛茸茸的黑色企鹅服装，系着一个大大的粉色缎面蝴蝶结领结。艺术风格为超写实 3D 渲染（类似 Pixar/Blender 风格），采用柔和的光线和浅景深效果。\n第 1 格：中景镜头，女孩走在阳光明媚的公园小径上，开心地微笑着。对话气泡文字：“いい天気だな〜♪”（天气真好~）。\n第 2 格：女孩的背面视角，她正看着草地上的一个银色金属垃圾桶。对话气泡文字：“……あれ？なんだろう”（……咦？那是什么？）。\n第 3 格：女孩脸部的特写镜头，她睁大蓝色的眼睛，张着嘴，看起来很惊讶。对话气泡文字：“おっきい！”（好大！）。\n第 4 格：女孩的侧面视角，她好奇地嗅着垃圾桶。垃圾桶上贴有标签，写着“一斗缶 18L”。对话气泡文字：“くんくん…”（嗅嗅…）。",
+      "title_en": "",
+      "id": "p90a163c5e6ce",
+      "title": "漫画 / 故事板 - 可爱企鹅女孩四格漫画"
+    },
+    {
+      "author": "LANDCÄSTER.EXE",
+      "prompt": "一位美丽的 {argument name=\"character subject\" default=\"哥特女友\"} 的特写肖像，拥有迷人且深邃的眼睛、嘟嘟的亮面嘴唇、白皙柔嫩的皮肤、深色眼线、淡淡的腮红、黑色蕾丝颈圈，凌乱的黑发衬托着脸庞。{argument name=\"art style\" default=\"80 年代复古动漫风格\"}，富有表现力的手绘赛璐珞动画质感，忧郁而浪漫的凝视，略带忧伤却又迷人的表情。昏暗的霓虹卧室灯光，带有 {argument name=\"lighting colors\" default=\"紫色和深红色\"} 的高光，柔和的阴影，VHS 颗粒感，模拟磁带噪点，淡淡的扫描线，柔和的复古色调，梦幻般的深夜氛围，亲密的构图，面部充满整个画面，电影感动漫剧照。",
+      "title_en": "",
+      "id": "p90d6dde20c45",
+      "title": "个人资料 / 头像 - 80 年代复古动漫哥特肖像"
+    },
+    {
+      "author": "Harf_Done",
+      "prompt": "创作一张光线柔和的竖版动漫风格插画，描绘一位 {argument name=\"character age and gender\" default=\"年轻女性\"} 在舒适的卧室中醒来，坐在凌乱的床上，双手高举过头顶伸懒腰。她留着 {argument name=\"hair style\" default=\"深棕色长发，随意扎起并留有细碎刘海\"}，皮肤白皙，戴着圆形细框眼镜，睡眼惺忪地闭着双眼，张嘴打着哈欠。她穿着 {argument name=\"pajama color and pattern\" default=\"浅粉色格子纽扣睡衣\"}，带有胸袋、卷起的袖口、配套的抽绳裤，以及柔软的布料褶皱。姿势自然放松，上半身微微后仰，双臂向上延伸至画框边缘，双膝在床上弯曲。房间明亮，温暖的晨光从左侧的大窗户透过半透明窗帘洒入，营造出柔和的高光、细腻的阴影和梦幻般的苏醒氛围。前景包含白色被子和枕头，身后有一个淡色系枕头，背景经过柔焦处理，可见架子、篮子、小盆栽、书桌和柔和的家居装饰。采用精致的线条、半写实动漫渲染、细腻的皮肤红晕、光泽的发丝高光、浅景深、高细节、暖色调的柔和配色，以及宁静的生活片段氛围。无文字，无水印，无多余角色。",
+      "title_en": "",
+      "id": "p92d83bd7b4a1",
+      "title": "社交媒体帖子 - 清晨伸懒腰动漫卧室场景"
+    },
+    {
+      "author": "Nobs 🔨 (Chief LLM Psychosis Officer)",
+      "prompt": "Create a dynamic comic-book/anime action illustration of {argument name=\"character name\" default=\"a bearded photographer scientist\"} lunging toward the viewer in a dramatic three-quarter pose on a warm off-white background. He wears a backwards black baseball cap with large white text reading {argument name=\"cap text\" default=\"SEATTLE\"}, brown rectangular glasses, black ear gauges, a trimmed brown beard and mustache, a white lab coat over a dark charcoal pinstripe vest, white shirt, and black tie, with a small rainbow pride pin on his chest. His left hand holds a black Canon EOS DSLR camera with a large lens pointed toward the viewer, while vivid electric-blue lightning arcs from the lens and across the left side of the composition. His right hand holds a black rectangular camera flash angled upward, and his open center hand presents a swirling dark purple-black portal or vortex surrounded by cracked energy and pale blue-white lightning. Show exactly three main handheld objects: the Canon EOS camera, the separate camera flash, and the glowing vortex hovering above his open palm. Add floating broken stone fragments around him, with large shards near the top left and right edges and smaller debris scattered throughout, implying explosive supernatural force. Use bold manga ink outlines, sharp hatching, cel-shaded colors, exaggerated perspective, intense facial expression, detailed hands, energetic speed lines, and high-contrast highlights; keep the image as a single action panel with no frame border, no extra characters, and no additional text besides the cap and camera branding.",
+      "title_en": "",
+      "id": "p95fca99b0ad7",
+      "title": "漫画 / 故事板 - Comic Photographer Portal Action Scene"
+    },
+    {
+      "author": "AndromedaAlien",
+      "prompt": "Create a polished anime-style vertical portrait of a {argument name=\"character type\" default=\"high school girl\"} standing on an outdoor balcony during spring cherry blossom season. She is shown from the waist up in a three-quarter back pose, turning her head over her shoulder to smile softly at the viewer. She has long flowing {argument name=\"hair color\" default=\"dark violet-black\"} hair with many fine windblown strands, large sparkling {argument name=\"eye color\" default=\"purple\"} eyes, a gentle expression, and a light blush. She wears a classic Japanese sailor school uniform: white long-sleeve blouse, navy sailor collar with white stripe trim, navy pleated skirt, and a {argument name=\"bow color\" default=\"deep red plaid\"} bow at the chest. The setting is a city overlook with a metal balcony railing in the foreground, a softly blurred urban skyline and distant mountains below, and abundant pink cherry blossom branches framing the upper left and right sides. Include many drifting sakura petals in the breeze. Use bright clear blue sky, fluffy white clouds, warm spring sunlight, soft rim lighting on the hair, delicate pastel colors, high-detail anime rendering, clean line art, glossy eyes, cinematic depth of field, romantic atmosphere, and portrait orientation. Avoid text, watermark, extra characters, distorted hands, or cropped face.",
+      "title_en": "",
+      "id": "p9ad0bf862106",
+      "title": "个人资料 / 头像 - Anime Girl Under Sakura Blossoms"
+    },
+    {
+      "author": "あいぼりー",
+      "prompt": "创作一幅垂直构图的动漫风格数字插画，描绘一位完全由水构成的年轻女孩。角色留着短发波波头，头发看起来像是由飞溅的水花形成，发梢带有粉色和蓝色色调。她的眼睛大而清澈，呈蓝色，宛如水滴。她身穿一件由流动透明液态水制成的连衣裙，如水般环绕身体旋转。她的双腿和双脚也由水构成，赤脚站在浅水池中，水面反射着上方的天空。周围漂浮着许多大小不一的水滴和气泡。背景是柔和梦幻的天空，布满蓬松的白云，明亮的阳光透过云层洒下，营造出高调、空灵的照明效果。整体配色方案由冷蓝色、白色和柔和的粉色组成。",
+      "title_en": "",
+      "id": "p9b21ff17b5fc",
+      "title": "个人资料 / 头像 - 水做的动漫少女"
+    },
+    {
+      "author": "aryan v",
+      "prompt": "创作一幅令人惊叹的超高端动漫电影级艺术作品，背景设定在黑暗奇幻世界中，旨在呈现出史上最昂贵动漫作品的画面质感。\n{argument name=\"warrior\" default=\"一位冷静、极具魅力的男性战士\"} 独自站在巨大的废墟神殿边缘，俯瞰着夜晚的未来主义古城。他拥有锐利且富有表现力的双眼，细致的黑发在风中自然飘动，身着带有精致银色细节的优雅深色战斗外套，带有轻微的战斗痕迹，姿态从容且充满威慑力。\n他没有攻击或呐喊，只是静静地伫立着，微微低头，表情冷漠而自信。他仅凭存在感就主宰了整个场景。\n在他周围是 {argument name=\"aura\" default=\"巨大的气场——深邃的大气能量\"}，像可见的无形压力一样在环境中自然流动。细小的发光粒子、漂浮的余烬、尘埃和雨滴碎片在他身体周围环绕。他脚下的地面因其强大的气场压力而出现细微裂纹。他的外套和头发在充满能量的风中剧烈摆动。\n在他身后，巨大的风暴云在天空中盘旋，被远处的闪电照亮。一轮 {argument name=\"moon\" default=\"巨大的月亮\"} 穿透云层，在他的身影周围勾勒出强有力的轮廓。远方下方，成千上万的微小城市灯光营造出巨大的深度和规模感。\n气场应给人一种美丽、威慑且超凡脱俗的感觉，而不是普通的荧光轮廓。使用分层的半透明能量、大气畸变、微妙的光折射、漂浮粒子以及角色周围微弱的波浪状压力。保持角色面部和身体的清晰度，同时让环境对其存在做出反应。\n构图：低角度英雄视角，角色略微偏离中心，上方留有巨大的负空间，戏剧性的深度，前景粒子，远处的城市，广阔的天空，电影级透视。\n视觉风格：精英级现代动漫制作，极其细致的线条，绘画感背景，写实光影，物理上可信的阴影，电影级调色，写实的大气透视，高度精细的眼睛、发丝和织物，细腻的皮肤纹理，体积感月光，高对比度，锐利的主体焦点，令人屏息的环境细节。\n将风格化的动漫角色设计与写实的电影级渲染相结合，使画面感觉像是一张高级动漫剧照，而非普通的插画。\n角色应散发出极致的“气场压制”能量：沉默的自信、压倒性的存在感、毫不费力的统治力、神秘的力量、优雅与危险并存。\n无文字，无 Logo，无水印，无滑稽表情，无夸张尖叫，无巨型肌肉，无普通超级英雄服装，无杂乱构图，无过度霓虹灯，无模糊面部，无畸形解剖结构，无多余手指，无变形手部，无廉价 CGI 感。\n长宽比：16:9。超精细，电影级，令人惊叹，高端动漫关键视觉图",
+      "title_en": "",
+      "id": "p9c7ac3f61dec",
+      "title": "游戏素材 - 精英动漫电影级战士气场"
+    },
+    {
+      "author": "AIossansan",
+      "prompt": "创作一张精致的动漫风格单格插画，描绘两位年轻女性在温暖的午后阳光下，坐在户外咖啡露台交谈。左侧角色拥有 {argument name=\"left character hair color\" default=\"短款浅金色波波头\"}，琥珀色双眼，露齿而笑，身体前倾，双手拿着一张棕褐色纸张；她身穿轻盈的奶油色泡泡袖衬衫，搭配红色丝带吊带，发侧饰有带垂坠装饰的小红丝带，颈间佩戴精致的金项链。右侧角色拥有 {argument name=\"right character hair color\" default=\"长直黑发\"}，紫罗兰色双眼，带着温柔内敛的微笑看向金发女孩；她身穿深海军蓝衬衫，佩戴简约吊坠项链，双臂放在木桌上。画面中需包含恰好两位人物、一张纸、右侧女孩面前的一个白色茶杯及托盘，以及左下角边缘的一小束雏菊与红花。场景为舒适的欧式露台，配有藤编咖啡椅、抛光的木质桌面、两侧的绿植，背景为柔焦的城镇景观，可见浅色建筑和一座教堂般的尖塔。采用从左上方射入的电影感黄金时刻背光、柔和的焦外成像、发丝上的柔和轮廓光、细腻生动的面部表情、精致的线条、油画质感的动漫渲染、温暖诱人的氛围，以及 3:2 的横向构图。画面中不得出现文字、水印、额外角色或现代标识。",
+      "title_en": "",
+      "id": "p9f4f2935ac8f",
+      "title": "社交媒体帖子 - 动漫咖啡露台好友"
+    },
+    {
+      "author": "降月@十師団物語",
+      "prompt": "一幅高分辨率的动漫风格年轻女性肖像。她留着及肩的淡紫灰色微卷长发，左侧系着一只小巧的白色丝带。双眼大而灵动，呈现琥珀色至蓝色的渐变效果，面带温柔和煦的微笑。她的右手轻轻抬起靠近脸颊，指尖轻触发丝。身穿一件厚实的米白色绞花针织开衫，内搭鼠尾草绿色的小纽扣荷叶边衬衫，画面底部可见深藏青色百褶裙。锁骨处佩戴着一条细银项链，缀有星形吊坠。背景是柔焦处理的湛蓝天空，点缀着散落的圆形光斑，营造出阳光明媚的氛围。光线柔和自然，凸显出针织衣物的纹理质感与发丝的通透感。竖版构图，半身像。",
+      "title_en": "",
+      "id": "pa2dd6edf3a14",
+      "title": "个人资料 / 头像 - 穿奶油色开衫的动漫女孩"
+    },
+    {
+      "author": "Visual AI Club",
+      "prompt": "将主要主体转化为逼真的摄影场景，其中包含一个位于主体正后方的小型全身动漫/卡通版本的同一个人。\n主体保留：\n保持真实主体完全不变。保留其确切身份、面部特征、发型、服装、配饰、身体比例、姿势、位置、构图和可识别的细节。不要修改原始主体。\n动漫角色：\n创建一个与同一主体匹配的小型全身动漫/卡通版本。精确匹配原始发型、服装、配饰、颜色和可识别的视觉细节。采用简洁的现代动漫美学，具有锐利且受控的线条、略大的头部、紧凑的身体比例、富有表现力的面部细节和微妙的赛璐璐阴影。该角色应明显类似于原始主体，同时保持有意为之的风格化。\n位置与动作：\n将动漫角色直接放置在真实主体身后，自然对齐原始身体位置。动漫角色双手持手电筒，并将其向前瞄准主体的背部。\n光照：\n从主体背后产生强烈、逼真的白色手电筒光束。光束应从后方照亮主体，沿剪影形成强烈的自然轮廓光、微妙的大气辉光以及周围环境中逼真的光线溢出。\n在光束中添加受控的体积光，具有柔和的衰减而非人工的实心锥体。被照亮的边缘应自然发光，不会产生过度的泛光。\n环境：\n略微调暗现有的户外环境光，以创造更强的电影感对比度，同时保留原始环境、颜色、纹理和光照逻辑。保持背景逼真且具有摄影感。\n阴影与深度：\n根据手电筒方向创建物理上可信的阴影。保持动漫角色、真实主体和环境之间逼真的接触阴影、光线衰减和深度。\n构图锁定：\n保留原始相机角度、透视、构图、空间排列和整体布局。除了动漫角色及其手电筒外，不要移动、裁剪、替换、添加或移除环境元素。\n风格：\n逼真的户外摄影结合简洁的现代动漫角色集成。动漫角色看起来应是有意绘制的，而真实主体和环境则保持完全的摄影感。风格化角色与现实世界场景之间的无缝光照互动。\n质量：\n超逼真的光照、电影感对比度、逼真的白光、自然的轮廓辉光、微妙的大气体积感、详细的纹理、清晰的主体分离、高动态范围、专业摄影、4K。\n禁止事项：\n不要改变真实主体的身份、面部、发型、服装、配饰、姿势或比例。不要将真实主体",
+      "title_en": "",
+      "id": "pa401ff9656c1",
+      "title": "个人资料 / 头像 - 真实主体背后的动漫角色提示词"
+    },
+    {
+      "author": "Duet | AI",
+      "prompt": "将此图像 [上传你的图片] 转换为 64K DSLR 分辨率的摄影作品：一幅富有创意的城市街头肖像，画面中有一位年轻男子（与上传图片面部一致）{argument name=\"pose\" default=\"坐在路边\"}，身处安静的城市街道，旁边配有一个与他本人相呼应的风格化卡通插画。现实中的主体（与上传图片面部一致）随意地坐在混凝土人行道边缘，单手托腮，姿态显得有些无聊且沉思。他微微抬头，表情中性而内省，传达出一种安静的思绪和城市孤独感。他穿着一件 {argument name=\"sweater color\" default=\"暗栗色\"} 的宽松麻花针织毛衣，搭配深色宽松牛仔裤（裤脚处有精致的缝线细节）以及磨损的棕色皮靴。配饰包括一条叠戴的银色狗牌项链，上面刻着“{argument name=\"engraved name\" default=\"Nano\"}”，手指戴着戒指，佩戴黑框眼镜，头戴一顶浅色棒球帽，帽前有醒目的刺绣字母。他留着短深色头发，胡须修剪得体，富有质感。在他身旁的人行道上坐着一个微型的卡通版自己（与上传图片面部一致），服装、姿势与他完全一致——同样的毛衣、牛仔裤、靴子、帽子、眼镜和面部表情。卡通形象线条清晰，色彩温暖柔和，带有柔和阴影的手绘动画风格，在写实与插画之间形成了有趣的对比。卡通形象比例较小，强调了伙伴或内在自我的概念。背景是质感丰富的鹅卵石路面、路缘石，以及窗边带有暗黄色墙面和绿色瓷砖砖墙的建筑立面。色调以大地色系为主，柔和且低调，自然光提供了均匀的照明和逼真的阴影。整体构图融合了街头摄影、时尚肖像和混合媒介数字艺术，唤起关于身份、自我反思和创造力的主题。风格与氛围关键词：城市街头摄影、休闲时尚肖像、混合媒介艺术、现实与卡通人物组合、内省氛围、柔和大地色调、柔和自然光、逼真质感、创意叙事、高分辨率细节、电影级写实感。Octane 渲染与 Unreal Engine",
+      "title_en": "",
+      "id": "pa6eaca6372e7",
+      "title": "漫画 / 故事板 - 城市街头肖像与动画伙伴"
+    },
+    {
+      "author": "Aiza",
+      "prompt": "请仅使用单独提供的面部参考图来保留人物的精确面部特征。保持面部与参考图 100% 一致，同时完美匹配发型、面部比例、眼睛、鼻子、嘴唇、微笑以及整体特征。\n尽可能还原此场景，不要进行任何创意性改动。\n一位 {argument name=\"subject description\" default=\"站在色彩鲜艳的户外卡通壁画墙旁的年轻女性\"}。她穿着 {argument name=\"outfit\" default=\"浅蓝色条纹大码衬衫，内搭白色短款上衣，下身穿着宽松的米色慢跑裤，搭配白色运动鞋和同色系蓝色单肩包\"}。她的左臂抬起触碰壁画，动作与参考图完全一致，右手自然地放在口袋里。她的身体姿态、腿部位置、脚部摆放、手臂角度、肩膀位置、头部倾斜度、面部表情、视线方向以及整体姿势必须与参考图完全匹配。\n{argument name=\"mural background\" default=\"她身后的壁画是一个巨大的可爱动漫/Q 版插画，画中是同一个女孩坐在彩虹上眨眼\"}。卡通角色必须穿着相同的服装并拥有完全相同的发型。卡通角色的姿势、手部摆放、身体位置和表情必须与参考图完全匹配。\n墙上布满了完全相同的彩色涂鸦，包括彩虹、云朵、花朵、星星、纸飞机、蝴蝶、笑脸、山脉、气球和装饰性插图，排列方式与参考图完全一致。\n柔和的自然日光，逼真的户外光影，鲜艳的马卡龙色调，平视视角，全身构图，50mm 镜头，浅景深，超精细，照片级真实感，HDR，杰作，高级时尚摄影，8K。\n绝对要求：\n- 面部必须与提供的面部参考图完全匹配。\n- 保持完全相同的构图。\n- 保持完全相同的姿势。\n- 保持完全相同的拍摄角度。\n- 保持完全相同的取景。\n- 保持完全相同的壁画概念。\n- 卡通插画必须完全复制女孩的姿势。\n- 不得添加额外物体。\n- 不得移除任何物体。\n- 不得更换服装。\n- 不得改变表情。\n- 不得改变视角。\n- 不得进行重新设计。\n- 不得进行艺术化解读。\n- 在尽可能忠实地重现参考场景的同时，仅将面部替换为所提供的面部参考身份。",
+      "title_en": "",
+      "id": "pacd8577403ca",
+      "title": "社交媒体帖子 - 保持面部特征的卡通壁画"
+    },
+    {
+      "author": "のぞむ*AIイラスト",
+      "prompt": "成人动漫时尚模特，原创光学高定设计灵感源自沙特阿拉伯，以黑色作为唯一保留的传承色，搭配珍珠灰、柔和钴蓝与内敛的香槟金属色，高级动漫主视觉图，静谧而气场强大，优雅",
+      "title_en": "",
+      "id": "pb0e6f2077b24",
+      "title": "个人资料 / 头像 - 奇幻高定动漫少女"
+    },
+    {
+      "author": "🐹🐹",
+      "prompt": "目标：创作一页竖版日式漫画，讲述一只毛茸茸的仓鼠不情愿地尝试便利店奶茶，并瞬间爱上它的故事。大部分分镜采用黑白漫画线条风格，最后的高潮分镜切换为全彩。\n画布：长条漫画页，比例约为 2:3，留有干净的白色边距，细黑色分镜框，符合从右向左的漫画阅读习惯。在左上角添加一个小标题 {argument name=\"top caption\" default=\"セ○ンのミルクティー舐めてた\"}，右上角标注“1/1”。\n布局：使用 6 个独立分镜。第 1 格为左上角的铺垫，展示在窝里的仓鼠。第 2 格为右上角的传闻展示，显示一杯冰奶茶。第 3 格为中间的宽幅分镜，展示晴天下的便利店外观。第 4 格为狭长的横向分镜，展示买到的饮料和正在纠结价格的仓鼠。第 5 格为另一个狭长横向分镜，展示仓鼠喝下第一口。第 6 格为底部的大幅高潮分镜，采用彩色，画面充满鲜花和闪耀的情绪。\n主体细节：主角是 {argument name=\"character\" default=\"一只圆滚滚、毛茸茸的侏儒仓鼠\"}，画风可爱但起初略带愤世嫉俗，拥有小巧的爪子、小耳朵、柔软的毛发质感和富有表现力的眼睛。饮料是 {argument name=\"drink\" default=\"装在透明塑料杯中、带有冰块、吸管和圆顶盖的便利店冰奶茶\"}。在第 1 至 5 格中，仓鼠保持灰度，使用细腻的排线和网点纸阴影。在最后一格中，让仓鼠脸颊泛红，双眼闪烁着巨大的光芒，两只爪子紧紧握住杯子，吸管含在嘴里，被美味所征服。\n分镜细节与文字：包含 12 个可见的日文文本元素：1) 顶部标题“セ○ンのミルクティー舐めてた”；2) 第 1 格旁白框“今日は日曜日なので、朝活がてらチャレンジしようと思う”；3) 第 2 格旁白框“昔に聞く某コンビニのミルクティーが美味しいという噂”；4) 第 2 格较小的旁白框“聞いてはいたが、まだ飲んでいない”；5) 第 3 格旁白框“……まぁ なんとなく「ロイヤルミルクティーでござい」って感じなんだろう。”；6) 第 3 格对话气泡“いらっしゃいませー”；7) 第 3 格旁白框“と思い後回しにしてたんだよね……”；8) 第 4 格竖向旁白“——買ってきた”；9) 第 4 格对话气泡“なんだかんだ「こー言う感じね」”；10) 第 4 格对话气泡“「まぁ二回目はいいかなー」ってなるんだろうけど…”；11) 第 4 格价格气泡“300円 ※Lサイズはお高いよね……”；12) 第 6 格大幅旁白框“また買おうと決意したハムスターであった”。此外，在最后一格添加一个戏剧性的反应气泡 {argument name=\"reaction text\" default=\"——ッ!?\"}，并在吸管附近添加拟声词“ズズ……”或“はむ”。\n视觉风格：手绘青年漫画风格，精准的黑墨线条，柔和的灰色网点，细腻的毛发排线，写实的便利店建筑，透明塑料杯质感，可见的冰块，轻松的喜剧节奏。最后一格应变得华丽浪漫：柔和的粉色、桃色和奶油色花朵，飘落的花瓣，温暖的金色闪光，闪烁着星光的双眼，与之前单色调的怀疑形成强烈对比。\n约束条件：保持页面作为单页漫画的可读性，无水印，无额外分镜，除背景中可能出现的微小路人外无其他角色，严格保留日文文本，并强调仓鼠从怀疑到成为奶茶忠实粉丝的幽默“瞬间转化”过程。",
+      "title_en": "",
+      "id": "pb1406d861602",
+      "title": "漫画 / 故事板 - 仓鼠奶茶漫画页面"
+    },
+    {
+      "author": "Mirochill",
+      "prompt": "创作一张精致的宽屏动漫主视觉图，主题为校园恋爱喜剧，标题为 {argument name=\"anime title\" default=\"負けヒロインが多すぎる!\"}。画布比例为 16:9，场景为电影感的教室内部，呈现柔和的午后阳光，配有宽大的落地窗、混凝土立柱、阳台栏杆，窗外可见湛蓝天空及城市或山景。画面中需包含 3 名坐在课桌前的中学生：1) 左侧前景为女主角，一名开朗的少女，留着 {argument name=\"heroine hair color\" default=\"深海军蓝\"} 色及肩乱发，蓝色眼睛，脸颊红润，身穿白色短袖校服衬衫配蓝色领结，单手托腮，露出狡黠的戏谑笑容；2) 中央为一名紧张的少年，留着深棕色短发，身穿白色短袖校服衬衫配绿色领带，侧头看向女主角，带有汗珠和尴尬的表情；3) 右侧为一名娇小内向的少女，留着酒红色短波波头，戴着发夹，半掩在浅色花纹书本或笔记本后，表情显得烦躁或害羞。桌上需包含 5 件清晰可见的物品：蓝发少女面前的粉色便当盒、一个粉色布包、一盒带有吸管和草莓图案的小酸奶、右侧前景的一个大型深海军蓝书包，以及红发少女的书本/笔记本。添加杂志海报风格的排版和手写角色注释：左上角为日文标题 \"負けヒロインが多すぎる!\"，采用蓝色和粉色配色，并附带小型英文副标题 \"MAKEINE Too Many Losing Heroines!\"；女主角旁的手写注释为 \"やっぱ 私は負けヒロイン なんだよね〜\" 并配有弯曲箭头；少年附近的小字为 \"また 始まった…\"；他身后墙上的海报文案为日文 \"負けても、きっと、青春は、終わらない。\"，并附带英文副标题 \"Too Many Losing Heroines!\"；右上角的墙面文字为 \"それでも、好きな気持ちは、きっと、負けじゃない。\"；红发少女附近的小字注释为 \"別に 気にしてない\" 并配有弯曲箭头。使用细腻的高质量动漫线条、自然的皮肤阴影、微妙的景深效果、干净的现代电视动画渲染风格、冷色调阴影、温暖的阳光高光、写实的教室透视，无胶片颗粒，无水印，并确保所有角色造型统一且情绪连贯。",
+      "title_en": "",
+      "id": "pb16a951f4dda",
+      "title": "YouTube 缩略图 - 动漫校园恋爱喜剧主视觉图"
+    },
+    {
+      "author": "Heather Green",
+      "prompt": "这幅复古英式讽刺漫画描绘了一位女性，她有着夸张的发型，上面装饰着帆船、花朵和羽毛。她坐在一张华丽的椅子上，身穿装饰繁复的礼服，手中拿着一把扇子。背景展示了一个奢华的室内空间，配有壁炉、时钟，窗外可以看到港口的景色。她右侧的垫子上坐着一只小狗。整幅画作呈现出 18 世纪讽刺版画的风格。",
+      "title_en": "",
+      "id": "pb41f5e2bc16b",
+      "title": "信息图 / 教育视觉图 - 复古英式讽刺漫画"
+    },
+    {
+      "author": "しぎ",
+      "prompt": "创作一张极具戏剧性的竖屏动漫插画，画面中一名惊恐的 {argument name=\"character description\" default=\"金发双马尾女高中生，蓝色眼睛，身穿海军蓝西装外套、白衬衫、红领结、格子裙和黑色过膝袜\"} 被困在夜晚的现代玻璃电梯内。她坐在电梯地板的下方中央，双膝并拢，双手紧紧捂住耳朵，张嘴尖叫，泪水顺着涨红的脸庞流下，刘海旁别着一个小蓝发夹，双马尾上系着深色蝴蝶结。电梯拥有反光的深色金属墙壁，左侧设有扶手，右侧有楼层控制面板，面板上方亮着红色的应急灯。在她身后，电梯的全高玻璃门外展现出夜晚密集的霓虹城市天际线，可以看到许多亮灯的窗户，远处还有一座红蓝交织的照明塔。一个巨大的层叠纸质蜂巢从左上方的墙壁凸出，呈现出重叠的灰米色纹理。在电梯内填入正好 39 只清晰可见的巨型黄蜂/胡蜂，它们拥有黑黄相间的条纹身体和半透明翅膀：左下方前景处有 1 只巨大的模糊特写黄蜂，右下方前景处有 1 只巨大的模糊特写黄蜂，应急灯附近的右上角有 1 只大型黄蜂，控制面板旁的中右侧有 1 只大型黄蜂，右下边缘有 1 只大型黄蜂，左下边缘有 1 只大型黄蜂，蜂巢表面有 1 只大型黄蜂，蜂巢开口附近附着 2 只黄蜂，左侧蜂巢边缘爬行着 3 只黄蜂，顶部天花板区域有 4 只黄蜂飞过，城市窗户背景处散布着 5 只黄蜂，少女肩部和身体两侧环绕着 6 只黄蜂，她膝盖前的地板附近有 5 只黄蜂，右侧墙壁和面板区域有 4 只黄蜂，画面边缘还有 4 只被部分裁剪的黄蜂。采用电影级的低角度透视，强烈的幽闭恐惧构图，电梯地板上有光亮的反射，浅景深效果使部分前景昆虫产生动态模糊，高细节动漫渲染，冷调的蓝黑色夜间光影与红色应急灯及霓虹城市色彩形成对比。展现出极度且清晰可见的情绪：恐慌、哭泣、无助以及被蜂群包围的绝望感。无字幕，无水印，无额外字符。",
+      "title_en": "",
+      "id": "pb8246684a0fb",
+      "title": "漫画 / 故事板 - 被困在黄蜂电梯里的惊恐动漫少女"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 向我展示这张附带的图像作为一部真实动漫的快照 [English] Show me the attached image as a snapshot from an actual anime",
+      "title_en": "真实动漫画面快照",
+      "id": "pb89aaf77d5b7",
+      "title": "动漫/插画"
+    },
+    {
+      "author": "ふぁりー💚💛",
+      "prompt": "一幅全身动漫插画，画中是一位美丽的年轻女子，一头飘逸的白色长发，发尾渐变为青绿色。她肌肤白皙，湛蓝的双眸格外引人注目。她身穿一件下摆做旧处理的黑色超大号连帽衫，内搭白色翻领衬衫，下身搭配黑色过膝长袜和厚底白色运动鞋。右手握着一把巨大的华丽镰刀，弯曲的刀刃上雕刻着繁复精致的哥特式纹样。背景是一幅阴森的万圣节场景：一轮硕大的发光满月高悬在她身后的夜空中，月光映衬出一座漆黑的哥特式城堡或大教堂的剪影，建筑内的窗户透出点点光亮。前景的地面上散落着几个雕好的南瓜灯，散发着橙色的光芒。远处有几只蝙蝠在飞舞。整体氛围诡异却不失格调，清冷的月光与温暖的南瓜灯光形成了强烈的对比。",
+      "title_en": "",
+      "id": "pb8d1391dba09",
+      "title": "社交媒体帖子 - 万圣节镰刀少女"
+    },
+    {
+      "author": "🐹🐹",
+      "prompt": "Create a vertical manga-style science fiction illustration of two young girls driving a small boxy orange-yellow open-top utility car through a dusty orange desert filled with radio telescope dishes. In the foreground, the driver is a serious anime girl with {argument name=\"driver hair color\" default=\"dark navy-black\"} hair in a long side braid, large expressive eyes, and a white lab-coat-like robe with a small chest badge reading “5”; her hands grip the steering wheel. Beside her sits a pale, soft-featured girl with {argument name=\"passenger hair color\" default=\"white-blonde\"} messy short hair tied into a tiny low ponytail, looking to the right, wearing a matching white robe with a badge reading “4.8” and holding a small beige stuffed rabbit with blue button-like eyes. The vehicle has two visible round headlights, a red front grille, simple red trim on the side, black tires, and kicks up a winding trail of pale dust behind it along a curving dirt road. The background contains exactly 11 visible satellite dishes: one enormous vine-covered parabolic dish dominating the left side, three medium-to-large dishes across the midground, five small distant dishes scattered near the horizon, and two broken tilted dish panels half-buried in the sand. Above, the turquoise sky contains exactly two pale cream suns, while an inverted futuristic city hangs from the very top edge like a dense upside-down skyline of cream mechanical towers and pipes. Use a retro hand-drawn manga aesthetic with fine ink linework, muted teal and ochre color palette, lightly aged paper grain, delicate hatching, high detail, whimsical post-apocalyptic mood, cinematic vertical composition, no speech bubbles, no watermark, and only the two badge texts “5” and “4.8” visible.",
+      "title_en": "",
+      "id": "pb9b9eba7ad6d",
+      "title": "漫画 / 故事板 - Manga Desert Radio Telescope Road Trip"
+    },
+    {
+      "author": "ねむ",
+      "prompt": "Create a luminous vertical anime-style close-up portrait of a joyful young woman in a sunlit garden. The subject is {argument name=\"character name\" default=\"a gentle golden-haired girl\"}, shown from the shoulders up in a three-quarter view, turning toward the viewer with a warm open smile and soft rosy cheeks. She has {argument name=\"hair color\" default=\"honey-blonde\"} long, voluminous curly hair with many loose ringlets, flyaway strands, and delicate backlit edges glowing in the sunlight. Her large sparkling amber-gold eyes contain bright star-like highlights and reflective bokeh, with long lashes and a dreamy expression. She wears a simple {argument name=\"outfit color\" default=\"white\"} blouse or dress with soft folds, mostly visible at the shoulders. The background is an out-of-focus magical garden with green foliage and small white flowers, drenched in golden-hour sunlight from the upper left. Add floating dust motes, circular bokeh, tiny glitter particles, and multiple star-shaped sparkles around the hair and face. Use soft painterly anime rendering, highly detailed hair strands, warm pastel colors, shallow depth of field, cinematic rim light, ethereal atmosphere, and an uplifting springtime mood. Vertical portrait composition, 2:3 aspect ratio, no text, no watermark, no border.",
+      "title_en": "",
+      "id": "pb9d383a9b547",
+      "title": "个人资料 / 头像 - Golden Garden Anime Portrait"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "可爱成年女性，万圣节白色幽灵装扮。\n纯白一字肩迷你连衣裙，整条裙摆蓬起呈巨大的圆形白幽灵造型，正面点缀黑色圆眼睛和小嘴巴，裙摆如幽灵般飘动，半透明白色雪纺面料，黑色丝带，金色南瓜挂饰，幽灵与新月发饰，白色短靴。\n一手提着幽灵造型糖果袋，俏皮微笑，轻盈回眸的姿势。满月之夜的小巷，幽灵飘荡，黑猫出没。\n奇幻动漫风格，全身构图，不裁切头部。",
+      "title_en": "",
+      "id": "pbaba7c7c144e",
+      "title": "漫画 / 故事板 - 万圣节幽灵裙动漫风格"
+    },
+    {
+      "author": "レッドスカ",
+      "prompt": "Create a wide 16:9 polished anime illustration of three high-school girls walking together from left to right on a sunny residential Japanese street. Show exactly 3 characters in side profile or three-quarter profile: left girl with very long dark teal-green hair, yellow-green eyes, a green bead headband, green-accent sailor uniform, green pleated skirt, black thigh-high socks, and a navy shoulder school bag; center girl with very long pale sky-blue hair, red eyes, blue floral hair ornament with dangling beads, blue-accent sailor uniform, blue pleated skirt, black thigh-high socks, and a navy shoulder school bag with small blue keychain charms; right girl with very long pink hair, red eyes, pink floral hair ornament with dangling beads, smiling and looking back toward the others, pink-accent sailor uniform, pink pleated skirt, black thigh-high socks, and a navy shoulder school bag with small pink charms. Use the character inspiration {argument name=\"character trio\" default=\"Kotonoha Akane, Kotonoha Aoi, and Tohoku Zunko\"}, but render them as original clean anime schoolgirls. The uniforms should have white short-sleeve sailor tops with colored collar stripes matching each girl's skirt, red ribbon ties at the chest, fitted waists, and soft fabric folds. The scene is bright midday with warm sunlight, leafy green trees and bushes casting dappled shadows, a low stone wall, traditional wooden house facade, sliding-style wooden gate, and dark tiled roof in the background. Composition should be cinematic and detailed, with the girls filling most of the frame, hair flowing naturally behind them as they walk, crisp line art, vibrant colors, soft shading, glossy hair highlights, charming slice-of-life mood, no text, no watermark, no extra characters.",
+      "title_en": "",
+      "id": "pbcb57b81cad2",
+      "title": "漫画 / 故事板 - Three Anime Schoolgirls Walking"
+    },
+    {
+      "author": "NOBU",
+      "prompt": "Goal: Create a clean anime character design sheet for {argument name=\"character name\" default=\"a gothic eyepatch girl\"}, showing consistent proportions and outfit details from multiple angles.\nCanvas: Wide horizontal white-background character sheet, about 16:9, with no borders, no captions, no logos, and plenty of empty space between views.\nLayout: Include exactly 4 character views: 1 full-body front view on the left, 1 full-body side/back three-quarter view in the center, 1 bust close-up front three-quarter view in the upper right, and 1 bust side profile view in the lower right. Keep all views of the same character, same outfit, same hairstyle, and same eyepatch design.\nSubject details: A petite stylized anime girl with a large head, slim elongated legs, pale skin, small neutral mouth, and one visible large pinkish-red eye. She has {argument name=\"hair color\" default=\"soft peach-orange\"} long straight hair reaching past the shoulders, blunt bangs, thin face-framing strands, and slightly uneven wispy ends. Her right eye is covered by a black eyepatch with a bold white cross; the eyepatch strap runs horizontally around her head and is visible in every angle.\nOutfit details: Dress her in {argument name=\"outfit color\" default=\"black\"} gothic lolita clothing: high-neck ruffled blouse or short dress, layered sheer lace panels, puffy long sleeves, frilled cuffs, scalloped skirt hem, and subtle dark floral/lace texture. Add black Mary Jane high heels with ankle straps and slim heels. The front full-body pose should show the dress layers and shoes clearly; the center view should show the back of the hair, strap, skirt volume, and heels.\nVisual style: Soft watercolor anime concept art, delicate thin linework, muted warm shading, semi-transparent painterly texture, minimal shadows, elegant gothic mood, cute but slightly melancholic expression, accurate character-sheet consistency. Use warm peach hair against black clothing for contrast.\nConstraints: Exactly 4 views, exactly 1 visible eye in front-facing views, exactly 1 eyepatch with a white cross, no extra accessories, no text labels, no background scenery, no duplicate characters beyond the four specified reference views.",
+      "title_en": "",
+      "id": "pbe48980ddbde",
+      "title": "漫画 / 故事板 - Gothic Eyepatch Anime Character Sheet"
+    },
+    {
+      "author": "ゴードン・シャムウェイ＠AIスロップおじさん",
+      "prompt": "以 REFERENCE_0 为角色基础，将站立的角色设定图转化为一张动态的电影级动作插画。保持角色标志性的面部特征、长紫色高马尾、棕褐色军用衬衫、迷彩裤、背带、腰带装备以及战斗靴风格的一致性，但将其姿势改为极具攻击性的战斗中姿态。\n场景：将她置于茂密的热带丛林战场中，背景包含深绿色植被、棕榈叶、斑驳的阳光以及戏剧性的浅景深效果。\n动作：画面中仅展示 1 名角色，手持 1 把黑色突击步枪横在身前，瞄准画面右侧并正在射击。在步枪枪口处添加 1 个明亮的橙黄色大号枪口火焰，并在武器附近添加 1 个清晰可见的弹壳抛壳效果。赋予她自信且强烈的表情，仿佛正在享受这场交火。\n构图：横向宽银幕动作画幅，取景范围从腰部到大腿上部，角色位于画面左侧偏中位置，步枪呈对角线指向右侧，展现强烈的动感与张力。\n风格：高质量动漫插画，具备电影级光影、高对比度、来自枪口火焰的辉光效果、逼真的武器细节、动态的头发飘动、戏剧性的丛林氛围以及精致的游戏主视觉渲染效果。\n可选自定义：使用 {argument name=\"character name\" default=\"Mitsuki Hayase\"} 作为角色身份灵感，将环境设置为 {argument name=\"battlefield setting\" default=\"茂密的热带丛林\"}，使用 {argument name=\"weapon type\" default=\"黑色突击步枪\"}，将动作设定为 {argument name=\"combat action\" default=\"射击并伴有巨大的枪口火焰\"}，并保持氛围为 {argument name=\"mood\" default=\"电影级 20 世纪 80 年代动作片质感\"}。",
+      "title_en": "",
+      "id": "pbe6e325df4cb",
+      "title": "漫画 / 故事板 - 动漫丛林步枪动作场景"
+    },
+    {
+      "author": "りぉみ",
+      "prompt": "创作一张 9:16 竖版柔和色调动漫插画，主角是 {argument name=\"character name\" default=\"Senpai-chan\"}，一位成年年轻女性，正以害羞且身体前倾的姿势坐在蓬松的白色坐垫上，双膝分开但姿态端庄，双手交叠放在身前的坐垫上。她留着 {argument name=\"hair color\" default=\"淡粉色\"} 的短波波头，带有修饰脸型的长刘海，侧边别着一个小发夹，拥有一双灰紫色的明亮大眼睛，戴着细圆框眼镜，表情困倦且带着一丝刚睡醒般的羞涩。为她穿上一套精致的黑白荷叶边女仆装：画面中清晰可见 7 个主要服装部件，包括白色荷叶边女仆头饰、带有白色荷叶边装饰的黑色泡泡袖连衣裙、白色围裙、胸前的小灰蝴蝶结、多层荷叶边裙摆、白色过膝袜配吊带，以及白色腕饰。采用细腻的线条、平滑的赛璐珞上色、柔和的腮红调，呈现出高质量的日系动漫风格，营造出温柔浪漫的氛围。构图居中，展示从头部到大腿/脚部的全身像（底部略微裁切），突出荷叶边和蕾丝细节，无任何裸露内容。背景为极淡的粉色，带有细长的粉色装饰矩形边框，以及 8 个简单的装饰元素：4 个角落的卷草纹、左上角 1 个虚线心形、右下角 1 个小爱心，以及右侧 2 个闪耀的星星。整体风格干净通透，光影柔和，阴影细腻，无文字，无水印，色调保持为 {argument name=\"palette\" default=\"粉色、白色、黑色和柔灰色\"}。",
+      "title_en": "",
+      "id": "pc17ba60bc0a3",
+      "title": "个人资料 / 头像 - 柔和色调动漫学姐女仆"
+    },
+    {
+      "author": "𝑨𝒇𝒓𝒊𝒏",
+      "prompt": "一幅动漫风格的数字插画，描绘了一位充满活力的年轻女性，展现出大胆的朋克风格，基于 {argument name=\"reference image\" default=\"image_0.png\"}。她留着一头飘逸的挑染长发，右侧为 {argument name=\"right hair color\" default=\"明亮的青蓝色\"}，左侧为 {argument name=\"left hair color\" default=\"鲜艳的红色\"}，扎成凌乱的双丸子头。她露着自信的笑容，明亮的蓝色眼睛搭配红黑相间的眼妆（眼下有十字图案），佩戴多个耳环和黑色颈圈。她的左臂覆盖着细致且色彩丰富的“新传统”风格纹身（花卉与生物），腹部则有复杂的纹身，包括一个身着红衣的角色和一些小巧的人物图案。她身穿深青色运动内衣，内搭白色抹胸，外罩一件超大号黄色羽绒服，羽绒服半滑落至肩头，上面带有抽象的蓝/粉色补丁和风格化的日文片假名。整体造型搭配深色短裤和黑色皮带。背景为干净的米白色摄影棚。中景特写镜头，动态灯光，呈现出细腻的漫画艺术风格。",
+      "title_en": "",
+      "id": "pc2169dee5b4d",
+      "title": "漫画 / 故事板 - 动漫朋克风格女性插画"
+    },
+    {
+      "author": "粕谷 謙一｜DaVinci認定トレーナー×AI活用",
+      "prompt": "Create a monochrome manga-style illustration in a wide 16:9 frame. A young Japanese woman with {argument name=\"hair style\" default=\"short straight black bob with bangs\"} sits centered at a cluttered wooden desk, facing the viewer while writing on a document with a pen in her right hand. She wears {argument name=\"outfit\" default=\"a loose light work jacket over a plain T-shirt\"} and has a quiet, serious, slightly worried expression, with large detailed anime eyes and soft facial features. The scene is an office or storage room filled with moving boxes and paperwork: show exactly 16 cardboard boxes visible in the background and foreground, arranged as stacks on both left and right sides; exactly 2 black metal storage trunks with silver corner protectors and latches, one on the left and one on the right; exactly 5 loose paper sheets on the desk around the main document; and exactly 2 tall paper stacks, one on each side near the foreground. Behind her is a large bright window with simple rectangular trim, mostly blank white light. Use clean black-and-white manga line art, screentone shading, fine hatching, crisp ink outlines, detailed hair highlights, realistic desk perspective, and a calm cinematic composition. Keep the image text-free except for faint illegible handwriting lines on the papers. No color, no watermark, no speech bubbles.",
+      "title_en": "",
+      "id": "pc27963fa6fef",
+      "title": "漫画 / 故事板 - Manga Woman Writing in Storage Office"
+    },
+    {
+      "author": "open-design",
+      "prompt": "create a walking animation for this hunched over character. the character stays in place",
+      "title_en": "Hunched Character Animation",
+      "id": "pc4e8c8353b91",
+      "title": "视频模板 - 动画"
+    },
+    {
+      "author": "GenAIPractice",
+      "prompt": "为名为 {argument name=\"character name\" default=\"RU RIO\"} 的动漫风格女性战士创建一张高度详细且专业的角色设计表。布局应在深色背景上划分为不同的区域，使用金色和白色文字。\n**左上角（档案）：** 标题为 \"CHARACTER PROFILE\" 的页眉，配有带翼徽章。下方是大号衬线字体的名字 \"RU RIO\"，副标题为 \"SWORD QUEEN\"。包含数据列表：年龄 (22)，身高 (172cm)，职业 (Sword Queen)，所属势力 (The Royal Court of Elysion)，头衔 (Heir to the Radiant Throne)，元素属性 (Light)，武器 (Regal Longsword \"Lumina Regalia\")。添加一个 \"PERSONALITY\" 部分，描述她冷静且坚定不移，以及一个 \"LIKES/DISLIKES\" 部分。以一句引言结尾：\"A queen's blade shall never waver.\"\n**顶部中央（主图）：** 角色略微仰视的大型高质量半身肖像。她留着黑色短发，灰色眼睛，身穿带有金色细丝装饰和高领的精致银色板甲。\n**右上角（三视图与分析）：** 标记为 \"ORTHOGRAPHIC TURNAROUND\" 的区域，展示角色站立的五个全身视图：正面 (FRONT)、3/4 侧面 (3/4 FRONT)、侧面 (SIDE)、3/4 背面 (3/4 BACK) 和背面 (BACK)。其右侧是一个 \"PROPORTIONAL ANALYSIS\" 图表，显示带有水平网格线的正面视图，标记头身比例（Head x 1, Head to Chin 等）。\n**中间条带（表情）：** 标记为 \"EXPRESSION ANCHORS\" 的一行，包含八个方形面板，展示角色面部特写及不同情绪：中性 (NEUTRAL)、平静 (CALM)、坚定 (DETERMINED)、骄傲 (PROUD)、温柔微笑 (SOFT SMILE)、甜美微笑 (SWEET SMILE)、关切/处理中 (CONCERN/HANDLING) 和战斗呐喊 (BATTLE CRY)。\n**左下角（服装）：** 标题为 \"WARDROBE & ACCESSORIES BREAKDOWN\" 的部分。它在人体模型上展示全套服装，随后是隔离展示的单品，标签包括：斗篷 (CLOAK)、躯干护甲 (TORSO ARMOR)、护手 (GAUNTLETS)、腿部护甲 (LEG ARMOR)、靴子 (BOOTS)，以及各种小配件如腰带和珠宝。\n**底部中央（材质与细节）：** 两行内容。上一行是 \"MATERIAL PALETTE\"，展示银色钢 (SILVER STEEL)、午夜缎面 (MIDNIGHT SATIN)、浆洗上衣 (STARCHED TOP)、皇家皮革 (ROYAL LEATHER) 和镀金饰边 (GILDED TRIM) 的色样。下一行是 \"DETAIL CLOSE-UPS\"，展示肩部护肩 (SHOULDER PAULDRON)、胸部装饰 (CHEST ORNAMENT)、大腿绑带与链条 (THIGH STRAP & CHAIN)、大腿竖琴与链条 (THIGH HARP & CHAIN) 以及剑柄细节 (SWORD HILT DETAIL) 的微距镜头。\n**右下角（技术）：** 一列 \"TECHNICAL NOTES\"，列出关于轮廓和面料的要点。在其下方，是一条 \"COLOR SCHEME\" 带，包含菱形色样。最后，是一个 \"RIG & MOVEMENT REFERENCE\" 部分，展示角色的三个小型线框/骨架图。",
+      "title_en": "",
+      "id": "pc7c3d9dac547",
+      "title": "信息图 / 教育视觉图 - 动漫角色设计表：剑之女王"
+    },
+    {
+      "author": "さんかくてん",
+      "prompt": "目标：创建一个 2x2 的对比拼贴画，展示四张为短视频概念生成的动漫风格参考图，背景为深炭灰色，并配有醒目的白色标签。\n画布：横向 3:2 构图，尺寸约为 1200x900 像素。使用哑光黑/深灰色背景。将 4 个矩形图像面板整齐排列成网格，留出充足的边距和间隙。每个面板上方都有一个醒目的白色粗体标签：共 4 个标签，左上角为“@image1”，右上角为“@image2”，左下角为“@image3”，右下角为“@image4”。\n整体视觉风格：柔和的手绘动漫插画，温暖柔和的色调，细腻的线条，微妙的水彩质感阴影，怀旧的日本校园氛围，简洁的角色设计，无写实感。核心人物为 {argument name=\"character description\" default=\"一位可爱的日本初中女生，留着齐肩深棕色波浪卷发，简单的豆豆眼，带着浅浅的微笑，身穿水手服风格校服\"}。她的服装在各面板中保持一致：奶油色短袖水手衫配海军蓝滚边，橙色领巾，深色格子百褶裙（带有橙色和青色线条），海军蓝中筒袜（带有橙色条纹），以及米色运动鞋。\n面板 @image1：温暖米色背景上的单幅插画。展示 1 名女生坐在经典的学校课桌椅上，侧面四分之三视角，面向右侧。她姿态放松，双手放在桌面上，仿佛正在书写或阅读。包含 1 张课桌和 1 把椅子，带有细黑金属桌腿和木质座椅/靠背。她的双腿微微向前伸展，可见运动鞋。背景保持简洁明了。\n面板 @image2：纯白背景上的角色三视图。展示 3 个相同女生的全身视图，均匀分布：左侧为正面，中间为侧面（面向左侧），右侧为背面。比例保持类似 Q 版但不过分夸张，大头小身，面部特征简洁。面板内不含额外道具或文字。\n面板 @image3：{argument name=\"school setting\" default=\"一所小型日本郊区学校\"} 的鸟瞰图插画。展示 1 栋主教学楼，矩形双层结构，带有深青色屋顶和成排的长窗。包含 1 个沙地操场（带有淡淡的白色球场标记）、1 堵围墙，以及周围的住宅区房屋、树木、狭窄街道、电线杆和温暖的午后光线。视角应为高空俯瞰/等轴测视图，类似于 3D 场景的参考图。\n面板 @image4：透过大窗框看向教室内部的视角，仿佛观众从室外向内窥视。前景中，展示 1 名女生坐在窗边的课桌旁，略微面向右侧，桌上放着打开的书本或笔记本。在她身后，展示 6 名背景学生坐在各自的课桌前，经过柔化处理且简化，面向前方或低头，仿佛正在学习。包含温暖的阳光、窗户倒影、教室墙板和成排的课桌。窗框应清晰地勾勒出面板边缘，营造出电影般的镜头感。\n约束条件：保持所有 4 个面板的插画风格和色调一致。除四个 @image 标签外，不得添加额外的面板、标签、水印、说明文字或徽标。拼贴画应看起来像是一篇展示四张 AI 生成参考图的社交媒体帖子。",
+      "title_en": "",
+      "id": "pcafc5fa3b666",
+      "title": "信息图 / 教育视觉图 - 四个动漫校园参考面板"
+    },
+    {
+      "author": "jun",
+      "prompt": "创作一张 16:9 的电影感动画主视觉图，主题为校园恋爱喜剧，标题为 {argument name=\"series title\" default=\"負けヒロインが多すぎる!\"}。场景设定在黄昏或午后阳光柔和的日本高中教室，配有宽大的开窗、混凝土立柱、阳台栏杆，窗外是朦胧的城市与山景。前景中，三名学生坐在课桌前：左侧是 {argument name=\"main heroine\" default=\"一位开朗的蓝发女学生\"}，她单手托腮前倾，带着一丝得意的微笑，蓝色的双眸水汪汪的，脸颊微红，身穿白色短袖校服衬衫，系着蓝色领结，胸前戴着可爱的熊形配饰；中间是 {argument name=\"male lead\" default=\"一位紧张的棕发男学生\"}，穿着白衬衫和绿领带，瞪大眼睛不安地斜视着她，额头冒着汗珠；右侧是 {argument name=\"second heroine\" default=\"一位留着栗色短发的女学生\"}，她侧身坐着，躲在花纹笔记本或手机后面，假装不在意，表情闷闷不乐且有些害羞，戴着发夹，身穿白色校服衬衫。课桌上需包含四个清晰可见的物品：蓝发女孩面前的粉色便当盒、一个粉白相间的布包、一盒插着吸管且带有日文标签的草莓酸奶，以及右侧前景处的一个深蓝色书包。添加类似动画宣传海报的平面设计文字叠加：左上角为蓝色和粉色的日文标题 {argument name=\"headline text\" default=\"負けヒロインが多すぎる!\"}，下方配有英文副标题“MAKEINE Too Many Losing Heroines!”；添加四处白色手写风格的日文侧边注释，并配有箭头或虚线，分别位于蓝发女孩、男主角、栗色短发女孩附近以及右上角。背景墙上需添加两张海报：一张是栗色短发女孩身后立柱上的灰色海报，印有日文和英文小字“Too Many Losing Heroines!”；另一张是右侧高墙上的白色海报，印有日文标语和一条细蓝线。画面需采用新海诚风格的细腻动画光影、写实的教室透视、绘画感背景、柔和的轮廓光、微妙的镜头光晕、生动的角色表演、干净的线条，以及柔和的冷色调阴影，除指定的宣传元素外，不得包含额外角色或文字。",
+      "title_en": "",
+      "id": "pcc2ae59497c3",
+      "title": "YouTube 缩略图 - 《败北女角太多了！》动画教室主视觉图"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "创作一幅精致的动漫风格肖像插画，主角是 {argument name=\"character name\" default=\"Nozomu\"}，一位身处明亮宫廷环境中的优雅年轻淑女。她坐在浪漫的教堂式皇家房间内一扇高大的拱窗旁，单手轻托脸颊，目光向上，神情柔和而梦幻。采用 4:5 竖构图，近景至中全身，镜头略高于膝盖，聚焦于她的面部、飘逸的秀发和华丽的服饰。她拥有一头长长的波浪卷发，发色为 {argument name=\"hair color\" default=\"灰米金色\"}，带有轻盈的刘海，几缕发丝在光影中飘动；拥有一双闪烁着 {argument name=\"eye color\" default=\"玫瑰粉色\"} 的大眼睛，肤色白皙通透，带有淡淡的红晕，营造出一种温柔而忧郁的清晨氛围。为她穿上一套透明的宫廷风格服饰，而非传统的公主裙：采用柔软的玫瑰色与象牙白层叠薄纱面料，剪裁修身精致，带有飘逸的披肩式肩部设计、半透明袖子、蕾丝袖口、高领荷叶边、古金色刺绣、精致链条、小型花丝装饰、粉色宝石胸针以及窄丝带点缀。添加 6 个醒目的配饰元素：发间一个巨大的灰玫瑰色蝴蝶结、一个华丽的碎花金粉宝石发饰、一只垂坠的珠宝耳环、一个位于领口中央的粉色宝石胸针、一个古金色腰饰，以及她手中拿着的一封带有火漆印章式金质奖章的小型象牙白信封或卡片。背景应展示高大的白色石拱门、雕花立柱、柔软的玫瑰色窗帘，窗外是明亮的淡粉色天空和远处的哥特式尖塔，并伴有飘落的樱花瓣和闪烁的尘埃微粒。灯光采用温暖的日出逆光，呈现珍珠般的通透感，带有柔光效果、柔和的玫瑰色调、象牙白高光、细腻的古金色质感、精细的线条、复杂的织物细节、明亮的渲染效果，营造出优雅的少女奇幻氛围。避免出现皇冠、手套、泡泡袖、钟形舞会礼服、被囚禁的公主装束、现代服装、重型盔甲、深色调、强烈的阴影或可读文字。",
+      "title_en": "",
+      "id": "pccb6881634f7",
+      "title": "漫画 / 故事板 - 透明玫瑰宫廷淑女"
+    },
+    {
+      "author": "enviouky",
+      "prompt": "生成一个 {argument name=\"character\" default=\"手持镰刀的 2D 死灵法师\"} 作为动画就绪型游戏素材，置于透明背景上，并展示 {argument name=\"angles\" default=\"所有 8 个角度\"}",
+      "title_en": "",
+      "id": "pcda221d5b737",
+      "title": "游戏素材 - 2D 死灵法师游戏素材精灵图"
+    },
+    {
+      "author": "Feyber",
+      "prompt": "masterpiece, best quality, ultra-detailed anime portrait of Maki Zenin from Jujutsu Kaisen, close-up face shot from slightly low angle looking upward, beautiful young woman with fair smooth skin, soft pink blush on cheeks and nose, glossy plump lips with subtle pink gloss, sharp defined jawline, delicate features, long black hair with soft brown highlights, straight bangs covering forehead, hair parted slightly, two small high buns or half-up style with loose strands framing the face, silky shiny hair texture with individual strands visible, piercing bright cyan-blue eyes with detailed irises and catchlights, looking directly at viewer with calm intense expression, slightly narrowed eyes, long dark eyelashes, thin silver rimless glasses resting on the bridge of the nose, glowing neon purple-blue light reflections and soft wavy light trails across both lenses creating a cybernetic or magical effect, soft lens flare and light bloom on the glasses, wearing a black lace choker with delicate ruffled edges, black top with white collar or lace trim visible at the neckline, subtle gothic or elegant details, soft volumetric lighting, cool purple and blue ambient light from the left, warm pink rim light on the right side of the face, gentle subsurface scattering on skin, cinematic soft focus background with abstract purple and white light streaks and bokeh, dreamy ethereal atmosphere, highly detailed face, perfect anatomy, sharp focus on eyes and glasses, intricate hair strands, realistic skin texture mixed with anime style, vibrant yet soft color palette, 8k, ultra high resolution, ar 9:16, 4K, anime style, illustration, digital painting, soft shading, cel shading mixed with realistic lighting, negative prompt: blurry, low quality, deformed eyes, extra fingers, bad anatomy, text, watermark, oversaturated, ugly, duplicate",
+      "title_en": "",
+      "id": "pcdd558da9a86",
+      "title": "个人资料 / 头像 - 禅院真希精细动漫肖像"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "一位可爱的成年女性，身穿万圣节毒蘑菇主题连衣裙。\n服装为红色迷你裙。裙摆呈巨大的圆形毒蘑菇伞盖状，上面散布着白色波点。伞盖边缘微微起伏，饰有白色蕾丝褶边与黑色缎带。\n上半身为白色翻领紧身胸衣。胸前系着黑色小蝴蝶结。无披风。头上未戴帽子。发间别着一枚红色小毒蘑菇胸针。\n背景是万圣节的夜晚，一轮满月高悬闪耀。古堡剪影、发光的南瓜灯、空中漂浮的可爱幽灵、蝙蝠，以及长满幽幽发光毒蘑菇的奇幻森林。\n配色以红、白、黑、浅紫和夜空蓝为主。月光与温暖的南瓜灯光交织，营造出可爱又略带诡异感的万圣节氛围。\n全身构图，从头到脚完整呈现，不做裁切。斜前方站姿，让蘑菇形裙摆成为视觉主角。双膝微曲，露出俏皮开心的笑容。人体结构自然，五官精致，眼眸细腻灵动，高清少女漫画风格插画。",
+      "title_en": "",
+      "id": "pd0bfd836a4eb",
+      "title": "社交媒体帖子 - 万圣节蘑菇公主提示词"
+    },
+    {
+      "author": "Yosuke Yamaguchi",
+      "prompt": "创作一张 16:9 电影画幅的复古 2.5D 动漫缩略图，展示 {argument name=\"character name\" default=\"一位调皮的哥特动漫少女\"} 在杂乱的模拟电子设备房间中向镜头倾身的特写。她留着长直的 {argument name=\"hair color\" default=\"黑发\"}，配有齐刘海，拥有青绿色双眼、苍白的皮肤、淡淡的腮红、尖耳朵，以及露出尖锐三角形牙齿的诡异大笑。她身穿黑色上衣，戴着细黑色颈圈，面部居中占据构图主体，肩膀在底部被裁切，直视镜头，表情俏皮而诡异。背景是一个昏暗的复古科技工作室，清晰可见两台 CRT 电视：左侧是一台显示着明亮青色雪花点的大型 CRT，右下方是一台发出微弱蓝光的较暗 CRT；包含货架、线缆、天花板管道、悬挂的电线、旧设备以及一扇透出褪色日光的高窗。采用 NORINORI CORE 风格的复古 2.5D 美学：在半写实的脏乱房间背景上呈现赛璐珞风格的动漫角色，粗线条勾勒，柔和的橄榄灰色阴影，边缘带有青色和洋红色的色差，VHS 扫描线噪点，轻微的鱼眼广角畸变，低光氛围，清晰的面部细节，粗粝的模拟质感，1990 年代赛博朋克动漫氛围。保持画面无文字、无 Logo、无水印，且无其他多余角色。",
+      "title_en": "",
+      "id": "pd1603fc3b837",
+      "title": "YouTube 缩略图 - 复古 2.5D 动漫 CRT 少女"
+    },
+    {
+      "author": "Harf_Done",
+      "prompt": "创作一张高质量的竖版动漫风格肖像，描绘一位在阳光明媚的学校走廊中开朗的日本女高中生。她身体微微背对观众，但回头望向镜头，带着温柔的微笑，并抬起一只手友好地挥动。她拥有 {argument name=\"hair color\" default=\"亮黑色\"} 的头发，梳成两条松散的麻花辫，配有轻盈的碎刘海，有着大而温暖的棕色眼睛、精致的圆形细框眼镜、白皙光滑的皮肤和淡淡的自然红晕。她穿着经典的水手风校服：白色短袖衬衫、带有两条白条纹的海军蓝水手领、红色领带和深色百褶裙。走廊背景经过柔焦处理，左侧有窗户，墙面呈冷蓝灰色，强烈的午后阳光倾泻而入，营造出明亮的轮廓光、发丝和衬衫上的斑驳高光，以及电影般的景深效果。采用精致的现代日本动漫渲染风格，结合半写实光影、细腻的发丝纹理、柔和的皮肤质感、富有表现力的眼睛、干净的线条，以及温暖怀旧的校园生活氛围。无文字，无水印，无额外角色。",
+      "title_en": "",
+      "id": "pd2f2f790a4ee",
+      "title": "个人资料 / 头像 - 阳光走廊中挥手的女学生"
+    },
+    {
+      "author": "tane@AI",
+      "prompt": "目标：创作一张竖版漫画风格页面，包含三个分镜，描绘海边电话亭旁充满忧郁氛围的场景。\n画布：竖版比例（约 2:3），白色背景搭配黑色分镜边框。画风采用复古日式漫画风格，运用网点纸表现阴影与质感，整体色调柔和，以米色、灰蓝色和棕褐色为主。\n布局与分镜：\n1. 上方分镜（宽幅）：夕阳下沙滩的全景镜头。画面中央矗立着一座老式木制电话亭。右侧，一名身穿深色水手校服的少女背对观者而立，眺望着大海。太阳正从地平线落下，在水面投下倒影。少女的对话气泡中写着：“こんな電話ボックスあったっけ”（以前有这样一个电话亭吗？）。\n2. 左下方分镜（特写）：同一位少女面朝右侧的侧脸特写。她留着凌乱的深色短发，大大的眼睛里噙满泪水，神情中透着眷恋与哀伤。她将一枚粉色小贝壳紧紧攥在胸前。对话气泡中写着：“記憶が消えるのか…”（记忆会消失吗……？）。\n3. 右下方分镜（内部/细节）：木制电话亭的内部视角。一台复古的黑色拨盘电话放在置物板上，上方钉着一块告示板。告示板上用日文手写着电话的使用规则，内容为：“ここからは過去に電話ができます。通話の代償はひとつの記憶。※お相手との記憶からいただきます”（从这里可以打给过去。通话的代价是一段记忆。※将从你与对方的共同记忆中收取。）。\n视觉风格：使用清晰分明的半调网点图案来表现阴影与天空纹理。线条细腻且富有表现力。整体氛围静谧、怀旧，并带有一丝超自然的神秘感。",
+      "title_en": "",
+      "id": "pd3edabec47ba",
+      "title": "漫画 / 故事板 - 海边电话亭漫画页面"
+    },
+    {
+      "author": "WeWant Mars",
+      "prompt": "创作一幅令人惊叹的顶级动漫电影感艺术作品，背景设定在暗黑奇幻世界，呈现出史上最昂贵动漫作品的画面质感。画面主体为 {argument name=\"character\" default=\"一位冷静、极具魅力的男性战士，独自伫立在宏伟的废墟神庙边缘，俯瞰着夜晚充满未来感的古城\"}。他拥有锐利且富有表现力的双眼，乌黑的头发在风中自然飘动，身着饰有精致银色细节的优雅暗色战斗外套，带有细微的战斗痕迹，姿态从容且充满威慑力。他没有发起攻击或大声呼喊，只是静静地站立，微微低头，神情冷漠而自信。他仅凭存在感就足以掌控整个场景。他周围环绕着 {argument name=\"aura effect\" default=\"巨大的气场——深邃的氛围能量如同可见的无形压力般在环境中自然流淌\"}。细小的发光粒子、漂浮的余烬、尘埃和雨滴碎片在他身体周围环绕。由于他强大的气场，脚下的地面呈现出细微的裂纹。他的外套和头发在充满能量的风中剧烈摆动。在他身后，巨大的风暴云在天空中盘旋，被远处的闪电照亮。一轮巨大的月亮穿透云层，为他的身影勾勒出强有力的轮廓。远处的下方，成千上万的城市灯火营造出宏大的深度与规模感。气场应呈现出美感、威慑力与超凡脱俗的质感，而非普通的荧光轮廓。运用分层的半透明能量、大气畸变、微妙的光线折射、漂浮粒子以及角色周围淡淡的波纹状压力。保持角色面部与身体的轮廓清晰，同时让环境对他的存在做出反应。构图：低角度英雄视角，角色略微偏离中心，上方留有巨大的负空间，戏剧性的深度，前景粒子，远处的城市，广阔的天空，电影级视角。视觉风格：精英级现代动漫制作，极其细腻的线条，油画质感的背景，写实的光影，符合物理逻辑的阴影，电影级调色，写实的大气透视，高度精细的眼睛、发丝与织物纹理，细腻的皮肤质感，体积感月光，高对比度，锐利的主体焦点，令人屏息的环境细节。将风格化的动漫角色设计与写实的电影级渲染相结合，使画面呈现出顶级动漫剧照的质感，而非普通的插画。角色应散发出极致的“气场压制”能量：沉默的自信、压倒性的存在感、毫不费力的统治力、神秘的力量、优雅与危险并存。无文字，无 Logo，无水印，无滑稽表情，无夸张的尖叫，无巨型肌肉，无普通超级英雄服装，无杂乱构图，无过度的霓虹灯，无模糊面部，无畸形解剖结构，无多余手指，无变形的手部，无廉价的 CGI 感。长宽比：16:9。超精细，电影级",
+      "title_en": "",
+      "id": "pd4e5aeb90a09",
+      "title": "YouTube 缩略图 - 顶级暗黑奇幻动漫电影感画面"
+    },
+    {
+      "author": "John PJ",
+      "prompt": "目标：创作一幅垂直布局的三格动漫风格漫画条，标题为《体验 Opus 5.5 后的感想》。\n画布：采用垂直布局，三个独立的画面上下堆叠排列。\n第 1 格（顶部）：\n- 主体：一名留着凌乱黑发、眼中闪烁着星星的年轻男子，正兴奋地注视着一位长发橙色头发、穿着向日葵主题连衣裙的开朗女孩。\n- 对话气泡（男子）：“体验过 Opus 5.5 之后……哇……太迷人了……！！”\n- 信息框（右侧）：一个黄色的装饰性方框，标签为“Claude:”，内含文字“年轻又聪明，让生活充满色彩！”。\n- 背景：明亮阳光下的向日葵花田。\n第 2 格（中间）：\n- 主体：同一名男子现在双手捂脸，紧张地出汗。他身旁站着一位优雅的白色长发女性，长着角，表情冷漠。\n- 对话气泡（男子）：“糟了，这感觉像是在出轨……失去了新婚时的激情……”\n- 信息框（左侧）：一个紫色的装饰性方框，标签为“Wife GPT:”，内含文字“依然美丽优雅，但有点冷淡。”。\n- 背景：较暗的室内场景，配有蓝色窗帘。\n第 3 格（底部）：\n- 主体：火车站台场景。男子躲在柱子后偷看，脸颊泛红，旁边是那位橙发女孩（Claude）。在背景中，白发女子（Wife GPT）站在远处的一列火车旁注视着他们。\n- 指示牌：上方悬挂的蓝色标牌写着“换乘站 ->”。\n- 对话气泡（左侧）：“家里规矩严，只能在换乘站偷偷见面！小声点……”\n- 对话气泡（右侧）：“我都知道……静静地看着。”\n视觉风格：干净的数字插画，第一格色彩鲜艳，第二格色调柔和，第三格采用写实光影效果。",
+      "title_en": "",
+      "id": "pda43873cf79e",
+      "title": "漫画 / 故事板 - Opus 5.5 vs Wife GPT 漫画条"
+    },
+    {
+      "author": "びーぐる / Beagle Works",
+      "prompt": "目标：创作一张电影感动漫风格的 3x3 联系表，主角为 {argument name=\"character name\" default=\"一位甜美的棕发哥特萝莉女主角\"}，场景设定在优雅的玫瑰宫殿内部，每个分镜看起来都像是同一部浪漫奇幻电影的剧照。\n画布：宽屏 16:9 图像，划分为 3 列 3 行，共 9 个等大的矩形分镜。分镜之间使用细白线间隔。每个分镜都带有精致的装饰性胶片边框，配有微小的玫瑰图案、边角花纹、淡淡的引导线和装饰性标记，呈现出顶级动漫关键视觉图的效果。\n角色设计：一位年轻的动漫少女，留着非常长的波浪卷 {argument name=\"hair color\" default=\"暖栗棕色\"} 头发，琥珀金色的眼睛，面带红晕，表情开朗温柔。她身穿酒红色与奶油色相间的哥特萝莉裙：短款酒红色夹克或开衫，象牙白荷叶边衬衫，领口配有带玫瑰胸针的大红蝴蝶结，层叠的奶油色蕾丝裙摆，外罩酒红色格纹裙，配有蝴蝶结、丝带、褶边、白色蕾丝袜和深色厚底玛丽珍鞋。增加一个带有金链和垂坠三叶草饰品的酒红色玫瑰丝带发饰。整体色调：{argument name=\"color palette\" default=\"暖玫瑰红、象牙奶油色、金色、柔和棕色以及发光的桃色光影\"}。\n场景与氛围：奢华的教堂式宫殿大厅或温室，布满玫瑰、高大的拱形窗户、吊灯、大理石地板、华丽的家具、蜡烛和金色阳光。红色玫瑰花瓣在每个分镜中飘浮。光影梦幻、温暖、背光，具有浅景深、柔和的焦外成像效果，呈现出高度精致的动漫插画品质。\n分镜布局，共 9 个镜头：\n1. 左上：全身远景，少女站在宏伟的拱形大厅中央，裙装清晰可见，周围环绕着玫瑰和阳光。\n2. 上中：正面特写，明媚微笑并向观众伸出一只手，发丝飘动，前景有花瓣飘落。\n3. 右上：侧脸半身像，面向右侧，马尾辫和长发在窗外淡雅的城市或宫殿天际线背景下飘动。\n4. 中左：背部四分之三侧身镜头，强调长发和酒红色服装的质感与卷度，背景是模糊的金色宫殿内部。\n5. 中中：坐姿或倚靠在桌边的肖像，托腮微笑，背景有书籍、玫瑰、画框和烛光装饰。\n6. 中右：动态舞蹈或旋转镜头，双眼幸福地闭着，裙摆大幅度张开，单臂伸展，花瓣扫过画面。\n7. 下左：发饰的极近距离细节：附着在头发上的酒红色玫瑰、缎带、金链和垂坠饰品。\n8. 下中：腿部及鞋子的近距离细节，走在光亮的大理石地面上，穿着带蝴蝶结的白袜和深色厚底玛丽珍鞋，地面反射着散落的玫瑰花瓣。\n9. 下右：过肩特写，她回眸看向观众，带着温柔的微笑，背景是玫瑰和温暖的灯光。\n视觉风格：高端日本动漫插画，电影预告片剧照，细腻的线条，复杂的服装细节，透亮的皮肤，丝滑的发丝渲染，柔和的电影感景深，温暖的浪漫奇幻氛围，优雅且精致，如同宣传 PV 的分镜脚本。\n约束条件：在所有 9 个分镜中保持角色、服装、发型和配饰的一致性。不要添加对话、标题、Logo、字幕、水印或额外角色。保持连贯的电影剧照序列，而非 9 张不相关的插画。使用 {argument name=\"render quality\" default=\"超精细、电影感、柔焦动漫关键视觉图\"}。",
+      "title_en": "",
+      "id": "pde1906ce4fdf",
+      "title": "漫画 / 故事板 - 电影感哥特萝莉 3x3 动漫剧照"
+    },
+    {
+      "author": "スターシュレッダ",
+      "prompt": "这是一张高分辨率的角色设计图，展示了两位身着中国传统汉服的动漫风格角色，背景为纯白色。布局包括两位角色的全身正面和背面视图，以及头部、配饰和服装纹理的详细特写。\n左侧角色（男性）：\n- 外貌：年轻男子，黑色短发，头戴高耸挺括的黑色官帽（冠），帽带垂下。他有着蓝色的眼睛和温和的表情。\n- 服装：身穿深藏青色/黑色的交领长袍（衣），袖口宽大，边缘饰有红棕色图案滚边。内衬白色领口。下身穿着长裙状的下裳。腰间系着带有金色扣环的腰带，悬挂着一枚配有红色流苏的玉佩。他手持一把剑，剑鞘为黑色并带有红色装饰。\n- 视图：持剑的全身正面视图；展示长袍垂坠感的全身背面视图；头部特写；帽子、腰带扣、玉佩和剑的独立细节图。\n右侧角色（女性）：\n- 外貌：年轻女子，浅棕色/赤褐色头发，梳成精致的盘发，带有环状造型和修饰脸型的侧刘海。她有着蓝色的眼睛和平静的表情。头发上装饰着一支带有玉盘和红色流苏的发簪。\n- 服装：分层搭配的服饰，外层是一件桃色/浅橙色的长袍，带有隐约的花卉图案，领口和袖口饰有深红色滚边。内层是一条米色百褶裙（裙），裙摆处可见红棕色图案拼接。腰间系着粉色腰带，同样悬挂着一枚玉饰。\n- 视图：全身正面视图；展示长发和长袍细节的全身背面视图；头部特写；发簪、领口纹理和腰带结的独立细节图。",
+      "title_en": "",
+      "id": "pe0a76b016f0e",
+      "title": "信息图 / 教育视觉图 - 动漫角色设计图：传统汉服情侣"
+    },
+    {
+      "author": "神根 斗九之進（Tokunoshin kamine）",
+      "prompt": "请将其制作成动漫风格。 {argument name=\"scene description\" default=\"一座木质车站建筑，远处停着一列火车。\"}",
+      "title_en": "",
+      "id": "pe4d7fca27ad1",
+      "title": "YouTube 缩略图 - 动漫风格火车站转换"
+    },
+    {
+      "author": "SSSS.CRYPTOMAN⚡️AI",
+      "prompt": "为魔法少女动漫创建主视觉。将其完善为包含标题 Logo 的精美海报设计。",
+      "title_en": "",
+      "id": "pe5731fbb43e2",
+      "title": "漫画 / 故事板 - Nano Banana Pro 魔法少女动漫主视觉提示词"
+    },
+    {
+      "author": "nema",
+      "prompt": "Create a wide cinematic gothic anime illustration of exactly one melancholic young woman, {argument name=\"character name\" default=\"unnamed gothic girl\"}, sitting alone on a rough concrete staircase in a ruined urban setting. She has {argument name=\"hair color\" default=\"messy black\"} short wavy bob hair with heavy bangs partly covering her eyes, pale skin, a distant downcast expression, and a slightly slouched seated pose with her knees bent and hands resting near her lap. Her outfit is a dramatic layered gothic dress: one black off-shoulder bodice, one voluminous white skirt covered in black ink-like splatter patterns, black ruffled trim, black stockings, and exactly two oversized glossy black lace-up combat boots in the foreground; add a few sharp {argument name=\"accent color\" default=\"deep red\"} ribbon-like streaks on the dress for contrast. The environment contains exactly one long diagonal concrete staircase filling the lower half of the frame, stained walls behind her, abstract ruined architectural silhouettes, heavy rain-washed grime, dripping black paint, and explosive ink splashes across the left and upper right areas. Use a mostly monochrome palette of black, white, and gray with only small red accents, high-contrast grunge textures, watercolor wash, charcoal sketch lines, splattered sumi-e ink, distressed paper grain, and dramatic moody lighting. Compose her in the upper-right third, with the staircase receding diagonally from lower left to upper right, shallow depth of field on the nearest stair edge, and a bleak atmospheric feeling of isolation. No text, no watermark, no extra characters.",
+      "title_en": "",
+      "id": "pe5a3cb4c61e9",
+      "title": "漫画 / 故事板 - Gothic Girl on Ink-Splattered Stairs"
+    },
+    {
+      "author": "H",
+      "prompt": "一位与该动漫角色外观相似的真实 {argument name=\"ethnicity\" default=\"东亚韩国\"} 女性。{argument name=\"hair style\" default=\"黑色长发\"}，身穿 {argument name=\"outfit\" default=\"黑色贝雷帽、黑色蕾丝上衣和黑色短裙\"}。写实摄影风格，真人肖像，非动漫，非 3D 渲染，白色背景",
+      "title_en": "",
+      "id": "pe94ddfba23ed",
+      "title": "个人资料 / 头像 - 动漫角色真人化"
+    },
+    {
+      "author": "open-design",
+      "prompt": "Scene: A boy in a room seriously assembling Lego blocks. The visual style is 3D animation with vibrant colors, smooth lines, full of childlike fun and vitality. A time-lapse effect is added to show the assembly process.\nScene: Wide shot of the room, sunlight spilling onto the desk through the window. The boy sits at the desk focused on assembling Lego, with a serious expression. The camera slowly zooms in.\nScene: Time-lapse effect showing the boy quickly snapping Lego pieces together, the blocks gradually taking shape in his hands. The camera switches to different angles.\nScene: Close-up of hands, showing details of the boy skillfully assembling Lego, fingers moving nimbly. The camera follows the hand movements.\nScene: Time-lapse effect continues showing the assembly process. The Lego creation becomes complete, and the boy's expression changes from focused to satisfied.\nScene: The boy looks up with a satisfied smile. The camera pulls back to reveal the finished Lego masterpiece.\nDuration: 00:20",
+      "title_en": "3D Animated Boy Building Lego",
+      "id": "pe9a604f73c6f",
+      "title": "视频模板 - 动画"
+    },
+    {
+      "author": "open-design",
+      "prompt": "Classic vintage Disney animation style. Scene 1: On a pirate ship sailing on the sea, a fat and sinister crocodile pirate stands at the end of a plank. Three bird pirates are watching on the ship, while another bird pirate stands at the beginning of the plank, pointing a sword at the crocodile pirate. The crocodile pirate is wearing a sleeveless tight suit and is muscular. He looks at the bird pirates provocatively. Although he is a bit overwhelmed, he does not intend to give up. The bird pirates look at the crocodile pirate with evil smiles. The atmosphere is tense, and the bird pirates hope the crocodile pirate will jump off the plank into the sea below. Scene 2: The bird pirate says it's all over. He slams the plank with his claw, and the plank shakes. The crocodile pirate loses his balance and falls off the plank. Scene 3: The bird pirates let out evil laughter, but then discover that the crocodile pirate did not fall. Instead, he is grabbing the end of the plank with one hand, his arm stretched straight. Scene 4: Close-up of the crocodile pirate's upper body. A bird pirate leans down with a sly smile, reaches out a feather, and points it at the armpit of the arm the crocodile pirate is using to grab the plank, saying: \"It's time to laugh out loud.\" Scene 5: Close-up of the feather wriggling in the crocodile's armpit, accompanied by funny sound effects. At the same time, we hear the crocodile chuckling. Scene 6: The camera focuses on the upper body of the crocodile hanging in the air, smirking, eyes closed, letting out a muffled laugh as the feather continues to tickle its armpit. Scene 7: The camera sweeps across the crocodile pirate's whole body; the bird pirate continues to tickle his armpit, and soon the crocodile pirate starts laughing out loud. Scene 8: The bird continues to tickle the crocodile pirate's armpit, making him laugh hysterically. Suddenly, the crocodile pirate laughs so hard that he lets go of the plank and falls into the sea. The bird pirate finally lets out a sly chuckle, with a satisfied smile on his face, and stands back on the plank. English voiceover.",
+      "title_en": "Vintage Disney Style Pirate Crocodile Animation",
+      "id": "pe9e876c4d97d",
+      "title": "视频模板 - 动画"
+    },
+    {
+      "author": "白亜@雑多垢",
+      "prompt": "创作一张动漫角色特写竖版肖像，角色为一位年轻的中性化男性，拥有苍白的皮肤、{argument name=\"hair color\" default=\"银灰色\"} 的层次感发型、遮住一只眼睛的长刘海，以及头顶翘起的一小撮呆毛。角色拥有一双生动的 {argument name=\"eye color\" default=\"粉洋红色\"} 眼睛，带有光泽感高光，嘴角挂着轻松而顽皮的微笑，露出一颗小小的尖牙，面部采用柔和的赛璐珞风格渲染。他穿着深黑色制服或夹克领口，带有细小的金属细节，画面紧凑裁剪，仅露出上肩部和颈部。背景为纯白色。在左侧头发区域添加明显的类似生成伪影的水平条纹带，特别是在外侧发束上，而中央刘海保持平滑且自然的渲染效果。叠加粗糙的亮红色手写标注：用一个不规则的红色圆圈圈出有问题的左侧发束，并在左下角附近添加一个小红色箭头和潦草的日语注释，内容为 {argument name=\"annotation text\" default=\"この辺とくに?\"}。构图应为肖像格式，面部占据大部分画面，右侧边缘和顶部略有裁剪，呈现精致的高分辨率动漫插画风格，带有细腻的灰色发影和粉色眼部高光。",
+      "title_en": "",
+      "id": "pea25ac10341c",
+      "title": "个人资料 / 头像 - 带有标注的动漫发丝伪影肖像"
+    },
+    {
+      "author": "ManuAGI 🤖 - ( ManuIn )",
+      "prompt": "Create a single high-detail professional animation storyboard sheet image for PART 1 of an original 2D animated short titled “{argument name=\"title\" default=\"The Little Creator and the 3,200 Paper Stars\"}”",
+      "title_en": "",
+      "id": "ped2103c0e037",
+      "title": "漫画 / 故事板 - 2D Animated Short Storyboard Part 1"
+    },
+    {
+      "author": "春永睦月　Harunaga Mutsuki",
+      "prompt": "创作一张电影级动漫风格的全身插画，主角是 {argument name=\"character name\" default=\"一位优雅的年轻女性\"}，捕捉她在一个优雅且阳光明媚的大厅中进行旋转的瞬间。她回眸看向观众，表情平静且略带忧郁，身体随着舞蹈动态地扭转。她拥有 {argument name=\"hair color\" default=\"深棕色的长发\"}，随着旋转在空中划出巨大的弧线，许多细碎的发丝在光线下闪烁。她身穿一件合身的 {argument name=\"jacket color\" default=\"深绯红色\"} 定制西装外套，袖口带有金色纽扣，下摆因动作而向外张开，搭配一条蓬松的黑色及膝裙，裙摆内衬为淡淡的红色；裙子因旋转而扬起并呈螺旋状向外扩散。她穿着亮面黑色踝带高跟鞋，一只脚着地，另一只脚交叉在后，突显出优雅的转身。场景是一个室内走廊或宴会厅，左侧有高大的窗户，温暖的午后阳光倾泻而入，长方形的阴影投射在光亮的反射地面上，背景中是模糊的深色建筑立柱。在空中添加 7 片飘落的小红花瓣，以增强动感。采用戏剧性的逆光构图，发丝和衣物边缘带有温暖的轮廓光，展现逼真的织物褶皱、流动的布料动态、精致的面部特征、油画质感且高度细腻的渲染、浅景深、竖向肖像构图，无文字，无水印。",
+      "title_en": "",
+      "id": "pef5668993fe4",
+      "title": "漫画 / 故事板 - 优雅旋转的动漫舞者"
+    },
+    {
+      "author": "みれー",
+      "prompt": "Create a bright, dreamy anime-style full-body illustration of {argument name=\"character name\" default=\"a young summer girl\"} standing in a sunlit white garden pavilion. She has {argument name=\"hair color\" default=\"short black hair with white highlights\"}, large clear blue eyes, fair skin, and a gentle shy morning expression. She wears a pale sky-blue off-shoulder sundress with thin straps, translucent puff sleeves, layered sheer ruffled hems, and light blue trim, plus white platform sandals. Add a cream woven straw sunhat decorated with a small pale-blue flower on the side; her right hand lightly holds the brim of the hat while her left hand delicately lifts the edge of the skirt. The pose is graceful and slightly tilted, one leg relaxed forward, creating a soft breezy summer feeling. Set the scene in an elegant open-air gazebo with tall white columns, ornate arched glass-and-metal roof details, white marble floor, distant greenery, blue sky, and fluffy clouds. Use strong morning backlight from behind her head, glowing sun rays, soft lens flares, overexposed highlights, pastel colors, airy transparency in the fabric, delicate line art, refined anime rendering, and a peaceful vacation-morning atmosphere. No text, no watermark, no extra characters.",
+      "title_en": "",
+      "id": "pefb14921cf3d",
+      "title": "社交媒体帖子 - Sunlit Summer Gazebo Anime Girl"
+    },
+    {
+      "author": "SaaS Junction ✦ Daily AI News & Prompts",
+      "prompt": "{argument name=\"subject\" default=\"复仇者联盟：末日\"}，并将其转化为超写实、光泽感十足的 3D CGI 漫画杰作。",
+      "title_en": "",
+      "id": "pf0f0068e6560",
+      "title": "游戏素材 - 复仇者联盟 CGI 漫画风格"
+    },
+    {
+      "author": "🐹🐹",
+      "prompt": "Create a cinematic modern Japanese theatrical anime-style wide shot of two young girls standing barefoot in a shallow flooded concrete drainage canal at sunset. The scene is viewed from a low, centered perspective with dramatic depth: tall sloped concrete embankments run along both sides, marked with black-and-yellow hazard stripes, metal ladders, railings, sparse weeds, damp stains, small runoff waterfalls, and distant urban buildings and bridges in the background. In the center foreground, the water is mirror-still and reflective, but its reflection transforms into a dark starry night sky filled with tiny blue-white stars, purple nebula-like glows, and a small crescent moon beneath the girls, creating a magical surreal contrast with the real sunset above. The sky is vast and dramatic, deep blue with towering backlit clouds, warm golden sunlight breaking through near the horizon, and soft rays reflecting off wet concrete. The two characters wear simple off-white long-sleeved institutional smock dresses with small rectangular number tags: the left girl has {argument name=\"left girl tag number\" default=\"5\"}, short black hair with one long braid over her shoulder, a serious quiet expression, and a slightly guarded posture; the right girl has {argument name=\"right girl tag number\" default=\"4.8\"}, pale white curly bobbed hair, a soft anxious expression, and holds a small beige stuffed rabbit close to her chest. Use delicate anime character design, painterly backgrounds, realistic cinematic lighting, high detail, soft rim light, atmospheric haze, wet reflections, emotional melancholy, and a sense of wonder. Compose in a 16:9 landscape aspect ratio, with the girls small but clearly readable in the center, their full bodies and reflections visible. Avoid text other than the two number tags, avoid extra characters, and keep the mood quiet, beautiful, and slightly mysterious.",
+      "title_en": "",
+      "id": "pf16c77fa6393",
+      "title": "漫画 / 故事板 - Anime Girls in Starry Flooded Canal"
+    },
+    {
+      "author": "Gadgetify",
+      "prompt": "{ \"Aesthetic\": \"实体桌面立体模型，树脂与粘土模型套件\", \"Subject\": \"{argument name=\"franchise\" default=\"[FRANCHISE]\"}\", \"Physical_Components\": { \"The_Archway\": \"拼写为 {argument name=\"franchise name\" default=\"[FRANCHISE]\"} 的巨型 3D 字母，纹理采用 AI_INFER(符合原作设定的材质)。\", \"The_Vessel\": \"一个中空、切开的古董碗/容器，承载着整个世界。\", \"The_Ecosystem\": { \"Terrain\": \"AI_INFER(微缩山脉、城堡或城市)。\", \"Fluids\": \"半透明、光泽的浇注环氧树脂，模拟水或熔岩。\", \"Inhabitants\": \"与地形互动的微型、超精细人偶。\" } }, \"Lighting\": \"电影级产品摄影。轮廓光突显 3D 字体边缘。\" }",
+      "title_en": "",
+      "id": "pf4c4e9525afc",
+      "title": "产品营销 - 漫画桌面立体模型套件"
+    },
+    {
+      "author": "のぞむ＊AIイラスト",
+      "prompt": "创作一张 4:5 比例的竖版特写照片，展示一件手工毛线与绣花线墙面艺术品，背景为浅色刷白木质项目，呈现出独一无二的纤维肖像质感，而非平面插画。中心主体是一位名为 {argument name=\"character name\" default=\"原创角色\"} 的动漫少女，展示腰部以上部分，完全由层叠的毛线、绣花线、结、编织绳和缝合轮廓构成。她拥有 {argument name=\"hair color\" default=\"淡蓝色和白色\"} 的长波浪发，由许多松散的独立线束组成，明亮闪烁的蓝色刺绣眼睛，红润的缝合脸颊，以及微张的笑脸。她的服装是一件黑白相间的荷叶边女仆装，带有泡泡袖、扇形蕾丝边缘、白色褶皱头饰、领口处的小蓝蝴蝶结，以及头发、耳环、胸前和袖口上微小的粉蓝色钩针花朵装饰。强调纤维的触感：凸起的线条、毛茸茸的羊毛、可见的线结、柔和的阴影、不均匀的手工缝线，以及重构头发流向、蕾丝、皮肤红晕、花束状花朵和衣物褶皱的刺绣风格轮廓线。在木质桌面/背景上布置工艺道具环绕墙面艺术品：左上角放置 1 个带日文文本 {argument name=\"sign text\" default=\"毛糸の線画\\n一点物ウォールデコ\\n制作中\"} 的固定纸质标牌，左侧放置 1 个蓝色线轴，松散的蓝色毛线延伸至艺术品中，下方放置 1 张展示同一角色设计草图的单色铅笔素描纸，左下角放置 1 个木箱，内含 3 个粉色、淡蓝色和奶油色的毛线球，右侧边缘放置 2 个粉色和奶油色的线轴，右下角放置 1 把华丽的刺绣剪刀，右上角附近放置 1 小枝淡粉色干花。使用柔和的自然日光、温暖的柔和色调、浅淡的阴影、逼真的工艺摄影效果、高细节度、舒适的手工工作室氛围，无数字平面着色，无额外角色，无水印。",
+      "title_en": "",
+      "id": "pf59cb6654deb",
+      "title": "电商主图 - 动漫毛线墙面艺术肖像"
+    },
+    {
+      "author": "癒音ちー✨ゆおんちー✨癒やし声ASMRとAI",
+      "prompt": "Use the character from the provided reference image as the main subject. Standing in a brightly lit doorway on {argument name=\"date\" default=\"Saturday morning, August 8, 2026\"}, holding a cold clear tumbler with {argument name=\"drink\" default=\"iced fruit tea\"}. She has cute sunglasses pushed up onto her head over her hair, looking directly at the camera with a happy, energetic expression. A small hanging wooden tag nearby clearly displays legible Japanese text: \"8月8日 (土)\". Bright mid-summer sunlight creates warm highlights. Generic entryway/balcony setup with privacy. Her facial features and outfit match the reference image strictly. High-resolution anime style, refreshing summer aesthetic.",
+      "title_en": "",
+      "id": "pf841e15a35ee",
+      "title": "个人资料 / 头像 - Anime Summer Girl Reference Portrait"
+    },
+    {
+      "author": "🐹🐹",
+      "prompt": "创作一张精致的全身动漫风格插画，描绘 {argument name=\"character name\" default=\"一位优雅的中性风青年\"} 站在初秋阳光明媚的海边木质走廊上。他身材高挑纤细，皮肤白皙，五官精致优雅，眼神狭长平静，留着一头 {argument name=\"hair color\" default=\"白金色\"} 长发，扎成低侧马尾，脸颊两侧散落着柔和的发丝。他微微向右侧身，带着淡淡的从容微笑，散发出宁静的贵族气质。为他穿上传统的日本秋季正装：一件柔和的薰衣草灰和服，搭配宽大的黑色腰带、白色足袋和黑色木屐，肩上披着一件深茄紫色的羽织。羽织应轻轻飘动，露出一侧带有金色格纹、云朵图案和白色菊花的华丽内衬。胸前饰有一条白色珠串羽织绳，中间镶嵌着一颗深绿色宝石。他的一只手放松地握着一把闭合的深色折扇，另一只手轻搭在木质栏杆上；腰间别着一个短小的鞘状配饰或扇套。场景设定在褪色的浅色木质甲板上，背景是波光粼粼的大海和地平线上隐约可见的远岛，前景和左上方飘落着柔和的红枫叶。采用精致的日本乙女游戏 / 女性向插画风格，线条纤细干净，色彩呈半透明的粉彩色调，带有柔和的水彩感阴影、明亮的逆光、空气感氛围，以及细腻的衣物褶皱和优雅的服饰细节。构图为竖向肖像，全身居中，视角略低，充满白色的光影与海面波光，无文字，无水印，无多余角色。",
+      "title_en": "",
+      "id": "pfdabfe193f9f",
+      "title": "漫画 / 故事板 - 海边秋日和服男子"
+    },
+    {
+      "author": "Visual AI Club",
+      "prompt": "生成前请上传参考图像。\n主要提示词\n以上传的照片为主要参考，仅将主体人物转化为迷人的大头手绘卡通漫画。头部必须被戏剧性地夸张化，约占角色视觉高度的 45–60%，身体则紧凑且小得多。在保留主体可识别的身份和特征的同时，确保原始照片和环境完全保持原样。\n格式锁定\n垂直 3:4 比例。保留原始的取景、相机角度、透视、深度、主体位置、姿势、朝向和构图。保持摄影环境不变。\n风格迁移\n创作一种天真童趣的书籍插画风格漫画，具有故意放大的、针对特定主体的头部，扩大的额头和脸颊，微小简化的身体，短小的四肢，小巧的手脚，以及可爱幽默的比例。根据原始主体调整头型、轮廓、发型、发际线、面部毛发、耳朵、喙、帽子、头盔或其他定义性特征。切勿使用通用的圆形头部。\n细节与色彩\n保留面部结构、表情、肤色、发型、面部毛发、服装、配饰、图案、标志、鞋子、珠宝和独特细节。使用简单的点状/椭圆眼睛、微小的简化鼻子、弯曲的嘴巴、适当时的微妙腮红、柔和自然的色彩、可见的彩色铅笔笔触、粗糙的排线、交叉排线、不均匀的填充、重叠的笔触、不完美的边缘以及微妙的纸张纹理。\n构图锁定\n仅转化主体人物。保持整个背景为写实照片风格，包括建筑、景观、家具、车辆、风景、光照、深度、透视和氛围。将插画角色自然地融入原始场景中，匹配其位置、透视、光照方向和微妙的接地阴影。\n风格\n松散的手绘墨线和彩色铅笔漫画，迷人、异想天开、天真、富有表现力、手工制作、略带不完美。从细到中等粗细的有机黑色轮廓线，粗糙的铅笔质感，自发的素描痕迹，简化的服装，夸张的大头，微小的身体。写实照片与插画主体之间的对比应当是有意为之且具有视觉冲击力的。\n负面提示词\n正常头部比例，小头，通用头型，通用卡通角色，所有主体头型相同，写实主体，卡通化背景，全插画场景，动漫，矢量艺术，3D CGI，皮克斯，迪士尼，光泽数字渲染，塑料质感，平滑渐变，抛光图形，改变身份，改变发型，改变服装，改变姿势，扭曲的面部特征，过度的面部细节，过大的身体，写实解剖结构，不必要的背景更改。\n宽高比：3:4",
+      "title_en": "",
+      "id": "pfe08bb5ce0d3",
+      "title": "个人资料 / 头像 - 大头卡通漫画提示词"
+    },
+    {
+      "author": "Toudaiji",
+      "prompt": "创作一张优雅的垂直产品风格摄影图，展示一款专为 {argument name=\"character name\" default=\"Elfina\"} 设计的独特装饰瓷盘。瓷盘置于淡蓝色刺绣蕾丝布料上，在柔和的晨光下从上方微倾角度拍摄。瓷盘呈圆形，边缘带有柔和的扇形波浪纹和纤细的金属金边，深海军蓝至雾白色的渐变釉面从左侧扫向淡雅的中心。盘面装饰着精致的蓝白梦幻花卉、细腻的金色细丝、微小的星芒、弯曲的装饰线条，以及中心对称的晶莹雪花/曼陀罗图案。在盘子周围精确布置 8 簇显眼的蓝白色花朵：左上内缘一朵大花，左侧边缘两朵小花，左下蝴蝶结附近一朵小花，下部中心一朵中型花，右下边缘两朵小花，以及右侧一朵大花。在左下边缘添加一个带有金边的深蓝色丝带蝴蝶结，并点缀一颗蓝色小爱心宝石。在瓷盘周围布置浪漫的桌面细节：左上角和右下角摆放白色牡丹和满天星，散落的白色花瓣，几颗捕捉阳光的刻面透明水晶，以及右上角一个投射出焦散光影的半透明玻璃碟或高脚杯。在左下角，添加一个圆形小浮雕肖像，描绘一位动漫风格的金发精灵女孩，她拥有绿色眼睛、系着海军蓝丝带的双马尾、尖耳朵和蓝白相间的服装，并由蓝色花枝环绕。在底部中心附近，书写一行精致的蓝色手写签名，内容为 {argument name=\"signature text\" default=\"Elfina\"}。采用梦幻、高细节、奢华手工瓷器的美学风格，运用轻盈的淡蓝色和象牙色调、清脆的金色点缀、逼真的陶瓷光泽、浅景深以及闪烁的阳光高光。无需额外文字，无水印，无现代物品。",
+      "title_en": "",
+      "id": "pff74de2f435b",
+      "title": "电商主图 - Elfina 梦幻瓷盘"
+    }
+  ]
+}

@@ -191,6 +191,32 @@ def test_preset_names_are_shown_without_expanding_the_prompt_preview(tmp_path):
     assert "INTERNAL_EXPANDED_PRESET" not in text
 
 
+def test_real_random_command_task_persists_choices_and_stays_text_only(tmp_path):
+    import json
+
+    plugin = command_plugin(tmp_path)
+    event = event_for("/随机生图 摄影 2 --ar 4:3 --res 2K")
+
+    async def run():
+        return [item async for item in plugin.cmd_random_image(event)]
+
+    asyncio.run(run())
+    task, = plugin._web_tasks.values()
+    request = task["request_data"]
+    assert task["source"] == "command-random-image"
+    assert request["generation_mode"] == "text2img"
+    assert request["reference_image_count"] == 0
+    assert request["requested_count"] == 2
+    assert request["aspect_ratio"] == "4:3" and request["resolution"] == "2K"
+    assert len({item["id"] for item in request["random_prompt_items"]}) == 2
+    assert {item["category"] for item in request["random_prompt_items"]} == {"photography"}
+    plugin._event_reference_images.assert_not_called()
+    plugin._event_reference_images_with_stats.assert_not_called()
+    stored = json.loads((tmp_path / "tasks.json").read_text(encoding="utf-8"))
+    assert stored["tasks"][task["task_id"]]["request_data"]["random_prompt_items"] == request["random_prompt_items"]
+    assert "/随机生图" in plugin._format_task_list_text([task])
+
+
 @pytest.mark.parametrize("command,label", [("cmd_raw_image_to_image", "图生图"), ("cmd_draw", "画")])
 @pytest.mark.parametrize("body", ["改成水彩 ", ""])
 def test_reference_aspect_command_reaches_the_queued_request(tmp_path, command, label, body):

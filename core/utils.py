@@ -1911,8 +1911,9 @@ def extract_command_mention_ids(event: Any, command: Any = REFERENCE_IMAGE_COMMA
 
 
 def is_image_generation_command(event: Any) -> bool:
-    """Recognize current image commands, excluding quoted/forwarded bodies."""
-    return any(_command_text_match(text, REFERENCE_IMAGE_COMMANDS) for text in _current_message_texts(event))
+    """Recognize explicit image commands, excluding quoted/forwarded bodies."""
+    commands = (*REFERENCE_IMAGE_COMMANDS, "随机生图", "随机提示词")
+    return any(_command_text_match(text, commands) for text in _current_message_texts(event))
 
 
 def _command_inline_text(event: Any, command: Any, fallback: str = "") -> str:

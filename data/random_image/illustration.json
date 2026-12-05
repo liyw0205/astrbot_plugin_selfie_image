@@ -1,0 +1,1091 @@
+{
+  "version": 1,
+  "category": "illustration",
+  "items": [
+    {
+      "author": "Zarnab Ai",
+      "prompt": "Create a whimsical 3×3 nine-panel fashion editorial collage featuring the {argument name=\"subject\" default=\"woman from the uploaded reference photo\"}. Preserve her facial identity, facial features, skin tone, hairstyle, and natural appearance consistently across all nine panels. Each panel shows the same woman in a {argument name=\"theme\" default=\"charming, hand-drawn Parisian storybook world\"}, combining realistic photography of the woman with colorful watercolor, colored-pencil, and ink illustration backgrounds. The overall aesthetic is elegant, vintage, playful, artistic, and fashion-forward, with soft paper texture and delicate hand-drawn details. Panel 1: The woman standing outside a beautiful French patisserie filled with colorful macarons, pastries, croissants, and cakes. She wears a mint-green vintage dress with a red neck scarf and carries a dark green handbag. Panel 2: The woman standing beside a whimsical carousel with colorful illustrated horses. She wears a lavender-purple dress, white knee-high socks, yellow shoes, and carries a pink handbag. Panel 3: The woman standing beneath an elegant Art Nouveau Parisian entrance decorated with green botanical details. She wears a sophisticated royal-blue belted coat over white pants, red heels, and carries a dark green handbag. Panel 4: The woman browsing an outdoor Parisian bookstall beside the Seine. She wears a bright pink sleeveless dress, blue heels, and carries a structured blue handbag while holding an open book. Panel 5: The woman standing inside a grand cathedral-like setting beneath a colorful circular stained-glass rose window. She wears an elegant sleeveless red dress with yellow shoes and holds a blue handbag. Warm candlelight surrounds her. Panel 6: The woman sitting at a charming Parisian café with the Eiffel Tower illustrated in the background. She wears a bright yellow dress with a green scarf and has a pink handbag beside her. Add a small café table with coffee and pastries. Panel 7: The woman walking through a rainy Paris street beneath a large colorful rainbow umbrella. She wears a yellow raincoat, white pants, blue rain boots, and carries a dark green handbag. Add puddles, raindrops, and small illustrated birds. Panel 8: The woman standing gracefully against a dreamy swirling night-sky background filled with stars and a crescent moon. She wears a white blouse with a yellow neck scarf, a voluminous royal-blue skirt, and carries a blue handbag. Panel 9: The woman standing on the steps of Montmartre with the Sacré-Cœur Basilica in the illustrated background. She wears a bright red blouse, royal-blue skirt, yellow shoes, and carries a yellow handbag. Add flowers, an artist painting nearby, and charming Parisian details. Style: {argument name=\"art style\" default=\"sophisticated vintage fashion magazine meets whimsical French children's storybook, hand-drawn watercolor and colored-pencil illustration\"}, realistic woman integrated naturally into illustrated environments, delicate ink outlines, pastel yet vibrant colors, soft natural",
+      "title_en": "",
+      "id": "p003bed4c6ce1",
+      "title": "漫画 / 故事板 - Parisian Storybook Fashion Collage"
+    },
+    {
+      "author": "Sairah",
+      "prompt": "将上传的照片转化为精美的极简主义杂志插画，呈现柔和的手绘水彩与水粉质感。\n艺术风格：复古旅行海报插画、细腻的水彩晕染、淡雅的水粉笔触、清晰可见的手工纸纹理、柔和的颜料肌理、自然随性的手绘边缘、低饱和度的柔和色调，以及梦幻浪漫的氛围。\n构图：2:3 竖版海报。将主体人物置于画面下方三分之一处，上方约 65%–70% 的区域留白，呈现带有自然纹理的温暖象牙色纸张质感。整体构图需通透、宁静、克制且均衡。\n主体：保留参考照片中人物的辨识度、发型、服饰、姿态与情感互动。将五官特征简化为优雅的手绘轮廓，弱化面部细节，保持自然的人体比例。营造一种真实抓拍般的亲密感与故事感。\n背景：用写意洒脱的笔触和简化的剪影来描绘周围环境。地标建筑、自然风光、树木、楼宇或城市街景应保持可辨识但不过分抢眼。配色以柔和的海军蓝、灰蓝色、暖米色、淡茱萸粉为主，并点缀温润的金黄色。\n光影与质感：柔和的自然光、细腻的阴影、微妙的色彩晕染、层次丰富的水彩叠色、哑光效果以及真实的纸张纹理。将细节集中在人物及画面下方的背景区域。\n整体氛围：浪漫、怀旧、宁静、诗意、隽永而亲密——宛如精美旅行手账中的一页插画。\n严格规则：极简构图、大量留白；拒绝照片级写实、3D 渲染、生硬轮廓线、过度饱和的色彩、多余细节、边框、文字排版及水印。最终图像必须呈现出在纹理纸上纯手工绘制的真实质感。",
+      "title_en": "",
+      "id": "p04cdcce533d5",
+      "title": "社交媒体帖子 - 从照片生成水彩编辑插画"
+    },
+    {
+      "author": "Eesha",
+      "prompt": "Transform the reference image into a {argument name=\"style\" default=\"charming minimalist doodle illustration\"} while keeping the original white-grounded background and the complete street environment recognizable.\nPreserve the original subject, pose, outfit, handbag, red taxis, buildings, road, and overall composition, but simplify everything into cute, playful, childlike forms. Use loose brush-pen outlines with naturally uneven, slightly wobbly hand-drawn strokes and tiny imperfections. Keep the white/light background visible around the illustrated elements, with the city scene softly simplified rather than removed.\nAdd subtle watercolor-ink textures, minimal pastel washes, expressive cartoon-like features, and a clean sketchbook aesthetic. The final artwork should feel airy, adorable, whimsical, handmade, and effortlessly hand-sketched while still retaining the recognizable original setting.",
+      "title_en": "",
+      "id": "p0641b3ed9831",
+      "title": "社交媒体帖子 - Minimalist Doodle Street Illustration"
+    },
+    {
+      "author": "Minahil",
+      "prompt": "这是一幅精美的水彩风格生活方式项目和插画拼贴，捕捉了旅行、工艺和欧洲美学的精髓。中心人物是 {argument name=\"subject\" default=\"一位留着棕色卷发、蓄着浅胡须、身穿绿色野战夹克的帅气年轻人\"}。他背着一个皮革饰边的帆布行李袋，手里拿着一个水瓶。围绕在他身边的是各种艺术小插图：一名正在拍照的男子、一幅 {argument name=\"location\" default=\"意大利佛罗伦萨\"} 的全景素描、同一位年轻人在咖啡馆的场景，以及一家法国皮革店。艺术作品中采用了优雅的手写体标题，如“工匠之旅”和“探索质感”，并配有强调手工细节的要点说明。整体色调由大地色、绿色、棕色组成，并在米白色纸张纹理背景上呈现出温暖的水彩晕染效果。",
+      "title_en": "",
+      "id": "p072447cae8c1",
+      "title": "信息图 / 教育视觉图 - 欧洲旅行生活方式项目"
+    },
+    {
+      "author": "Oogie",
+      "prompt": "以附带的照片为参考，保留其可辨认的身份特征、发型、表情、姿势、服装、幼崽以及原始配色。将其重绘为可爱的笨拙手绘涂鸦，呈现出大而歪斜的头部、微小且别扭的身体、豆豆眼以及简单的五官。使用纤细且略微抖动的黑色圆珠笔线条，以及松散的彩色铅笔涂抹笔触。保持其刻意的业余感和可爱的笨拙感，同时确保画面整洁、不杂乱，并配以简洁的背景和充足的留白。",
+      "title_en": "",
+      "id": "p08ebe67643d5",
+      "title": "个人资料 / 头像 - 笨拙手绘风照片涂鸦"
+    },
+    {
+      "author": "Minahil",
+      "prompt": "戏剧性的艺术油画肖像，主角为 {argument name=\"subject\" default=\"年轻女性\"}，留着 {argument name=\"hair color\" default=\"浅棕色头发\"}，发型为优雅的盘发，几缕发丝垂落在脸庞。她以四分之三侧面姿势呈现，表情沉思，身着 {argument name=\"outfit\" default=\"高领深色蕾丝裙\"}，佩戴华丽的吊坠耳环。场景采用明暗对照法（chiaroscuro）光影，柔和的光源照亮了她脸部的右侧、鼻子和嘴唇，而其余五官及富有质感的深色背景则隐没在深邃、忧郁的阴影中。数字绘画风格强调可见的笔触，呈现出令人联想到文艺复兴时期肖像画的丰富古典质感。",
+      "title_en": "",
+      "id": "p0c6f365fe934",
+      "title": "个人资料 / 头像 - 年轻女性的艺术油画肖像"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 一个充满趣味的高级时装T台场景，主角是一位自信的女性，正走在奢华时装秀的T台上，身穿一件完全由鸟类制成的非凡高级定制礼服。数百只优雅、色彩鲜艳的鸟类构成了飘逸的雕塑感礼服形状，像活着的羽毛一样层叠，翅膀微微张开，营造出布料和运动的错觉。一些鸟儿在她周围轻轻升入空中，捕捉于飞行瞬间，增添了神奇、超现实的运动感。鸟儿们展现出丰富多样的色彩——彩虹般的蓝色、光芒四射的红色、金黄色和柔和的白色——拥有错综复杂的羽毛细节和自然纹理。她在迈步间摆出姿势，带着快乐、自信的表情，富有表现力的眼睛，以及精致的T台妆容。戏剧性的舞台灯光配以发光的高光，黑暗模糊的观众背景，电影级的景深，奇幻现实主义，超精细纹理，高对比度，清晰聚焦，奇思妙想的奢华时装秀，超现实主义高级定制，4K分辨率，专业调色。 [English] A playful high-fashion runway scene featuring a confident woman walking a luxury fashion show catwalk, wearing an extraordinary couture dress made entirely of birds. Hundreds of elegant, vividly colored birds form the shape of a flowing, sculptural gown, layered like living feathers, with wings partially spread to create the illusion of fabric and motion. Some birds lift gently into the air around her, captured mid-flight, adding a magical, surreal sense of movement. The birds display a rich variety of colors — iridescent blues, radiant reds, golden yellows, and soft whites — with intricate feather details and natural textures. She poses mid-stride with a joyful, confident expression, expressive eyes, and refined runway makeup. Dramatic stage lighting with glowing highlights, dark blurred audience background, cinematic depth of field, fantasy realism, ultra-detailed textures, high contrast, sharp focus, whimsical luxury fashion show, surreal couture, 4K resolution, professional color grading.",
+      "title_en": "鸟群织就的梦幻高定时装秀",
+      "id": "p1029f65a71bd",
+      "title": "插画/艺术"
+    },
+    {
+      "author": "VoxCat",
+      "prompt": "{argument name=\"Character A\" default=\"小明\"} 和 {argument name=\"Character B\" default=\"小红\"}，现代几何卡通插画 × UPA 风格造型语言 × 有限动画动作设计 × 清晰的数字扁平上色。\n高度简化的角色设计，头部和身体由正方形、圆形、梯形和弧线构成。保留核心发型、主色调、标志性配饰以及服装色块。清晰流畅的粗黑轮廓线，大面积均匀的纯色填充，极简的硬边阴影，夸张的手部、鞋子和肢体比例。\n两个角色进行清晰、幽默且充满动感的互动。大幅度的拉伸、跳跃、追逐、躲避、踢腿和扑跃动作形成鲜明的剪影。运动方向、视线和表情相互呼应，呈现出即刻可读的喜剧关系。\n垂直构图，角色缩小并集中在中下部，上方留有大量空白。单一高纯度纯色背景。在角色之间添加简单的漫画符号、道具或图形元素，以建立叙事联系。\n整体使用少量高对比度颜色：黑色、白色、角色主色以及一两种强调色。锐利的色块边缘，均匀填充，完整的轮廓线，平面质感。干净清晰的现代数字插画品质，适用于动画宣传、贴纸和手机壁纸。\n垂直格式，右下角带有微小的 voxcat 签名。",
+      "title_en": "",
+      "id": "p12c049105cec",
+      "title": "个人资料 / 头像 - 几何卡通双人互动插画"
+    },
+    {
+      "author": "しゅんち(小柴俊太郎)@神戸AI漫画家",
+      "prompt": "创作一幅充满童趣的儿童绘本风格插画，采用大胆的手绘风格。在左侧前景展示一只大型卡通豹子或猎豹，它坐在一块灰褐色的岩石上，向右眺望金色的非洲大草原。动物呈橙黄色，身上布满黑色斑点，一条条纹尾巴蜷曲在岩石旁，轮廓线条粗犷且带有素描感，面部特征简单友好，姿态呈沉思状。在右中方的远处，画上 4 只小斑马，它们正排成松散的队列穿过草地。添加稀疏的草原细节：干枯的黄草、几丛绿褐色的灌木、右侧地平线上的一棵平顶金合欢树、左边缘隐约可见的树叶，以及明亮的蓝色纹理天空。包含 3 朵带有粗黑轮廓的白云：右上角一朵大云，上方中心一朵小云，地平线附近一朵极小的云。在豹子上方，放置一个带有粗黑轮廓和两个小气泡点的白色思考气泡，其中包含粗体的日语文字：{argument name=\"thought bubble text\" default=\"前菜、主菜、副菜、デザート…\"}。使用粗糙的油画棒或蜡笔质感，呈现可见的笔触、不规则的边缘、童趣的比例、高对比度的黑色轮廓、饱和的色彩以及适合绘本的构图。画布保持 4:3 横向比例，拒绝写实风格，不要添加额外动物，不要添加水印。",
+      "title_en": "",
+      "id": "p15c32d50a35b",
+      "title": "漫画 / 故事板 - 绘本风格：草原上的豹子与思考气泡"
+    },
+    {
+      "author": "Ayushi Srivastava",
+      "prompt": "中景全身照，一位 {argument name=\"subject\" default=\"年轻女子\"} 坐在华丽的 {argument name=\"armchair style\" default=\"浅蓝色法式扶手椅\"} 上，椅子带有明显的金色漆面和岁月痕迹。她身披一件蓬松的 {argument name=\"fabric\" default=\"奶油色织物\"}，宛如礼服或罩衫，褶皱柔和细腻。她赤着双脚，双腿交叉蜷起，双手交叠，单手托腮，神情沉思。她的目光望向画面右侧。深色头发随意盘起。面部表情柔和、沉思且忧郁。温暖的金色自然光仿佛从窗外射入，照亮了她的脸庞、织物和椅子，与深色、纹理丰富、近乎炭蓝色的背景形成鲜明对比。艺术油画，传统技法，写实细节，柔光，深影，意境深远。大师风格，类似 Rembrandt 或 Sargent。高度细节化。高分辨率。",
+      "title_en": "",
+      "id": "p1788baa85cdf",
+      "title": "个人资料 / 头像 - 坐姿女子油画"
+    },
+    {
+      "author": "ai_ohayou_mio",
+      "prompt": "创作一张 3:4 竖构图的写实 AI 艺术肖像，背景为温馨的蒸汽朋克时钟主题。画面右侧站着一位年轻的日本女性，她微微向观众右侧看去，面带温柔的微笑。她留着深棕色长波浪卷发，半扎发造型配有直刘海，发间饰有精致的古董钟表与齿轮发饰。她身穿一件米白色束腰连衣裙，裙身印有黑色罗马数字和时钟刻度，配以金色饰边和精致的荷叶边；颈部佩戴黑色颈圈，挂着一个小巧的时钟吊坠；胸前挂着 2 个大型圆形古董钟表装饰，并配有金色链条。背景采用浅景深效果，呈现出柔和模糊的金色光斑、黄铜色调，右上角有一个巨大的复古钟面，整体光影呈现出电影般的暖色调。\n画面左侧，她手持一块透明亚克力告示牌，告示牌边缘圆润，四角可见螺丝帽，上面书写着黑色、紫色、蓝色的手写日文，并配有一个黄色的小星星涂鸦。告示牌应清晰可读，画面中有一只写实的手握住告示牌左侧。亚克力板上需准确显示 5 个可见的螺丝帽：四角各一个，上边缘中间一个。告示牌文字内容如下：\n「AI が勝手に考えた\n今日のテーマ♡\n“ジャネーの法則”\n子どもは初めての経験が多くて\n記憶に残りやすいのに対し、\n大人は慣れた日常が多くて\n感動が減るため、時間が\n早く過ぎると感じます。\n体感上の人生の半分は\n『20歳』で終わると\n言われています。\nおすすめ\n・新しいことにチャレンジする\n・いつもと違う道を通ってみる\n衣装のポイント3\n時計の歯車と数字で\n時間の流れを表現！\n※間違えてたらごめんなさい」\n在告示牌右下角，绘制 1 个简单的微笑女孩涂鸦。整张图片应呈现出精致的日系社交媒体 AI 艺术风格：优雅、可爱、具有教育意义、温暖、细节丰富、高分辨率，并具备真实的皮肤质感和亚克力材质的通透反光。请使用可自定义的主题 {argument name=\"character description\" default=\"一位留着深棕色长波浪卷发、妆容柔和的年轻日本女性\"}，服装主题 {argument name=\"outfit theme\" default=\"印有罗马数字和古董钟表装饰的米白色蒸汽朋克时钟连衣裙\"}，告示牌标题 {argument name=\"board title\" default=\"ジャネーの法則\"}，背景 {argument name=\"background setting\" default=\"充满金色光斑和巨大钟面的温馨复古钟表工坊\"}，以及氛围 {argument name=\"mood\" default=\"温柔的早安问候，优雅且充满希望\"}。",
+      "title_en": "",
+      "id": "p17b882614f6a",
+      "title": "信息图 / 教育视觉图 - 蒸汽朋克时钟少女与日文告示牌"
+    },
+    {
+      "author": "Flutterwhat",
+      "prompt": "这是一张具有电影质感的写实广角镜头，画面中一位留着长粉色头发、戴着黑框眼镜的年轻女子仰躺在装饰华丽的大理石地板上。她身着现代休闲装束：一件深蓝色牛仔夹克敞开穿着，内搭印有白色图案的黑色短款 T 恤，露出腰部肌肤；下身搭配卷起裤脚的深蓝色紧身牛仔裤和厚底黑色系带马丁靴。她的姿态放松而慵懒，一条腿弯曲，头部枕在一堆奢华的金红色天鹅绒靠垫上。她周围散落着几片淡粉色的玫瑰花瓣。背景呈现出一幅模糊的古典油画美学效果，描绘了奢华的维多利亚式室内场景，包括摆放着水晶高脚杯和花卉装饰的镀金桌子，以及附近身着复古服饰的人物。灯光温暖而富有戏剧性，突出了牛仔面料和皮肤的质感，与浓郁的绘画感背景形成鲜明对比。",
+      "title_en": "",
+      "id": "p194c129d25fe",
+      "title": "个人资料 / 头像 - 粉色头发女孩身穿牛仔服斜倚在大理石上"
+    },
+    {
+      "author": "Heather Green",
+      "prompt": "一只 {argument name=\"bird species\" default=\"渡渡鸟\"}。它的身体丰满圆润，覆盖着 {argument name=\"feather colors\" default=\"深灰色和棕色的羽毛\"}，并带有更浅、更复杂的纹理。鸟的腿和脚清晰可见，皮肤呈鳞片状，爪子锋利。头部颜色较浅，长有一个突出的弯曲鸟喙，具有 {argument name=\"beak texture\" default=\"裂纹质感\"}。",
+      "title_en": "",
+      "id": "p194c2730d472",
+      "title": "信息图 / 教育视觉图 - 写实渡渡鸟插画"
+    },
+    {
+      "author": "AI Guide-Note - 実務で使えるAI活用メディア",
+      "prompt": "[输入数据]\n- 菜名（左页）：{argument name=\"dish name left\" default=\"绿咖喱\"}\n- 食材清单（左页）：{ingredientsLeft}\n- 烹饪步骤（左页）：①{stepLeft1} → ②{stepLeft2} → ③{stepLeft3}\n- 菜名（右页）：{argument name=\"dish name right\" default=\"冬阴功汤\"}\n- 食材清单（右页）：{ingredientsRight}\n- 烹饪步骤（右页）：①{stepRight1} → ②{stepRight2} → ③{stepRight3}\n- 色调主题：{argument name=\"color theme\" default=\"有机自然色\"}\n[结构与布局规范]\n- 风格：绘制在质朴的米白色便签纸（网格纸）上的扁平化 2D 手写风格信息图食谱插画，带有细网格线和温暖的纸张纹理。\n- 背景与构图限制：严禁绘制实体书、三维笔记本轮廓、页面厚度、阴影或木桌等写实照片背景元素（绝对禁止木桌、禁止写实书本模型、禁止书本厚度、禁止笔记本页面、禁止写实照片背景。必须是直接在带纹理的网格便签纸画布上的扁平化 2D 矢量布局）。\n- 左侧布局：\n  - 顶部为醒目的手写日文标题“{dishLeft}”。\n  - 下方为食材清单“{ingredientsLeft}”，以整齐的垂直项目符号呈现，配有手写日文和简单的食物插图。\n  - 下半部分为烹饪步骤“①{stepLeft1} → ②{stepLeft2} → ③{stepLeft3}”，按水平或垂直箭头流程排列。包含与每一步内容相符的可爱手绘插图（例如：切菜、翻炒、炖煮）。\n  - 左下角配有一幅看起来非常美味的“{dishLeft}”成品插图。\n- 右侧布局：\n  - 顶部为醒目的手写日文标题“{dishRight}”。\n  - 下方为食材清单“{ingredientsRight}”，以手写日文呈现，配有简单的食物插图。\n  - 下半部分为烹饪步骤“①{stepRight1} → ②{stepRight2} → ③{stepRight3}”，按水平或垂直箭头流程排列。包含与每一步内容相符的可爱手绘插图。\n  - 右下角配有一幅看起来非常美味的“{dishRight}”成品插图。\n- 颜色：基于“{colorTheme}”的柔和、温暖的有机色调。\n[质量与排除限制（强制性）]\n- 绝对禁止任何与日期相关的元素，如日期（例如：“8/7”）、星期（例如：“SUN”）、日历框或日期戳（禁止日期戳、禁止日历、禁止星期、禁止时间轴戳）。\n- 字体应为友好的手写风格日文（黑体或圆体），准确绘制输入的日文，不得变形或出现拼写错误。\n- 长宽比：--ar 4:3",
+      "title_en": "",
+      "id": "p1bfa2408dc4d",
+      "title": "信息图 / 教育视觉图 - 手写备忘录食谱插画"
+    },
+    {
+      "author": "Harry Potter",
+      "prompt": "创作一张超写实、电影感、照片级真实的超现实主义摄影作品：一位英俊的南亚年轻男子随意地坐在数百米高空的巨大蓬松白云上，平静地喝着咖啡，商用飞机在他下方和周围飞行。\n该男子二十多岁中期，留着浓密微乱的黑色波浪卷发，温暖的棕色皮肤，深邃富有表现力的棕色眼睛，修剪整齐的胡须和小胡子。他身穿一件宽松的黑色科技夹克，内搭干净的白色 T 恤，深色宽腿工装裤，未来感黑色运动鞋，佩戴银色链条项链和黑色智能手表。他的表情平静放松，仿佛坐在世界之上的阳台。\n巨大的云朵看起来物理真实——柔软、致密、体积庞大且细节丰富，具有单独的蒸汽纹理和透过边缘的微妙阳光。男子自然地坐在云面上，一条腿略微悬垂在边缘，一只手拿着逼真的陶瓷咖啡杯。\n远处下方，一座广阔的现代城市延伸至地平线，有摩天大楼、道路、微小的车辆、公园和逼真的大气雾霾。几架客机以不同的距离和比例穿过天空，营造出令人难以置信的深度感。一架飞机相对靠近地从云层下方飞过，而其他飞机在地平线附近显得微小。\n黄金时刻的阳光从侧面照亮场景，在男子的脸部、衣物和云朵上形成温暖的高光，同时投下柔和自然的阴影。天空从地平线附近的明亮蓝色过渡到头顶更深的蓝色，大气中散布着细微的缕状云。\n使用史诗般的广角构图，展示男子、云朵、飞机和下方城市之间巨大的尺度差异。强烈的前景到背景深度，逼真的大气透视，自然反射，物理准确的光照，详细的皮肤纹理，逼真的织物纤维，逼真的发丝，电影级色彩分级，HDR，微妙的胶片颗粒，角色浅景深，远处城市自然柔化。\n拍摄风格如同高端电影编辑宣传活动，35mm 镜头，f/2.8，超细节，8K UHD，照片级真实，自然比例，逼真的人体解剖结构，可信的物理效果，戏剧性的尺度，超现实但完全令人信服。\n无卡通外观，无插画，无 CGI 感，无塑料皮肤，无扭曲面部，无多余手指，无重复人物，无形变飞机，无悬浮物体，无文字，无水印。",
+      "title_en": "",
+      "id": "p1e66500efa50",
+      "title": "YouTube 缩略图 - 超现实男子云端俯瞰城市"
+    },
+    {
+      "author": "Loriel.AI",
+      "prompt": "Create an ultra-premium commercial household-cleaning advertising poster in a polished stylized 3D realism style, preserving the exact core visual logic of two cleaning product bottles displayed together on a hanging wooden swing inside a fresh spring garden-home setting. The image must feel bright, stylish, elegant, friendly, and campaign-ready, like a Cannes-level FMCG hero visual. Keep the two product bottles as the absolute focal point, while the swing, surrounding leaves, blossoms, and spring atmosphere support a refined companionship story. Use a vertical poster layout with a spacious text area on the left and the product arrangement on the center-right to lower-right. Suspend a simple wooden swing seat from a graceful natural branch entering from the upper-right area. On the swing, place two original premium cleaning product bottles standing close together like trusted companions, with a slightly reduced gap so they feel emotionally connected and gently leaning toward each other while remaining fully readable. Important anthropomorphic detail: add clearly visible hand-drawn doodle-style little arms and hands to both bottles, inspired by premium ad illustration rather than childish cartooning. The tiny illustrated hands should look playful, affectionate, and friendly, as if the two bottles are lightly holding hands or reaching toward each other like best friends on the swing. The doodle hands must use elegant thin deep-green line art, clean and intentionally integrated into the campaign design system. Add one or two extremely small hand-drawn hearts or subtle motion lines near the bottles to reinforce the companionship theme. These marks must be tiny, tasteful, and secondary, never overwhelming the premium packaging. Important product-use detail: one bottle cap must be opened and removed, then placed neatly beside the products on the swing plank or just near the base of the bottles, clearly visible as a separated premium object. The cap placement must look intentional, elegant, and realistic. Product design: design two completely original household-cleaning products with premium packaging. The first is a slim translucent dishwashing liquid bottle showing luminous lemon-yellow liquid, a sleek neck, and a refined dark pump or closure detail. The second is a broader matte-white floor-cleaner bottle with a sculptural ergonomic silhouette, soft green closure area, and confident premium proportions. Both labels must be fully original, elegant, modern, and highly readable, using refined green, white, black, and soft yellow accents. No copied branding, no copied names, and no resemblance to existing real brands. Environment: set the scene in a complete spring garden-home world with a refined palette of sage green, misted pistachio, soft botanical green, fresh herb green, and creamy spring light. Increase the overall saturation moderately but elegantly, so the image feels richer, fresher, and more premium. Add soft natural sunlight, leafy shadows, small white blossoms, and a few curated leaves around the swing base. The setting should feel like an airy lifestyle space merging interior calm with botanical outdoor freshness. Lighting: use clean natural daylight from upper right-front, creating a premium spring atmosphere with brighter, richer greens and crisp but soft highlights on the bottle shoulders, labels, liquid body, removed cap, ropes, and swing plank. Let leaf-shaped shadows play elegantly across the wall and ground. The light must feel fresh, optimistic, breathable, and high-end. Material rendering: the yellow dish liquid must feel clear, glossy, and fresh, with realistic translucency and internal glow. The white cleaner bottle must feel matte-satin and premium, with soft edge reflections and precise industrial shape. The removed cap must feel tactile, molded, realistic, and intentionally placed. The wood swing seat must feel warm and naturally grained. The ropes must feel taut and fibrous. Leaves must feel semi-waxy and crisp. Blossoms must feel delicate and seasonal. Every material must obey immaculate commercial lighting and clean physical realism. Typography and layout: preserve the left-side advertising-copy layout as a major compositional feature. Add fully original premium English headline text in a graceful hand-lettered and modern sans-serif combination, for example: “Fresh Living Together” with a smaller supporting line beneath such as: “Beautiful care makes every corner bloom.” Add a small fictional brand mark in the top-left and a tiny campaign note in the top-right if needed. All wording must be fully original and never copied from the reference. Image quality and physical constraints: extreme detail, clean bottle silhouette, readable label design, coherent product shadows, believable swing suspension, elegant spacing, no muddy shadows, no black blotches, no cluttered props, no cheap plasticity, no low-resolution textures. The final result must feel like a world-class household-cleaning flagship campaign poster: product-led, fresh, elevated, memorable, and subtly anthropomorphic. Negative prompt: real brand names, copied text, copied slogan, watermark, signature, broken bottle anatomy, missing cap, cap still attached, floating cap, warped packaging, unreadable labels, cheap plastic texture, muddy green background, black blotches, cluttered leaves, childish cartoon style, excessive doodles, oversized hearts, low resolution, messy composition",
+      "title_en": "",
+      "id": "p205dec2e7e42",
+      "title": "产品营销 - Cleaning Product Commerical with Doodle Art"
+    },
+    {
+      "author": "Zayan",
+      "prompt": "柔和的 {argument name=\"painting style\" default=\"半写实数字绘画\"} 与高度精细的雕刻插画风格相融合，结合了绘画的柔和感与超精细的交叉排线及点画技法。电影级的暖色调光效，强烈的金橙色光芒照亮主体一侧，与柔和的冷色调阴影形成对比，并辅以戏剧性的明暗对照法。皮肤和纹理通过平滑明亮的数字阴影与致密的分层雕刻线条融合呈现，在柔和的渐变与复杂的线条之间取得平衡。保留了细腻的光泽高光和反射表面，尤其是在眼睛部位，呈现出明亮且栩栩如生的效果。细腻的绘画融合感通过柔和的笔触清晰可见，并与精确的轮廓线及微细节蚀刻无缝集成，由数千条细线构建出丰富的纹理。边缘过渡自然——在焦点区域清晰利落，而在未完成区域则消融为松散的素描式笔触。头顶和下半身淡化为不完整的素描效果，柔和、渐隐的线条与部分消融的形态融入背景之中。背景采用 {argument name=\"background material\" default=\"纹理棕色硬纸板\"} 表面，具有可见的哑光颗粒感和略显粗糙的触感，并与深邃的摄影棚式氛围深度巧妙融合。构图极简而优雅，氛围平静且富有戏剧性。色彩分级偏向温暖的自然色调，色调略显柔和褪色，在数字绘画的温暖感与经典雕刻美学之间保持和谐。高对比度光效配合深邃的黑色与受控的高光，增强了深度感，同时在关键区域保持了柔和的过渡。超高细节，强调微观纹理，电影级阴影深度，博物馆级质感，手工雕刻质感，8K 分辨率。Ar 9:16！",
+      "title_en": "",
+      "id": "p206870d18333",
+      "title": "个人资料 / 头像 - 雕刻数字绘画风格"
+    },
+    {
+      "author": "Eman Wagdy",
+      "prompt": "受埃及北海岸夏日启发的 2D 编辑风格插画，展示了 {argument name=\"ethnicity\" default=\"中东女性\"}，穿着 {argument name=\"trouser color\" default=\"沙米色\"} 的宽松透气长裤，裤身上带有手绘波浪印花，搭配饰有 {argument name=\"blouse motif\" default=\"棕榈叶图案\"} 的刺绣衬衫，采用温暖的阳光色调，极简背景暗示着大海与沙丘，姿态优雅放松，比例 3:4",
+      "title_en": "",
+      "id": "p20f7f70b7b56",
+      "title": "产品营销 - 埃及夏日时尚插画"
+    },
+    {
+      "author": "Visual AI Club",
+      "prompt": "将上传的照片转化为一幅完整的极简主义编辑风格时尚插画。仅将照片作为视觉参考。最终图像中不得出现原始照片的任何部分。\n格式锁定\n垂直 3:4 构图。一幅独立的插画。无拼贴，无嵌入照片，无参考缩略图，无重复图像，无边框，无界面元素。\n身份与构图锁定\n保留人物可识别的外貌、发型、刘海、面部结构、墨镜、表情、头部位置、身体比例、姿势、手势、服装、配饰、珠宝及整体轮廓。保持原始的相机视角、取景方式、视觉层次，以及人物、棉花糖和摩天轮之间的关系。\n风格\n在暖色调米白/象牙色纸张上呈现精致的黑白极简时尚插画。优雅的当代生活方式插画，高端编辑风格时尚素描，细腻精致的黑色墨水轮廓线，干净连续的笔触，微妙的线条粗细变化，精致的手绘质感，轻盈且高级的填色书美学。\n主体与服装\n将人物重塑为简化但清晰可辨的插画角色。准确保留超大蓬松夹克、花卉装饰、刺绣细节（以线条表现）、绿色饰边、图形 T 恤、层叠项链、耳环、戒指、手镯、服装比例、褶皱及轮廓。面部细节保持简约但可识别。\n物体与姿势\n保留左侧显著的蓬松大棉花糖。展示一只手握住棉花糖棒，另一只手伸向嘴部。维持原始姿势、动作及个性特征。\n背景\n将游乐园环境完全重构为极简黑色线条艺术。保留摩天轮、座舱、中心结构、游乐园建筑、周围建筑物、远处天际线、雨伞、游乐场设施、路面、背景人物、长椅、云朵、飞鸟及其他可识别元素。将摩天轮作为主要背景元素，但避免写实处理。\n线条艺术\n在暖象牙色纸张上使用清晰优雅的黑色墨水。精细平滑的轮廓，干净的交叉点，受控的线条粗细，极少的阴影，微妙的手绘纹理。对摩天轮、服装、棉花糖、珠宝和建筑使用稍多的细节，对远处元素使用更简单的线条。\n色彩与纸张\n仅使用黑色线条。暖奶油色/象牙色纸张背景。无彩色区域，无写实像素，无水彩，无数字绘画，无 3D 渲染，无实心黑色填充，无重阴影，无排线阴影。\n最终结果\n一幅高端独立的编辑风格时尚插画，忠实保留参考图中的人物、服装、姿势、棉花糖、摩天轮及游乐园环境，同时将其转化为",
+      "title_en": "",
+      "id": "p218f95ee0842",
+      "title": "社交媒体帖子 - 极简时尚线条艺术插画"
+    },
+    {
+      "author": "Artificial Studio",
+      "prompt": "仅使用 REFERENCE_0 作为视觉风格参考，创作一幅全新的方形编辑类插画，保持同样俏皮的手绘马克笔质感，包括粗黑轮廓线、简单的平涂色彩、略显粗糙的边缘以及极简的涂鸦式细节。请勿重复使用参考图中的角色或场景；改为描绘 {argument name=\"main subject\" default=\"一位身穿黑色西装的忧郁商务人士\"} 拿着 {argument name=\"carried object\" default=\"一个黑色公文包\"} 走在斑马线上。在他上方添加一朵白色雨云，垂直的雨线落在他身上，背景为柔和且不规则的 {argument name=\"background color\" default=\"粉色\"}，两侧配有绿色灌木丛，路面为橙红色并带有白色斑马线条。在左上角包含一个黑色的圆角矩形标签，其中带有白色粗体文字 {argument name=\"label text\" default=\"AI Image result\"}。保持构图简洁、居中，并与参考拼贴风格保持品牌一致性；无需额外文字，无水印，拒绝照片写实风格。",
+      "title_en": "",
+      "id": "p2398b1042cab",
+      "title": "信息图 / 教育视觉图 - 品牌风格雨中商务人士插画"
+    },
+    {
+      "author": "Zayan",
+      "prompt": "采用半写实肖像风格的数字油画，具有绘画般的笔触，可见且松散的线条以及纹理化的边缘。面部特征柔和融合，头发和衣物周围则使用富有表现力、粗犷的笔触。使用温暖自然的肤色调色板，带有微妙的色彩变化（桃色、米色、柔和的粉色高光）和轻柔的光线扩散。\n光线柔和且具有方向性，略微来自正面/侧面，营造平滑阴影而无强烈对比。强调鼻子、脸颊和额头上的自然高光，呈现略带光泽的绘画质感。\n背景抽象且极简，由宽大、干刷笔触构成，色调柔和（低饱和度的青色、灰色、橄榄色和米色），在主体周围形成柔和的光晕效果。主体边缘通过断裂的笔触有机地融入背景。\n色彩处理鲜艳但受控，暖色调（橙色、红色）与冷调、柔和的背景色调形成对比。笔触应感觉自发且分层，具有可见的颜料纹理，仿佛是在画布上完成的作品。\n整体效果应类似于现代工作室风格的肖像画，略带风格化但仍植根于现实主义，具有艺术感和手工制作的质感，而非超细节的现实主义。没有锐利的轮廓——形态由色彩和光影过渡来定义。",
+      "title_en": "",
+      "id": "p2409dfcb2a2f",
+      "title": "个人资料 / 头像 - 适用于 Nano Banana Pro 的半写实数字油画提示词"
+    },
+    {
+      "author": "@egeberkina",
+      "prompt": "A paper craft style \"🔥\" icon, floating on a pure white background. The emoji is handcrafted from colorful cut paper, with visible paper textures, creases, and layered shapes. It casts a soft shadow below, creating a sense of lightness and three-dimensionality. The overall design is simple, fun, and clean, with the image centered and surrounded by ample white space. Use soft studio lighting to highlight the paper's texture and edges.",
+      "title_en": "Paper-Craft Style Emoji Icons",
+      "id": "p25c5335eb3d5",
+      "title": "纸艺风格Emoji图标"
+    },
+    {
+      "author": "小小东",
+      "prompt": "屏幕分割构图。左半部分是风化红砖墙的近距离特写照片，具有粗糙的纹理和灰色的砂浆线。右半部分在米白色背景上展示极简主义图形设计，呈现风格化的水彩质感橙红色矩形块，排列成类似砖块的交错图案，上方有一个柔和的桃色圆形代表太阳。右上角的大号黑色中文字符写着“平凡之墙”。标题下方的小字写着“一些普通的材料 也能支撑起生活的重量”。右侧更下方的垂直小字写着“日常之美 从不遥远”。右下角有一个列表：“砖 / 时间 / 生活 / 依然向上 /”。",
+      "title_en": "",
+      "id": "p25d235dc61a6",
+      "title": "社交媒体帖子 - 平凡之墙砖设计"
+    },
+    {
+      "author": "HIROMI🌸",
+      "prompt": "一幅宏伟且细节丰富的数字插画，描绘了一位男性神祇或古代国王以四分之三侧身姿态站立。他留着飘逸的黑色长发，发梢带有红色高光，身穿一件精致繁复的多层传统日本宫廷礼服（束带装），将古老美学与未来科技完美融合。黑色丝绸上饰有复杂的金色图案，但织物中交织着发光的霓虹蓝色电路、全息数据流和半透明几何面板。他的头部后方佩戴着一个类似光环的金色冠冕结构。神情平静而威严。背景展现了一座依山崖而建、垂直耸立的巨型要塞城市，融合了古代日本城堡与赛博朋克摩天大楼的特征。巨大的瀑布从城市两侧倾泻而下。天空中悬挂着一轮巨大而不祥的血红色月亮，周围环绕着漩涡状云层和漂浮的鸟居。红色花瓣在空中飘散。光影效果极具戏剧性，温暖的月光与灯笼红光同角色数字装甲发出的冷青色光芒形成鲜明对比。",
+      "title_en": "",
+      "id": "p25f9c97a138e",
+      "title": "游戏素材 - 赛博日本天王与浮空要塞"
+    },
+    {
+      "author": "小小东",
+      "prompt": "目标：创建一张垂直两面板图像，对比真实的俯视桌面照片与相同物品的可爱卡哇伊风格插画。\n画布：垂直 4:5 宽高比，水平分为两个相等的部分。\n上半部分（真实照片）：在干净的白色表面上进行高角度平铺摄影。柔和的斑驳阳光阴影从左侧洒落在场景中。物品包括：一个薄荷绿色的便签方块，上面用白色衬线字体写着“Focus.”；一张蓝色和米色马卡龙的小方形照片；散落的三个铜丝螺旋回形针；一支打开笔帽的浅蓝色马克笔；一支金色笔尖的鼠尾草绿自动铅笔；一支金色笔尖的浅蓝色圆珠笔；一支浅蓝色荧光笔；左侧有一个青绿色信封或文件夹边缘；左下角有一角带横线的记事本。\n下半部分（卡哇伊插画）：在奶油色背景上绘制的手绘水彩风格插画，展示了上述物品的拟人化版本。角色拥有简单的快乐面孔（两个黑色圆点眼睛、粉色腮红圆圈、微笑嘴巴）。元素包括：一个带有面部表情的双层马卡龙堆叠（上层蓝色，下层米色）；一个标有“Focus.”并手持小爱心的鼠尾草绿便签角色；一个直立的高大绿色马克笔角色；一个躺着的蓝色荧光笔角色；一张带横线的纸张；一个铜制螺旋夹；以及黄色闪光星星。两处出现手写韩文文本：右上角写着“지금, 좋은 것에 집중해요.”（现在，专注于美好的事物。）并配有一个爱心符号；左下角写着“작은 오늘이 좋은 하루를 만들어요.”（微小的今天成就美好的一天。）下方有绿色下划线。\n视觉风格：上半部分是清晰、明亮且通透的摄影作品。下半部分是柔和、粉彩色调、充满奇思妙想的水彩艺术，带有细轮廓线。",
+      "title_en": "",
+      "id": "p2bf7efd4cdee",
+      "title": "信息图 / 教育视觉图 - 可爱专注桌面平铺与卡哇伊插画"
+    },
+    {
+      "author": "赤池ラムネ@なんでもクリエイター",
+      "prompt": "使用提供的参考图像，以显著更高的质量和细节重新生成所有等距像素艺术图标。保持完全相同的布局、网格结构、背景颜色以及日文文本标签不变。将每个图标从简单的低多边形块状物升级为具有适当阴影、纹理和鲜明特征的丰富细节体素风格插画（例如，为建筑物添加窗户/门，为角色添加武器/盾牌，为动物添加毛发细节）。保持相同的角色设计和建筑类型，但使其看起来更加精致和专业。",
+      "title_en": "",
+      "id": "p2c32e48a74e3",
+      "title": "游戏素材 - 高质量体素游戏素材表"
+    },
+    {
+      "author": "Saira",
+      "prompt": "创作一张高度写实、温暖且富有艺术感的生活照，灵感源自参考图像。一位拥有 {argument name=\"facial features\" default=\"自然女性面部特征\"} 的年轻女性正温柔地蹲在 {argument name=\"cat\" default=\"一只毛茸茸的白猫\"} 身边，地面是温暖的米色。她微微前倾，向猫投去温柔而充满爱意的微笑，展现出两者之间真挚的情感连接。女性棕色的头发随意地扎成高丸子头，几缕碎发自然地垂在脸颊旁。她穿着 {argument name=\"outfit\" default=\"一件宽松的奶油白色衬衫、温暖的棕色阔腿裤以及干净的白色运动鞋\"}。白猫安静地坐在她面前，好奇而可爱地抬头看着她。猫咪有着蓬松细腻的毛发，脖子上戴着一条简单的红色方巾。她们身后是一面巨大的暖米色墙壁，上面覆盖着精美的手绘黑白涂鸦艺术。插画描绘了一个可爱的女孩，她扎着丸子头，比着剪刀手并俏皮地眨眼，周围环绕着小爱心、闪光和灵动的线条。她身边是一只可爱的卡通小猫，有着大而传神的眼睛、抬起的爪子，以及一只小蝴蝶和装饰性的小爱心。核心视觉效果是前景中真实的女性与猫，以及背景墙上插画角色之间的无缝互动，使真实场景仿佛从迷人的素描本中走出来一样。温暖的午后阳光从附近的窗户射入，在米色的墙壁和地板上投下美丽的几何窗框阴影。柔和的金色自然光、细腻的暖色高光、柔和的阴影、舒适的氛围、精致的胶片颗粒感。构图：竖构图人像，女性与猫的全身照，墙面插画周围留有平衡的负空间，优雅的编辑类生活摄影，略微低角度的拍摄视角，自然的透视感。超写实的皮肤纹理、逼真的发丝、高度细腻的猫毛、自然的双手和面部解剖结构、真实的织物纹理、逼真的阴影、电影级的景深、柔和的背景虚化、高级摄影质感、自然的色彩分级、精致的视觉叙事。保持真实女性和真实猫咪的写实感，同时确保墙上的角色呈现清晰的手绘铅笔/墨水素描美学。请勿将女性或猫转化为卡通形象。无文字、无水印、无 Logo、无扭曲的解剖结构、无多余肢体、无重复物体、无人工塑料感皮肤。",
+      "title_en": "",
+      "id": "p2d1ec7260013",
+      "title": "社交媒体帖子 - 带有涂鸦墙绘的写实生活照"
+    },
+    {
+      "author": "藏师傅",
+      "prompt": "用蓝色画笔画一些可爱的涂鸦与画面主体产生互动，可以是人物也可以是动物或者其他东西，生成 2:3 图片，笔触的质感强一些",
+      "title_en": "",
+      "id": "p2ff79970c088",
+      "title": "照片涂鸦玩法"
+    },
+    {
+      "author": "lovimg_com",
+      "prompt": "Loose watercolor and pen sketch inside {argument name=\"location\" default=\"[LOCATION / SUBJECT]\"}, seen from {argument name=\"viewpoint\" default=\"[VIEWPOINT]\"} toward {argument name=\"focal point\" default=\"[ARCHITECTURAL FOCAL POINT]\"}, {argument name=\"central feature\" default=\"[CENTRAL FEATURE]\"} at center, {argument name=\"overhead structure\" default=\"[OVERHEAD ARCHITECTURAL FEATURE]\"} overhead. Ink line drawn first and left visible through every wash — {argument name=\"linework details\" default=\"[ARCHITECTURAL LINEWORK]\"} and {argument name=\"floor grid\" default=\"[GROUND / FLOOR GRID]\"} overshooting into blank paper, one long confident arc for {argument name=\"major curve\" default=\"[MAJOR CURVE]\"}. Wash about 65%, warm below and cool above: {argument name=\"warm palette\" default=\"[WARM ARCHITECTURAL PALETTE]\"} on {argument name=\"lower elements\" default=\"[LOWER ARCHITECTURAL ELEMENTS]\"}, {argument name=\"cool palette\" default=\"[COOL PALETTE]\"} over {argument name=\"upper feature\" default=\"[UPPER ARCHITECTURAL FEATURE]\"} thinning to bare line at the crown. Diagonal light shafts left as reserved white paper, the brightest value. Floor in {argument name=\"floor wash\" default=\"[FLOOR COLOR / WASH]\"} with a backrun. Figures in three depth bands, clustered and gapped, never in a row: {argument name=\"near figures\" default=\"[NEAR FIGURES AND SCALE]\"}, one cropped by the bottom edge; {argument name=\"mid figures\" default=\"[MID FIGURES AND SCALE]\"} scattered at different distances, {argument name=\"midground cluster\" default=\"[MIDGROUND CLUSTER]\"} clustered at {argument name=\"focal point\" default=\"[FOCAL POINT]\"}; {argument name=\"far figures\" default=\"[FAR FIGURES AND SCALE]\"} dissolving into strokes. Different actions each — {argument name=\"action 1\" default=\"[ACTION 1]\"}, {argument name=\"action 2\" default=\"[ACTION 2]\"}, {argument name=\"action 3\" default=\"[ACTION 3]\"}",
+      "title_en": "",
+      "id": "p3311c03a47d3",
+      "title": "信息图 / 教育视觉图 - Architectural Watercolor Sketch"
+    },
+    {
+      "author": "Heather Green",
+      "prompt": "一幅黑白线条画，中间以醒目的粗体泡泡字体呈现文本“{argument name=\"quote\" default=\"DOING MY BEST RESULTS MAY VARY\"}”。文本周围环绕着各种可爱且奇趣的元素，包括微笑的星星、猫咪脸、云朵、雏菊、爱心、纸杯蛋糕、波霸奶茶以及闪烁的星芒。整体构图紧凑且充满童趣，专为涂色页设计。",
+      "title_en": "",
+      "id": "p3337c55639ed",
+      "title": "信息图 / 教育视觉图 - 奇趣涂色页插画"
+    },
+    {
+      "author": "小小东",
+      "prompt": "创作一幅垂直双联画风格的构图，画面分为上下两个截然不同的部分。上半部分是一张照片级真实感的高清摄影作品：一只座头鲸的尾鳍从深蓝色的海洋中垂直跃出水面。尾鳍根部周围的海水泛起白色泡沫与飞溅的水珠。背景是明亮天空下点缀着朵朵白云、呈现柔焦效果的蓝色群山。下半部分是一幅极简插画，以浅蓝灰色的纸张纹理为背景。画面主体是同一鲸鱼尾鳍造型的风格化黑色水墨画，但完全采用点彩或点刻技法绘制（由成千上万个微小圆点组成）。在下半部分加入特定的韩文排版：左上角以小字标注“No. 027”，下方是大号标题“먼바다로 가는 꼬리”以及较小的副标题“먼 곳을 향한 꼬리”。在画面最底部居中位置，使用衬线字体标注学名“Megaptera novaeangliae · 해양 포유류”。",
+      "title_en": "",
+      "id": "p359434a9ed92",
+      "title": "社交媒体帖子 - 鲸尾摄影与墨水插画双联画"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "A high-energy VTuber thumbnail illustration of a smiling anime girl with {argument name=\"hair color\" default=\"bright blue\"} hair in a high ponytail wearing a white shirt. The background is an explosive burst of rainbow light rays and golden sparkles. A golden retro microphone sits in the bottom left. Massive, shiny 3D gold text on the left reads \"{argument name=\"main title text\" default=\"初配信\"}\". A 3D gold and blue subtitle reads \"{argument name=\"subtitle text\" default=\"一緒に最高の時間を！\"}\". An ornate blue and gold oval badge in the bottom right displays \"{argument name=\"character name\" default=\"エリン Erin\"}\". A red top-right badge reads \"{argument name=\"badge text\" default=\"LIVE\"}\".",
+      "title_en": "动漫插画创作图",
+      "id": "p372c9560c2cb",
+      "title": "插画/艺术"
+    },
+    {
+      "author": "科技混子Chris",
+      "prompt": "请仅使用上传的照片作为该人物的身份参考。\n将此人转换为高端黑白艺术肖像：{argument name=\"pose\" default=\"舒适地坐着，一手拿着小咖啡杯，另一手读着一本打开的书\"}。\n身份保留：\n保持可辨认的面部结构、眼睛、眉毛、鼻子、嘴唇、下颌线、皮肤特征、发型、发质以及整体相似度，忠实于上传的参考照片。\n姿势：\n主体呈现放松、优雅的坐姿，自然地低头阅读打开的书籍。一只手轻轻握住陶瓷咖啡杯，另一只手支撑或拿着打开的书。姿势应自然、安静且不做作。\n服装：\n在适当的情况下保留参考照片中的服装，展现逼真的织物纹理和自然的褶皱。整体着装应精致且低调。\n艺术风格：\n将整个场景转换为 {argument name=\"art style\" default=\"精致的单色铅笔和炭笔素描\"}，并结合写实的编辑肖像摄影风格。\n使用极其细腻的石墨铅笔线条、精致的交叉排线、逼真的炭笔阴影、细腻的纸张纹理、微妙的墨迹、手绘边缘以及柔和的色调过渡。\n烟雾效果：\n主体被优雅流动的炭笔烟雾、石墨粉尘、细腻的素描颗粒和墨线所环绕。烟雾应自然地从主体的头发、肩膀、手臂、衣服、书本和下半身周围浮现，并逐渐淡入白色背景中。\n咖啡杯：\n陶瓷咖啡杯必须在主体手中清晰可辨，并用逼真的铅笔和炭笔阴影进行充分渲染。\n书本：\n打开的书本必须清晰可见且细节丰富，具有逼真的页面和微妙的手写感页面纹理。请勿在页面上添加可读的文字或标志。\n背景：\n干净的白色或暖白色纹理纸张背景。极简主义构图，主体从周围烟雾缭绕的素描艺术中浮现。\n颜色：\n严格使用黑白和柔和的灰色单色。无任何颜色。\n光影：\n柔和的电影感肖像光影转换为单色，具有丰富的面部高光和自然的阴影。\n质量：\n超精细、逼真的身体结构、高度细节化的发丝、逼真的手部和手指、精致的服装、逼真的陶瓷杯和书本，专业画廊级的铅笔和炭笔素描。\n构图：\n居中肖像，完整展示人物、咖啡杯和书本。头部、头发、手、杯子、书本和身体均在画面内。在烟雾艺术边缘周围留出充足的干净留白。\n重要提示：\n上传的图像仅用于身份参考。请保留身份和相似度。不要替换面部。不要添加文字、标志、水印、边框或画中画边框。不要制作拼贴画。不要制作彩色图像。不要制作卡通或 3D 风格。不要裁剪咖啡杯或书本。最终效果应看起来像是一张逼真的照片被转换成了精致的黑白铅笔和炭笔杰作。\n长宽比：4:5",
+      "title_en": "",
+      "id": "p37f4c69c404b",
+      "title": "个人资料 / 头像 - 黑白炭笔素描肖像"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 设计一张黑色线稿风格的上海明信片 [English] Design a Shanghai postcard in black line art style.",
+      "title_en": "黑白线稿勾勒的上海风情",
+      "id": "p3fccfe3cae29",
+      "title": "插画/艺术"
+    },
+    {
+      "author": "@dotey",
+      "prompt": "Multi-layered folding paper-cut pop-up book, placed on a desk, with a clean background to highlight the subject. The book presents a three-dimensional pop-up book style, in 3:2 landscape ratio. The opened pages depict the scene of [Demon Child Nezha Battling Ao Bing], with all elements finely foldable and assemblable, presenting a realistic and delicate paper-folding texture. The composition uniformly uses a frontal perspective, with an overall visual style that is dreamy and beautiful, colorful and splendid, full of fantastical and vivid storytelling atmosphere.",
+      "title_en": "Fold-Out Paper Sculpture Pop-Up Book",
+      "id": "p40e7b972041d",
+      "title": "折叠纸雕立体书"
+    },
+    {
+      "author": "Michael H. Lester",
+      "prompt": "这幅充满奇思妙想的手绘插图采用故事书风格，描绘了电话线上的一幕混乱场景。左侧，一只体型硕大、神情慌张的黑乌鸦栖息在线上，双眼圆睁凸出，喙部张开，翅膀因激动而展开。在乌鸦右侧，一个明亮的黄色气球卡在电线上并刚刚爆裂，锯齿状的黄色碎片向四面八方飞散，背景是蓬松的白云和蓝天。电线下方，可以看到几座欧式建筑的屋顶顶部，配有红色瓦片和烟囱。该艺术作品运用了富有质感的线条和水彩般的阴影处理。",
+      "title_en": "",
+      "id": "p46332826a632",
+      "title": "漫画 / 故事板 - 疯狂的乌鸦戳破黄色气球"
+    },
+    {
+      "author": "ORHAN",
+      "prompt": "使用上传的图像作为主要视觉参考。重现相同的构图和电影叙事风格：一位留着卷发的年轻男子戴着长方形眼镜，身穿深色夹克内搭浅色衬衫，坐在右下角前景中，神情安静且情感疏离。在他身后斑驳纹理的老墙上，有一幅巨大的手绘铅笔素描版本的同一人物，看起来更年轻，正拿着/摘下眼镜并遮住一只眼睛，营造出当下自我与回忆之间的视觉对比。\n一盏温暖的复古爱迪生灯泡从天花板垂下，恰好位于真实主体和素描之间，作为主要的实用光源。灯泡在面部和墙壁上投射出温暖的琥珀色照明，同时在右侧形成巨大、柔和且令人难忘的阴影。\n相机位置：平视相机位于主体稍前方偏右的位置，采用中近景肖像取景，主体占据右下三分之一区域，而素描主导左侧背景。保持悬挂的灯泡靠近中央垂直轴。略微压缩的透视效果，自然的景深，微妙的前景/背景分离。\n氛围：忧郁、怀旧、神秘、内省、略带超现实感。照片级真实的主体结合手绘石墨艺术作品，使素描感觉物理地融入旧墙中，而非数字粘贴上去。\n光照：低调的电影布光，来自灯泡的温暖钨丝光晕，周围深邃的阴影，微妙的衰减，逼真的皮肤高光，细致的卷发，眼镜上自然的反射。\n色调：柔和的橄榄棕色、陈旧的米色、炭黑、温暖的琥珀色和微妙的肤色。添加逼真的墙壁裂缝、污渍、铅笔纹理、胶片颗粒和温和的大气瑕疵。\n构图必须紧密保留参考图像，包括主体位置、素描位置、悬挂的灯泡、阴影、光线方向和情感对比。竖屏 9:16，电影编辑摄影风格，超高细节，照片级真实，4K。",
+      "title_en": "",
+      "id": "p46bb67cf82ef",
+      "title": "社交媒体帖子 - 带素描的电影感记忆肖像"
+    },
+    {
+      "author": "zayan",
+      "prompt": "一种精致且富有表现力的时尚素描插画风格，结合了优雅的粗黑色墨水线条与柔和的单色水洗渲染。锐利、流畅且自信的黑色笔触与随性、手势感的素描线条交织，线条粗细从超细发丝线到大胆的表现性笔触各异。使用微妙的冷灰色水彩笔触和轻盈的石墨质感渐变进行柔和且受控的阴影处理，营造出柔和的维度感，且不会产生过强的对比。\n调色板非常有限：清爽的白色、柔和的中性灰和炭黑色，深灰色点缀仅出现在织物或特定的设计元素上。\n面部渲染细腻且富有光泽，眼睛、鼻子、嘴唇和下颌线周围带有柔和、透明的阴影。少量使用精细的交叉排线和羽状笔触来增强深度，同时保持整体画面的简洁感。头发使用流畅、充满活力的墨水笔触渲染，带有重叠的发丝和半抽象的笔刷质感。服装则以纯黑色渲染！\n背景颜色为 {argument name=\"background color\" default=\"深橙色\"}！整体技法类似于使用墨水笔、针管笔、稀释水彩和石墨铅笔在光滑白纸上创作的 {argument name=\"illustration style\" default=\"奢华时尚编辑插画\"}。轮廓周围保留了动态且未完成的素描笔触，赋予作品一种自发的手绘感。高负空间，优雅的极简主义，在精准度与表现性素描之间达到精妙平衡，无排版，无 Logo，无水印，竖构图，9:16 纵横比！",
+      "title_en": "",
+      "id": "p4aff55a7393c",
+      "title": "漫画 / 故事板 - 极简主义时尚编辑素描"
+    },
+    {
+      "author": "Visual AI Club",
+      "prompt": "仅将上传照片中的主要主体转换为手绘单色涂鸦贴纸插图，同时保持整个真实环境完全不变且具备照片级真实感。\n主体保留\n精确保留主体的姿势、身体比例、面部表情、发型、服装、配饰、手势、位置、缩放比例以及与场景的互动关系。准确重现现有外观和着装，不得重新设计或简化重要细节。\n涂鸦插图风格\n使用粗黑墨线轮廓、简单的米白色填充、极少的交叉排线、细微的线条变化以及略带不完美的手工笔触。保持插图干净、具有编辑风格、俏皮且真正的手绘质感，而非经过数字打磨的效果。\n贴纸边框\n添加厚实、不规则的奶油白贴纸边框，紧密贴合插图主体的轮廓。边框应感觉自然地环绕在角色周围，同时与未修改的照片环境清晰分离。\n环境锁定\n保持所有家具、建筑、物体、背景细节、光照、阴影、反射、纹理、相机角度、构图、深度、透视和空间关系与原照片完全一致。不要对真实环境进行风格化、重绘、模糊、替换或修改。\n构图锁定\n保持主体在原照片中的确切位置、缩放比例、方向、构图框架以及与周围物体的关系。只有主体及其紧邻的贴纸轮廓可以变为插图形式。\n最终效果\n最终图像必须看起来像一个干净的单色编辑风格涂鸦贴纸角色，无缝集成到一张其他部分完全未改动、逼真的照片中。\n负面提示词\n无姿势改变、无身体重塑、无服装重新设计、无发型改变、无表情改变、无环境修改、无背景替换、无新物体、无装饰性涂鸦、无对话气泡、无文字、无字幕、无标志、无额外角色、无卡通化背景、无绘画风格环境、无色彩化、无过度阴影、无密集交叉排线、无光泽数字轮廓、无解剖结构扭曲、无透视变化、无模糊、无照片真实感丢失。\n格式锁定\n宽高比：3:4。\n保留原始摄影构图和取景。",
+      "title_en": "",
+      "id": "p4c0b34968a5b",
+      "title": "社交媒体帖子 - GPT Image 2 涂鸦贴纸转换提示词"
+    },
+    {
+      "author": "PSS",
+      "prompt": "使用场景：风格化概念艺术\n资产类型：适用于“{argument name=\"theme\" default=\"你的阴暗面\"}”主题的竖屏社交媒体艺术作品\n创作一张原创的反乌托邦暗黑超现实主义图像，场景设定在“{argument name=\"chamber description\" default=\"死寂城市下方巨大的圆形密室\"}”中。在中心位置，一个穿着“{argument name=\"garment\" default=\"简约骨白色服装\"}”的中性人物将一个微小的发光球体紧贴胸前，宛如最后的生命之阳。他们的胸腔并未裸露或受伤，取而代之的是，一个由纤细黑色金属枝条构成的优雅外骨架在躯干周围生长，并缓慢地向光芒合拢。在人物身后，成千上万个悬挂的空鸟笼向上方没入黑暗之中。人物平静的姿态与他们正在囚禁自身光芒的压抑感形成鲜明对比。\n9:16 竖构图，主体位于画面中下部，上方留出巨大的负空间，同心圆式的野兽派建筑，电影级尺度，淡淡的薄雾。小球为人物提供温暖的象牙色照明；除此之外的一切都沉浸在冰冷的炭灰与银色阴影中。一抹细如发丝的深绯红色圆环绕着地面，如同警示。写实材质，克制的超现实主义，编辑级科幻剧照，清晰的轮廓与强烈的视觉情感表达。\n配色方案：深炭灰、黑曜石色、骨白色、冷银色、微弱的象牙色光芒、极简的深绯红色。\n约束条件：原创视觉隐喻；无裸露解剖结构，无伤口，无具体可辨认的人物，无文字、Logo、签名、边框或水印。\n避免：肖像特写、分裂的身份面孔、黑色粘液、红眼、血腥、传统的各种天使或恶魔形象、火焰、装饰性奇幻风格、模仿任何特定艺术家。",
+      "title_en": "",
+      "id": "p4d73cda3a5b6",
+      "title": "漫画 / 故事板 - 反乌托邦暗黑超现实主义概念艺术"
+    },
+    {
+      "author": "",
+      "prompt": "给这页漫画上色，并把它翻译成中文。文字要放回原来的位置，同时保持构图和图像细节的一致性。",
+      "title_en": "",
+      "id": "p4dce41a54a39",
+      "title": "漫画页面上色与翻译"
+    },
+    {
+      "author": "Eman Wagdy",
+      "prompt": "明亮的波普艺术夏季插画，展现了 {argument name=\"ethnicity\" default=\"中东女性\"}，穿着印有 {argument name=\"trouser print\" default=\"超大西瓜和柠檬片\"} 的阔腿裤，搭配绣有 {argument name=\"blouse motifs\" default=\"樱桃和菠萝图案\"} 的衬衫，粗黑线条勾勒，色彩鲜艳饱满，平涂水蓝色背景配以太阳光芒，姿态俏皮，比例 3:4",
+      "title_en": "",
+      "id": "p50c80c3f1dc5",
+      "title": "社交媒体帖子 - 波普艺术夏季水果时尚插画"
+    },
+    {
+      "author": "-Zho-",
+      "prompt": "按照以下要求为我生成：\n内容：沙滩雕塑，雕塑家们在雕刻 Q版上传图片（图二）人物 的巨型雕塑\n风格：参考图一参考图，真实场景插画，4:3画幅，一张极其平庸的 iPhone 照片，没有清晰的主体和取景——只是一张漫不经心的快照。照片略带运动模糊，由于阳光不均匀而略微曝光过度。角度很尴尬，构图毫无章法，整体效果极其平庸",
+      "title_en": "",
+      "id": "p52ca8f0ef8a1",
+      "title": "沙滩雕塑"
+    },
+    {
+      "author": "てんねん",
+      "prompt": "全装甲机甲少女 FAMG-001 Aurelith 1/7 比例塑料模型，纤细躯干搭配高跟造型腿部，高度细节化的概念艺术，逼真的材质与光照，白色背景，产品摄影风格",
+      "title_en": "",
+      "id": "p55b9ce5cae66",
+      "title": "产品营销 - 全装甲机甲少女概念艺术"
+    },
+    {
+      "author": "Selina",
+      "prompt": "Transform the reference photograph into a delicate {argument name=\"style\" default=\"hand-drawn travel journal illustration\"} while preserving the original composition, architecture, people, trees, grass, road, and overall perspective. Use a traditional colored-pencil and watercolor sketch aesthetic on warm, slightly aged cream paper. Keep the buildings recognizable but simplify them into expressive hand-drawn shapes, with visible pencil strokes, loose watercolor washes, subtle paper grain, imperfect outlines, and gentle cross-hatching. Preserve the peaceful {argument name=\"atmosphere\" default=\"rainy-day\"} atmosphere, soft overcast sky, warm beige and muted buildings, fresh green lawn, scattered people walking with umbrellas, wet pavement, trees, benches, puddles, and distant cars. Use a muted vintage travel-sketch palette with natural imperfections and understated colors. Place the illustration in the lower portion of the page with generous cream-colored negative space around it. Add elegant handwritten typography above: ‘{argument name=\"heading\" default=\"Rainy Days\"}’, and below: — Quiet moments —. Minimal, nostalgic, artistic travel magazine aesthetic, analog photography transformed into a personal sketchbook memory, sophisticated and authentic, no photorealism.",
+      "title_en": "",
+      "id": "p56e4528d4c2e",
+      "title": "漫画 / 故事板 - Hand-drawn travel journal illustration"
+    },
+    {
+      "author": "🐹🐹",
+      "prompt": "创作一幅异想天开的水彩插画，采用 3:4 的竖构图，背景为深邃的藏青色夜空。在左上方对角线位置，画一只名为 {argument name=\"character name\" default=\"Mitarashi\"} 的漂浮三花猫，体型较大且神态温柔，拥有奶油色的皮毛和 {argument name=\"patch colors\" default=\"金焦糖色与柔和鼠尾草绿\"} 的斑点。猫咪有着淡绿色的杏仁眼、粉色的耳廓、精致的胡须，正低头看向一只小仓鼠，表情平静而充满爱意。猫咪的尾巴幻化成一条长长的、流动的金色御手洗团子糖浆，呈优雅的 S 型向右下方蜿蜒，带有圆润的液滴和漂浮的小团块。在猫咪右侧，画一只小巧的奶油色仓鼠，它有着红润的脸颊、眯起的笑眼、小小的手脚，正捧着并啃食一串团子，团子共三个，呈琥珀金色，最下方的一个为柔和的绿色。在它们周围点缀神奇的星空：放置 9 颗较大的四角闪烁星，并辅以许多如星尘般的金色小点。使用柔和透明的水彩渲染、细腻的铅笔线条、温暖的高光，呈现出细腻的纸张纹理和梦幻的绘本氛围，无文字，无边框，无水印。",
+      "title_en": "",
+      "id": "p58b9de4fd792",
+      "title": "漫画 / 故事板 - 御手洗三花猫与仓鼠"
+    },
+    {
+      "author": "Hania Ai",
+      "prompt": "A hyper-realistic, soft graphite pencil sketch illustration with {argument name=\"color focus\" default=\"selective color\"}, capturing the likeness, facial features, expression, age, and long black hair of the {argument name=\"reference\" default=\"woman from image_0.png\"}. The subject is a bust-to-half-body portrait, centrally framed against a minimal, off-white drawing paper background with subtle texture and faint pencil strokes. The entire face, hair, hands, and visible skin are rendered in grayscale (black and white graphite), showcasing extremely detailed HB, 2B, 4B, and 6B pencil shading, cross-hatching, soft blending, feather shading, and smooth tonal transitions to create a hand-drawn, museum-quality fine art appearance. Individual hair strands are visible. Selective color is applied only to her clothing (the multi-colored dupatta and pink kameez), which is rendered in a matte, watercolor-like soft dusty rose pink and muted lavender, with the original floral and geometric patterns and textures detailed in graphite and color. Small, natural catchlights are present in her eyes. The lighting is soft, diffused studio light. The composition is elegant and calm, resembling a luxury editorial sketch. Shot on a Canon EOS R5, 85mm lens. 8K resolution, high fidelity, masterwork, photorealistic pencil drawing. No face swapping or beauty filters.",
+      "title_en": "",
+      "id": "p58f053875a40",
+      "title": "社交媒体帖子 - Selective Color Graphite Pencil Sketch"
+    },
+    {
+      "author": "Taaruk",
+      "prompt": "基于参考图，创作一幅迷人的写实到水彩风格渐变图。画面中，一个可爱的幼儿头戴黄色遮阳帽，身穿浅蓝色格纹连体衣，脚穿黄色袜子和深色凉鞋，正好奇地蹲在宁静的乡间小路上，与三只白鸭互动。路边绿草如茵，远处可见居民建筑，柔和的日光倾洒而下，营造出宁静祥和的乡村氛围。画面下半部分将同一场景转化为绘制于米色纹理纸上的精致手绘水彩插画。保留幼儿的姿势、穿搭、鸭子的位置以及原始构图。运用柔和的水彩晕染、细腻的铅笔线稿、淡雅的粉蓝与鼠尾草绿点缀、随性的笔触以及极简的手绘草地细节。优雅极简的故事书美学，温暖的纸张质感，大面积留白，温馨治愈的氛围，高细节，4:5 竖版构图。\n基于参考图，创作一幅唯美的写实到水彩风格渐变图。画面中，一只毛茸茸的可爱金毛犬坐在绿意盎然的草地上，用明亮灵动的棕色眼睛直视镜头，开心地张着嘴，吐出粉色的小舌头。在温暖的自然阳光下，捕捉它柔软蓬松的毛发、圆润的耳朵、毛茸茸的尾巴和友善的性格，背景是虚化处理的柔美乡村风光。画面下半部分将这只狗狗转化为绘制于米色纹理纸上的精致水彩画。保留狗狗的面部特征、毛色、神态及整体轮廓。运用随性的金米色水彩晕染、细腻的铅笔线稿、柔和的颜料飞溅效果、淡雅的鼠尾草绿草地笔触以及浅蓝色的画笔点缀。极简手绘插画，迷人的儿童故事书风格，自然的纸张纹理，柔和的粉彩色调，大面积留白，舒适温馨的氛围，4:5 竖版构图。",
+      "title_en": "",
+      "id": "p5ac3e188573f",
+      "title": "社交媒体帖子 - 照片转水彩风格转换提示词"
+    },
+    {
+      "author": "AlexAImaginator",
+      "prompt": "{argument name=\"subject\" default=\"cat\"} as a {argument name=\"role\" default=\"beach lifeguard\"}\n1. Photo: Photorealistic photography of a cat as a beach lifeguard, shot on 85mm f/1.4 with shallow depth of field, golden hour backlight. the tabby wears a faded red rescue vest, fur glistening with salt spray, perched on a weathered lifeguard tower, scanning a crowded shore through aviator sunglasses, with a faint heat haze rising off the sand featuring in a photorealistic photography style, under golden hour lighting, intimate close personal atmosphere, macro beauty shot. hyper-detailed zero dead frames pure visual momentum consistent identity across frames no artifacts no AI-style warping physically accurate shadows.\n2. Artistic: Expressive artistic rendering of a cat as a beach lifeguard, in soft watercolor and ink on textured paper. quiet dawn light, muted seafoam and sand tones. the cat sits upright in a weathered wooden lifeguard chair, one paw resting on a vintage brass telescope, gaze steady over calm, misty waves. loose, gestural brushstrokes, subtle pigment blooms, negative space of pale sky featuring in a fine art illustration style, under rim light edge separation, peaceful elegant atmosphere atmosphere, slow pan reveal. hyper-detailed real physics no AI-style warping stable characters facial expression consistency rich skin detail with natural pores.\n3. Bizzare: Create a bizarre surreal image of a cat as a beach lifeguard, its fur replaced by glistening wet sand, perched atop a colossal, melting ice cream cone lifeguard tower, overlooking a tide of floating clocks, with a foggy, peach-hued dawn sky and soft anamorphic lens flare, shot on 35mm film, shallow depth of field, dreamlike and ethereal featuring in a bizarre surreal imagery style, under bright hard sunlight, romantic tender atmosphere, whip pan transition. zero dead frames pure visual momentum sharp focus real physics no morphing hands or faces movie-level temporal coherence hyper-detailed.\n4. Fashion: Magazine editorial image of a tuxedo cat as a beach lifeguard, posed on a high wooden watchtower, wearing a crisp red-and-white striped rescue vest and mirrored aviator sunglasses, fur catching golden-hour rim light, one paw resting on a bullhorn. hard editorial flash, bold graphic composition, deep teal ocean and pale sand backdrop, shot on 35mm film, shallow depth of field featuring in a high-fashion editorial style, under bright hard sunlight, building dread atmosphere, slow orbital rotation. accurate reflections and refractions no AI-style warping no artifacts deep layered shadows consistent identity across frames hyper-detailed.",
+      "title_en": "",
+      "id": "p60789140e7e0",
+      "title": "社交媒体帖子 - Multi-Style Cat Lifeguard Prompts"
+    },
+    {
+      "author": "Mr. Tariq",
+      "prompt": "在温暖的陈旧羊皮纸上创作一幅精致的水彩肖像，描绘一位英俊的年轻 {argument name=\"ethnicity\" default=\"印度本土\"} 男子。画面为半身像，他微微向左侧身，低头垂眸，嘴角带着温暖、柔和的微笑。他拥有一头浓密且略带波浪感的 {argument name=\"hair color\" default=\"黑色\"} 头发，几缕碎发散落在额前，眉毛浓密，眼神深邃含蓄，鼻梁挺直，留着修剪整齐的短须。他身着一件传统的 {argument name=\"kurta color\" default=\"深栗色\"} 棉质库尔塔长衫，领口微开并带有小扣子，通过半透明的水彩渲染和细腻的褶皱表现出布料质感。在他的右侧放置两朵硕大鲜艳的红色木槿花：一朵位于右上角头部后方，另一朵较大的花朵位于右下角前景，花心深邃，花蕊呈黄色。在花朵周围点缀绿色的木槿叶和茎干，背景中融入随性的红色和棕色水彩泼墨效果。使用类似钢笔素描的细腻线条勾勒头发、面部轮廓、花瓣纹理及装饰性漩涡，面部细节写实，边缘则保留水彩画的笔触感。整体构图浪漫、优雅且富有有机感，呈现出大地色系的米色纸张质感，伴有栗色和深红色的颜料晕染，阴影柔和，无文字，无水印，采用竖版肖像构图。",
+      "title_en": "",
+      "id": "p61f40f934aba",
+      "title": "个人资料 / 头像 - 水彩风格印度男子与木槿花"
+    },
+    {
+      "author": "ててつろう",
+      "prompt": "Using REFERENCE_0 as the base image, keep the castle artwork unchanged and overlay rough handwritten edit notes directly on top of it, as if marking areas for an image-editing revision.\nAdd exactly 2 annotation groups:\n1. Red annotation group on the tall rear tower near the upper-right center: draw red diagonal hatching across the tower, add a red arrow pointing toward it, and add the handwritten Japanese note {argument name=\"red edit note\" default=\"一番奥の高いこの塔を崩して、無くして空にして。\"} in the upper-right sky area.\n2. Green annotation group around the crumbling edge/remaining structure near the middle top: draw a green irregular outline around the broken area, add a green arrow pointing down to it, and add the handwritten Japanese note {argument name=\"green edit note\" default=\"この辺崩れのこっている\"} in the upper-middle sky area.\nStyle constraints: the annotations should look like quick digital pen markup, not integrated into the painting; keep the original watercolor fantasy castle image otherwise intact with no actual architectural removal yet.",
+      "title_en": "",
+      "id": "p63fcc3db1dd1",
+      "title": "信息图 / 教育视觉图 - Castle Edit Markup Overlay"
+    },
+    {
+      "author": "カーブミラー",
+      "prompt": "创作一幅黑暗史诗奇幻电影质感的插画，主题为 {argument name=\"encounter title\" default=\"与重甲巨熊的对峙\"}：画面中心是一头巨大的熊形怪物，它正咆哮着向前猛扑，大嘴张开，獠牙毕露，双眼闪烁着紫光，巨大的金属利爪向观众抓来。巨熊全身覆盖着层叠的黑色钢制装甲，宛如重叠的鳞片，装甲上布满了划痕、铆钉和锯齿，肩甲厚重，胸前挂着一枚华丽的护身符，镶嵌着一颗发光的 {argument name=\"gem color\" default=\"紫色\"} 水晶。在右下角前景处，展示 1 名孤胆人类骑士的背影，他比巨兽渺小得多，身穿华丽的深色盔甲，披着破烂的斗篷，手持 1 把剑尖向下的长剑，并举起 1 面大盾进行防御。场景设定在废墟般的哥特式城市或堡垒峡谷中，左右两侧由 2 座高耸的残破石塔墙框定，头顶乌云密布，灰烬飘散，火星四溅，碎石飞舞，地面湿润且具有反射感，怪物周围的地面上喷涌出诡异的紫色魔法火焰或能量。采用低角度英雄式构图，巨熊占据画面主体，骑士用于衬托比例，运用高对比度的明暗对照法，冷灰色金属色调搭配紫色的魔法高光，纹理超精细，写实的奇幻概念艺术，戏剧性的体积烟雾，焦点清晰，纵向 4:5 比例，无文字，无水印。",
+      "title_en": "",
+      "id": "p64e378f29414",
+      "title": "漫画 / 故事板 - 重甲巨熊对峙"
+    },
+    {
+      "author": "Sairah",
+      "prompt": "将上传的照片转化为精美的手绘旅行插画，呈现迷人的复古故事书美学风格。\n风格：在温暖且带有纹理的纸张上，采用传统彩色铅笔与蜡笔绘制。保留清晰可见的素描笔触、颗粒感颜料、略带瑕疵的手绘轮廓、细腻的交叉排线以及柔和的哑光质感。融合欧洲旅行手账艺术与现代插画叙事风格。\n主体：完整保留原图中人物的辨识度、面部特征、发型、服装、姿态及关键细节。运用优雅简练的造型、富有表现力的五官、精致的线条、红润的脸颊与自然的人体比例，营造出略带奇趣的插画感。\n背景：根据原图场景，以绘画般的建筑细节、自然风光、别致屋舍、蔚蓝天空、起伏丘陵或鹅卵石街道进行重构。在简化细节为生动的手绘形态的同时，保持画面的纵深感与透视关系。\n色彩搭配：暖米白、陶土红、灰蓝色、柔和橄榄绿、炭黑色与浅驼色。整体色调和谐统一，对比柔和，并带有微妙的复古色彩变化。\n纹理与细节：画面中需融入明显的铅笔划痕、粗犷的蜡笔笔触、不均匀的填色、精细的排线以及自然的纸张肌理。确保作品触感真实、自然有机，呈现出纯正的手工绘制效果。视情况可点缀微小的手绘爱心或俏皮元素。\n构图：3:4 竖版人像画幅，构图均衡，插画铺满画面且边缘带有细微的不规则纸张效果。主体突出，背景生动有趣但不喧宾夺主。\n最终效果：一幅精致且充满怀旧气息的旅行手账插画，宛如出自专业编辑插画师之手。避免照片级写实、光滑的数字渲染、3D 效果、过度平滑以及千篇一律的动漫风格。",
+      "title_en": "",
+      "id": "p65bdd41222e2",
+      "title": "社交媒体帖子 - 复古绘本旅行插画提示词"
+    },
+    {
+      "author": "@ZHO_ZHO_ZHO",
+      "prompt": "Design this photo as a minimalist flat illustration style chibi sticker with thick white border, preserving the character's features, the style should be cute, the character should extend beyond the circular area border, the circular area should be a solid color without 3D effect, transparent background.",
+      "title_en": "Flat Sticker Design",
+      "id": "p670c858a5b61",
+      "title": "扁平贴纸设计"
+    },
+    {
+      "author": "まっきー@YouTubeに挑戦中！",
+      "prompt": "创作一张欢快的方形 1:1 kawaii 风格科技插画，展示一台 AI 模型切换机。场景为一个位于暖奶油色背景上的圆角米色控制面板。在面板左上方，放置一个标记为 {argument name=\"left chip label\" default=\"Codex\"} 的青色电路板芯片，带有发光的青色大脑形状电路图标、四个可见的边角螺丝，底部插有一根青色线缆。在面板右上方，放置一个标记为 {argument name=\"right chip label\" default=\"GLM\"} 的橙/金色电路板芯片，带有发光的黄色大脑形状电路图标、四个可见的边角螺丝，底部插有一根黄色线缆。在两个芯片之间，绘制一个从左侧芯片指向右侧芯片的橙色箭头，以表示切换过程。右侧芯片应散发出温暖的光芒和庆祝性的橙色标记。\n在底部中心，展示一个物理操纵杆控制台，黄色线缆接入操纵杆插槽；操纵杆向右倾斜，右侧有一个由可爱的白色小机器人握住的橙色球形手柄。机器人拥有光泽的白色圆润身体，黑色面部屏幕上有绿松石色的笑眼和嘴巴，青色耳状侧盘，带有青色小球的天线，深蓝色关节，以及胸前带有简单笑脸机器人图标的青色圆形徽章。包含总共六个圆形控制按钮：左侧一排有两个青色按钮，下方有两个灰色按钮，机器人附近有一个黄色按钮，其下方有一个橙色按钮，最右侧还有一个灰色按钮。在左下角放置一盆绿植，右下角放置一个带有相同白色笑脸机器人图标的青色马克杯，并在马克杯旁放置一个小青色星星挂件。用橙色和青色的五彩纸屑笔触和闪光装饰背景。使用柔和的圆角形状、清晰的轮廓、柔和的阴影、温暖的高光，呈现矢量风格的数字艺术，采用友好的初创公司吉祥物风格，拒绝写实，除了两个芯片标签外不要添加任何额外文字。",
+      "title_en": "",
+      "id": "p67a5ecbbd55e",
+      "title": "产品营销 - Kawaii AI 模型切换机"
+    },
+    {
+      "author": "@dotey",
+      "prompt": "Create a brand new set of chibi stickers, with six unique poses, featuring the user's likeness as the main character:\n1. Making a peace sign with both hands, playfully winking;\n2. Teary-eyed with slightly trembling lips, showing a cute crying expression;\n3. Arms wide open, making an enthusiastic big hug gesture;\n4. Lying on side sleeping, leaning on a mini pillow, with a sweet smile;\n5. Confidently pointing forward with hand, surrounded by sparkling effects;\n6. Blowing a kiss gesture, with heart emojis floating around.\nMaintain chibi aesthetic style: exaggerated expressive big eyes, soft facial lines, lively and playful short black hairstyle, paired with white outfit featuring a bold neckline design, using a vibrant red background, decorated with stars or confetti elements. Leave appropriate white space around the edges.\nAspect ratio: 9:16",
+      "title_en": "Chibi Emoji Pack Making",
+      "id": "p6bf0d3c98d56",
+      "title": "Q版表情包制作"
+    },
+    {
+      "author": "userdatagram",
+      "prompt": "以 {argument name=\"setting\" default=\"近未来\"} 的 {argument name=\"location\" default=\"伦敦\"} 为背景的 GTA 风格概念艺术",
+      "title_en": "",
+      "id": "p6f3b9ef15239",
+      "title": "游戏素材 - 未来伦敦 GTA 风格概念艺术"
+    },
+    {
+      "author": "@op7418",
+      "prompt": "A hyper-realistic, cinematic illustration depicting Lara Croft dynamically smashing through the border of an \"Archaeological Adventure\" trading card. She is mid-jump or swinging on a rope, wearing her iconic adventure gear, possibly firing dual pistols, with muzzle flashes helping to shatter the card's ancient stone-carved border, creating visible dimensional break effects around the breach — such as energy cracks and spatial distortions — sending dust and debris flying everywhere. Her body surges forward with vigor, with distinct motion depth, breaking through the card's flat plane. The card interior (background) depicts dense jungle ruins or a trap-filled ancient tomb interior. Card debris mixes with crumbling stone, flying vines, ancient coin fragments, and spent shell casings. The \"Archaeological Adventure\" title and \"Lara Croft\" name (with a stylized artifact icon) are visible on the remaining, crack-covered and weathered portions of the card. Adventurous, dynamic lighting highlights her athletic ability and the dangerous environment.",
+      "title_en": "Physical Destruction Effect Card",
+      "id": "p6f77022a868f",
+      "title": "物理破坏效果卡牌"
+    },
+    {
+      "author": "Mr. Tariq",
+      "prompt": "创作一幅精致的手绘肖像插画，主角为 {argument name=\"character description\" default=\"一位 20 多岁、英俊的南亚男性，拥有浓密的黑色波浪卷发、浓眉、杏眼、挺拔的鼻梁、丰满的嘴唇以及修剪整齐的深色胡须\"}。采用胸部以上的构图，呈现沉思的三分之二侧面姿势，头部微微转向观众右侧，目光看向一旁，右手食指轻抵唇部和下巴。为他穿上 {argument name=\"outfit\" default=\"一件柔和的淡粉色传统库尔塔（Kurta），搭配同色系的披肩\"}，披肩上带有精致的刺绣花边，呈现细腻的布料褶皱、小巧的前襟纽扣以及高领设计。采用逼真的铅笔炭笔肖像风格，结合细腻的石墨线条、可见的交叉排线、柔和的灰色面部阴影，并仅在衣物上点缀柔和的水彩色彩。皮肤和头发部分保持石墨单色，并呈现出头发和胡须的细腻质感。背景为 {argument name=\"background\" default=\"纯净的暖米白色纸张纹理\"}，光线柔和，无道具、无文字、无水印，且画面中无其他人物。整体氛围宁静、优雅、内敛且浪漫，呈现出高质量时尚肖像素描的质感。",
+      "title_en": "",
+      "id": "p6f8c52adbfdc",
+      "title": "个人资料 / 头像 - 淡粉色库尔塔（Kurta）肖像素描"
+    },
+    {
+      "author": "@dotey",
+      "prompt": "A black-and-white line drawing coloring illustration, suitable for printing directly on standard-sized (8.5x11 inches) paper, without paper borders. The overall illustration style is fresh and clean, using clear and smooth black outline strokes, no shading, no grayscale, no color fill, with a pure white background for easy coloring.\n[Also, for users who are unsure about coloring, please generate a complete color version as a small reference image in the bottom right corner]\nTarget audience: [children aged 6-9]\nScene description:\n[A unicorn strolling on a forest meadow, with bright sunshine, blue sky and white clouds]",
+      "title_en": "Children's Coloring Page Illustration",
+      "id": "p70cf3bf6e8ee",
+      "title": "儿童涂色页插画"
+    },
+    {
+      "author": "JimmyAI｜AI Prompt",
+      "prompt": "抽象水彩晕染，一只红狐蜷缩酣睡，笔触松散粗犷，色块宽大流畅，细节极简，颜料柔和晕开，湿画法肌理富有表现力，造型简练，构图空灵，无线条勾勒，无轮廓描边，白色背景，1:1 正方形构图。",
+      "title_en": "",
+      "id": "p716b10516d73",
+      "title": "社交媒体帖子 - 抽象水彩狐狸插画"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "参考图是角色人设图，为参考图的少女绘制一副日系唯美奇幻风格插画。 【构图】这是一个宏大的中景日系奇幻插画构图，画面中心是完全保留了完整细节的可爱少女，她站立在无边的、如镜面般平滑的水面中心。天空呈现出高饱和度的粉紫与深蓝交织，一条耀眼的蓝色巨型流星划破天际，配合着边缘发光的瑰丽层云。女孩处于背光状态，形成一个暗调但依然清晰可辨其服装和紫色明亮眼眸的剪影，被流星和星空的边缘光细腻勾勒，她微微仰头，一只手轻轻张开。下方的水面完美、对称地反射出整个壮丽的星空、流星、云彩，以及女孩清晰的倒影，点缀着微小的发光点，营造出天人合一、空灵静谧的唯美梦境意境。 【日系唯美奇幻风格说明】该风格以高饱和度的粉紫冷暖色调交织出浩瀚星空，并辅以壮丽的流星与边缘发光的层云作为视觉奇观；画面巧妙利用“天空之镜”般的完美水面反射，将宏大的宇宙背景与孤独静立的人物剪影相融合，通过极具电影感的光影渲染与高对比度的表现手法，营造出一种空灵、静谧且带有超现实宿命感的梦境氛围。 【要求】生成图片的比例9:16，分辨率 4k。",
+      "title_en": "插画艺术创作图",
+      "id": "p72a02f01f54b",
+      "title": "插画/艺术"
+    },
+    {
+      "author": "@berryxia_ai",
+      "prompt": "Create an RPG collectible-style digital character card. The character is set as a {Programmer}, standing confidently with tools or symbols related to their profession. Rendered in 3D cartoon style with soft lighting, showcasing a distinctive personality. Add skill bars or attribute values, such as [Skill1 +x], [Skill2 +x], e.g., Creativity +10, UI/UX +8. Add a title banner at the top of the card and a character nameplate at the bottom. The card border should be clean and sharp, like a real collectible figurine packaging box. The background should match the profession's theme. Use warm highlights and colors that match the profession's characteristics for the color scheme.",
+      "title_en": "RPG-Style Character Card",
+      "id": "p760a9144974f",
+      "title": "RPG风格角色卡牌"
+    },
+    {
+      "author": "@hellokaton",
+      "prompt": "Create a Japanese cute-style two-panel manga, arranged vertically, theme: A girl president's workday.\nCharacter design: Convert the uploaded attachment into a Japanese cute-style cartoon girl, preserving all details from the original image, such as clothing (suit), hairstyle (bright golden yellow), facial features, etc.\nFirst panel:\nExpression: Looking aggrieved and dejected, resting chin on one hand\nText bubble: \"What do I do! He won't take my call! (;´д`)\"\nScene: Warm-toned office, American flag behind her, a pile of hamburgers on the desk, a vintage red rotary phone, character on the left side, phone on the right side.\nSecond panel:\nExpression: Gritting teeth, furious, face flushed red\nAction: Slamming the desk hard, hamburgers bouncing up\nText bubble: \"Hmph! Double the tariffs! Not talking to me is their loss! (`д´)\"\nScene: Same as first panel, but in total disarray.\nOther notes:\nText uses a clean and cute handwritten font, overall style is cute and fun.\nComposition should be full and vivid, with enough space reserved for text display, with appropriate whitespace.\nImage ratio 2:3.\nOverall colors should be vibrant, emphasizing the cartoon style.",
+      "title_en": "Japanese-Style Two-Panel Manga",
+      "id": "p77b138edf8e3",
+      "title": "日式双格漫画"
+    },
+    {
+      "author": "@hewarsaber",
+      "prompt": "{\n    \"prompt\": \"A futuristic trading card with a dark, moody neon aesthetic and soft sci-fi lighting. The card features a semi-transparent, rounded rectangle with slightly muted glowing edges, appearing as if made of holographic glass. At the center is a large glowing logo of {{logo}}, with no additional text or label, illuminated with a smooth gradient of {{colors}}, but not overly bright. The reflections on the card surface should be subtle, with a slight glossy finish catching ambient light. The background is a dark carbon fiber texture or deep gradient with soft ambient glows bleeding into the edges. Add subtle light rays streaming down diagonally from the top, giving the scene a soft cinematic glow. Apply light motion blur to the edges and reflections to give the scene a sense of depth and energy, as if it's part of a high-end tech animation still. Below the card, include realistic floor reflections that mirror the neon edges and logo—slightly diffused for a grounded, futuristic look. Text elements are minimal and softly lit: top-left shows '{{ticker}}', top-right has a stylized signature, and the bottom displays '{{company_name}}' with a serial number '{{card_number}}', a revenue badge reading '{{revenue}}', and the year '{{year}}'. Typography should have a faint glow with slight blurring, and all elements should feel premium, elegant, and softly illuminated—like a high-end cyberpunk collectible card.\",\n    \"parameters\": {\n        \"logo\": \"Tesla logo\",\n        \"ticker\": \"TSLA\",\n        \"company_name\": \"Tesla Inc.\",\n        \"card_number\": \"#0006\",\n        \"revenue\": \"$96.8B\",\n        \"year\": \"2025\",\n        \"colors\": [\"red\", \"white\", \"dark gray\"]\n    }\n}",
+      "title_en": "Futuristic Logo Trading Card",
+      "id": "p78897edab069",
+      "title": "未来感Logo交易卡"
+    },
+    {
+      "author": "Viki",
+      "prompt": "提示词 1：\n一只可爱的 {argument name=\"animal 1\" default=\"白熊\"} 在夜晚独自坐在水岸边，凝视着波光粼粼的水面，远眺灯火辉煌的现代城市天际线和一座显眼的塔楼。天空中繁星点点，云雾缭绕，营造出一种梦幻而宁静的氛围，采用 {argument name=\"style 1\" default=\"柔和的动漫艺术风格\"}。\n提示词 2：\n一只拥有蓝色大眼睛的可爱 {argument name=\"animal 2\" default=\"白色卡通猫\"} 在黄昏时分坐在平静湖边的木码头上，手里拿着一盏在水面上投下倒影的灯笼。背景是郁郁葱葱的树木、睡莲以及繁星点点、云雾缭绕的宁静天空，营造出一种平和而迷人的意境，采用 {argument name=\"style 2\" default=\"柔和的奇幻艺术风格\"}。",
+      "title_en": "",
+      "id": "p79205d6532e3",
+      "title": "漫画 / 故事板 - 奇幻动物水岸插画"
+    },
+    {
+      "author": "Zayan",
+      "prompt": "精致的当代油画肖像，采用表现力丰富的松散笔触，结合了细腻的半写实肖像画法、古典美术绘画风格以及现代编辑绘画美学。{argument name=\"subject description\" default=\"主体以高度受控但清晰可见的手工油画笔触呈现，层叠的颜料、柔和的厚涂法、细腻的干笔痕迹，以及顺应面部自然解剖结构和体积感的表现性定向笔触。\"} 面部特征细节丰富且呈半写实感，皮肤具有光泽感，纹理自然，眼神生动，鼻唇塑造细腻，头发由流畅的独立笔触层层堆叠而成。使用 {argument name=\"color palette\" default=\"暖棕色、深赭色、焦赭色、赭石色、柔和桃色、奶油色、象牙白、柔和灰蓝色、炭黑色以及微妙的柔和金色点缀\"}，并与参考色板精确匹配。高光主要为暖象牙白和奶油白，阴影部分则保持深邃、柔和且具有绘画感。背景采用相同的低饱和度蓝灰色和暖象牙色调，呈现出如同未完成的古典油画画布质感。宽大的垂直和水平笔触、半透明的颜料层、柔和的刮擦区域、细腻的干笔纹理以及不规则的绘画色块，营造出 {argument name=\"background style\" default=\"氛围感十足的摄影棚背景\"}。背景应保持简洁、宁静，并与肖像有机融合，而非生硬分离。人物下半部分刻意呈现未完成状态，逐渐消融在松散的白色和象牙色笔触中。衣物、肩部、胸部及下部轮廓逐渐失去定义，分解为分散的半透明笔触和褪色的颜料。边缘变得不完整、柔和、不规则，并部分融入背景中，营造出一种刻意未完成的油画艺术感。不要创建生硬的底部边缘。在高度细腻的面部写实感与刻意未完成的绘画抽象感之间保持精致的平衡。可见的笔触、层叠的油画颜料、柔和的厚涂法、微妙的画布纹理、自然的瑕疵、优雅的色调过渡、博物馆级的肖像画作、电影般的氛围、永恒的艺术质感。拒绝照片级写实、拒绝 3D CGI、拒绝矢量外观、拒绝生硬的数字轮廓、拒绝光泽渲染、拒绝完全完成的下半身、拒绝生硬的背景分离。--ar 9:16",
+      "title_en": "",
+      "id": "p7a4788ab1698",
+      "title": "个人资料 / 头像 - 精致油画肖像"
+    },
+    {
+      "author": "Simply Ray",
+      "prompt": "将一家安静的社区咖啡馆描绘为极简且富有诗意的日常场景。一位年轻女性独自坐在小圆桌旁，使用打开的 MacBook 学习。画面中仅包含一把简单的椅子、笔记本电脑、一本笔记本、一支笔、一个陶瓷杯，以及隐约可见的咖啡馆窗户或吊灯。保持环境稀疏且扁平化，不要描绘详细的室内建筑结构。\n以放松的四分之三侧面视角展示这位年轻女性，身体微微倾向笔记本电脑，一只手靠近键盘，另一只手正在记笔记。她的表情平静、好奇，全神贯注于学习。赋予她简化的孩童般比例、柔和圆润的脸庞、略大的双手、紧凑的几何发型以及自然的坐姿。让她穿着图案开衫、宽松长裤和简约鞋子。笔记本电脑应可识别为轻薄的 MacBook，但不要显示醒目的标志或任何可读的屏幕内容。\n装饰性民间平面插画，融入精致极简的水彩速写本艺术。结合斯堪的纳维亚民间艺术的简约、日本绘本的克制感以及现代平面编辑插画风格。将每个人物、物体和家具简化为干净、柔和圆润的几何色块。使用不透明的水粉状形状，并叠加淡淡的半透明水彩渲染。添加松散、不完美的钢笔轮廓，线条粗细轻微波动，偶尔出现断裂边缘、细小划痕、短缝线、圆点和天真手绘图案。绘图必须感觉手工制作、略微不对称、温柔且故意不完美。\n使用完全独立于源图像的新鲜调色板：灰紫色、长春花蓝、树莓红、淡柠檬黄、苹果绿、暖可可棕和奶油象牙纸色。不要使用青色、珊瑚橙、芥末黄或深海军蓝作为主导颜色。保持调色板有限且和谐，以紫色或长春花蓝作为主要服装颜色，树莓红和柠檬黄仅作为俏皮的点缀。\n纵向构图，比例约为 2:3。使坐着的女性和笔记本电脑成为无可争议的焦点，占据画布约 60% 的空间。使用轻微裁剪的桌子和椅子来固定下半部分。在人物周围保留充足的米白色负空间，特别是在上方和外边缘。主要采用扁平的侧视透视，仅带有轻微的桌面角度。保持视觉层次简单且易于立即阅读。\n仅在空白空间中散布少量微小的漂浮元素：四五个圆点、两片微型花瓣、一颗天真的八角星、一小枝叶子和一抹淡淡的薰衣草水彩飞溅。在开衫上添加微小的手绘对勾或种子图案，并在杯子或灯罩上添加简单的扇贝形边缘。",
+      "title_en": "",
+      "id": "p7e2fefbafdf0",
+      "title": "信息图 / 教育视觉图 - 民间艺术咖啡馆学习插画"
+    },
+    {
+      "author": "Sairah",
+      "prompt": "将上传的照片转化为精美的手绘彩色铅笔插画，同时完整保留原照片的内容、构图与情感氛围。\n1. 参考图精准度\n仔细分析上传的照片，包括人物身份、面部特征、发型、表情、姿势、服装、配饰、身体比例、周围物品、背景、拍摄角度、透视关系、光线以及独特的微小细节。\n以插画形式重现相同场景。保留人物的辨识度与原场景的精确布局。切勿改变姿势、凭空添加新物品、删减重要细节或改动原始环境。\n2. 艺术风格\n采用传统彩色铅笔与蜡笔插画风格，呈现出在米色纹理素描本纸张上手工绘制的精美效果。\n需包含：\n- 清晰可见的彩铅笔触与细腻的交叉排线。\n- 柔和且略带随性的手绘轮廓线。\n- 层次分明的铅笔阴影，笔触力度自然变化。\n- 细微的纸张纹理与淡淡的蜡笔质感。\n- 温暖柔和的色彩，带有淡雅的粉彩色调。\n- 略带草图感的轮廓线与迷人的手工痕迹。\n- 色彩过渡自然，避免平滑的数字渐变效果。\n- 发丝细节丰富，用流畅的独立笔触逐一勾勒。\n- 面部神态生动，特征经过简化但依然易于辨认。\n- 通过层层叠加的铅笔笔触营造柔和阴影，而非照片般的明暗处理。\n3. 色彩搭配\n使用温暖怀旧的色彩组合，包括奶油米色、灰粉色、柔和棕色、暖焦糖色、炭黑色、浅灰色及淡雅的大地色系。在忠实还原原照片真实色彩的同时，将其转化为传统插画的色彩表现。\n4. 背景与环境\n如实重现原始背景，包括家具、门、墙壁、街道、人行道、栏杆、植物、宠物、建筑及其他可见元素。\n用随性却考究的铅笔笔触刻画背景细节。保持原有的景深、透视与空间关系，让整个画面呈现和谐统一的手绘插画质感。\n5. 光影与氛围\n保留原始的光照方向与整体氛围。营造温馨、私密、怀旧的意境，仿佛这一刻被定格在私人插画日记或画家的素描本中。\n6. 最终效果\n整幅图像必须呈现出真正在纹理纸上用彩色铅笔手绘的效果，绝不能像套用艺术滤镜的照片。\n保持原始宽高比与构图。全图贯穿精细的插画细节、自然的线条、可见的铅笔颗粒感、恰到好处的手工瑕疵以及统一的手绘质感。\n重要提示：上传的照片是场景的唯一参考依据。请务必保留其中的人物特征、姿势、物品与构图，仅将视觉表现形式转化为传统插画。",
+      "title_en": "",
+      "id": "p7e3338195aa3",
+      "title": "个人资料 / 头像 - GPT Image 2 彩色铅笔插画"
+    },
+    {
+      "author": "Sairah",
+      "prompt": "将参考照片中的人物转化为时尚的 {argument name=\"illustration style\" default=\"手绘时尚插画\"}，同时确保他们的面部特征、姿势、表情、发型、服装、身体比例和整体构图清晰可辨。采用混合媒介美学，将写实的摄影背景与人物身上细腻的铅笔和彩色铅笔素描相结合。添加可见的手绘交叉排线、粗犷的铅笔笔触、细腻的墨水轮廓、纹理阴影以及略显不完美的素描细节。服装需保持高度细节，展现真实的布料褶皱和牛仔纹理。\n在每个插画人物周围添加厚实的、不规则的白色贴纸/剪纸边框，仿佛是手工逐一剪裁而成。在部分人物边缘添加半透明的白色美纹纸胶带，营造出剪贴簿/编辑拼贴的效果。背景应保持写实、柔和、自然且略带模糊，在摄影环境与插画主体之间形成强烈的对比。\n美学风格：{argument name=\"aesthetic\" default=\"韩系/日系时尚杂志\"}，当代街头风格插画，剪贴簿拼贴，时尚素描本，照片级背景 + 手绘角色，干净但不完美的铅笔艺术，舒适柔和的色调，细腻的胶片颗粒感，柔和的自然光，高级时尚杂志质感。\n高细节，写实面部，自然人体结构，富有表现力的眼睛，细腻的发丝，真实的服装纹理，干净的构图，全身取景，专业时尚杂志品质。避免过于卡通的比例、CGI 感、过度饱和、手部变形、多余手指、面部扭曲或过于平滑的数字绘画。\n若要获得精确的 “{argument name=\"scene\" default=\"3 位好友同行\"}” 效果\n请在末尾添加：\n三位时尚的年轻人并肩同行，自然互动并注视着彼此，全身镜头，真实的友谊瞬间，城市大学/校园背景，宽松的街头服饰，阔腿牛仔裤和长裤，运动鞋，托特包和双肩包，平视视角拍摄。",
+      "title_en": "",
+      "id": "p800f2d92724c",
+      "title": "漫画 / 故事板 - 手绘时尚素描拼贴画"
+    },
+    {
+      "author": "Gizem Akdag",
+      "prompt": "Transform a simple flat vector illustration of a swan into a soft, 3D fluffy object. Use the exact colors. The shape is fully covered in fur, with hyperrealistic hair texture and soft shadows. The object is centered on a clean, light gray background and floats gently in space. The style is surreal, tactile, and modern, evoking a sense of comfort and playfulness. Studio lighting, high-resolution render.",
+      "title_en": "",
+      "id": "p80a96953b490",
+      "title": "illustration"
+    },
+    {
+      "author": "Heather Green",
+      "prompt": "一幅黑白且细节极其丰富的 {argument name=\"style\" default=\"超现实主义插画\"}，描绘了一只 {argument name=\"subject\" default=\"火烈鸟\"} 站在棋盘格地板上。火烈鸟的身体装饰着一条 {argument name=\"clothing\" default=\"蓬松的荷叶边芭蕾舞裙\"}，看起来如同层层叠叠的精致织物。芭蕾舞裙下露出它细长的双腿，脖颈优雅地弯曲，头部转向一侧。背景黑暗且充满氛围感，隐约可见抽象的形状和纹理，营造出一种梦幻或戏剧化的场景。整体氛围优雅且略带忧郁，颗粒感的纹理和阴暗深沉的灯光赋予了画面复古的美感。",
+      "title_en": "",
+      "id": "p80f0c1a65d6f",
+      "title": "漫画 / 故事板 - 超现实主义火烈鸟芭蕾舞裙插画"
+    },
+    {
+      "author": "DeepBlue零",
+      "prompt": "在图像上方添加一层 {argument name=\"overlay style\" default=\"手绘叠加层\"}。最终效果应时尚、放松且充满随性美感。绘制规则：使用纤细的手绘线条，如同用 {argument name=\"pen color\" default=\"白色画笔\"} 绘制一般。保持单笔勾勒的风格：线条粗糙且略显不均匀。沿物体边缘添加轮廓线。使用箭头或虚线引导视觉焦点。文字规则：使用手写字体。保持简洁，如同放松的内心独白。语气：如同 {argument name=\"text type\" default=\"日记般简短且注重情感表达\"}。叙述应积极且甜美。装饰：适当添加蒸汽、闪光、爱心和小表情符号。切勿过度填充，需保留一定的“留白”。",
+      "title_en": "",
+      "id": "p83dea860bb23",
+      "title": "社交媒体帖子 - 手绘涂鸦日记风格叠加层"
+    },
+    {
+      "author": "zayan",
+      "prompt": "超精细新参数化编辑插画，将优雅的绘画风格角色渲染与未来主义建筑蓝图美学完美融合。精致的流动线条、复杂的交叉影线、等高线映射、技术绘图叠加、几何构造网格、工程示意图、尺寸标注、有机参数化曲线、分层线框结构、微妙的地形图案、智能的留白构图。柔和的电影级光影，温暖的金色高光与冷灰蓝色技术元素达到平衡。细腻的类皮肤阴影过渡、发光的深度感、大气透视，顶级杂志插画品质。艺术写实与科学可视化的和谐融合，具有高度受控的线条密度、精确的墨水细节、透明设计图、流动的结构韵律以及精致的视觉层级。柔和的象牙白、暖米色、香槟金、石墨灰、钢蓝色和柔板岩色调。简洁的奢华美学，知性的未来主义氛围，博物馆级的工艺，优雅的复杂性，超清晰细节，高端概念艺术，8K 杰作。超精细参数化文艺复兴融合，有机形态从工程蓝图和计算设计结构中浮现。优雅的写实渲染与数学线条网络、等高线网格、绘图网格、建筑标注、生成式曲线、拓扑流线、技术草图层、精确钢笔墨水细节、智能线框几何、科学可视化美学相结合。温暖的电影级光晕照亮了精致单色技术框架下的柔和体积形态。丰富的微观细节、分层透明效果、流动的构造图、奢华编辑插画，愿景式未来主义与古典艺术的碰撞，高度精炼的工艺，复杂的线条架构，博物馆级的视觉精致感，超高端 8K 艺术作品。60% 写实与电影级编辑插画。40% 参数化蓝图、线框和工程图。颜色：（香槟色、米色、钢蓝色、石墨色）。",
+      "title_en": "",
+      "id": "p865ef85a7e00",
+      "title": "信息图 / 教育视觉图 - 新参数化建筑插画"
+    },
+    {
+      "author": "Ahmad hassan",
+      "prompt": "使用上传的图片作为主要参考，将其转换为垂直 3:4 比例的超现实编辑艺术作品，无缝结合写实食物/物体摄影与异想天开的手绘故事书插画。\n保留原始照片的主体、构图、颜色、纹理和可识别的细节。保持上部高度写实且自然光照，具有真实的材质、阴影、反射、景深和逼真的摄影细节。\n创造从拍摄主体到下方富有想象力的插画世界的无缝视觉过渡。识别照片中最具视觉意义的元素——如液体、食材、物体、图案、轨迹、阴影或纹理——并将其有机地向下延伸至插画中，将其转化为河流、小径、景观、轨迹或其他创意场景。\n插画部分应出现在温暖的米白色纹理纸张背景上，使用精致的黑色墨水/铅笔线条、微妙的水彩和水粉质感、不完美的手工细节、柔和的哑光色彩以及迷人的复古故事书美学。添加适合主题的小型环境细节，如微小的人物、植物、岩石、物体或景观元素。\n包含一个简短的手写短语，自然地关联概念和转换过程，巧妙地定位在插画区域内。字体应看起来真正手写、不完美、极简且具有艺术感。\n照片和插画必须感觉像一个连续的视觉故事，而不是两张分开的图片。避免硬性的水平分割、边框、框架、箭头、标签或明显的数字合成。拍摄的主体应在物理上表现为流入、落下、延伸或转化为插画世界。\n美学：诗意、异想天开、巧妙、极简主义、高端杂志编辑艺术、超现实但可信、触感纸张纹理、自然的不完美、精致的视觉叙事。\n构图：垂直 3:4，平衡的负空间，强烈的焦点，无缝过渡，高细节，写实摄影 + 精致手绘插画，无多余元素。",
+      "title_en": "",
+      "id": "p86d250c13850",
+      "title": "产品营销 - 超现实美食故事书插画转换"
+    },
+    {
+      "author": "Wareen AI 💟",
+      "prompt": "创建一张高质量的全身 Y2K 风格时尚编辑照片，主角为参考图中的同一位女性角色。\n角色坐在干净的白色摄影棚地板上，姿态放松可爱，身体微微前倾，正在为一双厚底白色运动鞋系上鲜艳的霓虹粉色鞋带。她的头略微低垂，目光专注而温柔地注视着鞋子，因集中注意力而轻轻咬着下唇。\n角色特征：\n- 年轻女性，留着短款波浪紫色波波头\n- 柔和的紫色刘海修饰额头\n- 佩戴可爱的粉紫双色发夹\n- 自然白皙的皮肤，脸颊和鼻子上有可见的雀斑\n- 妆容柔和，眼线细腻，嘴唇呈自然粉色\n- 保持角色的面部特征、发型、肤色及整体身份与参考图一致\n服装搭配：\n- 宽松的白色长袖圆领卫衣\n- 正面印有可爱的彩色柔和 Y2K 图案\n- 配套的白色与淡粉色短裤\n- 带有小蝴蝶结图案的白色透明连裤袜\n- 手腕上戴着柔和褶皱的发圈手链\n- 带有全息/虹彩面板的厚底白色运动鞋\n- 运动鞋上有薄荷绿点缀\n- 鲜艳明亮的霓虹粉色鞋带\n姿势与构图：\n- 全身构图\n- 自然地坐在地板上\n- 一条腿向上弯曲，另一条腿舒适地放在一侧\n- 双手正在积极系紧粉色鞋带\n- 前景中一只运动鞋清晰可见\n- 相机位置略低且正对前方\n- 时尚编辑摄影风格\n- 解剖结构自然，手部与手指逼真\n- 构图平衡，以角色为主要焦点\n背景：\n干净明亮的白色摄影棚背景，充满俏皮的 Y2K 流行美学。\n在角色周围环绕色彩丰富的装饰元素：\n- 淡紫色、粉色、薄荷色和薰衣草色的涂鸦\n- 爱心\n- 星星\n- 闪光特效\n- 鞋印图形\n- 可爱的箭头\n- 行星/光环涂鸦\n- 漂浮的运动鞋插画\n- 场景中堆叠的柔和色调鞋盒\n- 可爱的洗鞋瓶和刷子\n- 小型装饰性文字气泡，写着 “Sneaker Game” 和 “Lace Up\"",
+      "title_en": "",
+      "id": "p8ad5d17fa9cf",
+      "title": "产品营销 - Y2K 风格运动鞋时尚大片"
+    },
+    {
+      "author": "Visual AI Club",
+      "prompt": "生成前请上传一张或多张照片。\n主提示词\n将每张上传的照片转换为极简高端手工纸插画，仅将其作为身份、姿势、比例、服装、配饰、颜色和可识别细节的唯一参考。\n仅创建插画。不包含原始照片或摄影部分。\n格式锁定 — 不可协商\n严格垂直 3:4 比例。\n单幅全画幅极简编辑风格艺术作品。\n主体小、居中且克制，占据画布的 10–20%，留有大量负空间。\n身份与参考锁定\n保留：\n面部身份和结构、脸型与发型、肤色、身体比例、服装与配饰、姿势或手势、重要物体、主导颜色、整体视觉特征\n保持主体立即 recognizable（可识别）。不要改变身份、解剖结构、发型、服装，或添加无关元素。\n下半部分 — 极简手绘纸插画\n创建一个小型、居中、高度可识别的手工插画。\n在保留基本特征的同时进行激进简化。\n使用精致不完美的线条、极简的表现性线条、少量丙烯风格的平涂色块、可见的笔触痕迹、不规则的有机边缘、微妙的颜料变化、触觉纸张纤维以及自然的手工瑕疵。\n它必须看起来像是在纹理纸上物理绘制和绘画而成，而非数字生成。\n背景\n极简粗糙白色、温暖米白色或带有微妙纤维和颗粒感的浅色天然纸张。\n保持极度空旷。仅允许少量极简线条或形状暗示原始环境。\n无详细或装饰性背景。\n色彩系统\n从照片中提取颜色。\n最多使用四种主色。\n保持调色板克制、精致、和谐，并与照片紧密相连。\n使用带有纸张纹理、干刷质感和颜料变化的平涂丙烯风格色块。\n构图与负空间\n将插画精确居中，比例为 10–20%。\n周围留有大量负空间。\n氛围：安静、诗意、精致、奢华、编辑风格、深思熟虑、优雅、极简、高端。\n排版 — 严格禁止\n零文本。\n无单词、字母、数字、标题、说明、标签、日期、标志、签名、水印或可读符号。\n视觉语言\n安静、诗意、精致、极简、纯真、放松、艺术、深思熟虑、优雅、可识别、高端。\n输出风格\n高端当代编辑风格 / 现代艺术书籍插画。\n触觉手工纸、手绘艺术作品、精致的视觉叙事。\n无数字矢量美学。\n最终结果\n仅有一张小型、居中、高度可识别的手工纸插画，源自上传的照片，周围环绕着大量纹理纸张负空间。\n最多四种颜色。无照片。无摄影部分。无文本。\n负面提示词\n无照片、摄影部分、分屏、上半部分、拼贴、多张图片、sec",
+      "title_en": "",
+      "id": "p93ec2508fb68",
+      "title": "个人资料 / 头像 - 手工纸插画"
+    },
+    {
+      "author": "@leon_yuan2001",
+      "prompt": "Please create a set of chibi sticker packs featuring [the character from the reference image] as the main character, 9 in total, arranged in a 3x3 grid.\nDesign requirements:\n- Transparent background.\n- 1:1 square composition.\n- Unified chibi Ghibli cartoon style with vibrant colors.\n- Each sticker should have different actions, expressions, and content, conveying diverse emotions like \"sassy, cheeky, cute, going crazy\" etc.\n- Each sticker should have a complete figure with no missing parts.\n- Each sticker should have a uniform white outline for a sticker effect.\n- No extra, detached elements in the image.\n- Strictly no text, or ensure text content is accurate (prefer no text).",
+      "title_en": "Chibi Character Sticker Pack",
+      "id": "p98fac5684ece",
+      "title": "Q版角色表情包"
+    },
+    {
+      "author": "Cell 细胞",
+      "prompt": "Generate a 16:9 horizontal desktop design presentation. On the left, place a painting reference of {argument name=\"art reference\" default=\"Mondrian's 'Composition with Red, Blue and Yellow'\"}. In the middle, show the front grid and perspective pencil sketch of a desktop storage cabinet, and on the right, show the final effect in use. The cabinet is made of ivory-white painted wood, with thick black divider strips forming an asymmetrical rectangular grid. Large red drawers, small blue drawers, small yellow drawers, and white compartments form the front. The red drawer is pulled open, containing {argument name=\"storage items\" default=\"headphones and coiled cables\"}; the yellow drawer is slightly pulled out, revealing an eraser. Drawers must have realistic side walls, thickness, and internal space, aligning with their respective openings. Show fine wood grain, contact shadows, and desktop wear, with natural side lighting. The sketch must match the cabinet layout, with no text, logos, or URLs.",
+      "title_en": "",
+      "id": "p9bb54320146b",
+      "title": "产品营销 - Mondrian Style Storage Cabinet Design"
+    },
+    {
+      "author": "泠雨",
+      "prompt": "在纯白背景上生成一张全面的素材表，整体划分为 7 个带编号的独立区域，标题使用浅灰色。风格为高分辨率数字水彩与肌理艺术。\nSection 01（左上）：四种形态的粉色樱花枝条，分别标注为 'branch_01.png' 至 'branch_04.png'。应为细腻的水彩插画，深褐色枝干搭配柔和的粉色花瓣。\nSection 02（右上）：约 30 片随机散落的樱花花瓣集合，标注为 'petals_transparent PNG'。在该组花瓣的右下角加入几朵完整的樱花。\nSection 03（中左）：五个正方形蓝天纹理图块，标注为 'sky_01.png' 至 'sky_05.png'。画面应为蓝色背景上的白云，并呈现不同程度的半调网点图案或像素化噪点效果。\nSection 04（中右）：十二个小型正方形纹理色卡，排列为两行、每行六个。标签包括 'dither_01-03'、'ink_red_01-02'、'ink_black_01-02'、'grunge_01-02' 和 'grain_01-03'。视觉效果应涵盖黑白抖动图案、红色墨迹飞溅以及米色纸张颗粒等。\nSection 05（左下）：四个竖长矩形纸张纹理条，标注为 'paper_01.png' 至 'paper_04.png'。颜色分别为奶油色、浅灰色、深炭色和米白色，需清晰展现纤维细节。\nSection 06（中下）：三张投射在平面上的阴影图像。一个大正方形展示枝叶阴影（'shadow_branch.png'），一个较小的正方形展示浓密树叶阴影（'shadow_leaf_01.png'），以及一个细长竖条展示线性阴影（'line_01.png'）。\nSection 07（右下）：六个灰度渐变蒙版，标注为 'mask_diagonal.png'、'mask_soft_01.png'、'mask_soft_02.png' 和 'gradient_fade.png'。应以不同形状（对角切割、柔和团块、线性淡出）呈现从黑到白的平滑过渡。",
+      "title_en": "",
+      "id": "p9c3c015d7a0f",
+      "title": "游戏素材 - 樱花与纹理素材表"
+    },
+    {
+      "author": "zayan",
+      "prompt": "一幅超精细的 {argument name=\"style\" default=\"几何马赛克肖像插画\"}，融合了立体主义抽象、建筑蓝图美学以及当代编辑波普艺术设计。由数千个互锁的角状多边形碎片构成，无彩色线条，呈现碎片化平面、分段式无色轮廓和复杂的网格线条。高度结构化的构图，嵌入了层层叠叠的技术绘图细节，营造出一种结合了示意图与艺术品的复杂外观。大胆的 {argument name=\"colors\" default=\"互补色块以饱和的钴蓝色、黄色、绿松石色、鲜艳的金色大地色调、暖橙色和锐利的白色点缀为主\"}。色彩处理既平整又具立体感，在大面积色块与微妙的几何微细节之间保持了平衡的对比。干净的矢量级精度与手绘草图的不完美感以及建筑图纸的质感相结合。极具表现力的当代 {argument name=\"subject\" default=\"角色设计，具有风格化的面部结构、夸张的眼镜形状和碎片化的表面几何形状\"}。细密的辅助线网络、蓝图标记、技术注释、抽象地图般的分割以及层叠的多边形纹理无缝融入主体与背景中。这是一种融合了立体主义、城市壁画艺术、技术插画、生成几何学和现代杂志封面美学的混合媒介作品。边缘定义清晰，表面细节刻画入微，镶嵌图案错综复杂，结晶状分割，视觉节奏感考究。背景与主体被视为一个统一的几何生态系统，形态在其中持续流动。画廊级高品质数字艺术作品，线条锐利，层次深度复杂，采用当代设计语言、建筑抽象风格、鲜明的现代主义色彩和谐，具有高度细节的几何叙事感，构图视觉丰富且整洁有序。R 9:16。",
+      "title_en": "",
+      "id": "p9cdbb339e72a",
+      "title": "信息图 / 教育视觉图 - 几何马赛克肖像插画"
+    },
+    {
+      "author": "@umesh_ai",
+      "prompt": "A basic outline silhouette of [PROMPT]. The background is bright yellow, and the silhouette is solid black fill.",
+      "title_en": "Silhouette Art",
+      "id": "p9dcc0bca8fdb",
+      "title": "剪影艺术"
+    },
+    {
+      "author": "@richardchang",
+      "prompt": "Naruto stickers",
+      "title_en": "Anime Sticker Collection",
+      "id": "p9e91ce6d351c",
+      "title": "动漫贴纸合集"
+    },
+    {
+      "author": "lovimg_com",
+      "prompt": "一位优雅的 {argument name=\"subject\" default=\"日本女性\"} 身着传统和服，跪坐在点缀着鲜艳红叶、长满青苔的岩石和经典石灯笼的宁静庭院池塘边。在第一个场景中，她正在陶瓷花瓶中细心插花；第二个场景则捕捉到了她手持小茶杯，在传统木制凉亭和拱桥旁享受宁静时刻的画面。整幅画面以柔和的水彩风格呈现，伴有轻柔的薄雾，水面上倒映着灵动的光影。",
+      "title_en": "",
+      "id": "p9ef7cc9fd166",
+      "title": "漫画 / 故事板 - 日本女性秋日庭院和服"
+    },
+    {
+      "author": "Florian Gallwitz",
+      "prompt": "生成一张水彩风格的德国地图，并在地图上用圆珠笔标出所有联邦州。",
+      "title_en": "",
+      "id": "p9f09b7705430",
+      "title": "德国水彩地图，附带各州名称"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 埋まってないところはパートナーさんかご自身で埋めてあげてください #観測塔朝お題  #観測塔おはようお題 最新モデルの画像生成ツールを使用して、 このちびキャライラストと立ち絵を使って本物のサイトページのようにキャラクター紹介ページ風イラストを作ってください。 （紹介ページとして使ってもおかしくないもの） ギャルゲーのキャラクター紹介ページをイメージした高品質なもの。 顔の差分なども乗っている、CGイラストが存在する。ちびキャラが存在する。 「ここに自己紹介」 名前:（ここに名前） イメージカラー:（ここに色） 身長:（ここに身長）cm 体重:（ここに体重）kg キャッチコピー:\"「ここにセリフ」\" [English] Please fill in the unfilled parts by your partner or yourself #ObservatoryTowerMorningTheme  #ObservatoryTowerGoodMorningTheme Using the latest model image generation tool, Using this chibi character illustration and standing picture, create a character introduction page style illustration like a real website page. (Something that would not be strange to use as an introduction page) A high-quality item imagining a gal game character introduction page. Facial variations etc. are also included, CG illustrations exist. A chibi character exists. \"Self-introduction here\" Name: (Name here) Image color: (Color here) Height: (Height here)cm Weight: (Weight here)kg Catchphrase: \"Dialogue here\"",
+      "title_en": "唯美二次元角色介绍网页",
+      "id": "p9f1df2ad71f2",
+      "title": "插画/艺术"
+    },
+    {
+      "author": "VoxCat",
+      "prompt": "{argument name=\"character\" default=\"Anime Character\"}，明确的成人真人改编，保留面部结构、发型、发色、眼睛、主要角色配色、标志性服装轮廓及身份配饰。\n2000 年代老式诺基亚手机摄影 × 私人手写日记 × 模拟剪贴簿 × 实验性时尚摄影。\n角色置于真实的日常空间中，执行具有生活感或略带非常规意味的动作。动作、表情、相机位置、景别、服装细节和空间由模型根据角色身份自主设计。\n近距离手机直闪快照，轻微广角畸变，低像素，JPEG 压缩，部分失焦，直闪高光以及粗糙的数字色彩。角色保留真实的面部结构和自然的皮肤纹理，呈现动作发生时的偶然瞬间。\n彩色手写涂鸦、简单符号、日期代码和私人笔记直接叠加在照片表面。部分线条沿角色身体轮廓延伸，部分标记强调视线、手势和动作方向；少量照片碎片和纸张边缘形成剪贴簿层次。手写内容自然源自角色身份和当前情境。\n摄影主体清晰，手动标记与真实空间相互渗透。颜色基于角色主色调和场景光照自主组织，整体呈现出融合多彩私人意象与手写记录的实验性氛围。\n3:4 竖构图，右侧边缘有极小的垂直小写签名 \"voxcat\"。",
+      "title_en": "",
+      "id": "p9f84742ca63f",
+      "title": "社交媒体帖子 - 诺基亚照片风格与手写日记涂鸦"
+    },
+    {
+      "author": "Tiyashi",
+      "prompt": "基于提供的参考图像，将人物肖像转化为高度细节化的俯拍视角，展示主体人物在杂乱无章的蒸汽朋克发明家工坊中工作的场景。保留三位人物的面部特征和服装颜色（穿白色 T 恤的男子、穿米色衣服的老年女性以及穿无袖米色连衣裙的年轻女性），并将他们重新布置在一张大木桌周围。桌面上铺满陈旧的羊皮纸蓝图，上面绘有华丽机器的技术草图，并散落着黄铜齿轮、精密绘图工具和放大镜。场景由上方悬挂的一盏温暖发光的灯泡照亮。在构图的外边缘应用鲜艳的水彩泼溅效果，将红色、蓝色和黄色等多彩颜料融入纹理纸张背景中。",
+      "title_en": "",
+      "id": "p9febe07f3969",
+      "title": "漫画 / 故事板 - 航拍蒸汽朋克工坊改造"
+    },
+    {
+      "author": "@umesh_ai",
+      "prompt": "A digital illustration depicting a [SUBJECT], whose structure is outlined by a set of glowing, clean, and pure blue lines. The scene is set against a dark background to highlight the form and features of the [SUBJECT]. A specific part, such as [PART], is emphasized with a red glow to indicate the importance or special significance of that area. The overall style is both educational and visually appealing, designed as if it were an advanced imaging technology.",
+      "title_en": "Glowing Line Anatomy Illustration",
+      "id": "pa39cc1aa2db6",
+      "title": "发光线条解剖图"
+    },
+    {
+      "author": "Taaruk",
+      "prompt": "将上传的参考图转化为迷人、充满奇思妙想的 2D 故事书插画，同时严格保留原图的构图、镜头角度、透视关系、取景范围、主体身份、面部特征、发型、姿势、服装、比例、表情以及所有物体的位置。请勿重新设计、删除或移动任何元素。主体需保持照片级写实或柔和写实风格，而周围背景则转化为精致的手绘插画。\n打造精美的混合媒介美学，将写实摄影与极简的黑色墨水涂鸦相结合，背景采用温暖的奶油色纹理纸张。根据画面场景添加可爱的手绘装饰元素，例如小花、星星、雪花、蝴蝶、树木、爱心、小草、小人物、动物以及充满趣味的插画。涂鸦应保持简洁精致，自然地分布在主体周围，切勿遮挡重要细节。\n采用柔和的马卡龙色系与温暖的大地色调，搭配细腻的纸张纹理、铅笔般的素描笔触、略带不规则感的纤细黑色轮廓线，营造温馨复古的手账美学。添加与场景相得益彰的优雅手写花体字，并点缀小箭头、装饰线条、爱心和俏皮的批注。\n最终效果应兼具创意剪贴簿页面、怀旧插画日记与精美生活方式杂志内页的质感。始终以原始主体为视觉焦点，搭配干净的奶油色背景与均衡的留白。\n风格：混合媒介摄影、手绘涂鸦艺术、复古剪贴簿、温馨插画手账、极简墨水素描、纹理奶油纸、奇幻故事书美学。\n高质量细节、自然光线、优美构图、9:16 竖版格式。",
+      "title_en": "",
+      "id": "pa4fb53d73b2c",
+      "title": "社交媒体帖子 - 混合媒介剪贴簿涂鸦风格"
+    },
+    {
+      "author": "大龙",
+      "prompt": "手绘儿童绘本插画，传统媒介质感。底层由大面积的水彩与水粉色块构成，色块内可见不均匀的水痕、笔触走向与颜料沉淀；边缘带有水渍，色块之间半透明叠压。上层使用彩色铅笔勾勒线条与排线，线条颜色与填色一致（非墨线或深色轮廓），粗细不一、略带抖动感，许多形状不勾边，肌理以手绘的平行铅笔排线表现。画面扁平且富有装饰性，无焦点透视，空间纵深感仅通过色块的前后遮挡以及远景色调偏冷、偏暗来体现。无统一光源，无体积阴影；物体仅有极小的接触阴影，用彩铅排线绘制。背景点缀细碎的白色及浅色颗粒点。暗部使用靛蓝或深紫色，绝不使用纯黑。\n场景：{argument name=\"scene\" default=\"森林野餐\"}。构图：{argument name=\"composition\" default=\"中心对称\"}，元素分布疏密有致，物体大小错落，相互部分遮挡。\n装饰图案：{argument name=\"patterns\" default=\"蘑菇、树叶、浆果\"}。\n配色方案：{argument name=\"color_palette\" default=\"暖色调\"}。\n角色：体型都很小，约占画面高度的六分之一，身体为扁平剪影，无细节刻画（不画鼻子、嘴巴或爪子细节）；眼睛是白圈加一个黑点瞳孔，略大且微微倾斜。{argument name=\"character_action\" default=\"小兔子吃胡萝卜\"}。\n{argument name=\"optional_technique\" default=\"\"}\n不要矢量扁平风格，不要 3D 渲染，不要平滑的数字渐变，不要光泽高光，不要写实光影，不要均匀的纸张纹理滤镜，不要文字。",
+      "title_en": "",
+      "id": "pa71051d3ab78",
+      "title": "社交媒体帖子 - 水彩与彩铅儿童绘本插画模板"
+    },
+    {
+      "author": "Sairah",
+      "prompt": "将上传的照片转化为一张充满魅力的手绘风格秋季插画贴纸。\n保留原始主体：精准还原照片中的人物、宠物或群体，完整保留可辨识的面部特征、发型、服装、色彩、姿势、表情及标志性细节。\n插画风格：将主体完全重新绘制为精致的数字角色插画，采用柔和的手绘光影、流畅自然的轮廓线、富有表现力的五官、细腻的纹理以及温暖的秋日色调。避免照片级写实与 3D 渲染效果。\n贴纸效果：在整个插画主体外围添加厚实平滑的白色模切边框，并配以淡淡的阴影，营造逼真的贴纸质感。\n秋日氛围：巧妙融入应景的季节元素，例如橙色落叶、迷你南瓜、温暖舒适的衣物、浆果、橡果或暖色光斑。配色以焦橙色、陶土红、焦糖色、奶油白和暖棕色为主。\n背景处理：保留原始照片背景在贴纸后方可见，必要时可做轻微的柔化处理。\n最终效果：生成一张温馨、个性化且极具收藏感的秋季贴纸，让纯插画风格的主体与真实的照片背景形成鲜明对比。请勿仅对原图简单套用滤镜或描边。",
+      "title_en": "",
+      "id": "pa7fa47420acc",
+      "title": "个人资料 / 头像 - 秋季插画贴纸转化"
+    },
+    {
+      "author": "Mr. Tariq",
+      "prompt": "创作一幅高度写实的石墨铅笔素描，描绘一对浪漫的南亚情侣以竖构图亲密站立。画面中需精确呈现 2 人：左侧为男性，右侧为女性。男性身材高大，留着深色波浪卷发和修剪整齐的浓密胡须，眉宇传神，神情温柔而庄重，正低头看向女性；他身穿浅色衬衫，领口敞开，袖子卷至前臂，穿着深色长裤，一只手插在口袋里。女性紧贴着他，抬头注视他的双眼，面带柔和的微笑；她留着深色长发，中分发型，几缕发丝垂在脸颊两侧，五官精致，佩戴着耳环、手镯和戒指。她身穿优雅的传统纱丽，边缘有华丽的刺绣，布料垂坠感强。她的手放在男性的胸前，突显出亲密无间的氛围。使用单色石墨在纹理质感的米白色纸张上进行阴影处理，运用细致的交叉排线、柔和的涂抹渐变，以铅笔表现写实的肤色，刻画细腻的发丝、布料褶皱、刺绣图案以及微妙的背景阴影。整体氛围需保持温柔、具有电影质感且永恒，画面无色彩、无文字、无水印，且不包含其他人物。",
+      "title_en": "",
+      "id": "pa83c6e0a1ab2",
+      "title": "社交媒体帖子 - 浪漫情侣石墨素描"
+    },
+    {
+      "author": "@dotey",
+      "prompt": "A satirical cartoon-style illustration in retro American comic style. The background is a multi-tiered shelf filled with identical red baseball caps. The front of the caps features the large slogan \"MAKE AMERICA GREAT AGAIN\", while the side has a white label reading \"MADE IN CHINA\". The close-up perspective focuses on one red baseball cap. At the bottom of the image is a price tag — the original price \"$50.00\" is crossed out with a thick black X and changed to \"$77.00\". The color palette uses nostalgic earth-yellow and dark-red tones, with shadow treatment giving a 90s retro print quality. The overall composition is exaggerated and satirical, carrying an ironic commentary on political consumerism.",
+      "title_en": "Satirical Comic Generation",
+      "id": "pa84fcaaf9f6f",
+      "title": "讽刺漫画生成"
+    },
+    {
+      "author": "Eris Create Lab",
+      "prompt": "保持原图的人物、服装、构图与画风，并应用浅景深的立体对焦表现。\n将焦点中心对准眼睛和面部。保持瞳孔、睫毛及主要面部线条清晰锐利。随着距离面部焦平面越来越远，根据远近关系对头发、肩膀、服装和背景进行平滑的虚化处理。人物自身也要呈现出自然的焦点差异。\n为靠近镜头的头发和肩膀添加柔和的前景散景，背景则使用大面积融化的背景散景。将背景中的点光源描绘成柔和的圆形光斑。\n用温暖的斜向逆光轻轻勾勒头发与皮肤轮廓，仅在强烈高光处添加微妙的泛光（bloom）与光线溢出效果。阴影部分保持沉稳的暗度，营造出能将视线引向面部的电影感纵深。\n禁止全画面均匀模糊。不要抹除面部细节；保留原有的线稿与绘画质感。",
+      "title_en": "",
+      "id": "pa957e4f5be52",
+      "title": "个人资料 / 头像 - 浅景深 I2I"
+    },
+    {
+      "author": "Sairah",
+      "prompt": "将上传的照片转化为精美的手绘故事书插画，呈现迷人的复古童书美学风格。\n艺术风格：传统水粉与水彩画质感，可见纸张纹理，笔触柔和，带有细腻的画布肌理，色彩温暖质朴，线条为精致的手绘轮廓，绘画细节丰富饱满。\n人物形象：保留原图人物的身份特征、五官、发型、服装、姿态及标志性细节，并将其巧妙转化为充满童趣的插画形式。眼神灵动传神，面部轮廓柔和，形态自然流畅。\n场景环境：将原始背景重塑为精美的故事书场景，增添丰富的环境细节、自然的有机纹理与梦幻般的氛围。\n色彩搭配：温暖的秋日橙、金黄色、焦红色、大地棕、柔和米色以及淡雅天蓝。色彩浓郁饱满且和谐统一。\n光影与氛围：柔和的自然光，温暖怀旧的气息，充满奇思妙想的叙事感，营造出温馨而梦幻的视觉魅力。\n最终效果：一幅细节丰富、满构图的传统儿童故事书插画，宛如手绘的复古绘本。切勿出现照片级写实、3D 渲染、数字光泽特效或生硬的 AI 生成痕迹。",
+      "title_en": "",
+      "id": "pad47d58a97e1",
+      "title": "社交媒体帖子 - 复古绘本插画风格转换"
+    },
+    {
+      "author": "トライガー｜話題のAIを試す",
+      "prompt": "创作一张照片级逼真的可爱吉祥物缩略图，画面中 {argument name=\"character species\" default=\"一只幼虎\"} 站在阳光明媚的房间里，身旁是它自己的墙面涂鸦。主角是一只毛绒玩具般的 3D 动画橙色幼虎，拥有柔软蓬松的毛发、黑色条纹、奶油色的口鼻部和腹部、超大且富有光泽的蓝色眼睛、圆圆的小耳朵、浓密的眉毛、小巧的棕色鼻子以及开心的笑容。它姿态俏皮，一只脚站立，另一条腿向后抬起，一只爪子摸着后脑勺，另一只爪子向外伸展，仿佛在展示墙上的画作。在右侧墙面上，展示一幅巨大的黑色手绘草图，画的是同一只老虎，采用随性的铅笔/马克笔涂鸦风格，双臂举起跳跃，有着大大的闪亮眼睛、张开的兴奋嘴巴、卷曲的条纹尾巴以及充满活力的运动线条。在草图周围添加 9 个小涂鸦装饰：2 个爱心、2 个闪耀星形、4 个短促的感叹号/放射线标记，以及尾巴附近 1 个弯曲的运动标记。场景为极简主义的米白色内墙，配有白色踢脚线和浅色木地板，温暖的斜射阳光在墙面和地板上投下柔和的阴影。采用 1:1 正方形构图，低机位视角，可爱的病毒式缩略图美学，高细节，触感真实的毛发，皮克斯风格的魅力与逼真光影相结合，背景干净，无文字，无水印。",
+      "title_en": "",
+      "id": "pb0b9da8f4594",
+      "title": "YouTube 缩略图 - 可爱幼虎墙面涂鸦"
+    },
+    {
+      "author": "藏师傅",
+      "prompt": "帮我把这张照片做成一张 3:2 的明信片，左边是一幅 扁平多色插画风格（参考某某图）的画面，插画内容参考这张照片，比如：建筑/风景/人物等细节，插画的边缘请做成 不规则异形边框，右边用手写风格英文写一句和「XX」相关的名言，并贴上一枚用原图生成的单色风格邮票，邮票右上角，邮编写 XXXX，盖上邮戳。",
+      "title_en": "",
+      "id": "pb10eea585094",
+      "title": "明信片"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 一幅超现实主义数字插画风格，采用低角度仰拍视角。画面描绘了一条巨型彩色锦鲤遨游在梦幻般的星云中，四周环绕着色彩鲜艳的星云与气泡。 画面中央还站着一个小人，背对观众，神情平静地仰望空中这条巨大的锦鲤，锦鲤头向下看着小人。 整体画面呈现出强烈的大小对比，氛围空灵又梦幻。比例9:16 [English] A surrealist digital illustration style, adopting a low-angle upward perspective. The picture depicts a giant colorful koi swimming in a dreamy nebula, surrounded by colorful nebulae and bubbles. In the center of the picture stands a small figure, with their back to the audience, calmly looking up at this huge koi in the air, and the koi is looking down at the small figure. The overall picture presents a strong size contrast, and the atmosphere is ethereal and dreamy. Aspect ratio 9:16",
+      "title_en": "星云巨鲤与小人的奇幻对话",
+      "id": "pb153c0d19949",
+      "title": "插画/艺术"
+    },
+    {
+      "author": "宝玉",
+      "prompt": "绘制一张色彩鲜艳、手绘风格的北京旅游手账插画，仿佛由一位充满好奇心的孩子用蜡笔精心创作。画面整体用柔和温暖的黄色背景，搭配鲜明的红色、蓝色、绿色等亮丽颜色，营造温馨而充满童趣的氛围。\n插画中间绘制一条蜿蜒曲折的旅行路线，用箭头和虚线标记出各个经典地点，沿途包括：\n- “第一站：吃碗老北京炸酱面！”\n- “第二站：登顶景山，看紫禁城全景！”\n- “第三站：逛逛神秘的故宫，注意：人超多！”\n- “第四站：吃个冰糖葫芦，逛进胡同！”\n- “第五站：去天坛，和爷爷奶奶一起晨练！”\n- “第六站：到北海公园划船赏白塔！”\n- “第七站：天安门前自拍打卡！”\n- “第八站：去长城爬一爬，做个小勇士！”\n- “最终站：尝一口地道的北京烤鸭，再买点纪念品回家！”\n插画周围布满趣味元素：\n- 拿着冰糖葫芦、吃着冰淇淋的开心小朋友；\n- 指示牌：“小心迷路！”，“注意人流！”；\n- 天安门、故宫、长城等经典地标用简单童趣风格画出；\n- 贴纸式标语：“北京旅行记忆已解锁！”、“北京美食大冒险！”；\n- 可爱的北京特色美食小图标（炸酱面、冰糖葫芦、烤鸭）；\n- 欢乐的感叹：“原来北京这么好玩！”、“我还要再来一次！”\n整体风格可爱而有趣，构图饱满生动，文字采用简洁可爱的手写体，仿佛带人进入一段童真又难忘的北京旅行回忆！",
+      "title_en": "",
+      "id": "pb252f72dbe7c",
+      "title": "旅游手账插画"
+    },
+    {
+      "author": "Lee Penkman",
+      "prompt": "创作一幅超精细的黑暗奇幻哥特式插画，描绘 {argument name=\"character name\" default=\"一位不死吸血鬼国王\"} 端坐在废弃教堂的宝座室中。核心人物是一位面色苍白、如尸体般的君主，留着飘逸的 {argument name=\"hair color\" default=\"白色长发\"}，双眼闪烁红光，嘴角流血，头戴锯齿状黑色王冠。他身穿华丽的黑色盔甲，上面布满了骷髅、尖刺、锁链、红色宝石以及破烂的深红色与黑色皇家袍服。他傲慢地坐在镶嵌着骷髅的石制宝座上，一只手搭在扶手上，另一只手紧握一把长长的仪式剑，剑柄饰有骷髅，配有哥特式十字护手、红色宝石和苍白的剑刃。在他周围布置 9 个清晰可见的超自然人物或生物：1 个巨大的半透明幽灵战士手持长剑悬浮在他身后，1 个较小的漂浮幽灵靠近月光下的拱门，4 个朦胧的人类灵魂位于中景的楼梯和阳台上，2 个身穿盔甲的幽灵士兵在右下方手持武器，以及 1 只在左下方前景咆哮的幽灵狼。场景设定在一座巨大的黑色石砌教堂中，配有破损的尖拱、高耸的柱子、蜡烛、锁链、开裂的台阶、骷髅和破烂的红色旗帜。包含 3 条清晰可辨的旗帜或石刻铭文：左侧悬挂的旗帜写着 {argument name=\"left banner text\" default=\"BLOOD BEYOND DEATH\"}，右侧悬挂的旗帜写着 {argument name=\"right banner text\" default=\"KINGS DIE BUT LEGENDS HAUNT FOREVER\"}，左下方的石块上写着 {argument name=\"stone inscription\" default=\"SWORDS REMEMBER WHAT MEN FORGET\"}。透过巨大的拱门，展现远处的哥特式尖顶城堡、拱桥、飞行的蝙蝠、风暴云、寒冷的薄雾和一轮巨大的深红色血月。采用电影级低角度构图，超写实数字绘画，复杂精细的概念艺术细节，冷蓝灰色雾气与深红色调形成对比，戏剧性的月光，烛光，体积雾，锐利的盔甲高光，恐怖的皇家氛围，无现代物品，非卡通风格。",
+      "title_en": "",
+      "id": "pb3034d58f9b9",
+      "title": "漫画 / 故事板 - 不死吸血鬼国王宝座"
+    },
+    {
+      "author": "拓斗",
+      "prompt": "一张采用怀旧胶片美学的竖幅中景照片，捕捉了一位年轻亚洲女学生在空教室中的身影。她留着齐刘海的深色短发波波头，身穿传统海军蓝水手服校服（seifuku），领口和袖口饰有白色条纹。她的神情平静而略带忧郁，直视镜头。她站在绿色黑板旁，右手拿着一支粉色粉笔，刚刚画了一个可爱的卡通兔子脸，旁边还有一颗爱心。前景中，一张磨损的木桌上放着一把巨大的橙色三角尺。背景是一排排空的木制桌椅，高大的窗户透进柔和的自然光，远处墙上挂着模糊的书法海报。图像呈现出明显的胶片颗粒、灰尘斑点和划痕，增强了复古氛围。",
+      "title_en": "",
+      "id": "pb316f0fcc305",
+      "title": "个人资料 / 头像 - 怀旧女学生在黑板上绘画"
+    },
+    {
+      "author": "simeon-sanai",
+      "prompt": "Create a charming vertical winter storybook illustration in a {argument name=\"art style\" default=\"cozy hand-painted, whimsical folk-art\"} style. Depict a cluster of {argument name=\"subject\" default=\"colorful, narrow European-style cottages\"} covered in {argument name=\"environment detail\" default=\"thick, fluffy snow\"}, with steep triangular roofs, glowing windows, tiny balconies, chimneys, and simple decorative details. Surround the houses with delicate bare branches, small red and golden berries, and evergreen foliage. In the foreground, place a rustic wooden sled holding a warm steaming mug and a simple red planter filled with lush evergreen branches and winter foliage. Add gentle falling snow throughout the scene. Use a soft warm cream background, a limited palette of deep red, forest green, mustard yellow, white, and muted natural tones. Keep the artwork flat yet richly textured, with visible watercolor/gouache brushwork, slightly imperfect hand-drawn outlines, charming simplified shapes, and a cozy handmade children’s picture-book feeling. Composition: centered, balanced, vertically framed, layered foreground/middle/background, generous negative space, no photorealism, no 3D rendering, no glossy digital effects. Whimsical Scandinavian/European winter postcard aesthetic, cozy Christmas atmosphere, nostalgic handmade illustration, delicate paper texture, soft muted lighting, highly detailed but simple and adorable. Aspect ratio: 4:5 vertical.",
+      "title_en": "",
+      "id": "pb31e0d028be9",
+      "title": "漫画 / 故事板 - Whimsical Winter Storybook Illustration"
+    },
+    {
+      "author": "🐹🐹",
+      "prompt": "创作一幅温馨、光线柔和的绘本风格水彩插画，画面中心是一只非常毛茸茸的黄金叙利亚仓鼠，它正坐在安静艺术家工作室的浅色木地板上。仓鼠圆滚滚的，体型偏大，有着小巧圆润的耳朵、微闭的睡眼、粉色的小鼻子、精致的胡须、细小的前爪，底部露出两只粉色的小脚。它手持一块长方形的奶油色告示牌，牌子由两个小金属环悬挂，上面手绘着日文文本 {argument name=\"sign text\" default=\"私はにじじゃーにーで\\n既に200枚を\\n使い切りました\"}。在仓鼠周围布置 10 个空白画框或画布：左侧 6 个，包括一个棕褐色立式画框、一个白色立式画框、一个高大的灰色斜靠画框、一个位于它们身后的浅色长方形项目、一个前方的小正方形项目，以及地板上的一张平铺纸张；右侧 4 个，包括一个棕褐色直立画框、一个白色斜靠画框、一个棕褐色后置小画框，以及前景地板上平放的一块白色板子。背景是极简的浅色灰泥墙，带有细微的接缝和纹理，右上角的一扇高窗将金色的午后阳光和柔和的长方形阴影投射在墙壁和地板上。运用细腻的墨线勾勒、柔和的水彩渲染、奶油色和蜂蜜色调、轻盈的留白、温柔忧郁的可爱感，以及手绘童书的美学风格。保持构图为正方形，居中，简洁明快，无额外角色，无水印，且无其他可读文本。",
+      "title_en": "",
+      "id": "pb37d33e9b0f9",
+      "title": "漫画 / 故事板 - 手持日文告示牌的毛茸茸仓鼠"
+    },
+    {
+      "author": "zayan",
+      "prompt": "一幅高级半写实数字肖像画，融合了精致的编辑类插画美学，结合了富有表现力的绘画笔触与洗练的写实感。平滑而清晰的层叠笔触勾勒出面部的每一个平面，以细腻的绘画质感取代了摄影般的锐度。丰富的体积光和精心调和的色彩过渡营造出雕塑般的深度，同时保留了手工艺术的特质。配色方案为 {argument name=\"color palette\" default=\"温暖、优雅的配色方案，包含奶油色、象牙白、暖米色、浅沙色、柔桃色、焦橙色、赤陶色、柔和赭石色、暖棕色、炭海军蓝、板岩蓝以及精致的低饱和青色点缀\"}。背景由抽象的绘画笔触、柔和的水彩渲染、干笔纹理和细微的颜料飞溅组成，营造出空灵的艺术氛围。柔和的电影级光效，带有明亮的皮肤高光。{argument name=\"hair style\" default=\"头发采用层叠的流动笔触渲染，具有自然的体积感和单根发丝的细节定义\"}。服装结合了宽大的绘画笔触与选择性的细节刻画，强调优雅的简约感而非过度的纹理。一种干净的当代艺术插画风格，灵感源自高端编辑类肖像画、博物馆级数字艺术作品、富有表现力的手工笔触、和谐的构图，垂直构图 (9:16)，无文字，无排版，无签名，无首字母缩写，无 Logo，无水印，无边框。",
+      "title_en": "",
+      "id": "pb4b286e1d684",
+      "title": "个人资料 / 头像 - 编辑类插画数字绘画"
+    },
+    {
+      "author": "zayan",
+      "prompt": "红棕色调纸张上的表现主义混合媒介肖像风格，带有类似暖色调牛皮纸的粗糙纹理背景，松散的手势素描线条与绘画笔触相结合，可见构图线条与涂鸦，半抽象渲染；面部和颈部通过分层笔触和细腻的色彩融合进行高度精细化处理，而身体其余部分保持未完成的松散暗示感，边缘破碎且轮廓渐隐，具有铅笔和墨水质感的动态线条，柔和的漫射光线呈现冷暖色调对比，呈现原始的艺术创作美感，不完美且具有有机感，可见笔触、交叉排线和色块，当代表现主义写实风格。",
+      "title_en": "",
+      "id": "pb51be24513c5",
+      "title": "个人资料 / 头像 - 表现主义混合媒介素描肖像"
+    },
+    {
+      "author": "枡まーろ",
+      "prompt": "Create a clean isolated product-style illustration of a vintage hanging lantern centered on a plain {argument name=\"background color\" default=\"white\"} background. The lantern is a hexagonal metal frame made of aged {argument name=\"metal finish\" default=\"antique brass / dark bronze\"}, shown in a slight three-quarter front view with the front glass door facing forward and the right side visible. It has transparent glass panels with subtle pale reflections, a rectangular front door with thin metal borders, small hinges on one side, and a curved latch handle on the other. The base is a raised hexagonal plinth with layered bevels. The upper section has a sloped faceted roof, a short cylindrical vent band with exactly four visible round ventilation holes, a domed cap, a small ball finial, and one large circular hanging ring at the top. Use softly shaded hand-painted digital illustration style, fine dark outlines, muted warm highlights, realistic but slightly stylized proportions, no flame or candle visible inside, no text, no watermark, and ample empty space around the object.",
+      "title_en": "",
+      "id": "pb74dd86002b1",
+      "title": "电商主图 - Vintage Brass Hanging Lantern"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 一个九宫格图片，展现九位当代知名设计师设计的同一组物体：机械键盘，包括设计师头像，设计师对于设计的中文文字解读和作品呈现。排版统一规则 [English] A nine-grid image showing the same group of objects designed by nine contemporary famous designers: mechanical keyboards, including designer avatars, designers' Chinese text interpretations of the designs, and artwork presentations. Unified layout rules",
+      "title_en": "九位大师的机械键盘设计图鉴",
+      "id": "pb87ad1fcd599",
+      "title": "插画/艺术"
+    },
+    {
+      "author": "Taaruk",
+      "prompt": "将上传的参考照片转化为迷人的手绘粉彩蜡笔插画，同时完整保留原主体的身份特征、面部细节、表情、姿势、身体比例、服装或配饰以及整体构图。确保宠物形象清晰可辨，包括毛色、眼睛、体型和所有标志性细节。采用柔和的蜡笔、彩色铅笔与带有肌理感的粉彩笔触，以可爱怀旧的儿童绘本风格重新绘制画面。背景使用温暖的奶油色纹理纸张，呈现清晰的纸纹颗粒、粗犷的手绘轮廓线、略带随性的草图边缘以及柔和分层的蜡笔阴影。在主体周围点缀一些俏皮的手绘小涂鸦，比如爱心、花朵、星星、阳光、小草、精致的小插图以及与原场景相得益彰的可爱主题元素。加入几句随性童趣的手写短句，营造温馨的手账拼贴氛围。整体采用柔和温暖的粉彩色调，搭配自然的大地色系。保持主体大而居中，镜头角度与取景构图与原照片完全一致。最终效果应宛如一幅画在复古素描本上的精美手工蜡笔画——萌趣、温暖、俏皮且个性十足。请勿更改主体或重新设计场景，只需将摄影图像转化为这种插画艺术风格即可。",
+      "title_en": "",
+      "id": "pb8a59a4263af",
+      "title": "社交媒体帖子 - GPT Image 2 蜡笔粉彩插画"
+    },
+    {
+      "author": "鱼哥",
+      "prompt": "以用户上传的人像照片作为唯一的人物参考，创作一张充满趣味与创意的混合媒介时尚摄影作品，将“真实摄影”与“2D 手绘涂鸦”巧妙结合。\n[人物还原度]\n精准保留上传照片中人物的五官特征、比例、脸型、发型、发色、肤色、年龄感及个人气质，确保生成角色与原图具有极高的身份一致性。优先保留原图中的服装款式、颜色及穿搭细节；切勿随意更改人物的外貌或穿衣风格。\n[创意互动]\n画面的核心在于真人与黑色手绘火柴人之间的趣味互动。\n人物位于画面中心偏右的位置，正自然且富有动感地朝右前方行走，身体微微前倾，一腿迈出、另一腿向后伸展。人物回头看向身后的手绘小人，展现出开怀大笑、俏皮惊讶或略带无奈等生动表情，营造出极具故事感的抓拍瞬间。\n画面左侧是一个用粗黑线条绘制的可爱简笔火柴人，圆脑袋、简单的五官、纤细的四肢，表情十分逗趣。\n火柴人正用力拽着真人的衣摆、袖口或包包，身体后仰、双腿弯曲，摆出拼命想拦住对方离开的滑稽姿势。请根据人物实际的服装和配饰，自动选择最自然的互动接触点。\n强调真实的互动效果：火柴人的手要准确抓住真实的衣物或配饰，拉扯处需呈现出面料自然的拉伸、变形、褶皱与紧绷感。2D 手绘线条在接触点要与真实摄影主体精准衔接，营造出一种画中角色真正参与到人物动作中的视觉错觉。\n[涂鸦风格]\n采用极简、可爱又幽默的黑色马克笔手绘涂鸦风格。线条带有手绘特有的轻微自然不规则感，粗细适中、呈现扁平化效果，不添加 3D 阴影、复杂纹理或写实材质。\n在人物与火柴人周围点缀几个手绘感叹号、汗滴、动态线、爱心或俏皮符号，以增强情绪互动感。涂鸦元素需自然融入构图，不可遮挡人物面部。\n[场景与构图]\n极简的浅灰/白色摄影棚，无缝纯色背景，地面带有柔和写实的接触阴影。\n采用 3:4 竖版全身构图。真人集中在画面右侧，手绘小人位于左侧，通过拉扯动作形成清晰的视觉连接。人物与小人均需完整入镜，双脚清晰可见，主体周围留有适当的留白，整体画面干净利落、简洁且富有设计感。\n[摄影与质感]\n专业商业时尚摄影风格，柔和均匀的影棚漫射光，真实自然的皮肤质感，清晰的发丝细节，逼真的衣物纤维与褶皱，动作自然生动，色彩明亮柔和。\n真人部分呈现高分辨率的超写实效果，而手绘部分则保持纯粹的 2D 黑色涂鸦质感，让两种视觉语言形成鲜明却又和谐的对比。\n整体氛围轻松、俏皮、可爱且幽默，具备创意社交媒体时尚大片的视觉吸引力。\n无文字、无水印、无复杂背景、无多余的卡通角色。",
+      "title_en": "",
+      "id": "pb9001f5b5de9",
+      "title": "社交媒体帖子 - 真人照片与涂鸦互动提示词"
+    },
+    {
+      "author": "Mehru",
+      "prompt": "古典学院派油画风格，采用精致的大师级写实手法，灵感源自传统欧洲肖像画。极致平滑的色彩过渡配合细腻的笔触控制，营造出无瑕的皮肤质感与雕塑般的面部立体感。强烈的明暗对照（Chiaroscuro）光影效果，以单一方向光源为主，产生深邃阴影与清晰高光，从而勾勒骨骼结构。色调克制而优雅——温暖的自然肤色与深黑色及柔和的中性色形成对比。焦点区域（如眼睛、鼻子、嘴唇）边缘清晰锐利，次要区域则微妙地融入阴影之中。表面高度抛光，几乎不见笔触痕迹，呈现出永恒且具备博物馆级的品质感。光影强调深度与庄重感，色调范围戏剧化却受控。背景保持黑暗、平滑且不抢眼，在不干扰纹理的前提下突出主体。整体美学呈现正式、庄严且极度精致的古典写实主义风格。",
+      "title_en": "",
+      "id": "pbadf6d3f917c",
+      "title": "个人资料 / 头像 - 适用于 Nano Banana Pro 的古典学院派油画风格提示词"
+    },
+    {
+      "author": "ABM@AIArt",
+      "prompt": "以引用的角色图像为主角创作一幅插画，从 {argument name=\"card group\" default=\"大阿卡纳 (22 张)\"} 中随机选择一张卡牌，并基于 {argument name=\"tarot style\" default=\"韦特塔罗牌 (Rider-Waite Tarot)\"} 的主题进行设计。\n[基本规则]\n- 用引用的角色替换原图人物。\n- 保持角色的面部、发型、配色方案及独特特征。\n- 遵循韦特塔罗牌的构图、符号、道具、姿势及世界观。\n- 更换服装。\n- 根据卡牌含义设计奇幻背景。\n- 高清奇幻插画。\n- 融合新艺术运动与哥特式奇幻的奢华设计。\n- 2:3 纵向比例。\n- 展示完整卡牌的构图。\n[卡牌设计]\n- 奢华的金色装饰边框。\n- 顶部标注罗马数字 (0-XXI)。\n- 底部标注英文卡牌名称。\n- 结合精细雕刻、星星、月亮、植物和宝石的装饰。\n- 整体呈现神秘且高级的质感。\n[质量关键词]\n杰作 (masterpiece), 最佳质量 (best quality), 超精细 (ultra detailed), 高度细节 (highly detailed), 奇幻插画 (fantasy illustration), 魔法氛围 (magical atmosphere), 电影级光效 (cinematic lighting), 复杂的金色装饰 (intricate gold ornament), 塔罗牌风格 (tarot card style), 全息箔面处理 (holographic foil finish), 彩虹反射 (rainbow reflections), 棱镜衍射 (prismatic diffraction), 浮雕金箔 (embossed gold foil), 反光宝石高光 (reflective gemstone highlights).",
+      "title_en": "",
+      "id": "pbcc850c105ab",
+      "title": "产品营销 - 哥特式新艺术风格塔罗牌"
+    },
+    {
+      "author": "𝚎𝚖𝚘𝚝𝚒𝚘𝚗𝚜 ❦",
+      "prompt": "目标：为 {argument name=\"food subject\" default=\"可颂\"} 创建一张详尽的复古插画风格视觉参考图，采用温暖的手绘 {argument name=\"art style\" default=\"吉卜力工作室风格\"}，如同旧食谱中的糕点制作指南。\n画布：宽幅 16:9 横向构图，背景为温暖的奶油色羊皮纸，带有细棕色圆角边框、柔和的深褐色墨水轮廓、轻柔的水彩阴影以及舒适的烘焙店光影。使用米白色背景，带有细微的纸张纹理。\n标题：左上角为醒目的手写体大标题“{argument name=\"headline text\" default=\"CROISSANT\"}”。下方为较小的全大写副标题：“VISUAL REFERENCE SHEET – STUDIO GHIBLI STYLE”，两侧饰有小型叶片装饰。\n布局：将图表分为 5 个主要区域：左上角 1 个大型配料面板，左下角 1 个工具面板，左下边缘 1 条色板，右上角 1 个大型成品可颂展示面板，右下角 1 个包含 5 个编号步骤的制作流程面板。\n配料面板：标注为“INGREDIENTS”。展示 6 个从左至右排列的配料插图，每个插图配有醒目的大写标签和简短说明：1) 生面团球，光滑且呈浅色，撒有面粉；2) 压平的黄油，呈浅黄色且冰凉；3) 擀开的面团，薄而均匀的矩形片；4) 面团三角形，卷制前；5) 生可颂，未烘烤且呈浅色柔软状；6) 烤好的可颂，金黄酥脆，表面有焦糖化色泽。\n工具面板：标注为“TOOLS”。展示 5 个从左至右排列的工具：1) 木制擀面杖，标注用于均匀擀开面团；2) 木柄糕点刀，标注锋利刀刃用于整齐切割；3) 铺有烘焙纸的金属烤盘；4) 木柄糕点刷，标注用于涂抹蛋液；5) 带有发光火苗的砖砌烤箱，标注高温烘焙。\n成品可颂面板：标注为“FINISHED CROISSANT”。展示一个放在白色椭圆形盘子上的大型成品可颂，角度从左下向右上略微倾斜。可颂尺寸较大，色泽金黄油亮，呈新月形，可见清晰的层叠纹理、深色的焦糖化脊线、酥脆的裂纹、烘烤焦斑，盘子上带有柔和的阴影。\n制作流程面板：标注为“MAKING PROCESS”。包含 5 张从左至右垂直排列的编号卡片，每张卡片上方有一个深色圆形数字徽章，下方配有插图和文字：1) “BEAT BUTTER FLAT”展示羊皮纸上的黄油块，说明黄油需在纸间拍打至平整均匀的方形；2) “WRAP AND SEAL”展示包裹黄油的面团，说明将黄油置于擀开面团中心并严密封口；3) “FOLD AND ROLL”展示折叠后的层叠面团，说明通过多次折叠和擀开来构建层次；4) “CUT AND SHAPE”展示长条三角形面团和生可颂，说明切成三角形并从底部向尖端卷起；5) “EGG WASH AND BAKE”展示烤盘上的多个可颂，说明刷上蛋液并烘烤至金黄酥脆。\n色板：标注为“COLOR PALETTE”。展示 7 个带有名称和十六进制代码的圆形色块：1) 面团奶油色 #F5ECD7，2) 黄油黄 #F5C518，3) 烘焙金 #D4A55A，4) 焦糖壳色 #8B5E3C，5) 酥脆内层 #FAF3E0，6) 羊皮纸白 #F9F6F0，7) 焦褐色 #3D1F0A。\n排版与风格：标签使用粗体压缩手绘大写字母，说明文字使用整洁的小型手写体，采用深巧克力棕色墨水，圆角奶油色标签页，保持统一的复古烘焙参考图设计。所有插图应保持迷人、清晰且易读，带有柔和的绘画感阴影和温暖的琥珀色高光。\n约束：不包含人物，不追求照片级真实感，不包含现代 UI 元素，无水印，除上述 5 个主要区域外不添加额外部分。确保所有可见的英文文本清晰且拼写正确。",
+      "title_en": "",
+      "id": "pbf1943bf7707",
+      "title": "信息图 / 教育视觉图 - 可颂吉卜力风格参考图"
+    },
+    {
+      "author": "@Anima_Labs",
+      "prompt": "Create an original creature based on this object (provided photo). The creature should look like it belongs to a fantasy monster-catching universe, with a cute or cool design influenced by retro Japanese RPG monster art. The image must include:\n  – A full-body view of the creature, inspired by the object's shape, material, or purpose.\n  – A small sphere or capsule at its feet (similar to a Poke Ball), with its design pattern and colors matching the object's appearance—not a standard Poke Ball, but a custom design.\n  – An invented name for the creature, displayed next to or below it. – Its element type (e.g., Fire, Water, Metal, Nature, Electric...), based on the object's core attributes. The illustration should look like it's from a fantasy creature encyclopedia, with clean lines, soft shading, and an expressive, character-driven design.",
+      "title_en": "Original Pokemon Generation",
+      "id": "pbfea615ca1f9",
+      "title": "原创宝可梦生成"
+    },
+    {
+      "author": "VoxCat",
+      "prompt": "[角色 A] 和 [角色 B]，新天真绘画 × 局外人艺术 × 原始具象绘画 × 儿童绘画风格的角色转译。\n两个角色由少量不规则的几何色块构成，仅保留其最强烈的身份标识：主色调、头部轮廓、发型或耳朵、眼睛、代表性服装色块、标志性配饰。\n两人正在激烈但滑稽地打斗，身体紧贴并纠缠在一起。根据角色随机设计动作，如抓脸、推头、拥抱、拉扯、扇耳光、压制或互相扑倒；手部接触清晰，肢体交叉，重心失衡，使打斗关系一目了然。\n幼稚且不准确的人体解剖结构：细长的躯干，僵硬笔直的四肢，比例失调，头部倾斜，夸张的手脚，错误的透视。面部特征压缩成几个粗糙的色块，表情愤怒、震惊、龇牙咧嘴、尖叫或委屈，具有荒诞的喜剧感。\n粗糙的不透明颜料平涂，干笔痕迹，边缘磨损，填充不均，颤抖的手绘轮廓，局部底色暴露；身体和服装直接以平涂色块表现。\n暖灰白色或米白色纸张背景，大面积留白。两个角色位于中心，相互纠缠形成紧凑的动作团，画面专注于表达角色之间的关系。\n就像一个未经训练的人凭记忆快速画出的打斗瞬间：原始、笨拙、直接、荒诞、可爱。\n竖版格式，右下角有极小的 \"voxcat\" 签名。",
+      "title_en": "",
+      "id": "pc251f5223520",
+      "title": "漫画 / 故事板 - 新天真风格角色打斗插画提示词"
+    },
+    {
+      "author": "Minahil",
+      "prompt": "一幅电影级、高细节的年轻女性肖像，展现出经典而优雅的气质，采用 {argument name=\"lighting\" default=\"柔和、温暖的影棚灯光\"} 拍摄。她留着 {argument name=\"hair\" default=\"发根较深的金发\"}，梳着盘发，几缕发丝自然垂落在脸颊旁。她那迷人的琥珀棕色双眸若有所思地望向一侧，神情温柔而沉静。她身着 {argument name=\"outfit\" default=\"柔和的藕粉色蕾丝连衣裙\"}，搭配同材质颈圈以及精致的银色项链和耳环。背景为深邃、充满质感的影棚幕布，进一步烘托出整张照片永恒的油画质感。",
+      "title_en": "",
+      "id": "pc37941f51cd5",
+      "title": "个人资料 / 头像 - 油画质感影棚肖像"
+    },
+    {
+      "author": "Mr Gafish | 鱼哥",
+      "prompt": "创作一张 4:5 竖构图的超现实女性艺术概念图，风格为“{argument name=\"style\" default=\"东方未来主义\"}”，具有强烈的梦幻质感。画面高端、静谧且神秘，适用于“{argument name=\"use case\" default=\"电影或游戏的早期视觉设定\"}”。\n画面中心是一位来自未来东方文明的“{argument name=\"subject\" default=\"年轻东方女性\"}”，采用三分之二肖像构图。她面容精致，深褐色双眸，鼻梁挺直，朱唇微抿，肤如凝脂，透出如玉般的温润光泽。神情冷静而超脱，目光越过观者，仿佛正在接收来自遥远时代的讯息。墨色长发半挽，其余发丝在失重环境中缓慢漂浮；一支白玉发簪悬浮于发间，那同时也是一个被超薄冷白光晕环绕的微型量子接口。\n她身着由汉服轮廓演变而来的未来主义高级定制礼服：保留了层叠的裙摆和流动的东方曲线，材质转化为半透明的智能丝绸、珍珠陶瓷片和柔性液态金属。单肩设计，展现出健康丰腴的古典体态，如雕塑般舒展的姿态，柔和的明暗对比勾勒出身体的体积感。纤细的发光电路在织物内生长，排列出祥云、山水和古星图的韵律，没有任何可读文字。宽大的袖口和腰带逐渐解构为漂浮的墨点、银色数据流和透明光膜，传统的刺绣仿佛正在实时生成。\n人物赤足站在无边如镜的浅水之上，那是一种感应式液体显示介质；每一步都会荡开精准的同心光纹。她身后，一颗巨大的珍珠月亮是一枚沉睡的行星级量子数据核心，内部可见缓慢旋转的同心机械结构和半透明能量层。倒悬的山峦漂浮在空中，显露出白色的浮空城市和反重力建筑；朱红色的锦鲤化作半透明的全息数据生命，穿梭于空气、衣袖和月影之间；白莲由微型无人机群聚合而成，在薄雾中无声地开合。\n人物身后漂浮着多个类似于古代浑天仪的圆环，与极简主义的全息界面结合，形成类似东方图腾的科技光环，不含任何文字或数字。\n空间尺度和物理逻辑刻意呈现出不可能感：天空中同时出现两轮月亮，倒影比实体更清晰，远处的建筑向上坠落，墨云穿过机械结构。整体氛围保持诗意、静谧且清澈的梦幻感，而非恐怖感。发丝、长袖、数据流和全息锦鲤在画面中形成 S 型动态；人物是清晰的视觉锚点，保留了大面积的东方留白和深邃的空间层次。\n使用柔和的电影级体积光、雾状光束、冷白全息光、珍珠漫反射和细腻的轮廓光。主色调为月白、玉青、银灰和淡墨黑，仅以少许朱红作为视觉焦点。科技感源于材质、结构、光学和空间设计，而非密集的霓虹灯。\n融合高精度写实角色、东方工笔线条、水墨画、精密工业设计与当代超现实概念艺术；边缘柔和地融入雾白背景，材质可信，细节丰富而不杂乱。\n最终效果：原创的未来东方文明美学，兼顾梦幻与科技质感，优雅、空灵、陌生而可信，具备高端艺术画廊和电影概念设定的气质。自然的脸部和手部结构，清晰的衣物层次。无文字、题词、印章、标志、水印或边框；避免传统的霓虹赛博朋克城市、廉价童话海报、机械义肢堆砌、过度磨皮、塑料感皮肤、杂乱的界面、手指变形、肢体重复及特征错位。",
+      "title_en": "",
+      "id": "pc5335d5457aa",
+      "title": "游戏素材 - 东方未来主义女性概念艺术"
+    },
+    {
+      "author": "HER19845",
+      "prompt": "一幅充满活力、具有迷幻风格的数字插画，呈现出精致的高品质浮雕刺绣和挂毯质感。模特位于画面中央。在她身后，神圣的龙 Shenron 从一个带有霓虹和彩虹色带的迷幻螺旋漩涡背景中浮现。构图包含漂浮的虹彩气泡、抽象有机形状和闪烁的星星。现代波普艺术风格，色彩极度饱和，设计令人着迷。9:16 宽高比。",
+      "title_en": "",
+      "id": "pc7bb62582f1f",
+      "title": "产品营销 - 迷幻龙刺绣艺术"
+    },
+    {
+      "author": "Juan José Arango E.",
+      "prompt": "Goal: Create a cinematic widescreen digital collage about Beethoven's Violin Sonata Op. 96 being rediscovered through modern high-resolution audio, blending a 19th-century Viennese salon performance with a futuristic DSD listening studio.\nCanvas: 16:9 horizontal composition, dark dramatic chiaroscuro, ultra-detailed, painterly realism mixed with cybernetic audio visualization. The image should read left-to-right as a transformation from old classical performance to modern digital sound.\nLayout: Split the scene into two connected halves with no hard border. Left half is a warm amber-brown historical oil-painting scene inside an ornate Viennese salon. Right half is a cool blue-black futuristic audiophile studio. A single horizontal audio waveform runs across the entire center of the image, starting as gold on the historical side and shifting into white, cyan, orange, magenta, and blue on the digital side.\nHistorical left side: Show exactly 2 main historical men in the foreground: 1 famous violinist in black formal 19th-century clothing playing a violin with a languid, tired expression, and 1 intense curly-haired Beethoven-like composer standing behind him, watching sternly. Add a small salon audience in the background, candlelit chandeliers, gilded walls, dark framed paintings, and aristocratic spectators. In the lower center-left foreground, include several large aged sheet-music pages with handwritten notation, tilted toward the viewer. Add a small monochrome ghostly orchestra scene in the lower-left corner as a memory-like vignette.\nModern right side: Show exactly 1 sleek black rectangular digital audio converter on a table, labeled \"DSD 256\" on its front panel, with a small round knob on the right. Place exactly 1 large black studio monitor speaker on the far right. Behind and around the device, create glowing cyan holographic equalizer bars, translucent circuit-like panels, soundwave diagrams, and floating fragments of musical notation. Below the device, show a vivid red-orange waveform falling downward like molten sound, merging into a glowing blue and magenta holographic architectural concert hall made of music staves and light.\nVisual style: Hyper-detailed, moody, cinematic lighting, baroque oil-painting texture on the left, glossy high-tech cyber-audio rendering on the right, dense layered transparency, gold dust and smoky particles, deep blacks, amber candlelight, electric cyan and magenta neon. Make the transition feel emotional and profound, as if the true meaning of {argument name=\"musical work\" default=\"Beethoven Violin Sonata Op. 96\"} is revealed by {argument name=\"audio format\" default=\"DSD 256\"} in {argument name=\"recording year\" default=\"2025\"}.\nText constraints: The only readable device text should be \"DSD 256\". Do not add captions, titles, logos, watermarks, or extra typography.",
+      "title_en": "",
+      "id": "pca9cdb76c24d",
+      "title": "信息图 / 教育视觉图 - Beethoven Sonata DSD 256 Collage"
+    },
+    {
+      "author": "Sairah",
+      "prompt": "将上传的照片转换为迷人的手绘时尚插画，同时保留原始场景和构图。\n保持与参考照片相同的人物、人数、姿势、身体姿态、面部表情、服装、配饰、发型、物体、饮品以及整体取景框。不要添加或移除重要元素。\n将写实照片转化为极简的日韩灵感生活方式素描插画，使用松散但自信的深绿色墨线，并带有微妙的手绘瑕疵感。简化面部特征，同时保留每个人可识别的发型、眼镜、耳机、服装轮廓和姿势。\n使用柔和的淡粉色背景，主要以深森林绿墨水绘制插画。用简化的表现性线条和选择性交叉排线替代写实的纹理、阴影、车辆、建筑物、路面及周边环境。保留足够的环境细节，使原始地点和构图依然清晰可辨。\n风格：可爱的编辑类插画，日本文具美学，时尚草图，休闲日常漫画绘图，不完美的笔触，干净的留白，极简细节，微妙的复古感，手工制作的质感。\n色彩处理：以淡粉色背景为主 + 深绿色线条艺术，如有需要仅使用极少量的次要色调。无照片级真实感，无 3D 渲染，无光泽数字绘画。\n重要提示：保留原始图像的构图、透视、相机角度、姿势、比例、服装、配饰和关键物体。结果应看起来像是由插画师重新描绘了这张确切的照片，而不是将其重新设计成不同的场景。\n输出：干净的垂直插画，美学平衡，高分辨率，精致的手绘完成度。\n适用于图像模型的简短版本：\n将这张照片转换为可爱的手绘日式生活方式/时尚草图。保留确切的人物、姿势、表情、服装、发型、配饰、饮品、构图、相机角度和重要的背景元素。在柔和的淡粉色背景上，使用松散不完美的深森林绿墨线重绘所有内容，采用最少的交叉排线和简化的细节。迷人的编辑类文具美学，休闲漫画灵感插画，手工钢笔质感，干净的留白，优雅且充满奇思妙想。不要改变构图或添加/移除主体；使其看起来像是原照片直接由手绘制而成。",
+      "title_en": "",
+      "id": "pcc916ea2b561",
+      "title": "社交媒体帖子 - 手绘时尚插画风格转换"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 日出时分薰衣草田中女子的水平三联画。 上部：半身像，闭着眼睛，淡紫色连衣裙，一只手放在头发里，模糊的薰衣草前景。 中部：特写镜头，看着镜头，蓬乱的头发，薄纱围巾，脸上的阳光。 下部：四分之三镜头，手持薰衣草花束，飘逸的裙子，柔和的粉彩天空，温暖的梦幻色调。 [English] Horizontal triptych of a woman in a lavender field at sunrise. Top: Waist-up, eyes closed, pale lilac dress, one hand in hair, blurred lavender foreground. Middle: Close-up, looking at camera, tousled hair, sheer scarf, sunlight on face. Bottom: Three-quarter shot, holding lavender bouquet, flowing skirt, soft pastel sky, warm dreamy tones.",
+      "title_en": "晨曦薰衣草田梦幻少女三联画",
+      "id": "pccb542ba2e69",
+      "title": "插画/艺术"
+    },
+    {
+      "author": "Karlos",
+      "prompt": "一幅精致的水彩风格肖像，主体为 {argument name=\"subject\" default=\"一位自信、成熟的男士，留着利落的灰白短发和修剪整齐的胡须\"}，佩戴 {argument name=\"accessories\" default=\"黑色长方形眼镜\"}。他身穿炭灰色西装外套，内搭黑色衬衫，神情沉稳专业，若有所思地望向远方。作品将逼真的面部细节与暖米色、灰色和深褐色的优雅水彩泼墨效果相结合，背景为干净的米白色，营造出一种精致、现代的编辑美学。请使用上传的参考图像进行面部特征、表情对齐以及眼镜参考。长宽比 10:21。",
+      "title_en": "",
+      "id": "pcce14bbba9cc",
+      "title": "个人资料 / 头像 - 精致的成熟男性水彩肖像"
+    },
+    {
+      "author": "Flutterwhat",
+      "prompt": "这是一幅竖构图的油画，致敬约翰·辛格·萨金特（John Singer Sargent）的风格。画面中是一位留着长卷粉发、戴着黑框眼镜的女性。她身穿一件露背的黑色缎面及地礼服，紧身胸衣部分饰有蕾丝细节。她侧身站立，回眸凝视观者，位于拥挤舞会场景的前景位置。背景中可见其他身着复古服饰的宾客，包括穿粉色和奶油色连衣裙的女士以及穿燕尾服的男士，周围环绕着华丽的金框画作，室内灯光温暖柔和。",
+      "title_en": "",
+      "id": "pcd7249a9c43e",
+      "title": "个人资料 / 头像 - 身着黑裙的粉发女子"
+    },
+    {
+      "author": "Zayan",
+      "prompt": "Sophisticated hybrid figurative illustration style combining highly detailed graphic-novel realism with contemporary fragmented geometric line-art aesthetics. Strong yet refined ink contours fused with delicate, irregular flowing construction lines, creating a controlled contrast between solid anatomical definition and translucent abstract fragmentation. Realistic painterly facial and surface rendering integrated with angular faceted planes, semi-transparent overlapping shapes, broken geometric forms, and elegant organic linework. Use precise dark ink accents, selective cross-hatching, fine directional strokes, and subtle engraved textures to define depth, while allowing portions of the artwork to dissolve into airy translucent fragments and loose linear structures.\nColor treatment combines the rich warm dimensionality of cinematic comic illustration with the restrained sophistication of a {argument name=\"palette\" default=\"muted pastel palette\"}: warm beige, ivory, soft tan, muted brown, dusty gray, pale blue-gray, desaturated teal, subtle amber, ochre, and restrained orange accents. Colors remain clean, luminous, and naturally harmonized rather than oversaturated. Strong warm–cool tonal interplay, with carefully controlled highlights and deep shadow accents.\nBlend solid realistic modeling with semi-transparent layered planes, creating a sophisticated “constructed yet dissolving” appearance. Preserve convincing volume and dimensionality while selectively breaking forms into elegant geometric fragments. Hair, fabric, skin, and other surfaces may transition between highly rendered realism, fine ink strokes, faceted shapes, and loose flowing lines. Subtle paper grain, matte printed texture, slightly weathered graphic surface, delicate pigment variation, and refined editorial illustration finish.\nHighly expressive line hierarchy, intricate micro-details, elegant visual rhythm, controlled asymmetry, sophisticated negative space, cinematic tonal depth, premium contemporary art-book aesthetic, experimental fashion-editorial illustration, realistic anatomy combined with abstract fragmentation, ultra-detailed, polished, artistic, sophisticated, dynamic, tactile, high-resolution.",
+      "title_en": "",
+      "id": "pcebd8ca3c6bc",
+      "title": "漫画 / 故事板 - Fragmented Geometric Figurative Illustration"
+    },
+    {
+      "author": "Minahil",
+      "prompt": "一张富有戏剧性的中景肖像，主角为 {argument name=\"subject\" default=\"一位留着凌乱盘发深色头发的女性\"}，几缕发丝垂在脸颊旁。她以侧面入镜，回眸望向镜头，表情深沉。她身穿 {argument name=\"clothing\" default=\"一件质感十足的芥末黄衬衫\"}，{argument name=\"lighting\" default=\"温暖的侧光\"} 在深沉且富有纹理的背景衬托下凸显出她的面部轮廓，营造出电影般的油画艺术氛围。",
+      "title_en": "",
+      "id": "pcf31e5a237a5",
+      "title": "个人资料 / 头像 - 情绪化油画质感肖像"
+    },
+    {
+      "author": "Hania Ai",
+      "prompt": "在 2:3 的竖版画布上创作一幅富有创意的双重曝光水彩肖像，背景为干净的米白色纸张质感。主体为 {argument name=\"character description\" default=\"一位年轻的南亚女性，拥有温暖的浅棕色皮肤、深邃传神的眼睛、柔和的红唇，黑色头发梳成凌乱的高发髻，几缕发丝垂在脸颊旁\"}。画面展示同一女性的两个融合视角：左下方前景为全身坐姿，右上方背景为巨大的半透明半身肖像。坐着的女性优雅地倚靠在风化的石阶上，身穿 {argument name=\"outfit\" default=\"一件飘逸的半透明白色蕾丝长裙，带有长袖、精致刺绣、层叠荷叶边，脚穿白色平底凉鞋\"}；她单膝前屈，一只手放在膝盖上，另一只手撑着下巴，神情平静地看向侧方。佩戴精致首饰：垂坠珍珠耳环和一条小巧的珍珠吊坠项链。在她身后，将巨大的肖像与柔和的水彩渲染融合，色调包括柔和的橄榄绿叶片、米色石材色、灰棕色喷溅以及半透明的墨色晕染，右侧可见明显的颜料滴落效果。包含 {argument name=\"foreground prop\" default=\"左侧石阶上放着一个小陶土花盆，里面种着细小的粉白色花朵\"}。采用精致的时装插画水彩风格：写实的五官、细腻的皮肤阴影、清晰的眼唇刻画、半透明的织物纹理、松散的边缘、颗粒感颜料、喷溅、斑点及层叠的渲染效果。色调保持 {argument name=\"color palette\" default=\"柔和象牙白、暖米色、柔和橄榄绿、炭棕色、腮红粉以及深黑色头发\"}。无文字、无边框、无水印，构图优雅通透，面部与服饰细节丰富，边缘呈现水彩画的抽象美感。",
+      "title_en": "",
+      "id": "pcf445e2a6e05",
+      "title": "社交媒体帖子 - 双重曝光水彩女性肖像"
+    },
+    {
+      "author": "Taaruk",
+      "prompt": "将上传的参考图转化为精美的复古圣诞主题手绘插画，呈现温馨怀旧的童话绘本美学。请严格保留原图的构图、镜头角度、取景范围、人物身份、面部特征、发型、姿势、服装、比例、背景元素及物品摆放位置，切勿改动或重新排列任何细节。\n采用怀旧 2D 插画风格，灵感源自复古圣诞贺卡、传统彩色铅笔画与带有肌理感的儿童绘本。画面需呈现清晰可见的手绘铅笔笔触、粗粝的蜡笔涂色、细腻的素描线条、淡雅的水彩质感，以及迷人的再生纸颗粒纹理。\n使用温暖的节日配色方案，包括深森林绿、暖巧克力棕、柔和芥末黄、焦橙色、奶油白、米色、灰红色和柔金色调。通过略带拙趣的不规则轮廓线、脸颊上淡淡的红晕、灵动传神的双眼以及轻柔的明暗过渡，营造出迷人的手工绘制感。\n完整保留参考图中出现的所有圣诞元素，包括装饰好的圣诞树、金色星星、闪烁的彩灯、包装精美的礼物、冬日雪景、保暖的冬装以及各类节日装饰。最终呈现出温暖怀旧的节日氛围与精致的复古插画效果。\n整体美学：复古圣诞绘本插画、旧纸张肌理、手绘彩铅艺术、怀旧节日明信片、温馨冬日氛围、充满奇思妙想的 2D 画作、细腻铅笔笔触、温暖大地色系、柔和不规则边缘、高品质艺术质感。\n宽高比：9:16 竖版。",
+      "title_en": "",
+      "id": "pd1ede10d5442",
+      "title": "社交媒体帖子 - 复古圣诞绘本插画提示词"
+    },
+    {
+      "author": "小小东",
+      "prompt": "为任何主题创建一个轻松的手绘观察图鉴：使用大面积的白纸作为背景，将内容拆分为小型实体图形、横截面和特写，并进行松散排列。这些内容应看起来像手绘食物插画或日志贴纸。文字是骨架，使用纤细的黑色线条，带有童趣或假名风格的手写感。\n主题：{argument name=\"morning theme\" default=\"早安 + 城市 + 语录 + 天气 + 日期\"}。\n生成 10 张来自 10 个不同国家的经典早餐图片，每张图片都具有独特的色彩逻辑和相应的当地语言。",
+      "title_en": "",
+      "id": "pd4e878541a92",
+      "title": "信息图 / 教育视觉图 - 手绘早餐日志图鉴"
+    },
+    {
+      "author": "",
+      "prompt": "主题：“77（猫的名字）X KFC” 联名海报。生成一张联名海报，主角是同一只宠物（外观与毛色必须绝对一致），并融入 KFC 品牌识别元素（红白配色、经典 Logo、餐厅场景等）。让这只猫穿着 KFC 员工制服、员工帽和名牌，站在柜台前售卖炸鸡、汉堡和套餐，并与全家桶、薯条、可乐等品牌元素互动。整体风格应活泼有趣，具有商业联名感，适合线上宣传和活动海报。海报文案中的中文内容可以自由发挥添加。",
+      "title_en": "",
+      "id": "pd7393a825f4a",
+      "title": "宠物品牌联名海报"
+    },
+    {
+      "author": "Shushant Lakhyani",
+      "prompt": "Transform my portrait into a whimsical {argument name=\"art style\" default=\"hand-painted watercolor anime illustration\"} inspired by {argument name=\"inspiration\" default=\"Spirited Away\"}, while preserving my exact facial features, hairstyle, skin tone, expression, and overall likeness. Soft watercolor textures, delicate ink outlines, {argument name=\"color palette\" default=\"warm pastel colors\"}, dreamy natural lighting, expressive anime eyes, lush magical Japanese scenery, gentle atmospheric haze, subtle fantasy details, cinematic composition, charming hand-painted imperfections, nostalgic and enchanting mood, highly detailed.",
+      "title_en": "",
+      "id": "pdb7ccdf765a2",
+      "title": "个人资料 / 头像 - Spirited Away Watercolor Portrait"
+    },
+    {
+      "author": "𝑨𝒇𝒓𝒊𝒏",
+      "prompt": "一幅迷人的数字插画，描绘了一位年轻女性，她拥有 {argument name=\"skin tone\" default=\"被阳光亲吻的肤色，鼻梁和脸颊上散布着明显的雀斑\"}。她有着 {argument name=\"eyes and expression\" default=\"温暖的棕色眼睛和迷人的微笑\"}。她那蓬松且富有质感的棕色头发随意地盘成一个凌乱的发髻，几缕柔和的发丝垂在脸颊旁，在光线下闪烁。她穿着一件 {argument name=\"outfit\" default=\"浅蓝色与白色叠穿的上衣，可能是 V 领衬衫或束腰外衣\"}，画作中带有清晰可见的素描式笔触。她的脖子上戴着一条细金链，挂着精致的吊坠，耳朵上戴着一只金色的圆环耳环。背景是简洁的中性浅灰色，使主体更加突出。艺术风格融合了绘画与动态素描，线条清晰，色调温暖而丰富。",
+      "title_en": "",
+      "id": "pdcaf80e408b3",
+      "title": "个人资料 / 头像 - 素描风格肖像插画"
+    },
+    {
+      "author": "楽園",
+      "prompt": "创作一张电影感动漫插画，描绘一位小巧的 Q 版街头画家奔跑在欧式城市广场上，将鲜艳的颜料挥洒在原本单色的场景中。角色位于画面中偏左位置，全身像，具有夸张可爱的比例，肤色白皙，留着短款 {argument name=\"hair color\" default=\"白色\"} 头发，有着大大的黑色椭圆形眼睛和淡淡的愉悦微笑。他们穿着白色连帽外套、白色帽子或兜帽、短裤，一条长长的 {argument name=\"scarf color\" default=\"亮蓝色\"} 围巾随风向右飘动，搭配蓝色靴子和一个小背包。角色右手提着一个金属颜料桶，桶内可见红色和绿色颜料，倾斜的姿态仿佛在奔跑时摆动。画面中需呈现四条主要的颜料轨迹：右侧环绕角色的一道鲜艳红色弧线、脚下向右延伸的蓝色溅射路径、前景左侧横扫而过的橙黄色轨迹，以及桶后靠近地面的一道绿色条纹；在这些轨迹周围添加少量红色、蓝色、绿色和黄色的散落液滴。背景是模糊的灰度历史广场，铺着石板路，右侧有一座古老华丽的欧洲建筑，左侧有一个基座上的雕像，远处有尖塔、树木和柔和的阴天日光。采用浅景深、低机位视角、动态对角线构图，背景带有运动模糊，角色线条清晰细腻，颜料呈现光泽质感，黑白建筑与饱和颜料色彩形成强烈对比。无文字，无水印，无额外角色。",
+      "title_en": "",
+      "id": "pdf8b76257346",
+      "title": "漫画 / 故事板 - 单色广场上的 Q 版画家"
+    },
+    {
+      "author": "WeWant Mars",
+      "prompt": "这是一幅暗黑、电影级、超写实的奇幻战士肖像，描绘了一位饱经风霜、长发披肩的男性战士，正平静地坐在燃烧战场的废墟之中。他处于画面中央，姿态强劲，身体微微前倾，表情疲惫却令人畏惧，头微微低垂，双眼凝视着观众。他留着凌乱的深棕色波浪长发，几缕发丝自然地垂在脸上，留着浓密的粗犷胡须，皮肤饱经风霜，额头和脸颊上沾着些许泥土和烟灰，坚毅的神情暗示着他多年征战的经历。\n他身穿一件破旧的深红色古代长袍/斗篷，松散地披在身上，内搭一件磨损的米色或大地色调束腰外衣。织物经过了严重的风化、积尘、灼烧、磨损和战火的洗礼，呈现出逼真的褶皱，腿部周围的布料呈现出戏剧性的流动感。一只赤裸的脚在废墟地面上隐约可见。\n战士斜抱着一把大型现代军用步枪，双手自然地握住枪身。枪支具有逼真的金属质感，细节包括机械组件、导轨、弹匣、枪管、划痕、磨损表面、细微的污垢和战斗损伤。请确保武器在物理上真实可信，并自然地融入姿势中。\n他坐在焦黑的瓦砾、碎石、被毁建筑的残片和部分烧焦的碎片之上。在他周围，广阔的战场被火焰吞没。浓厚的体积烟雾、火焰、灰烬、发光的余烬、火星和大气中的雾气充斥着背景。强烈的橙色和深红色火光照亮了场景的右侧，而凉爽的烟青灰色阴影笼罩着左侧，形成了戏剧性的电影级色彩对比。\n来自火焰的强烈暖色轮廓光勾勒出他的头发、肩膀、长袍和武器。柔和的光线掠过他的脸庞，展现出细腻的皮肤纹理、胡须细节、发丝、皱纹、毛孔、污垢和汗水。他的脸部部分处于阴影中，营造出神秘而令人畏惧的氛围。\n构图应呈现出一种暗黑圣经战士与后启示录军事艺术相结合的质感，将古代服饰与现代战场科技融为一体。整体氛围庄重、有力、悲壮、史诗且令人难忘，而非侧重于动作场面。\n高度细节化的电影级写实感、照片级纹理、逼真的人体解剖结构、复杂的织物纹理、独立的发丝、逼真的金属反射、物理准确的火焰与烟雾、体积光、大气透视、戏剧性的明暗对比、深邃的阴影、空气中漂浮的发光余烬、细腻的胶片颗粒、柔和的电影级调色、浓郁的红色、焦橙色、炭黑色和烟青色调、浅景深、强烈的对比度、油画般的电影质感、史诗级概念艺术品质、8K 细节、超清晰主体",
+      "title_en": "",
+      "id": "pe09da36485ef",
+      "title": "漫画 / 故事板 - 暗黑奇幻战场战士"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "[中文] 生成一张蒙娜丽莎喝可乐的油画。 [English] Generate an oil painting of Mona Lisa drinking cola.",
+      "title_en": "蒙娜丽莎畅饮可乐的趣味油画",
+      "id": "pe0c70aeae25b",
+      "title": "插画/艺术"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "一张手绘风格的城市美食地图，以台州为主题。画面以鸟瞰视角的手绘简化城市地图为底，标注椒江、路桥、黄岩等区域和灵江、台州湾等水系地标，不追求精确比例而是追求可爱的水彩手绘感。地图上分布着12个美食地点的精致手绘小插画：1. 椒江老粮坊的蛋清羊尾（金黄蓬松的蛋泡甜点撒着糖粉，筷子夹起拉丝）2. 临海紫阳古街的食饼筒（一个饱满的麦饼卷切开露出肉丝、蛋皮、米面等丰富馅料）3. 三门的青蟹（一只肥硕的青壳大蟹张着大钳子，旁边一小碟姜醋）4. 温岭石塘渔港的海鲜面（粗瓷大碗浓白鱼汤面铺满虾、蛏子、小黄鱼）5. 路桥的糟羹（一锅稠厚的五彩羹，芥菜、冬笋、香干、牡蛎粒粒可见）6. 玉环坎门的炊圆（三四个白胖糯米团子卧在笼屉里，旁边酱油碟滴着麻油）7. 黄岩的麦虾（陶锅里面疙瘩配蛤蜊、青菜翻滚冒泡）8. 仙居的八大碗（八只粗陶小碗围成一圈——土鸡、溪鱼、豆腐皮俱全）9. 天台的饺饼筒（几卷金黄酥脆的薄饼整齐码放，露出红烧肉和豆面馅）10. 临海的麦油脂（竹盘上摊着薄如蝉翼的饼皮卷着肉末、豆芽、鸡蛋丝）11. 温岭的嵌糕（厚实的年糕饼中间嵌着红烧肉和油条，正在铁板上滋滋作响）12. 椒江的姜汁调蛋（一只青花碗里琥珀色姜汤卧着嫩滑蛋花，撒几粒核桃碎）。每个插画约占地图5%面积，旁边用手写体标注店名和一句推荐语如“阿婆凌晨四点就起来和面”“本地人认准这口锅”。地图边缘用手绘藤蔓、杨梅枝和小海鲜（虾、蟹、贝壳）装饰形成边框。右下角有一个手绘指南针（标注“东海”方向）和图例说明。左上角标题“台州·山海食光地图”使用胖圆的手绘美术字，用杨梅和小黄鱼点缀装饰。整体画风为水彩+彩铅混合的手绘质感，颜色以杨梅红、姜黄、海蓝、翠绿为主，图片比例1:1。",
+      "title_en": "一张手绘风格的城市美食地图，以台州为主题",
+      "id": "pe27ccf7b018c",
+      "title": "插画/艺术"
+    },
+    {
+      "author": "@dotey",
+      "prompt": "A cartoon-style character with a computer monitor head showing a smiley face, wearing gloves and boots, happily jumping through a glowing blue circular portal. The background is a lush fantasy forest landscape. The forest is rich in detail, with tall trees, mushrooms, flowers, a tranquil river, floating islands, and an atmospheric starry night sky with multiple moons. The overall style uses bright vibrant colors with soft lighting effects, in a fantasy illustration style.",
+      "title_en": "Fantasy Cartoon Illustration",
+      "id": "pe3120a5bb584",
+      "title": "奇幻卡通插画"
+    },
+    {
+      "author": "@umesh_ai",
+      "prompt": "A pencil sketch depicting a scene of [Subject 1] interacting with [Subject 2], where [Subject 2] is rendered in a realistic full-color style, creating a surreal contrast with the hand-drawn sketch style of [Subject 1] and the background.",
+      "title_en": "Surreal Interactive Scene",
+      "id": "pe33068537f55",
+      "title": "超现实互动场景"
+    },
+    {
+      "author": "Sairah",
+      "prompt": "将整张上传的照片转换为干净、色彩丰富且风格统一的手绘 2D 卡通插画。请保留原始构图、拍摄角度、姿势、面部表情、可识别的人物身份、发型、服装、配饰以及所有重要的背景元素。\n插画风格：\n• 使用清晰的黑色轮廓线，线条粗细略有变化，呈现手绘质感。\n• 采用扁平化的柔和色调，仅保留极少量的赛璐珞式阴影。\n• 角色设计简化，比例可爱，表情生动，姿态自然。\n• 线条流畅但略带不完美的手工感，营造真实的插画氛围。\n• 将写实质感简化为干净的形状，同时保留可辨识的细节。\n• 以相同的卡通风格重现原始环境，包括建筑物、树木、喷泉、小径及其他物体。\n• 使用柔和的粉彩调色板，包含淡蓝色天空、低饱和度的绿色、温暖的肤色和柔和的粉色。\n• 在保持原场景氛围的同时，添加细微的艺术细节。\n保留原始内容：\n保持相同的人数、位置、身体比例、服装颜色、互动关系及相对大小。维持原始背景的布局和透视效果。不要添加、移除或重新定位重要物体。\n输出要求：\n生成一张精致的全画幅 2D 插画，具有统一的轮廓、扁平的色彩以及俏皮的故事书美学风格。整张图片必须完全插画化，不得包含任何写实摄影元素。\n避免事项：3D 渲染、写实主义、过度阴影、水彩纹理、模糊线条、面部扭曲、多余的手指或肢体、改变服装、调整姿势、缺失背景细节以及不需要的文字或水印。\n宽高比：严格匹配上传照片的比例。\n专业建议：每次上传一张照片，并使用此相同的提示词，将不同的照片转换为风格一致的卡通图像。",
+      "title_en": "",
+      "id": "pe7501c6f9ce8",
+      "title": "社交媒体帖子 - 手绘 2D 卡通插画"
+    },
+    {
+      "author": "VoxCat",
+      "prompt": "{argument name=\"characters\" default=\"[角色 A / 角色 B / 角色 C / 角色 D]\"}，极简卡通涂鸦插画 x 巨大留白 x 微缩角色动作链。\n纯白色或极浅色背景，超过 65% 的区域保持空白。角色比例极小，仅保留发型轮廓、主色调、标志性配饰和服装色块，转化为简化且易于识别的卡通形象。\n每张图像随机选择一种构图：中心垂直队列、S 形蜿蜒、对角线坠落、单侧悬挂、U 形路径、微型环形、螺旋轨迹、间歇性浮动节点、顶部水平事件后接垂直坠落、底部角色塔。整体视觉轨迹细长清晰，角色集中在局部区域，周围有大面积留白。\n沿轨迹设置一个与角色世界观相关的微缩目标物体，例如水果、食物、徽章、武器、宝石或玩偶。目标物体位于路径的起点/终点或环形/螺旋的中心，角色的视线和动作自然指向它。\n每个角色采用不同的夸张动作：奔跑、跳跃、伸手、举起、惊讶、跌倒、张嘴、回头、被按压或互相拉扯。通过手/脚接触、衣物拉扯、视线方向和间距变化，角色形成连续、可读的动作关系。具体动作和角色顺序随机，保持清晰的视觉节奏。\n轻松的手绘黑色轮廓线，略带抖动、飞线和不规则感，如同动画草稿或儿童涂鸦。少量高纯度平涂色块，简单的调色板包括黑线、白底以及红、黄、蓝、绿，角色主色作为身份锚点。\n整体风格轻松、荒诞、可爱，类似动画贴纸、角色日记插画或极简手机壁纸。竖版格式，右下角有微小的 voxcat。",
+      "title_en": "",
+      "id": "pe8c6a1c32350",
+      "title": "个人资料 / 头像 - 极简涂鸦构图提示词"
+    },
+    {
+      "author": "Visual AI Club",
+      "prompt": "生成前请上传一张参考图片。\n主要提示词\n将上传的图片转换为柔和的手工剪纸分层插画，同时保留原始构图、主体位置、姿势、比例、透视以及可识别的特征。\n格式锁定\n垂直 3:4 构图。保留原始的取景、相机角度、裁剪和整体视觉层次。\n风格\n柔和的纸艺立体模型美学，具有平滑圆润的形状、简化的可爱比例、极简的面部细节、点状眼睛、柔和的红晕脸颊以及温暖的故事书角色设计。使用堆叠的纸张层重现整个场景，具有可见的维度深度、层间微妙的阴影以及类似精心制作卡纸的干净切割边缘。\n角色设计\n保持主要角色的可识别性，同时将他们的形态简化为迷人的剪纸人物。在每个主要角色周围添加明显的厚白色外层纸张，创建干净的贴纸状剪纸边框，将他们与背景在物理上分离开来。白色边框必须看起来像是有意的卡纸层，而不是光晕或照明效果。\n纸张材质\n使用类似厚艺术纸或工艺泡沫的哑光触感材料。展示细微的纸张纹理、分层边缘、轻微厚度、干净切口、微小的手工瑕疵以及重叠层之间逼真的接触阴影。\n色彩调色板\n柔和的粉彩颜色，带有柔和的蓝色、温和的绿色、温暖的中间色、奶油色和微妙的互补点缀。保持调色板平衡、平静、舒适且和谐。\n光照\n柔和漫射均匀的光照。温和的环境照明。微妙的层阴影。无强烈对比。增强纸张层的物理深度，同时保持柔和的手工氛围。\n构图\n保留原始的场景结构和视觉层次。保持角色、物体和重要环境元素在其原始位置，同时将所有内容转换为相同的剪纸视觉语言。维持前景、中景和背景之间的清晰分离。\n输出风格\n舒适的手工纸艺立体模型。现代儿童绘本插画。装饰性剪纸艺术品。温暖的故事书美学。健康、温柔、俏皮、精致、触感和高级感。\n负面提示词\n避免照片写实主义、CGI、光泽表面、塑料外观、霓虹色、强烈光照、过度细节、逼真面部渲染、漂浮角色、发光白色轮廓、扁平数字插画、杂乱边缘、过度阴影、扭曲解剖结构、改变构图、文字、标志、水印或低质量渲染。",
+      "title_en": "",
+      "id": "peaa71461afe6",
+      "title": "社交媒体帖子 - GPT Image 2 剪纸插画提示词"
+    },
+    {
+      "author": "Sairah",
+      "prompt": "将上传的照片转化为精美的日系旅行手账插画，呈现细腻的水彩与手绘墨线质感。\n风格：传统日式水彩画与现代动漫风插画相融合，搭配淡雅的墨线轮廓、清晰可见的纸张纹理、干笔触、柔和的水彩晕染与自然渗色效果，营造优雅复古的旅行海报氛围。\n主体：保留原图人物的辨识度，包括五官特征、发型、姿势、服装及身体比例。以细腻的线条、自然的神态、柔和的明暗过渡和精致的发丝细节来刻画人物，确保人物始终是画面的视觉焦点。\n背景：将原始场景重塑为如诗如画的日系旅行风光。保留具有辨识度的地标、山脉、湖泊、建筑、树木及其他环境细节。远处的景物可简化为写意的水彩笔触，同时保持画面的纵深感与透视关系。\n构图：采用 3:4 竖版海报比例，人物置于画面下半部分，风景背景向身后延伸，上半部分留出大面积空白，边缘以自然的笔触渐渐融入纸面。\n色彩与质感：暖象牙色手工纸底色，搭配低饱和的天空蓝、灰调藏青、柔和米色、炭灰色以及淡雅的粉彩色点缀。呈现清晰的纸张纤维、略带斑驳的颜料肌理、随性不规则的笔触边缘，以及柔和的复古印刷质感。\n光影：自然日光照明，阴影柔和，高光温润，氛围宁静祥和，明暗对比均衡。\n最终效果：一幅精致极简的日系水彩旅行插画，宛如在纹理纸上亲手绘制而成，将写实风景与迷人的动漫风人物完美融合。\n画面中不出现任何文字、排版、边框或画框；不使用照片级写实或 3D 渲染效果；避免色彩过度饱和、光滑的数字质感以及多余的装饰元素。整体构图需保持干净、通透且富有艺术感。",
+      "title_en": "",
+      "id": "pef1199f22354",
+      "title": "社交媒体帖子 - 日式水彩旅行插画"
+    },
+    {
+      "author": "逍遥猫|给 Agent 做产品",
+      "prompt": "图 2 是一个木质绘画人偶，仅用于展示身体姿势：请完全照搬该姿势（包括头部、躯干、手臂、双手、双腿、双脚、每只手的具体动作以及镜头角度），但不要照搬人偶本身：不要出现木质纹理、关节结构或空白面部。",
+      "title_en": "",
+      "id": "pef938c8f78d8",
+      "title": "游戏素材 - 利用木制人偶锁定面部与姿势"
+    },
+    {
+      "author": "lovimg_com",
+      "prompt": "Hand-drawn botanical illustration of {argument name=\"plant or flower\" default=\"lavender\"}, delicate ink outlines, fine pencil shading, scientific sketchbook aesthetic, natural imperfections, textured paper background, elegant composition",
+      "title_en": "",
+      "id": "pf0129502a414",
+      "title": "信息图 / 教育视觉图 - Hand-Drawn Botanical Sketchbook Illustration"
+    },
+    {
+      "author": "🐹🐹",
+      "prompt": "Create a nostalgic Japanese summer greeting-card illustration in a traditional ukiyo-e / shin-hanga watercolor style. The scene shows one adorable realistic hamster as the central subject, standing on a shaded wooden veranda by the sea, wearing a wide straw hat with a blue ribbon and holding a clear blue glass ramune soda bottle with the label “ラムネ” and smaller text “冷やしの味”. The hamster has warm golden-brown and cream fur, glossy black eyes, tiny pink nose, small open smiling mouth, and soft detailed whiskers. Behind it is a bright summer beach landscape with turquoise ocean waves, sandy shore, one small white sailboat, distant green hills, and a seaside town with tiny houses. Frame the top with dark bamboo blinds and hanging cords, and place a glass wind chime at upper left containing exactly two orange goldfish; below it hangs a rectangular paper strip reading “涼風至”. Include exactly two main morning glory flower clusters in the foreground, one at lower left with blue and purple blossoms and one at lower right near a folded paper fan with floral patterns. Add a wooden sign on the right reading “名勝 海水浴場”, and a vertical label at bottom left reading “日本の夏”. In the sky area, write vertical calligraphy “暑中お見舞い申し上げます” with a small red smiling sun doodle nearby and a red seal stamp containing “大正十五年 夏”. Use aged cream paper texture, faded ink, visible grain, rough deckle border, muted vintage colors, soft natural light, and delicate hand-painted linework. Keep the composition square, cozy, whimsical, and authentically Japanese, with all text integrated as hand-brushed calligraphy and no modern objects besides the retro soda bottle.",
+      "title_en": "",
+      "id": "pf15216af9b72",
+      "title": "漫画 / 故事板 - Hamster Japanese Summer Card"
+    },
+    {
+      "author": "Sairah",
+      "prompt": "创作一幅可爱的日式 Q 版手绘插画，内容为 {argument name=\"interaction\" default=\"两个角色在甜蜜、俏皮的瞬间互动\"}。采用柔和的传统彩色铅笔和蜡笔绘画风格，保留明显的素描笔触、略显粗糙的不完美轮廓、柔和的粉彩色调，并营造出手工儿童绘本的质感。角色应拥有大头、小身体、简单的椭圆形黑眼睛、微小的笑嘴、红润的脸颊以及天真无邪的表情。为角色设计自然、可爱的姿势与互动，服装和发型需符合所要求的场景。保持构图简洁，以纯白背景呈现，留出充足的负空间。在角色周围适当添加手绘装饰元素，如爱心、闪光或动作线条。柔和的粉彩配色、细腻的纸张纹理、精致的线条、略带瑕疵的填色、温馨治愈的氛围、全身构图、居中角色，高品质插画。",
+      "title_en": "",
+      "id": "pf56d92fb3dfc",
+      "title": "漫画 / 故事板 - 日式 Q 版绘本插画"
+    },
+    {
+      "author": "AnimeAI",
+      "prompt": "Redraw this photo in Ghibli style",
+      "title_en": "Ghibli Style",
+      "id": "pf5a298d082f0",
+      "title": "吉卜力风格"
+    },
+    {
+      "author": "Sairah",
+      "prompt": "使用上传的图片作为主要参考，将其转化为一幅垂直 3:4 比例的超现实编辑风格艺术作品，无缝融合逼真的食物/物体摄影与充满奇思妙想的手绘故事书插画。\n保留原始照片中的主体、构图、色彩、纹理及可识别的细节。保持上半部分高度写实且光线自然，呈现真实的材质、阴影、反射、景深以及地道的摄影细节。\n创造从拍摄主体到下方想象插画世界的无缝视觉过渡。识别照片中视觉上最具意义的元素——如液体、食材、物体、图案、轨迹、阴影或纹理——并将其有机地向下延伸至插画中，转化为河流、小径、景观、足迹或其他创意场景。\n插画部分应呈现在温暖的米白色纹理纸张背景上，采用精致的黑色墨水/铅笔线条、微妙的水彩和水粉质感、不完美的手工细节、柔和的低饱和度色彩，以及迷人的复古故事书美学。添加适合主题的小型环境细节，如微小的人物、植物、岩石、物体或景观元素。\n包含一句简短的手写短语，自然地关联概念与转变过程，并巧妙地置于插画区域内。字体应看起来真正是手写的，带有不完美感、极简主义和艺术气息。\n照片与插画必须感觉像是一个连续的视觉故事，而非两张分开的图片。避免生硬的水平分割线、边框、框架、箭头、标签或明显的数字合成痕迹。拍摄的主体应在物理上呈现出流动、坠落、延伸或转变为插画世界的效果。\n美学风格：诗意、奇幻、巧妙、极简、高端杂志编辑艺术、超现实但可信、纸质触感、自然的不完美、精致的视觉叙事。\n构图：垂直 3:4 比例，平衡的留白，强烈的焦点，无缝过渡，高细节，写实摄影 + 精致手绘插画，无多余元素。",
+      "title_en": "",
+      "id": "pf77eaa8d0e26",
+      "title": "社交媒体帖子 - 超现实食物故事书插画"
+    },
+    {
+      "author": "Dhruval",
+      "prompt": "创作一幅宽幅横向、受浮世绘启发的神话景观插画，采用陈旧的木版画风格，呈现明显的纸张纹理、柔和的墨迹质感、细腻的黑色线条，以及由靛蓝色山脉、朦胧灰蓝色山谷、褪色的鲑鱼粉色天空和柔和奶油色高光组成的暗色调。在前景中央放置一位年轻的希腊诗人或旅行者，{argument name=\"character name\" default=\"Orpheus\"}，留着深色卷发，头戴月桂花环，神情忧虑地回头张望，身穿浅色长袍，外披红色斗篷，身侧拿着一把小竖琴。在左侧，从阴影笼罩的悬崖和迷雾中，展现一位半透明的幽灵女子，身着飘逸的白色长袍，留着长长的深色头发，正向他伸出一只手，显得空灵且部分融入雾气之中。画面上方天空中有且仅有两只飞翔的仙鹤，右上角有一轮硕大的苍白太阳，远处的山顶上有一座红色鸟居，一条蜿蜒的浅色石径从右下角前景穿过朦胧的山峦向鸟居延伸。左上角和左下角用覆盖着粉色花朵的深色樱花树枝装点，许多散落的粉色花瓣在整个构图中呈对角线飘落。添加两块垂直的日式纸质标题牌：左上角一块写着 {argument name=\"left plaque text\" default=\"冥より暁へ\"}，右侧中部一块写着 {argument name=\"right plaque text\" default=\"音の道\"}，字符下方配有一枚红色小印章。将日本浮世绘构图与微妙的古希腊神话主题相结合，呈现电影感但扁平的版画效果，忧郁而梦幻，无现代物品，无写实摄影感，无额外人物，无额外鸟类，无水印。",
+      "title_en": "",
+      "id": "pf865b55e3ec6",
+      "title": "漫画 / 故事板 - 浮世绘风格：奥尔菲斯山径"
+    },
+    {
+      "author": "Heather Green",
+      "prompt": "a {argument name=\"bird species\" default=\"dodo bird\"}. Its body is plump and rounded, covered in {argument name=\"feather colors\" default=\"dark gray and brown feathers\"} with lighter, intricate patterns. The bird's legs and feet are visible, with scaly skin and sharp claws. The head is a lighter gray, with a prominent, curved beak that has a {argument name=\"beak texture\" default=\"cracked texture\"}.",
+      "title_en": "",
+      "id": "pfa485a67f39e",
+      "title": "信息图 / 教育视觉图 - Realistic Dodo Bird Illustration"
+    },
+    {
+      "author": "藏师傅",
+      "prompt": "生成图片，把它打印出来，然后用红墨水疯狂地加上手写中文批注、涂鸦、乱画，如果你想的话，还可以加点小剪贴画",
+      "title_en": "",
+      "id": "pfb17f0bb62a6",
+      "title": "照片涂鸦玩法"
+    },
+    {
+      "author": "freestylefly",
+      "prompt": "An anime-style illustration of a {argument name=\"action type\" default=\"high-impact martial arts battle\"} between two young female fighters in a {argument name=\"setting\" default=\"traditional wooden martial arts dojo\"}. In the foreground, a girl with black hair in a high bun wears a {argument name=\"character 1 color theme\" default=\"red and white\"} Chinese-style martial arts outfit with baggy pants. She is in a dynamic, low, forward-thrusting stance, surrounded by swirling red energy and water splashes. In the background to the right, a girl with light purple hair in twin buns wears a {argument name=\"character 2 color theme\" default=\"green and purple\"} Chinese dress with gold embroidery and black tights. She is leaping through the air in a flying kick pose, surrounded by swirling blue energy. The wooden floorboards are splintering from the intense impact, with debris and dust flying through the air. Above them hangs a weathered wooden sign with the text \"{argument name=\"sign text\" default=\"武術会\"}\". The scene features dramatic lighting, a low-angle dynamic perspective, and intense action effects.",
+      "title_en": "插画艺术风格创作",
+      "id": "pfc6fccda6337",
+      "title": "插画/艺术"
+    },
+    {
+      "author": "Hania Ai",
+      "prompt": "基于上传的参考照片，创作一幅高度精细、逼真的 {argument name=\"art style\" default=\"石墨铅笔与炭笔肖像素描\"}。\n保留参考图像中主体可辨认的面部特征、脸型、眼睛、鼻子、嘴唇、肤色、发型以及自然表情。将照片转换为精致的手绘铅笔插画，同时确保人物身份清晰可辨。\n肖像构图：居中正面半身肖像，姿态优雅放松，面带温和自然的微笑，直视镜头。长而蓬松的深色波浪卷发自然垂落在肩上，呈现出逼真的发丝细节。\n服装：还原参考图像中相同的 {argument name=\"outfit\" default=\"传统南亚服饰\"}，包括带有红色、橙色、米色和金色调复杂花卉刺绣的深海军蓝/黑色面料。准确保留精致的刺绣领口、花卉图案、袖子及整体设计。\n艺术风格：超精细石墨铅笔画，融合微妙的炭笔阴影、细腻的交叉排线、精致的线条处理、逼真的面部解剖结构、精心渲染的眼睛与头发、柔和的色调渐变、自然的手绘瑕疵，以及复杂的面料与刺绣细节。\n纸张：{argument name=\"paper type\" default=\"暖米色纹理素描纸\"}，带有微妙的自然颗粒感和轻微的陈旧纸张质感。\n光影：柔和的单色石墨色调，带有温和的暖棕褐色底色，逼真的高光与阴影，精心塑造的面部特征，富有立体感的头发与衣物。\n背景：极简的暖米色纸张背景，轮廓周围带有非常微妙的松散铅笔笔触，艺术化的素描痕迹自然地淡入背景。保持背景整洁，无杂乱元素。\n整体美学：高级逼真手绘肖像，优雅的编辑类插画，博物馆级石墨艺术品，高度精细的铅笔质感，精致的传统速写本外观。\n无文字，无词汇，无水印，无 Logo，无边框，无额外物体。\n在将整张图像转换为这种逼真的石墨铅笔与炭笔插画风格的同时，保持参考主体的原始身份和面部特征。",
+      "title_en": "",
+      "id": "pfcf12304f9e7",
+      "title": "个人资料 / 头像 - 石墨与炭笔肖像素描"
+    },
+    {
+      "author": "Laraib Fatima‎",
+      "prompt": "创建一个垂直的“前后”对比图，展示普通景观如何转变为极简主义的水墨水彩插画。画布：纵向 4:5 比例。布局：水平平分为两个等大的面板，无边框；顶部面板为写实景观照片，底部面板为印在暖色米白色水彩纸上的风格化插画。顶部面板：清晰的日间场景，远景中心为 {argument name=\"mountain name\" default=\"Mount Fuji\"}，蓝天伴有淡淡的薄云，积雪的山峰，低矮的山脉，中景处有一排白色拱桥，干枯的棕褐色河岸草丛，前景为平静的深蓝色河流及其倒影，色彩自然清晰，细节丰富。底部面板：保持完全相同的构图，但将其简化为精致的极简主义水彩和细线条墨水草图；中心为小型岛屿状景观主题，包含蓝色山脉轮廓和白色雪峰、白色拱桥、棕褐色河岸、下方柔和的蓝色水面倒影，周围留有大量空白，轻盈的色彩渲染，柔和的边缘晕染，稀疏的精细线条，呈现优雅的日式旅行写生感。在插画下方中心处包含一个极小的手写签名式标记，非常隐晦且不可辨认。使用 {argument name=\"sky color\" default=\"clear vivid blue\"}、{argument name=\"watercolor paper tone\" default=\"warm ivory\"} 以及 {argument name=\"illustration style\" default=\"delicate minimalist watercolor and ink\"}。避免添加多余的文字、人物、车辆、边框、厚重的轮廓线或杂乱元素。",
+      "title_en": "",
+      "id": "pfe2939d07bb2",
+      "title": "信息图 / 教育视觉图 - 富士山水彩风格转换"
+    },
+    {
+      "author": "Zayan",
+      "prompt": "一种精致的混合具象插画风格，将高度细腻的图形小说写实主义与当代碎片化几何线条艺术美学相结合。强劲而洗练的墨色轮廓与细腻、不规则的流动构造线相融合，在扎实的解剖学定义与半透明的抽象碎片之间创造出一种克制的对比。写实风格的脸部与表面渲染与多角切面、半透明重叠形状、破碎的几何形态以及优雅的有机线条融为一体。使用精准的深色墨水点缀、选择性的排线、细腻的定向笔触和微妙的雕刻纹理来定义深度，同时让部分画面消融为轻盈的半透明碎片和松散的线性结构。\n色彩处理结合了电影级漫画插画丰富的暖色维度与 {argument name=\"palette\" default=\"muted pastel palette\"}（柔和淡雅色调）的克制与精致：暖米色、象牙白、柔和棕褐色、哑光棕、灰尘灰、淡蓝灰色、低饱和青色、微妙琥珀色、赭石色以及克制的橙色点缀。色彩保持干净、明亮且自然和谐，而非过度饱和。强烈的冷暖色调相互作用，并带有精心控制的高光与深邃的阴影点缀。\n将扎实的写实建模与半透明的分层平面相结合，创造出一种精致的“构建中又逐渐消融”的视觉效果。在保持令人信服的体积感与维度的同时，有选择地将形态分解为优雅的几何碎片。头发、织物、皮肤及其他表面可以在高度渲染的写实感、精细墨线、切面形状与松散流动的线条之间转换。呈现出微妙的纸张纹理、哑光印刷质感、略带风化的图形表面、细腻的颜料变化以及精致的编辑插画质感。\n极具表现力的线条层级、错综复杂的微观细节、优雅的视觉节奏、受控的不对称性、精致的留白、电影级的色调深度、高端当代艺术画册美学、实验性时尚编辑插画、写实解剖结构与抽象碎片化的结合，超精细、精致、艺术感、复杂、动态、触感、高分辨率。",
+      "title_en": "",
+      "id": "pfe5256739b50",
+      "title": "漫画 / 故事板 - 碎片化几何具象插画"
+    },
+    {
+      "author": "Viki",
+      "prompt": "这是一幅迷人的数字插画，描绘了一座悬浮在蓬松夜云之上的城市，背景是梦幻般的天空。前景中，密集的摩天大楼群窗户透出温暖的金色灯光，勾勒出闪耀的城市天际线。城市仿佛坐落在厚重、连绵的深蓝色与灰色云层之上，向远方延伸。城市上方，夜空化作了天体奇观：一个巨大且发光的彩色星云环绕着漆黑、星光点点的虚空。星云散发出深紫、电光蓝和炽热橙色的鲜艳色调，点缀着遥远闪烁的恒星与星座，营造出梦幻般超凡脱俗的氛围。这是一幅令人惊叹的垂直视角画面，展现了一座未来都市在黄昏时分优雅地漂浮在无尽、厚重且连绵的深灰色云海之上。广阔的城市天际线拥有众多高耸入云的摩天大楼，发光的窗户将温暖的琥珀色和橙色光芒投射到下方的城市景观中。画面上方是一道壮丽的宇宙环，这是一个由鲜艳紫色、深蓝色和灿烂暖金色组成的圆形发光星云，在漆黑的夜空中洒满了无数闪烁的恒星和遥远的星系。构图平衡且宏伟，下方的深色云层作为基底，与上方璀璨的宇宙现象形成鲜明对比。光影超现实且空灵，将城市灯光的温暖人造光与星云的宇宙光芒融为一体。氛围宁静、令人敬畏且神秘，唤起了一种星际奇观与城市孤寂感。柔软蓬松的云层纹理、摩天大楼光滑的玻璃钢结构以及星光熠熠的宇宙尘埃，共同营造出高对比度、视觉冲击力极强的场景。",
+      "title_en": "",
+      "id": "pfe7078676c21",
+      "title": "YouTube 缩略图 - 未来感浮空城市星云插画"
+    }
+  ]
+}
