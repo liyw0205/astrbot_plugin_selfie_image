@@ -204,13 +204,7 @@ def photographic_realism_prompt(
     kind = resolve_appearance_type(appearance_type)
     if kind == "anime":
         return ""
-    has_skin_retouching_rule = bool(
-        re.search(
-            r"磨皮|美颜(?:滤镜|修图)?|skin\s+smoothing|skin\s+retouching|beauty\s+filter",
-            str(existing_text or ""),
-            re.I,
-        )
-    )
+    existing = re.sub(r"\s+", " ", str(existing_text or ""))
     if language == "en":
         scope = (
             "Apply the following photographic realism rules only when the primary identity reference or character settings use live-action photography. "
@@ -222,16 +216,42 @@ def photographic_realism_prompt(
             "follow an explicit request to reuse its scene, lighting, or composition."
             if has_reference_image else ""
         )
-        finish = (
+        capture = (
             "Use the everyday capture quality of an ordinary phone or camera, following the selected camera, pose, framing, scene, and light; an explicitly requested photographic style takes priority. "
-            "Retain subtle skin texture and local skin-tone variation visible at this distance, with natural folds, slight deformation, and contact shadows where joints bend or weight is supported. "
-            "Fabric detail follows its thickness, tension, and distance. Exposure, white balance, reflections, and depth of field belong to one capture. "
-            + (
-                ""
-                if has_skin_retouching_rule
-                else "Avoid uniform skin smoothing, waxy highlights, excessive blur, or over-sharpened fabric by default; do not manufacture pores or noise."
-            )
         )
+        face = ""
+        detail = (
+            "Retain subtle skin texture and local skin-tone variation visible at this distance, with natural folds, slight deformation, and contact shadows where joints bend or weight is supported. "
+        )
+        material = "Fabric detail follows its thickness, tension, and distance."
+        exposure = "Exposure, white balance, reflections, and depth of field belong to one capture."
+        artifacts = "Avoid waxy highlights, excessive blur, or over-sharpened fabric by default; do not manufacture pores or noise."
+        skin_default = "Avoid uniform skin smoothing by default."
+        if kind == "real":
+            capture += (
+                "Follow explicit retouching requests. Render only parts naturally within the selected framing; do not widen the crop to show a face, texture, or environment."
+            )
+            face = (
+                "The face follows the selected pose, expression, and occlusion: only naturally visible eye areas, nose wings, and lips have local contours and light variation; "
+                "do not invent occluded or out-of-frame features. Preserve the person's facial feature proportions without enlarging eyes, sharpening the chin, or applying a standardized retouched face by default. "
+                "Keep the selected makeup, wig, and accessories, with makeup sitting on skin; reference beautification is not an identity feature that must be copied."
+            )
+            detail = (
+                "Retain subtle skin texture, local skin-tone variation, and light variation visible at this distance instead of giving every body part the same evenly bright surface. "
+                "Use natural folds, slight deformation, and contact shadows where joints bend, weight is supported, or clothing touches skin."
+            )
+            material = (
+                "Treat only existing hair strands and materials naturally in frame: strands follow the selected hairstyle with mutual occlusion and position-dependent gloss. "
+                "Fabric patterns follow thickness, tension, curved surfaces, folds, and distance; existing leather and metal retain their distinct thickness and highlights. "
+                "Do not sharpen every surface into the same crisp texture layer or invent materials or wear."
+            )
+            exposure = (
+                "The subject and background share one capture's exposure, white balance, reflections, and depth of field. "
+                "Blend the subject's shadowed areas with the existing environment, keeping plausible occlusion and limited dark areas instead of uniformly bright beauty lighting by default."
+            )
+            artifacts = (
+                "Avoid waxy highlights, excessive blur, or over-sharpened fabric by default; do not manufacture pores, wrinkles, blemishes, sweat, or noise."
+            )
     else:
         scope = (
             "自动媒介下，以下真人摄影质感规则仅在主形象参考图或角色设定为真人摄影时生效；动漫和插画保持原媒介，不套用真人皮肤纹理。"
@@ -241,23 +261,54 @@ def photographic_realism_prompt(
             "身份参考图用于保持同一人的身份特征与自然体态，不自动沿用其中的房间、背景物件、布光、美颜滤镜或精修处理；用户明确要求沿用参考图的场景、光线或构图时按要求执行。"
             if has_reference_image else ""
         )
-        finish = (
+        capture = (
             "像普通手机或相机在现场拍摄的生活照片，遵循本次选定的机位、姿势、景别、场景和光源，用户明确指定的摄影风格优先。"
-            "皮肤保留当前取景尺度可见的轻微纹理和局部肤色差异；屈伸、承重与接触处有自然褶皱、轻微形变和接触阴影，织物细节随厚度、受力与距离变化。"
-            "曝光、白平衡、反光与景深像同一次拍摄。"
-            + (
-                ""
-                if has_skin_retouching_rule
-                else "默认避免全身均匀磨皮、蜡质高光、过度虚化或过锐的衣料纹理，不刻意添加毛孔和噪点。"
-            )
         )
-    prompt = _join(scope, reference, finish)
-    # ``existing_text`` often contains the prompt being assembled as a nested
-    # action body. Checking whether the whole generated prompt is a substring
-    # therefore suppresses a fresh realism contract on every rebuild. Use a
-    # stable detail sentence as the idempotency marker instead.
-    realism_marker = "local skin-tone variation" if language == "en" else "局部肤色差异"
-    return "" if realism_marker in str(existing_text or "") else prompt
+        face = ""
+        detail = (
+            "皮肤保留当前取景尺度可见的轻微纹理和局部肤色差异；屈伸、承重与接触处有自然褶皱、轻微形变和接触阴影，织物细节随厚度、受力与距离变化。"
+        )
+        material = ""
+        exposure = "曝光、白平衡、反光与景深像同一次拍摄。"
+        artifacts = "默认避免蜡质高光、过度虚化或过锐的衣料纹理，不刻意添加毛孔和噪点。"
+        skin_default = "默认避免全身均匀磨皮。"
+        if kind == "real":
+            capture += "修饰处理按用户明确要求执行；仅处理自然入画的部位，不拉远镜头补脸、展示纹理或环境。"
+            face = (
+                "面部服从本次姿势、表情与遮挡：仅自然可见的眼周、鼻翼和唇部保留局部起伏与明暗，不补出被遮挡或出画的五官；"
+                "保留本人五官比例，默认不额外放大眼睛、收尖下巴或套用统一精修脸。已有妆容、假发和饰品按本次造型保留，"
+                "妆面贴合皮肤，不将参考图的美颜处理当作必须复制的身份特征。"
+            )
+            detail = (
+                "皮肤保留当前取景尺度可见的轻微纹理、局部肤色差异与受光变化，不将不同部位处理成相同的均匀亮面；"
+                "屈伸、承重与衣料接触处有自然褶皱、轻微形变和接触阴影。"
+            )
+            material = (
+                "仅处理自然入画的已有发束与材质：发束沿原造型分组并相互遮挡，光泽随位置和光线变化；织物纹样随厚度、受力、曲面、褶皱与距离变化，"
+                "已有皮革与金属各保留原材质的厚度和高光，不把所有表面都锐化成同一层清晰贴图，不凭空增加材质或磨损。"
+            )
+            exposure = (
+                "人物与背景服从同一次拍摄的曝光、白平衡、反光与景深，人物暗面与原环境自然衔接，保留合理遮挡与有限暗部，不默认补成均匀明亮的美容照。"
+            )
+            artifacts = "默认避免蜡质高光、过度虚化或过锐的衣料纹理，不刻意添加毛孔、皱纹、斑点、汗水或噪点。"
+    # Reference/filter handling and the finish itself are not custom retouching
+    # instructions. Only a separate retouching rule suppresses skin's default.
+    custom_rules = existing
+    parts = (scope, reference, capture, face, detail, material, exposure, artifacts)
+    for part in parts:
+        if part:
+            custom_rules = custom_rules.replace(re.sub(r"\s+", " ", part).strip(), "")
+    if re.search(
+        r"磨皮|美颜(?:滤镜|修图)?|skin\s+smoothing|skin\s+retouching|beauty\s+filter",
+        custom_rules,
+        re.I,
+    ):
+        skin_default = ""
+    # Complete independent rules, not a lone skin-tone phrase, own deduplication.
+    return _join(*(
+        part for part in (*parts, skin_default)
+        if part and re.sub(r"\s+", " ", part).strip() not in existing
+    ))
 
 
 def append_daily_context_to_english_prompt(english_prompt: str, source_prompt: str) -> str:
@@ -484,7 +535,11 @@ def build_selfie_builtin_prompt(
                 else f"Create one natural {style} vertical full-length outfit photograph."
             )
         elif is_cos:
-            opening = f"Create one natural {style} COS cover photo."
+            opening = (
+                "Create one live-action cosplay photograph following the selected camera, pose, framing, scene, and lighting."
+                if effective_appearance_type == "real"
+                else f"Create one natural {style} COS cover photo."
+            )
         elif is_group_contract:
             opening = f"Create one natural {style} group photograph following the selected composition contract."
         else:

@@ -15,12 +15,13 @@ from typing import Any, Iterable
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_NAME = "astrbot_plugin_selfie_image"
 MAX_FILE_BYTES = 2 * 1024 * 1024
-MAX_UNCOMPRESSED_BYTES = 12 * 1024 * 1024
+# The 4,436-prompt library makes the validated runtime tree about 13.5 MiB.
+MAX_UNCOMPRESSED_BYTES = 16 * 1024 * 1024
 MAX_ARCHIVE_BYTES = 6 * 1024 * 1024
 MODULE_DIRS = frozenset({"core", "cos", "features", "generation", "nai", "prompts", "studio", "tasks", "webui"})
 DATA_DIRS = frozenset({"common", "cos", "group", "legs", "nai", "persona", "schedule", "studio", "random_image"})
 RANDOM_IMAGE_DATA_FILES = frozenset({
-    "data/random_image/README.md", "data/random_image/index.json",
+    "data/random_image/README.md", "data/random_image/index.json", "data/random_image/curation.json",
     *(f"data/random_image/{category}.json" for category in (
         "photography", "character", "scene", "historical", "illustration", "anime",
         "3d", "poster", "infographic", "product", "brand", "architecture", "ui", "document", "other",
@@ -58,6 +59,7 @@ APPROVED_RUNTIME_ADDITIONS = frozenset({
     "core/persistent_store.py",
     "webui/controllers.py",
     "webui/prompt_controller.py",
+    "webui/random_prompt_catalog.py",
     "features/backup_manager.py",
     "features/backup_web_service.py",
     "features/selfie_profile_web_service.py",
@@ -83,6 +85,7 @@ REQUIRED_FILES = frozenset({
     "__init__.py", "main.py", "metadata.yaml", "_conf_schema.json", "requirements.txt",
     "README.md", "CHANGELOG.md", "logo.png",
     "webui/index_fallback.py", "core/constants.py", "data/cos/looks/index.json",
+    "webui/random_prompt_catalog.py",
     "data/common/selfie_snapshots.json", "data/group/compositions.json",
     "data/legs/prompt_rules.json", "data/legs/poses.json", "data/legs/scenes.json",
     "data/legs/scene_states.json", "data/legs/capture_styles.json", "data/legs/views.json",

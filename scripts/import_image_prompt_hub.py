@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Normalize a pinned ImagePromptHub snapshot into one JSON per category."""
+"""Curate ImagePromptHub and preserve verified additional bundled sources."""
 
 from __future__ import annotations
 
@@ -7,12 +7,14 @@ import argparse
 import hashlib
 import json
 import re
+import unicodedata
 from pathlib import Path
 from urllib.request import urlopen
 
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "random_image"
+ITEM_FIELDS = frozenset({"author", "prompt", "title_en", "id", "title"})
 NATIVE_CATEGORIES = {
     "photography": "photography", "food": "photography",
     "portrait": "character", "character": "character", "character-portrait": "character",
@@ -78,6 +80,8 @@ def classify(item: dict) -> str:
 
 
 def normalize(item: dict) -> dict:
+    if not isinstance(item, dict):
+        raise ValueError("upstream prompt must be an object")
     for key in ("id", "title", "prompt"):
         if not isinstance(item.get(key), str) or not item[key].strip():
             raise ValueError(f"missing {key}: {item.get('id')}")
@@ -92,6 +96,107 @@ def normalize(item: dict) -> dict:
     }
 
 
+def _unique_curation_object(pairs: list[tuple[str, object]]) -> dict:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate curation key: {key}")
+        result[key] = value
+    return result
+
+
+def load_curation(directory: Path, upstream_ids: set[str], categories: set[str]) -> dict:
+    rules = json.loads(
+        (directory / "curation.json").read_text(encoding="utf-8"),
+        object_pairs_hook=_unique_curation_object,
+    )
+    if (not isinstance(rules, dict)
+            or set(rules) != {"version", "excluded_ids", "category_overrides", "title_overrides"}
+            or type(rules["version"]) is not int or rules["version"] != 1):
+        raise ValueError("invalid curation schema or version")
+    excluded = rules["excluded_ids"]
+    category_overrides = rules["category_overrides"]
+    title_overrides = rules["title_overrides"]
+    if (not isinstance(excluded, list)
+            or any(not isinstance(item_id, str) or not item_id.strip() for item_id in excluded)
+            or not isinstance(category_overrides, dict) or not isinstance(title_overrides, dict)):
+        raise ValueError("invalid curation rule types")
+    if len(excluded) != len(set(excluded)):
+        raise ValueError("duplicate excluded id in curation")
+    referenced = set(excluded) | set(category_overrides) | set(title_overrides)
+    unknown = referenced - upstream_ids
+    if unknown:
+        raise ValueError(f"unknown curation ids: {', '.join(sorted(unknown))}")
+    if set(excluded) & (set(category_overrides) | set(title_overrides)):
+        raise ValueError("excluded curation ids cannot have overrides")
+    for item_id, category in category_overrides.items():
+        if not isinstance(category, str) or category not in categories:
+            raise ValueError(f"invalid curation category: {item_id}")
+    for item_id, titles in title_overrides.items():
+        if (not isinstance(titles, dict) or set(titles) != {"title", "title_en"}
+                or any(not isinstance(value, str) or not value.strip() for value in titles.values())):
+            raise ValueError(f"incomplete curation title override: {item_id}")
+    return rules
+
+
+def prompt_key(prompt: str) -> str:
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", prompt)).strip()
+
+
+def additional_prompt_fingerprint(items: list[tuple[str, dict]]) -> str:
+    rows = sorted((dict(category=category, **item) for category, item in items), key=lambda row: row["id"])
+    raw = json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def load_additional_prompts(index: dict, directory: Path) -> dict[str, tuple[str, dict]]:
+    sources = index.get("additional_sources", [])
+    if not isinstance(sources, list):
+        raise ValueError("additional sources must be an array")
+    if not sources:
+        return {}
+    prefixes = {}
+    for source in sources:
+        if not isinstance(source, dict):
+            raise ValueError("invalid additional source")
+        prefix = source.get("id_prefix")
+        if (not isinstance(prefix, str) or not re.fullmatch(r"[a-z][a-z0-9]*_", prefix)
+                or prefix in prefixes or type(source.get("count")) is not int or source["count"] < 1
+                or not isinstance(source.get("sha256"), str) or not re.fullmatch(r"[0-9a-f]{64}", source["sha256"])):
+            raise ValueError("invalid additional source prefix, count or SHA-256")
+        prefixes[prefix] = []
+    additional = {}
+    for category in index["categories"]:
+        category_id = category["id"]
+        if (not isinstance(category_id, str) or not re.fullmatch(r"[a-z0-9_]+", category_id)
+                or category["file"] != category_id + ".json"):
+            raise ValueError("invalid additional source category path")
+        payload = json.loads((directory / category["file"]).read_text(encoding="utf-8"))
+        if (not isinstance(payload, dict) or type(payload.get("version")) is not int or payload["version"] != 1
+                or payload.get("category") != category_id or not isinstance(payload.get("items"), list)
+                or len(payload["items"]) != category["count"]):
+            raise ValueError(f"invalid additional source category: {category_id}")
+        for item in payload["items"]:
+            item_id = item.get("id") if isinstance(item, dict) else None
+            if not isinstance(item_id, str):
+                raise ValueError("invalid bundled prompt id")
+            prefix = next((prefix for prefix in prefixes if item_id.startswith(prefix)), None)
+            if prefix is None:
+                continue
+            if (set(item) != ITEM_FIELDS or any(not isinstance(item[key], str) for key in ITEM_FIELDS)
+                    or any(not item[key].strip() for key in ("id", "title", "prompt"))):
+                raise ValueError(f"invalid additional prompt fields: {item_id}")
+            if item_id in additional:
+                raise ValueError(f"duplicate additional prompt id: {item_id}")
+            additional[item_id] = (category_id, item)
+            prefixes[prefix].append((category_id, item))
+    for source in sources:
+        items = prefixes[source["id_prefix"]]
+        if len(items) != source["count"] or additional_prompt_fingerprint(items) != source["sha256"]:
+            raise ValueError(f"additional source count or SHA-256 mismatch: {source['id_prefix']}")
+    return additional
+
+
 def import_snapshot(raw: bytes, directory: Path = DATA) -> dict:
     index_path = directory / "index.json"
     index = json.loads(index_path.read_text(encoding="utf-8"))
@@ -103,23 +208,46 @@ def import_snapshot(raw: bytes, directory: Path = DATA) -> dict:
     if not isinstance(upstream, list) or not upstream:
         raise ValueError("upstream prompts must be a nonempty array")
     grouped = {category["id"]: [] for category in index["categories"]}
-    seen = set()
+    normalized_items = {}
     for item in upstream:
         normalized = normalize(item)
-        if normalized["id"] in seen:
+        if normalized["id"] in normalized_items:
             raise ValueError(f"duplicate id: {normalized['id']}")
-        seen.add(normalized["id"])
-        grouped[classify(item)].append(normalized)
+        normalized_items[normalized["id"]] = (classify(item), normalized)
+    rules = load_curation(directory, set(normalized_items), set(grouped))
+    additional = load_additional_prompts(index, directory)
+    seen_bodies = {prompt_key(item["prompt"]) for _, item in normalized_items.values()}
+    for item_id, (category_id, item) in additional.items():
+        if item_id in normalized_items:
+            raise ValueError(f"duplicate id across sources: {item_id}")
+        body = prompt_key(item["prompt"])
+        if body in seen_bodies:
+            raise ValueError(f"duplicate prompt across sources: {item_id}")
+        seen_bodies.add(body)
+        grouped[category_id].append(item)
+    excluded = set(rules["excluded_ids"])
+    for item_id, (category_id, normalized) in normalized_items.items():
+        if item_id in excluded:
+            continue
+        category_id = rules["category_overrides"].get(item_id, category_id)
+        if category_id not in grouped:
+            raise ValueError(f"unknown category: {category_id}")
+        normalized.update(rules["title_overrides"].get(item_id, {}))
+        grouped[category_id].append(normalized)
+    # Validate every category and serialize all output before touching the files.
+    outputs = {}
     for category in index["categories"]:
         items = sorted(grouped[category["id"]], key=lambda item: item["id"])
         if not items:
             raise ValueError(f"empty category: {category['id']}")
         category["count"] = len(items)
         payload = {"version": 1, "category": category["id"], "items": items}
-        (directory / category["file"]).write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    index["total"] = len(seen)
+        outputs[category["file"]] = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    index["total"] = sum(category["count"] for category in index["categories"])
     index["source"]["sha256"] = digest
-    index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    outputs["index.json"] = json.dumps(index, ensure_ascii=False, indent=2) + "\n"
+    for filename, content in outputs.items():
+        (directory / filename).write_text(content, encoding="utf-8")
     return {"total": index["total"], "categories": {cat["title"]: cat["count"] for cat in index["categories"]}}
 
 

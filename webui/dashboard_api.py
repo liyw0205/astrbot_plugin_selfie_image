@@ -1205,6 +1205,21 @@ class SelfieImageDashboardAPI:
         return await self._gallery()
 
 
+    async def page_random_prompt_index(self) -> Any:
+        return await self._threaded_result(self._prompt_catalog_controller.random_prompt_index)
+
+    async def page_random_prompts(self) -> Any:
+        query = dict(getattr(request, "query", {}) or {})
+        return await self._threaded_result(
+            lambda: self._prompt_catalog_controller.list_random_prompts(query)
+        )
+
+    async def page_random_prompt_detail(self) -> Any:
+        query = dict(getattr(request, "query", {}) or {})
+        return await self._threaded_result(
+            lambda: self._prompt_catalog_controller.random_prompt_detail(query)
+        )
+
     async def page_prompt_presets(self) -> Any:
         query = dict(getattr(request, "query", {}) or {})
         return await self._threaded_result(

@@ -1513,6 +1513,25 @@ class FlaskWebServer:
                 lambda: prompt_catalog_controller.import_presets(payload)
             )
 
+        def random_prompt_index() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            return prompt_catalog_result(prompt_catalog_controller.random_prompt_index)
+
+        def random_prompts() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            return prompt_catalog_result(
+                lambda: prompt_catalog_controller.list_random_prompts(request.args)
+            )
+
+        def random_prompt_detail() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            return prompt_catalog_result(
+                lambda: prompt_catalog_controller.random_prompt_detail(request.args)
+            )
+
         def cos_look_sets() -> Any:
             if not check_auth():
                 return fail("Unauthorized: Token 不正确", 401)
@@ -1594,6 +1613,9 @@ class FlaskWebServer:
             )
 
         prompt_handlers = {
+            "random_prompt_index": random_prompt_index,
+            "random_prompts": random_prompts,
+            "random_prompt_detail": random_prompt_detail,
             "prompt_presets": prompt_presets,
             "prompt_presets_manage": prompt_presets_manage,
             "prompt_preset_save": prompt_preset_save,

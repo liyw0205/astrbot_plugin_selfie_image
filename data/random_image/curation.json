@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "excluded_ids": [
+    "p1260c99edbc1",
+    "p158066f4e403",
+    "p853cb10c2238",
+    "p628528d3400a",
+    "p692069b07907",
+    "p6527bc928d84",
+    "pd92f6d68dc7a",
+    "p0933e72c7fc1",
+    "p799567e19a65",
+    "p8e893a5ba86e",
+    "pb8c961b3368e",
+    "pdf4e128056eb",
+    "p13118cc80db2",
+    "p3bdc32d80163",
+    "pde261cd0b076",
+    "pa959ca09ac08",
+    "pb133d2d28a4b",
+    "pbc66484c4627",
+    "pa11404f40bad",
+    "p9f4e720b3b1d",
+    "p9600d2cbf780",
+    "pe8a88583f106",
+    "pc5f421c74862",
+    "pf105de34bc4a",
+    "p32e660ebd4ac",
+    "p77a1dd3ab4e3",
+    "p6422b1a0bd30",
+    "p76cd730247c0",
+    "p1fcb60321424",
+    "p149babceb8dc",
+    "p1259f01dd064",
+    "p9c686e5f22be",
+    "p4df379d0e347",
+    "pfb9e048a90e4",
+    "p0aad4dc5951c",
+    "p59c9ef8f9e11",
+    "p3cb47dd2e029",
+    "p219a3c382c23",
+    "p477216e39ee5",
+    "p425fa205d7e8",
+    "p4914d3a3daa5",
+    "p8bdb312f9718",
+    "pabe8d36aa76b",
+    "p1bfa2408dc4d",
+    "p63c3ca6be677",
+    "pc6a06315a0aa",
+    "p1cb3bb38343c",
+    "p357813ac44cb",
+    "p6298fb8411ff"
+  ],
+  "category_overrides": {
+    "p01d505aa6fae": "3d",
+    "p945a058e0018": "3d",
+    "p1b7b2aa324ca": "historical",
+    "p38fc7ae76b2d": "poster",
+    "p73730cb8d00a": "photography",
+    "p863ed93b0019": "infographic",
+    "pbc39515b138e": "infographic",
+    "p0cf6aa31fe58": "brand",
+    "p97bfe9716bfb": "product",
+    "p20c34338fabf": "photography",
+    "pbf90e350f1b5": "product"
+  },
+  "title_overrides": {
+    "p01d505aa6fae": {
+      "title": "皮克斯式黑西装青年 3D 肖像",
+      "title_en": "Pixar-Style 3D Portrait of a Young Man in a Black Blazer"
+    },
+    "p945a058e0018": {
+      "title": "粉彩渐变黏土云朵角色",
+      "title_en": "Pastel Gradient Clay Cloud Character"
+    },
+    "p1b7b2aa324ca": {
+      "title": "冰蓝齐胸襦裙服装人像",
+      "title_en": "Fashion Portrait in an Ice-Blue Chest-High Ruqun"
+    },
+    "p38fc7ae76b2d": {
+      "title": "新中式春日水墨山水海报",
+      "title_en": "Neo-Chinese Spring Ink-Wash Landscape Poster"
+    },
+    "p73730cb8d00a": {
+      "title": "黄金时段城市街头时尚人像",
+      "title_en": "Golden-Hour Urban Street Fashion Portrait"
+    },
+    "p863ed93b0019": {
+      "title": "上海城市系统剖面图谱",
+      "title_en": "Shanghai Urban Systems Cutaway Atlas"
+    },
+    "pbc39515b138e": {
+      "title": "激光光学装置结构示意图",
+      "title_en": "Laser Optical Setup Schematic"
+    },
+    "p0cf6aa31fe58": {
+      "title": "樱花粉动漫角色品牌与周边设计板",
+      "title_en": "Cherry-Blossom Pink Anime Character Branding and Merchandise Board"
+    },
+    "p97bfe9716bfb": {
+      "title": "战术卡宾枪四视图产品参考板",
+      "title_en": "Four-View Tactical Carbine Product Reference Board"
+    },
+    "p20c34338fabf": {
+      "title": "橙色佩斯利围巾街头时尚三图拼贴",
+      "title_en": "Three-Panel Street Fashion Collage with an Orange Paisley Scarf"
+    },
+    "pbf90e350f1b5": {
+      "title": "夏日海滩柠檬高球饮料摄影",
+      "title_en": "Summer Beach Lemon Highball Product Photography"
+    }
+  }
+}

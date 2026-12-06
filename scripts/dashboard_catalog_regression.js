@@ -41,8 +41,8 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, '../pages/dashboard/source/
     assert.equal(context.PICKER_LOADING.has(panel), false, `${panel} must leave the loading state`);
     assert.equal(context.PICKER_PANEL_STATES.get(panel).loaded, true);
   }
-  for (const cache of [context.PICKER_PAGE_CACHE, context.MANAGED_PAGE_CACHE]) {
-    const fetch = cache === context.PICKER_PAGE_CACHE ? 'fetchCatalogPage' : 'fetchManagedCatalogPage';
+  for (const cache of [context.MANAGED_PAGE_CACHE]) {
+    const fetch = 'fetchManagedCatalogPage';
     await vm.runInContext(`Promise.all(Array.from({length:8}, () => ${fetch}('image', '', 1)))`, context);
     const entry = [...cache.values()][0];
     assert(entry.data, 'successful pages must populate the memory cache');

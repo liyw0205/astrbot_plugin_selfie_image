@@ -2,18 +2,38 @@
     const SPECIAL_PRESET_GROUP_ORDER = {action:0, upper:1, lower:2};
     let CATALOG_PICKER = null;
     const CATALOG_REQUEST_TIMEOUT_MS = 15000;
-    async function catalogApi(path) {
+    async function catalogApi(path, signal = null) {
       const controller = new AbortController();
       let timer;
+      let cancel;
       try {
-        return await Promise.race([
+        if (signal?.aborted) {
+          const error = new Error('列表读取已取消');
+          error.name = 'AbortError';
+          throw error;
+        }
+        const requests = [
           api(path, {signal: controller.signal}),
           new Promise((_, reject) => { timer = setTimeout(() => {
             reject(new Error('列表读取超时，请重试'));
             controller.abort();
           }, CATALOG_REQUEST_TIMEOUT_MS); }),
-        ]);
-      } finally { clearTimeout(timer); }
+        ];
+        if (signal) requests.push(new Promise((_, reject) => {
+          cancel = () => {
+            controller.abort();
+            const error = new Error('列表读取已取消');
+            error.name = 'AbortError';
+            reject(error);
+          };
+          if (signal.aborted) cancel();
+          else signal.addEventListener('abort', cancel, {once:true});
+        }));
+        return await Promise.race(requests);
+      } finally {
+        clearTimeout(timer);
+        if (cancel) signal.removeEventListener('abort', cancel);
+      }
     }
     function closeCatalogPicker() {
       const picker = CATALOG_PICKER;
@@ -128,6 +148,7 @@
     function clearPickerCache(kind = '') {
       PICKER_CATALOG_CACHE_VERSION += 1;
       const normalized = String(kind || '').trim().toLowerCase();
+      if (!normalized || normalized === 'random') clearRandomPromptCache();
       const clearEntry = entry => {
         entry.data = [];
         entry.loadedAt = 0;
@@ -508,6 +529,7 @@
     }
     async function loadManagedPromptPresets(kind = PRESET_KIND) {
       if (kind === 'cos') return loadManagedCosPool();
+      if (kind === 'random') return loadManagedRandomPrompts();
       const requestedKind = kind === 'nai' ? 'nai' : 'image';
       PRESET_KIND = requestedKind;
       presetManagerStatus('正在读取预设…');
@@ -566,7 +588,7 @@
       renderPresetManagerPager(kind);
     }
     function renderPresetManagerPager(kind) {
-      const id = kind === 'cos' ? 'presetCosManagerPager' : 'presetManagerPager';
+      const id = kind === 'cos' ? 'presetCosManagerPager' : kind === 'random' ? 'presetRandomManagerPager' : 'presetManagerPager';
       const wrap = $(id);
       if (!wrap) return;
       const total = PRESET_MANAGER_TOTALS[kind] || 0;
@@ -574,7 +596,7 @@
       const pages = Math.max(1, Math.ceil(total / PICKER_PAGE_SIZE));
       if (pages <= 1) { wrap.innerHTML = ''; return; }
       const start = (page - 1) * PICKER_PAGE_SIZE + 1;
-      const end = Math.min(total, start + (kind === 'cos' ? COS_MANAGE_ROWS.length : PRESET_MANAGE_ROWS.length) - 1);
+      const end = Math.min(total, start + (kind === 'cos' ? COS_MANAGE_ROWS.length : kind === 'random' ? RANDOM_PROMPT_ROWS.length : PRESET_MANAGE_ROWS.length) - 1);
       wrap.innerHTML = `<span class="muted">${start}-${end} / ${total}</span><button class="secondary mini" type="button" data-manager-page="-1" ${page <= 1 ? 'disabled' : ''}>上一页</button><button class="secondary mini" type="button" data-manager-page="1" ${page >= pages ? 'disabled' : ''}>下一页</button>`;
       wrap.querySelectorAll('[data-manager-page]').forEach(button => button.onclick = () => {
         PRESET_MANAGER_PAGES[kind] = page + Number(button.dataset.managerPage);
@@ -585,6 +607,8 @@
     function schedulePresetManagerSearch(kind, value) {
       PRESET_MANAGER_QUERIES[kind] = String(value || '');
       PRESET_MANAGER_PAGES[kind] = 1;
+      PRESET_LOAD_SEQ += 1;
+      if (kind === 'random') cancelRandomPromptRequests('page:');
       clearTimeout(PRESET_MANAGER_SEARCH_TIMERS[kind]);
       PRESET_MANAGER_SEARCH_TIMERS[kind] = setTimeout(() => {
         if (PRESET_KIND !== kind) return;
@@ -593,9 +617,11 @@
       }, 250);
     }
     async function switchPresetKind(kind) {
-      PRESET_KIND = ['cos', 'nai'].includes(kind) ? kind : 'image';
+      PRESET_KIND = ['cos', 'nai', 'random'].includes(kind) ? kind : 'image';
+      PRESET_LOAD_SEQ += 1;
+      if (PRESET_KIND !== 'random') cancelRandomPromptRequests('page:');
       Object.values(PRESET_MANAGER_SEARCH_TIMERS).forEach(clearTimeout);
-      for (const [value, id] of [['image', 'presetKindImage'], ['cos', 'presetKindCos'], ['nai', 'presetKindNai']]) {
+      for (const [value, id] of [['image', 'presetKindImage'], ['cos', 'presetKindCos'], ['random', 'presetKindRandom'], ['nai', 'presetKindNai']]) {
         const button = $(id), active = PRESET_KIND === value;
         button.classList.toggle('active', active);
         button.setAttribute('aria-selected', String(active));
@@ -610,35 +636,42 @@
         $('presetManagerFilter').value = PRESET_MANAGER_FILTERS.image || '';
       }
       const isCos = PRESET_KIND === 'cos';
+      const isRandom = PRESET_KIND === 'random';
+      const randomManager = $('presetRandomManager');
+      if (randomManager) {
+        randomManager.hidden = !isRandom;
+        randomManager.style.display = isRandom ? '' : 'none';
+      }
       const promptManager = $('presetPromptManager');
       const cosManager = $('presetCosManager');
       if (promptManager) {
-        promptManager.hidden = isCos;
-        promptManager.style.display = isCos ? 'none' : '';
+        promptManager.hidden = isCos || isRandom;
+        promptManager.style.display = isCos || isRandom ? 'none' : '';
       }
       if (cosManager) {
         cosManager.hidden = !isCos;
         cosManager.style.display = isCos ? '' : 'none';
       }
-      if ($('presetAddBtn')) $('presetAddBtn').style.display = isCos ? 'none' : '';
+      if ($('presetAddBtn')) $('presetAddBtn').style.display = isCos || isRandom ? 'none' : '';
+      for (const id of ['presetImportBtn', 'presetExportBtn']) if ($(id)) $(id).style.display = isRandom ? 'none' : '';
       if ($('presetImportBtn')) $('presetImportBtn').textContent = isCos ? '导入池文件' : '导入文件';
       if ($('presetExportBtn')) $('presetExportBtn').textContent = isCos ? '导出池文件' : '导出文件';
       presetManagerStatus(isCos ? 'COS 池管理' : '正在读取预设…');
       if (isCos) await loadManagedCosPool();
       else await loadManagedPromptPresets(PRESET_KIND);
     }
-    function openPresetEditor(row = null) {
-      PRESET_EDIT_KIND = PRESET_KIND;
+    function openPresetEditor(row = null, kind = PRESET_KIND) {
+      PRESET_EDIT_KIND = kind === 'nai' ? 'nai' : 'image';
       PRESET_EDIT_ORIGINAL = row ? String(row.name || '') : '';
-      $('presetEditorTitle').textContent = (row ? '编辑' : '新增') + (PRESET_KIND === 'nai' ? '画师串' : '预设');
+      $('presetEditorTitle').textContent = (row ? '编辑' : '新增') + (PRESET_EDIT_KIND === 'nai' ? '画师串' : '预设');
       $('presetName').value = row?.name || '';
       $('presetPrompt').value = row?.prompt || '';
       $('presetDescription').value = row?.description || '';
       $('presetAspect').value = row?.aspect_ratio || '';
       $('presetResolution').value = row?.resolution || '';
       $('presetExtraPrompt').value = row?.extra_prompt || '';
-      $('presetAspectWrap').style.display = PRESET_KIND === 'nai' ? 'none' : '';
-      $('presetResolutionWrap').style.display = PRESET_KIND === 'nai' ? 'none' : '';
+      $('presetAspectWrap').style.display = PRESET_EDIT_KIND === 'nai' ? 'none' : '';
+      $('presetResolutionWrap').style.display = PRESET_EDIT_KIND === 'nai' ? 'none' : '';
       $('presetEditorStatus').textContent = '';
       $('presetEditorModal').classList.add('show');
       $('presetName').focus();

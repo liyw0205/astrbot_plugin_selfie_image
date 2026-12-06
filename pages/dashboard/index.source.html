@@ -439,6 +439,7 @@
       <div class="tabs-inline" style="margin-top:12px" role="tablist" aria-label="预设类型">
         <button id="presetKindImage" class="secondary active" type="button" role="tab" aria-selected="true">生图预设</button>
         <button id="presetKindCos" class="secondary" type="button" role="tab" aria-selected="false" tabindex="-1">COS 池</button>
+        <button id="presetKindRandom" class="secondary" type="button" role="tab" aria-selected="false" tabindex="-1">随机提示词</button>
         <button id="presetKindNai" class="secondary" type="button" role="tab" aria-selected="false" tabindex="-1">NAI 画师串</button>
       </div>
       <div class="between" style="margin-top:12px">
@@ -484,6 +485,16 @@
           </div>
           <div id="presetCosManagerList" class="preset-manager-list"></div>
           <div id="presetCosManagerPager" class="catalog-pager"></div>
+        </div>
+        <div id="presetRandomManager" class="preset-manager-view" hidden>
+          <div class="random-prompt-controls">
+            <input id="presetRandomManagerSearch" type="search" maxlength="200" placeholder="搜索标题、作者或提示词" aria-label="搜索随机提示词">
+            <div><label for="presetRandomManagerSeries">提示词系列</label>
+              <select id="presetRandomManagerSeries" aria-label="按随机提示词系列筛选"><option value="">全部系列</option></select>
+            </div>
+          </div>
+          <div id="presetRandomManagerList" class="preset-manager-list" aria-busy="false"></div>
+          <div id="presetRandomManagerPager" class="catalog-pager"></div>
         </div>
       </div>
       <div class="floating-actions" aria-label="预设操作">
@@ -923,6 +934,27 @@
     </div>
   </div>
 
+  <div id="randomPromptModal" class="modal-mask">
+    <div class="modal random-prompt-dialog" role="dialog" aria-modal="true" aria-labelledby="randomPromptTitle">
+      <div class="between">
+        <h2 id="randomPromptTitle">随机提示词</h2>
+        <button id="randomPromptClose" class="icon-button" type="button" aria-label="关闭" title="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="randomPromptMeta" class="preset-manager-meta"></div>
+        <div id="randomPromptEnglishTitle" class="muted"></div>
+        <label for="randomPromptText">提示词</label>
+        <textarea id="randomPromptText" rows="12" readonly></textarea>
+        <div id="randomPromptStatus" class="status" role="status"></div>
+        <button id="randomPromptRetry" class="secondary mini" type="button" hidden>重试</button>
+      </div>
+      <div class="modal-footer actions">
+        <button id="randomPromptCopy" class="icon-button" type="button" aria-label="复制提示词" title="复制提示词" disabled></button>
+        <button id="randomPromptSavePreset" class="secondary" type="button" disabled>另存为预设</button>
+      </div>
+    </div>
+  </div>
+
   <div id="presetEditorModal" class="modal-mask">
     <div class="modal">
       <div class="between">
@@ -1089,6 +1121,7 @@
 <!-- dashboard-source: selfie_auth.js -->
 <!-- dashboard-source: backup_manager.js -->
 <!-- dashboard-source: prompt_catalogs.js -->
+<!-- dashboard-source: random_prompts.js -->
 <!-- dashboard-source: studio_sessions.js -->
 <!-- dashboard-source: studio_graph.js -->
 <!-- dashboard-source: select_picker.js -->

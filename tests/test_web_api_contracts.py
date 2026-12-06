@@ -2618,6 +2618,9 @@ def test_shared_canvas_route_contract_matches_both_live_registries(tmp_path):
 
 
 PROMPT_CATALOG_ROUTE_EXPECTATIONS = (
+    ("random_prompt_index", "/api/random-prompts/index", "random-prompts/index", ("GET",), "random_prompt_index", "page_random_prompt_index"),
+    ("random_prompts", "/api/random-prompts", "random-prompts", ("GET",), "random_prompts", "page_random_prompts"),
+    ("random_prompt_detail", "/api/random-prompts/detail", "random-prompts/detail", ("GET",), "random_prompt_detail", "page_random_prompt_detail"),
     ("prompt_presets", "/api/prompt-presets", "prompt-presets", ("GET",), "prompt_presets", "page_prompt_presets"),
     ("prompt_presets_manage", "/api/prompt-presets/manage", "prompt-presets/manage", ("GET",), "prompt_presets_manage", "page_prompt_presets_manage"),
     ("prompt_preset_save", "/api/prompt-presets/manage/save", "prompt-presets/manage/save", ("POST",), "prompt_preset_save", "page_prompt_preset_save"),
@@ -2644,7 +2647,7 @@ def test_prompt_catalog_route_contract_matches_both_live_registries(tmp_path):
         )
         for route in PROMPT_CATALOG_ROUTE_CONTRACTS
     }
-    assert len(PROMPT_CATALOG_ROUTE_CONTRACTS) == 14
+    assert len(PROMPT_CATALOG_ROUTE_CONTRACTS) == 17
     assert actual_contracts == expected
 
     plugin = ContractPlugin(tmp_path)
@@ -2712,6 +2715,9 @@ PROMPT_CATALOG_HOOKS = (
 
 
 PROMPT_CATALOG_AUTH_CASES = (
+    ("/api/random-prompts/index", "GET", MISSING_BODY),
+    ("/api/random-prompts?limit=bad", "GET", MISSING_BODY),
+    ("/api/random-prompts/detail", "GET", MISSING_BODY),
     ("/api/prompt-presets?limit=bad", "GET", MISSING_BODY),
     ("/api/prompt-presets/manage?offset=bad", "GET", MISSING_BODY),
     ("/api/prompt-presets/manage/save", "POST", []),
@@ -3395,3 +3401,43 @@ def test_creative_primary_fields_override_legacy_aliases_and_missing_body_is_sup
     assert row["vary"] == ["scene"]
     assert row["seed"] == "primary:0"
     assert len(assert_success(http.call("/api/creative/variations", method="POST"))["variations"]) == 1
+
+
+def test_random_prompt_catalog_page_and_detail_match_both_adapters(http):
+    from astrbot_plugin_selfie_image.webui.random_prompt_catalog import random_prompt_catalog
+
+    catalog = random_prompt_catalog()
+    metadata = assert_success(http.call("/api/random-prompts/index"))
+    assert metadata["total"] == len(catalog.items)
+    assert sum(option["count"] for option in metadata["series_options"]) == metadata["total"]
+    assert "items" not in metadata
+    page = assert_success(http.call("/api/random-prompts"))
+    assert page["total"] == metadata["total"]
+    assert page["revision"] == metadata["revision"]
+    assert len(page["items"]) == 30
+    assert all("prompt" not in item and len(item["preview"]) <= 240 for item in page["items"])
+    assert len(json.dumps(page, ensure_ascii=False).encode("utf-8")) < 64 * 1024
+    item = page["items"][0]
+    full = assert_success(http.call("/api/random-prompts/detail?id=" + item["id"]))
+    assert full["prompt"] == catalog.by_id[item["id"]].prompt
+    assert full["revision"] == metadata["revision"]
+    category = catalog.categories[0]
+    filtered = assert_success(http.call(f"/api/random-prompts?series={category.title}&limit=2&offset=1"))
+    assert filtered["total"] == category.count
+    expected = [row.id for row in catalog.items if row.category == category.id][1:3]
+    assert [row["id"] for row in filtered["items"]] == expected
+
+
+@pytest.mark.parametrize("path,status", [
+    ("/api/random-prompts?limit=101", 400),
+    ("/api/random-prompts?limit=bad", 400),
+    ("/api/random-prompts?offset=-1", 400),
+    ("/api/random-prompts?series=does-not-exist", 400),
+    ("/api/random-prompts?search=" + "a" * 201, 400),
+    ("/api/random-prompts?revision=stale", 409),
+    ("/api/random-prompts/detail", 400),
+    ("/api/random-prompts/detail?id=does-not-exist", 404),
+    ("/api/random-prompts/detail?id=anything&revision=stale", 409),
+])
+def test_random_prompt_catalog_errors_are_consistent(http, path, status):
+    assert_failure(http.call(path), status)

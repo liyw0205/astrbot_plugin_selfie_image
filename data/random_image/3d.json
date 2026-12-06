@@ -10,6 +10,13 @@
       "title": "半透明玻璃材质转换"
     },
     {
+      "author": "freestylefly",
+      "prompt": "[中文] 一个风格化的3D卡通肖像，一位年轻男子，拥有短棕发和富有表现力的绿色眼睛，温暖地微笑。他穿着黑色西装外套内搭白色T恤，现代休闲时尚。类似皮克斯/迪士尼风格角色设计，皮肤光滑，柔和光照，略微夸张的面部特征。高细节、精美的3D渲染，友好且平易近人的表情。渐变背景为柔和的蓝绿色和粉色，工作室灯光，浅景深，高分辨率。 [English] A stylized 3D cartoon portrait of a young man with short brown hair and expressive green eyes, smiling warmly. He is wearing a black blazer over a white t-shirt, modern casual fashion. Pixar-like / Disney-style character design with smooth skin, soft lighting, and slightly exaggerated facial features. High detail, polished 3D render, friendly and approachable expression. Gradient background with soft teal and pink colors, studio lighting, shallow depth of field, high resolution.",
+      "title_en": "Pixar-Style 3D Portrait of a Young Man in a Black Blazer",
+      "id": "p01d505aa6fae",
+      "title": "皮克斯式黑西装青年 3D 肖像"
+    },
+    {
       "author": "藏师傅",
       "prompt": "一幅极简风格的等距 3D 插画，展示了一个安装在定制键盘上的、Q 版\"医师永真\"造型的 3D 键帽。键盘采用温暖的浅棕色木纹外壳。此键帽严格控制在标准 1u 键位尺寸内。Q 版永真的造型紧凑地设计在键帽基座上，身体和头部构成了键帽的主体和主要的按压区域。她捧着的葫芦或持握的刀柄等细节被巧妙地融入整体轮廓，避免过多向侧面伸出。其姿态和服饰细节在有限空间内被精心还原。柔和的光线突显其文静气质。整体在展现角色温柔可爱的同时，确保了键帽的实用性和安装兼容性。",
       "title_en": "",
@@ -493,6 +500,13 @@
       "title": "YouTube 缩略图 - 橡皮泥世界转换"
     },
     {
+      "author": "freestylefly",
+      "prompt": "A 3D render of a cute kawaii {argument name=\"subject\" default=\"cloud\"} character on a pure white background. The character has a soft, matte, squishy texture resembling clay or a stress toy. It features large glossy black eyes with white highlights, a simple curved smile, and round pink blush on its cheeks. The edges and bottom of the figure have a subtle pastel gradient of {argument name=\"accent colors\" default=\"pink, blue, and purple\"}. Soft studio lighting, minimalist icon style, casting a gentle shadow.",
+      "title_en": "Pastel Gradient Clay Cloud Character",
+      "id": "p945a058e0018",
+      "title": "粉彩渐变黏土云朵角色"
+    },
+    {
       "author": "AI Imagined",
       "prompt": "Create a 3d avatar asset, 8 different profiles/poses, different actions, maintaining consistency in character, 16:9 aspect ratio",
       "title_en": "",
@@ -813,6 +827,118 @@
       "title_en": "",
       "id": "pfe78b805f201",
       "title": "拟人化的 3D 形象"
+    },
+    {
+      "author": "",
+      "prompt": "一个高度精细的等轴测 3D 微缩城市模型地图，展示了 {argument name=\"city name\" default=\"重庆\"}，将中国传统建筑与现代摩天大楼融为一体，背景为复古羊皮纸地图。场景中有一条蜿蜒的河流，一座现代桥梁连接着密集的摩天大楼半岛与散发着暖光的古老多层传统建筑。一列单轨列车沿着水边的轨道弯曲行驶。主要地标用带有汉字的垂直旗帜标注，例如“洪崖洞”和“解放碑”。左上角显示醒目的书法字“{argument name=\"main title\" default=\"重庆\"}”，下方为英文文本“{argument name=\"english subtitle\" default=\"CHONGQING\"}”以及较小的中文文本“山城雾都·江城重庆”和一枚红色印章。光影温暖且具有电影质感，突显了微缩建筑、树木和水面的复杂纹理，营造出移轴摄影的效果。",
+      "title_en": "",
+      "id": "qqsrc_14256",
+      "title": "建筑3D城市"
+    },
+    {
+      "author": "",
+      "prompt": "创作一张简单的极简 3D 粘土风格插画，描绘 {argument name=\"three animals\" default=\"一只熊猫、一只企鹅和一只灰色小猫\"} 并排坐在哑光米色地板上，背景是纯净的灰白色墙角。场景中包含 3 只圆润可爱的动物：左侧是一只熊猫，有着白色的圆脑袋、黑色的耳朵、黑色的眼圈、小巧的黑色鼻子和嘴巴、黑色的四肢，坐姿是一只手横在腹部；中间是一只企鹅，有着深蓝黑色的外表、白色的脸和腹部、细小的黑眼睛、小巧的橙色喙、橙色的脚以及下垂的鳍状翅膀；右侧是一只灰色小猫，直立坐着，有着尖耳朵、黑点眼睛、小巧的鼻子和嘴巴、两侧各有三根胡须、用细线勾勒出的前爪，以及一条弯曲在地面上的尾巴。使用柔软的毛绒玩具比例、平滑的圆润几何形状，除了简单的面部标记外没有轮廓线，采用柔和的色彩、温和的环境光、非常柔和的阴影，角色上方留有大量的负空间，营造出宁静的斯堪的纳维亚儿童房美学，采用低视角的正面相机拍摄，方形构图，画面干净整洁。",
+      "title_en": "",
+      "id": "qqsrc_18873",
+      "title": "猫3D插画可爱"
+    },
+    {
+      "author": "",
+      "prompt": "创作一张光泽感十足的 3D 中式联名梦幻甜点广告海报，主角为 {argument name=\"brand name\" default=\"MIXUE\"} 和 {argument name=\"character name\" default=\"迪莫\"}。场景设定在粉蓝配色的糖果王国，背景有柔软的云朵、闪烁的水晶糖果、丝带、漂浮的星星以及两座粉色的童话城堡塔楼。右侧展示一只可爱的蓝白配色吉祥物，拥有大而有光泽的黑色眼睛、黄色耳尖、橙色脸颊印记、额头黄色 V 型印记、白色肚皮、小巧的爪子，以及末端带有黄色尖端的蓝色星星长尾巴；它张嘴微笑，怀抱着一个超大的粉色草莓奶昔杯。杯子配有透明圆顶盖、粉色吸管、奶油、草莓酱点缀，底部有许多闪亮的粉色珍珠，杯身印有白色的 MIXUE 标志及小皇冠图标，正面标签上印有该吉祥物眨眼的插图。在左下角前景处，加入一个香草软冰淇淋蛋筒、一颗完整的草莓、一颗黄色星星糖，以及散落的半透明粉色水晶和珍珠。在左上方放置醒目的 3D 中文大标题 {argument name=\"headline text\" default=\"甜蜜冒险，萌力出发\"}，第一行使用粉色，第二行使用亮蓝色，带有白色斜角、投影、闪光效果，标题上方配有一个金色小皇冠。在标题下方，添加一条细装饰线以及较小的中文联名文字 {argument name=\"collaboration text\" default=\"蜜雪冰城 × 洛克王国 迪莫 联名活动\"}。采用可爱的商业主视觉风格，高精度的玩具质感 3D 渲染，柔和的轮廓光，梦幻的景深，高饱和度，构图简洁，营造出欢乐的夏日甜点氛围，4:3 横向海报比例。",
+      "title_en": "",
+      "id": "qqsrc_18882",
+      "title": "角色3D海报梦幻城堡可爱"
+    },
+    {
+      "author": "",
+      "prompt": "{\"type\":\"可爱柔和色调联名营销视觉提案项目\",\"theme\":\"{argument name=\\\"campaign theme\\\" default=\\\"MIXUE × 洛克王国 Dimo 联名\\\"}\",\"canvas\":\"宽屏 4:3 演示项目，带有圆角白色面板、柔粉色边框、粉蓝渐变色，光泽感商业设计，整洁的网格布局，高分辨率品牌提案风格\",\"brand_identity\":{\"primary_logos\":\"左上角和右下角展示 Mixue 吉祥物 Logo 以及洛克王国皇冠 Logo\",\"overall_mood\":\"甜蜜、俏皮、冒险、萌、青春活力的甜品饮品营销活动\"},\"main_key_visual\":{\"position\":\"左上角大面板\",\"headline\":\"{argument name=\\\"headline text\\\" default=\\\"甜蜜冒险 萌力出发\\\"}\",\"subheadline\":\"蜜雪冰城 × 洛克王国 迪莫联名活动\",\"english_caption\":\"MIXUE × ROCK KINGDOM DIMO COLLAB\",\"character\":\"{argument name=\\\"mascot character\\\" default=\\\"Dimo，洛克王国中可爱的蓝白狐狸吉祥物\\\"}\",\"pose\":\"大型眨眼 Q 版吉祥物靠在一杯巨大的粉色 MIXUE 饮品杯旁，杯中装满奶油、珍珠和水果，手中拿着一个小冰淇淋甜筒，张嘴微笑\",\"props_count\":4,\"props\":[\"超大号 MIXUE 联名饮品杯\",\"迷你冰淇淋甜筒\",\"写着 Hi! 的对话气泡\",\"漂浮的黄色星星和闪光\",\"style\":\"圆润可爱吉祥物插画，清晰的粗轮廓线，光泽高光，柔和阴影\"],\"layout\":{\"sections_count\":10,\"sections\":[{\"title\":\"联名主推\",\"english_title\":\"collaboration items\",\"position\":\"中左\",\"count\":5,\"items\":[\"联名饮品杯设计 1\",\"联名饮品杯设计 2\",\"联名饮品杯设计 3\",\"Dimo 亚克力钥匙扣\",\"彩色贴纸或卡片包\"]},{\"title\":\"联名套餐\",\"english_title\":\"collab combo\",\"position\":\"中中右\",\"count\":4,\"items\":[\"两个品牌联名饮品杯\",\"Dimo 亚克力钥匙扣\",\"粉色促销徽章，写着“套餐内限定周边”\",\"粉色小赠品挂件或立牌\"]},{\"title\":\"COLOR PALETTE\",\"position\":\"右上\",\"count\":6,\"swatches\":[\"亮粉色\",\"暖黄色\",\"宝蓝色\",\"薰衣草紫\",\"淡腮红粉\",\"虹彩渐变\"]},{\"title\":\"TYPOGRAPHY\",\"position\":\"右中上\",\"count\":2,\"items\":[\"粉色与蓝色的大号中文营销标题\",\"Aa 拉丁字母示例，使用思源黑体 CN，Bold / Medium / Regular 字重，包含数字和标点\"]},{\"title\":\"KEY VISUAL ELEMENTS\",\"position\":\"右中\",\"count\":5,\"icons\":[\"粉色皇冠\",\"黄色星星\",\"蓝色爪印\",\"蓝色 Dimo 头部剪影\",\"粉色爱心\"]},{\"title\":\"PATTERN & TEXTURE\",\"position\":\"右中下\",\"count\":5,\"patterns\":[\"粉色半调圆点\",\"带有小星星的蓝天\",\"粉色网格\",\"粉色吉祥物图标图案\",\"宽蓝色云朵纹理条\"]},{\"title\":\"活动应用 APPLICATIONS\",\"position\":\"下中左\",\"count\":3,\"items\":[\"店面广告牌样机\",\"竖版数字海报灯箱样机\",\"品牌外带纸袋样机\"]},{\"title\":\"产品展示行\",\"position\":\"下中右\",\"count\":4,\"items\":[\"三杯成品饮品（含顶料）\",\"印刷促销卡片或文件夹\",\"蓝色 Dimo 亚克力立牌\",\"带有吉祥物的长方形甜品包装或托盘\"]},{\"title\":\"联名主视觉延展 KEY VISUAL EXTENSION\",\"position\":\"底行\",\"count\":3,\"banners\":[\"粉色横幅，带有标题“甜蜜冒险 萌力出发”及 Dimo 与 MIXUE 饮品\",\"蓝粉色横幅，带有标题“甜蜜冒险 萌力出发”及 Dimo 手持甜筒跳跃\",\"蓝色横幅，带有标题“和迪莫一起 甜蜜冒险吧!”及 Dimo 手持甜筒\"]},{\"title\":\"品牌理念 BRAND VISION\",\"position\":\"左下页脚\",\"count\":1,\"text\":\"你爱我 我爱你 蜜雪冰城甜蜜蜜 / I LOVE YOU, YOU LOVE ME, MIXUE ICE CREAM & TEA\"}]},\"color_and_lighting\":{\"palette\":\"{argument name=\\\"color palette\\\" default=\\\"棉花糖粉、天空蓝、奶油白、柠檬黄、薰衣草紫、光泽高光\\\"}\",\"lighting\":\"明亮的摄影棚灯光，柔和阴影，愉悦的商业质感\"},\"composition\":\"信息密集型品牌指南项目，具有清晰的间距、圆角卡片、小型双语标签、产品样机和视觉系统元素，排列整齐；保留可见的中文标题和品牌标识作为可读设计文本\",\"rendering\":\"2D 矢量与半 3D 可爱产品样机混合，清晰的字体，精致的广告提案风格，无照片级写实人物\",\"negative_prompt\":\"深色、粗糙纹理、写实人类、杂乱且难以辨认的布局、变形的 Logo、拼写错误的标题、生硬的阴影\"}",
+      "title_en": "",
+      "id": "qqsrc_18886",
+      "title": "角色品牌3D雪可爱"
+    },
+    {
+      "author": "",
+      "prompt": "{\"type\":\"奢华 3D 立体故事书插画\",\"scene\":\"一本打开的精装童话绘本放置在古色古香的深色木桌上，采用略微俯视的正面视角拍摄，呈现出精致的层叠纸艺剧场立体模型。温暖的烛光氛围，浅景深，华丽的复古奇幻风格，柔和的金色光斑，周围散落着玫瑰和花瓣，高度精细的纸雕，带有白色模切边缘，压印金箔，层与层之间有细腻的阴影。\",\"main_subject\":{\"description\":\"一位动漫风格的年轻公主角色从打开的书本中心弹出，呈现为真人大小的纸雕，优雅地坐在蓬松闪耀的红色舞裙中，带有许多半透明的荷叶边、金色饰边、露肩紧身胸衣、项链、长波浪棕色头发，姿势优雅，一只手靠近脸部。面部区域应柔和遮挡或留作可定制的肖像占位符。\",\"character_name\":\"{argument name=\\\"character name\\\" default=\\\"のぞむ\\\"}\",\"dress_color\":\"{argument name=\\\"dress color\\\" default=\\\"深宝石红\\\"}\",\"storybook_title\":\"{argument name=\\\"storybook title\\\" default=\\\"ようこそ、のぞむの世界へ\\\"}\",\"subtitle\":\"{argument name=\\\"subtitle\\\" default=\\\"夢と魔法のはじまり\\\"}\"},\"layout\":{\"format\":\"单页全幅竖构图，逼真的手工立体书雕塑\",\"discrete_labeled_text_areas_count\":6,\"labeled_text_areas\":[{\"position\":\"左上角拱形横幅\",\"text\":\"{argument name=\\\"storybook title\\\" default=\\\"ようこそ、のぞむの世界へ\\\"}\",\"secondary_text\":\"夢と魔法のはじまり\",\"style\":\"带有扇形边缘、玫瑰花和金色花丝的奶油色羊皮纸标牌\"},{\"position\":\"左中铭牌\",\"text\":\"のぞむ\",\"secondary_text\":\"やさしくて、がんばりやさん。夢の中で、星たちとおはなしをするのが大すき。\",\"style\":\"被红玫瑰环绕的小型华丽奶油色铭牌\"},{\"position\":\"左下书页\",\"text\":\"むかしむかし、あるところに のぞむという女の子がいました。のぞむは、赤いドレスがだいすき。夜になると、お月さまにそっとおはなしをしていました。\",\"style\":\"带有大型装饰性首字母的日文印刷故事文本\"},{\"position\":\"右中立式章节卡\",\"text\":\"第1章 のぞむと 赤いドレスの夜\",\"secondary_text\":\"お月さまが見ていた、小さな約束。\",\"style\":\"带有玫瑰和丝带的直立框架卡片\"},{\"position\":\"右下书页\",\"text\":\"『いつか、だれかの心をあたためて笑わせるような、すてきなことがしたいな』その夢を、星たちはきらきらと見守っていました。\",\"style\":\"带有金色装饰和故事文本的奶油色印刷页面\"},{\"position\":\"底部中心丝带标签\",\"text\":\"のぞむのものがたり\",\"style\":\"横跨书本底部的卷曲红色丝带横幅\"}],\"pop_up_elements_count\":10,\"pop_up_elements\":[\"中心穿着红裙的公主纸雕\",\"角色身后巨大的月亮与星星夜空拱门\",\"右侧奶油色与金色沙发\",\"最右侧高大的拱形宫殿窗户\",\"左侧紫色童话城堡\",\"从书脊升起的层叠纸艺楼梯/路径\",\"沙发旁带有玫瑰的小圆茶几\",\"右下页的金色南瓜马车插画\",\"左下页的迷你红裙插画\",\"遍布各处的玫瑰与云朵纸艺簇\"],\"background_props_count\":5,\"background_props\":[\"左侧点亮的灯笼或蜡烛\",\"右后方书名为 Conte de Rêves 的古董书或带框封面\",\"深色背景中的粉色玫瑰\",\"书下的蕾丝垫布\",\"桌面上散落的玫瑰花瓣\"]},\"style\":{\"art_direction\":\"浪漫日本少女动漫与高级纸艺、立体书工程、维多利亚童话、华丽金色装饰、梦幻魔幻现实主义的融合\",\"color_palette\":\"暖象牙色羊皮纸、古董金、宝石红、腮红粉玫瑰、海军蓝星空、深胡桃木色\",\"lighting\":\"左侧温暖的烛光，金箔上的柔和发光高光，柔和的暗角\",\"render_quality\":\"超精细，清晰的纸张纹理，层叠的深度，逼真的阴影，光泽油墨，高分辨率产品摄影质感\"},\"constraints\":\"无现代物品，无平面海报感，避免除装饰性小故事文本外杂乱且不可读的排版，保持每件物品都是从打开的书本中升起的层叠印刷纸张的感觉。\"}",
+      "title_en": "",
+      "id": "qqsrc_19316",
+      "title": "人像3D插画温暖复古优雅"
+    },
+    {
+      "author": "",
+      "prompt": "一位成年 {argument name=\"character type\" default=\"东方奇幻\"} 女性角色，9:16 竖构图，上半身肖像，3D CG 高精度插画风格。角色居中，直视镜头，表情安静温柔，带着甜美可爱的微笑。整体气质清冷、柔和、梦幻且精致。\n\n她拥有精致柔和的东方五官，皮肤白皙透亮，呈现出如瓷器般的质感，带有柔和的高光和淡淡的腮红。双眼明亮清澈，瞳孔呈灰蓝色，眼神温柔明亮，睫毛纤长，眼妆干净自然。\n\n她留着 {argument name=\"hair color\" default=\"浅蓝色蓬松长发\"}，发质柔软轻盈，头顶扎着两个松散的丸子头，带有略显凌乱的空气感碎发，几缕卷发自然垂落在脸颊两侧。发色呈现出浅蓝、银蓝和柔和白光交织的丰富层次感。\n\n她身穿 {argument name=\"clothing\" default=\"白色蓬松毛绒披肩 / 毛皮质感外套\"}，柔软厚实的领口轻轻包裹着颈部和肩部，露出优雅的颈部线条和锁骨。\n\n要求：高质量 3D CG 渲染，细腻的皮肤纹理，柔焦镜头，浅景深，电影级暖光，梦幻氛围，精致的发丝细节，构图干净，明亮通透。",
+      "title_en": "",
+      "id": "qqsrc_19852",
+      "title": "人像3D插画梦幻冷调可爱"
+    },
+    {
+      "author": "",
+      "prompt": "目标：为一场生成式自然盆景展创作一张极简瑞士风格的展览海报，以陶瓷盆中的写实盆景树为中心，将植物摄影与精确的算法图表图形相结合。\n\n画布：竖版海报，3:4 长宽比，米白色暖色纸张背景，留白充裕，呈现清晰的印刷设计质感。\n\n主体：一棵成熟的盆景树，写实风格，置于中心偏下方。树干粗壮扭曲呈深褐色，根部外露，茂密的亮绿色松针状叶片呈层叠的水平状排列，土壤覆盖着苔藓，盆器为一个浅圆形灰色混凝土陶瓷盆，带有细微的污渍与阴影。盆景应呈现出如同高端产品摄影般融入设计海报的效果。\n\n排版：使用纤细的现代无衬线大写字体，仅限黑色与深灰色。左上角的主标题为“{argument name=\"headline text\" default=\"BONSAI SYSTEM\"}”，采用超大号纤细字体分两行排列。上方小字为“GENERATIVE NATURE”和“SERIES 01”。标题下方书写“GENERATIVE FORM”，随后是一个三行的小列表：“ALGORITHM”、“VARIATION”、“EQUILIBRIUM”。右上角书写“{argument name=\"city and year\" default=\"TOKYO 2026\"}”。左下角书写活动日期，分三行堆叠：“{argument name=\"event dates\" default=\"MAY 08 / JUN 21 / 2026\"}”，其中 2026 字号显著放大。下方添加“AT”和“TOKYO GENERATIVE LAB”。左侧中部添加小标语“NATURE IS THE ORIGINAL ALGORITHM.”。旁边添加竖排日文：“盆栽系統”。底部中心包含 5 个微小的编号索引标签：“01 SEED”、“02 GROWTH”、“03 FORM”、“04 BALANCE”、“05 TIME”。右下角包含“WWW.GENERATIVE-LAB.JP”。\n\n几何布局：在盆景周围叠加一套浅灰色与黑色的精致技术图表系统。包括：盆景后方居中 1 个巨大的淡色圆环，贯穿顶部的 1 条垂直中心线，穿过叶片区域的 1 条水平线，水平线上 2 个小型黑色圆点节点，右上角叶片后方 1 个矩形网格面板，从右上角向下扫过的 1 组多条纤细弧形等高线，右下角 1 个较小的嵌套弧线角落图案，2 个由微小黑点组成的点阵块，2 个小型浅灰色方块，以及右上角网格附近 1 个狭长的实心黑色垂直矩形。\n\n布局细节：海报应具有数学般的构图感与编辑感，盆景占据中下部区域，排版严格对齐边距。使用纤细的分隔线和短水平线作为点缀。保持干净的单色图形系统，唯一的强色彩为绿色的盆景叶片。\n\n视觉风格：高端博物馆海报，日式设计影响，包豪斯/瑞士风格排版，生成式算法图表美学，精确的矢量叠加，微妙的纸张纹理，写实的植物与盆器，无杂乱元素。\n\n约束：保持所有文字清晰易读，不得添加额外的植物或人物，不得添加水印，仅使用一棵盆景树和一个盆，保留稀疏的米白色背景和黑色几何设计语言。",
+      "title_en": "",
+      "id": "qqsrc_25709",
+      "title": "生成式盆景展览海报"
+    },
+    {
+      "author": "",
+      "prompt": "目标：为东方香氛品牌创作一张竖版奢华贸易展邀请函海报，结合优雅的中式排版、展会信息以及逼真的 3D 展位渲染图。\n\n画布：9:16 竖版海报，采用柔和的暖象牙色背景，带有细腻的纸张纹理。使用精致的深森林绿与哑光金配色。右上角背景添加淡雅的水墨山峦剪影，左上边缘点缀隐约的竹影。\n\n顶部品牌标识：品牌 Logo 居中置于顶部，配以大号中文字符“闻山”、小型罗马拼音“WENSHAN”以及副标题“东方香氛”。Logo 旁添加一枚精致的金色印章式标记。\n\n主标题区域：Logo 下方放置深绿色大间距衬线英文单词“INVITATION”。下方设置超大号中式书法风格文字“邀请函”。再下方书写“2026 CBE 中国美容博览会”，随后是一行由细金色横线框住的小字：“邀您共赴东方香境”。\n\n主视觉：海报中下部展示一个高端写实 3D 展位，品牌为 {argument name=\"brand name\" default=\"闻山 WENSHAN\"}。展位为转角展台，配有圆角矩形深绿色门楣、细金色饰边、暖色调室内照明、奶油色石墙、玻璃隔断以及光洁的地面反射。采用高级东方香氛展厅风格。\n\n展位元素清单：包含 1 个带有 Logo 的弧形前台接待台，台面上放置 1 盆盆景作为中心装饰，上方设有 1 个圆形吊灯装置并垂挂珠帘，左侧设有 2 个发光拱形陈列龛，后方设有 1 面摆放小型香水瓶的高大陈列墙，左侧设有 1 块展示云雾山峦与中文香氛文案的海报板，左侧入口附近设有 1 处装饰性岩石苔藓景观装置，右侧设有 1 块竖向文字展示板，右侧设有 1 处包含 2 把椅子的小型咨询桌区，以及陈列架和台面上整齐排列的多个小型香水瓶。\n\n展位文字细节：前台和展位门楣上标注“闻山 WENSHAN”。包含低调的中文展示文案，如“东方为源 香至于心”和“以东方山水为意境 以天然香材制香”。所有展位文字需保持小巧、优雅且作为次要视觉元素。\n\n底部信息栏：放置三个等距分布的信息块，中间以细竖线分隔。左侧信息块标注“展位号”，配以大号展位号 {argument name=\"booth number\" default=\"E3-C18\"}。中间信息块标注“展会时间”，配以日期 {argument name=\"exhibition dates\" default=\"2026.5.12—5.14\"}，下方附带微小的星期标识“TUE”和“THU”。右侧信息块标注“展会地点”，配以场馆名称 {argument name=\"venue\" default=\"上海新国际博览中心\"}。最底部中心添加标语 {argument name=\"bottom tagline\" default=\"与香相遇 见山见心\"}，下方配以一条小型金色装饰线。\n\n视觉风格：写实建筑渲染与高端编辑海报设计相结合，柔和的环境阴影，优雅的留白，简洁的奢华构图，无杂乱元素，无人物，无水印，除品牌标识外无额外 Logo。",
+      "title_en": "",
+      "id": "qqsrc_26180",
+      "title": "建筑3D海报森林山优雅"
+    },
+    {
+      "author": "",
+      "prompt": "一个高度精细的电影级 3D 场景，特色是完全由厚重的体积云构成的 {argument name=\"brand logo\" default=\"著名品牌 Logo\"}。云层浓密、逼真且纹理丰富，在戏剧性的轮廓光和柔和的大气漫射下熠熠生辉。Logo 在广阔的暴风雨天空中清晰浮现，周围环绕着旋转的薄雾、深邃的云层和电影级的灯光效果。\n环境超现实且宏大，明暗对比强烈，采用超逼真的体积渲染和大气深度。Logo 形状定义完美，但完全由自然云层构成，赋予其强大而神圣的质感。\n灯光效果戏剧化，带有发光的边缘、微妙的辉光以及电影级的色彩分级。整体氛围宏大、具有未来感且视觉冲击力强，如同高预算奇幻电影的镜头。\n超精细、8K 画质、景深、柔和雾气漫射、HDR 灯光、高度逼真的云物理效果、电影级构图、居中取景。",
+      "title_en": "",
+      "id": "qqsrc_27163",
+      "title": "云雾品牌 Logo 场景"
+    },
+    {
+      "author": "",
+      "prompt": "Use case: stylized-concept\nAsset type: collectible architectural diorama artwork\n\n建立一座独立悬浮在干净浅天蓝背景上的香港街角唐楼微缩模型，纵向 3:4 构图，三分之四俯视，主体占画面约三分之二并略偏下，四周保留宽阔负空间。建筑为四层窄身弧形街角唐楼，像精密玩具盒般逐层堆叠但不要完全对称：首层是暖黄灯光的传统茶餐廳与小型士多，开放式不锈钢柜台、圆凳、玻璃橱窗清楚可见；二层有深色连续弧形窗带和直排霓虹灯箱；三层覆浅灰蓝小方釉面砖，密集金属窗框、外挂机、喉管与窄阳台；天台有铁笼、晾衣架、水箱和小型普通品牌锁定区。\n\n把大型圆角霓虹招牌作为上部焦点，店内暖光作为中部焦点，街面车辆作为下部焦点。街角加入红色香港的士、绿色红顶公共小巴、一辆单车、短段竹棚、旧式路牌和三至四名比例准确的微缩行人；物件紧贴建筑基座，不扩展成完整城市街景。车辆和人物不能遮挡主要店铺入口。\n\n色彩采用奶油黄、朱红、青绿、钴蓝和黑色窗带，背景保持均匀浅天蓝。材质为高品质硬质微缩模型：细密釉面砖、喷漆金属、半透明亚克力灯箱、不锈钢、玻璃、塑料车壳；保留轻微真实使用痕迹、砖缝、边缘磨损，以及不完全对齐的冷气机与突出深度不同的招牌。柔和但方向明确的摄影棚光从左前上方照射，在右后方形成干净接触阴影，玻璃和金属只有克制高光；清晰景深覆盖整座模型，边缘锐利。\n\n所有可见文字只使用繁体中文或英文，并尽量简短、逐字准确：横向主店招「茶餐廳」、小招牌「香港士多」、直排灯箱「夜香港」、路牌「旺角」、天台普通字标「genvizu」。字体为粗窄无衬线展示字，繁体中文端正清晰，横招与直排灯箱混排。不要添加日期。\n\n禁止任何第三方品牌、商标、版权角色、球形角色徽章、像素游戏角色、二维码、用户 ID、签名或水印；不要出现日文、简体中文或乱码；不要真实街拍质感，不要大片城市背景，不要对称化，不要过度圆润卡通化，不要雾、粒子、炫光或漂浮道具。",
+      "title_en": "",
+      "id": "qqsrc_31823",
+      "title": "3D建筑像素品牌霓虹街头"
+    },
+    {
+      "author": "",
+      "prompt": "Use case: ads-marketing. Asset type: vertical 3D art exhibition poster.\n\nCreate a 9:16 portrait black-background poster featuring a clearly adult feminine porcelain android sculpture centered slightly right. The figure has smooth pearl-white glazed ceramic skin, visible neck and shoulders, an elegant gold filigree masquerade mask, swept-back silver sculpted hair, and two large upward-curving ivory wing structures behind the head and shoulders.\n\nGold ornamental inlays trace the torso and forearms; one graceful articulated hand rests near the upper chest. Use studio 3D rendering with glossy highlights, subtle subsurface translucency, black reflections, warm gold bounce light, and strong depth separation. Keep the background almost pure black with a few large dark geometric planes.\n\nOverlay oversized cold-white condensed sans-serif typography across the foreground, stacked and intentionally cropped: exact words \"NEW / ART / TEST / 2026\". Several foreground letters must be extremely close to camera and heavily defocused while central letters remain partly sharp, creating a layered depth-of-field veil across the sculpture. Add thin white elliptical orbit lines curving behind and in front of the figure.\n\nAt upper left place the exact date \"15—20 JULY\" and beneath it small clean editorial lines reading \"RESOURCE / HOLOGRAPHIC FORM / GRAPHIC POSTER STUDY\". At upper right add a small plain \"genvizu\" wordmark inside a simple outlined rectangle, not a logo imitation.\n\nAdd three small left-aligned text blocks using the exact headings \"FORM\", \"LIGHT\", and \"MATERIAL\" with short readable neutral descriptions; add one small paragraph near lower left. Typography is crisp Swiss-style editorial except for the intentionally blurred giant foreground letters.\n\nPalette black, porcelain white, silver, and restrained antique gold. No third-party audio logo, no real website, no lorem ipsum, no watermark, no signature, no QR code, no exposed anatomy, no religious iconography. Avoid extra figures, rainbow color, flat lighting, plastic toy look, malformed hands, perfectly centered symmetry.",
+      "title_en": "",
+      "id": "qqsrc_31826",
+      "title": "垂直3D艺术展览海报"
+    },
+    {
+      "author": "",
+      "prompt": "Make the aspect ratio 2:3 , Cutting-edge internet operations visual design master standard, Behance / Dribbble 3D illustration style poster, C4D style, soft-light rendering, high saturation, dopamine palette, abstract art, clean minimalist background, visually fresh, youthful and cheerful, refined and delicate. Theme: 清风廉洁",
+      "title_en": "",
+      "id": "qqsrc_33246",
+      "title": "3D3D 渲染"
+    },
+    {
+      "author": "",
+      "prompt": "Cutting-edge internet operations visual design master standard, Behance / Dribbble 3D illustration style poster, C4D style, soft-light rendering, high saturation, dopamine palette, abstract art, clean minimalist background, visually fresh, youthful and cheerful, refined and delicate. Theme: Street Life Festival. Ratio: 16:9, 4K.",
+      "title_en": "",
+      "id": "qqsrc_33256",
+      "title": "3D3D 渲染"
+    },
+    {
+      "author": "",
+      "prompt": "Cutting-edge internet operations visual design master standard, Behance / Dribbble 3D illustration style poster, C4D style, soft-light rendering, high saturation, dopamine palette, abstract art, clean minimalist background, visually fresh, youthful and cheerful, refined and delicate. Theme: Shake Off the Office Vibe — Travel Guide.",
+      "title_en": "",
+      "id": "qqsrc_33257",
+      "title": "3D3D 渲染"
+    },
+    {
+      "author": "",
+      "prompt": "品牌名：【品牌名】 英文名：【英文名】 行业：【香氛 / 护肤 / 医美 / 茶饮 / 宠物 / 家居 / 包装 / AI科技】 展会名称：【展会名称】 展位号：【展位号】 日期：【日期】 地点：【展馆地点】 邀请语：【简短邀请语】 收尾文案：【品牌式短句】 主色调：【主色调】 辅助色：【辅助色】 点缀色：【点缀色】 生成一张竖版 9:16 的高端品牌展会邀请函海报，主题为【品牌名】参加【展会名称】。 画面类型：高级品牌展会邀请函 × 3D 展台主视觉海报。整体要像高端品牌发布的参展主视觉，不是普通招商海报，也不是廉价会展宣传页。 整体风格： 高级、大气、干净、克制、有品牌调性，留白充足，信息清晰，视觉统一。画面要有正式邀请函的仪式感，也要有品牌空间提案的商业质感。 版式结构： 顶部放品牌 Logo / 品牌名 / 英文名，简洁高级； 中上部放大标题 “INVITATION / 邀请函”，搭配展会名称、年份和一句简短邀请语； 中下部放完整的 3D 品牌展台效果图，作为画面核心主视觉； 底部只保留展位号、日期、地点和一句品牌式收尾文案。 不要二维码，不要联系方式堆叠，不要过多小字。 3D展台设计： 展台采用真实可搭建的专业会展空间设计，45度三维透视视角，结构完整、比例协调、空间层次清晰。 展台包含品牌门头、发光灯带、接待台、产品陈列墙、展示柜、主推产品装置、海报灯箱、洽谈区、局部绿植或行业相关高级陈设。 展台门头清楚显示【品牌名】和【展位号】。 展台设计要像真实品牌展陈效果图，干净、精致、专业、有高级商业渲染质感。 色彩系统： 以【主色调】为核心，搭配【辅助色】和少量【点缀色】。 品牌主色需要贯穿标题、信息标签、展台门头、产品包装、灯带和空间细节。 整体色彩低饱和、统一、耐看，不要花哨，不要促销感。 背景设计： 背景保持大面积留白，可以使用柔和渐变、轻微纸张质感、空气雾化感、抽象品牌曲线、淡淡的行业氛围元素。 背景不能抢主体，不能杂乱，不能像活动传单。 字体与排版： 字体层级清晰，标题大气，展位号醒目，日期地点简洁易读。 中文字体可偏现代宋体、高级黑体或品牌感字体；英文可使用优雅 serif 或现代 sans-serif。 整体排版要有呼吸感、秩序感和高级邀请函质感。 光影与材质： 展台使用柔和明亮的空间灯光，材质真实，包括亚克力、金属、玻璃、烤漆、木饰面、磨砂面、灯带发光质感。 地面可以有轻微反射，整体通透、精致、现代，有真实商业渲染质感。 质量要求： 高清、精致、专业、真实、品牌完整度高，空间结构合理，产品陈列清楚，信息层级明确，适合品牌参展预热、展会邀请函、社交媒体发布。 避免： 不要二维码，不要廉价招商风，不要促销海报感，不要过多小字，不要杂乱背景，不要展台畸形，不要透视错误，不要文字乱码，不要低清晰度，不要信息过载。",
+      "title_en": "",
+      "id": "qqsrc_34098",
+      "title": "高端品牌展会3D邀请函海报"
+    },
+    {
+      "author": "",
+      "prompt": "生成一张收藏级 3D 黏土公仔角色场景：整洁设计师桌面上放置一个原创可爱探险家公仔，圆润黏土/乙烯基材质，蓝色帽子与护目镜、宽松外套、小背包、简单有表情的脸，后方有透明亚克力展示盒。使用柔和高级玩具摄影光、浅景深，配色包含天空蓝、番茄红、奶油色、石墨灰和自然木色。禁止可读文字、Logo、水印、现有 IP 或名人相似、额外角色。4:3 构图。",
+      "title_en": "",
+      "id": "qqsrc_35149",
+      "title": "3D 黏土公仔角色设计 Prompt"
     }
   ]
 }

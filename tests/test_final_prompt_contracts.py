@@ -402,6 +402,12 @@ def test_shared_realism_rules_reach_all_final_requests_once(
     reference = "Do not automatically copy its room" if use_english else "不自动沿用其中的房间"
     assert prompt.count(detail) == int(medium != "anime")
     assert prompt.count(reference) == int(medium != "anime")
+    for rule in (
+        ("The face follows the selected pose" if use_english else "面部服从本次姿势"),
+        ("existing hair strands" if use_english else "已有发束与材质"),
+        ("subject's shadowed areas" if use_english else "人物暗面与原环境"),
+    ):
+        assert prompt.count(rule) == int(medium == "real")
     if medium == "auto":
         assert ("only when the primary identity reference" if use_english else "仅在主形象参考图") in prompt
         assert "真实皮肤，" not in prompt
@@ -426,6 +432,7 @@ def test_per_request_realism_override_survives_final_assembly(
     action = realism_action(mode, resolve_appearance_type("anime", user_text), user_text)
     prompt, _, _ = asyncio.run(plugin._build_selfie_prompt_and_refs_for_event(None, action, []))
     assert ("local skin-tone variation" if english and translation_applied else "局部肤色差异") in prompt
+    assert ("The face follows the selected pose" if english and translation_applied else "面部服从本次姿势") in prompt
     assert "最终画面统一为 2D" not in prompt
     assert "Final visual medium: a cohesive 2D" not in prompt
 

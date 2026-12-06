@@ -1,4 +1,4 @@
-"""Bundled, categorized ImagePromptHub prompts; no network or weighted draws."""
+"""Bundled categorized prompts from curated sources; no network or weighted draws."""
 
 from __future__ import annotations
 

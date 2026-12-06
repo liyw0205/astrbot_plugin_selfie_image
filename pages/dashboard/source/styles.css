@@ -755,9 +755,25 @@
     .preset-manager-meta { display:flex; gap:6px; flex-wrap:wrap; margin-top:5px; }
     .preset-manager-prompt { min-width:0; color:var(--text-secondary); white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.55; max-height:92px; overflow:auto; }
     .preset-manager-actions { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+    .random-prompt-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,.4fr); gap:12px; align-items:end; }
+    .random-prompt-controls input { margin:0; }
+    #presetRandomManager .preset-manager-row { border-radius:8px; }
+    #presetRandomManager .preset-manager-row > div:first-child { min-width:0; }
+    #presetRandomManager .pill { max-width:100%; min-width:0; overflow-wrap:anywhere; }
+    #presetRandomManager .preset-manager-prompt { overflow:hidden; }
+    #presetRandomManager .preset-manager-actions { align-items:center; flex-wrap:nowrap; }
+    #presetRandomManager .icon-button svg { width:18px; height:18px; }
+    .random-prompt-dialog { width:min(860px,100%); }
+    .random-prompt-dialog > .between { flex-wrap:nowrap; }
+    .random-prompt-dialog h2 { flex:1; min-width:0; font-size:20px; line-height:28px; overflow-wrap:anywhere; }
+    .random-prompt-dialog .modal-body { min-height:0; }
+    .random-prompt-dialog textarea { width:100%; min-height:240px; resize:vertical; white-space:pre-wrap; overflow-wrap:anywhere; }
+    #randomPromptEnglishTitle { overflow-wrap:anywhere; margin-top:8px; }
+    #randomPromptCopy svg { width:18px; height:18px; }
     @media (max-width: 760px) {
       .preset-manager-row { grid-template-columns:minmax(0,1fr); }
       .preset-manager-actions { justify-content:flex-start; }
+      .random-prompt-controls { grid-template-columns:minmax(0,1fr); }
     }
 
     .model-attempts { display:grid; gap:5px; min-width:180px; }

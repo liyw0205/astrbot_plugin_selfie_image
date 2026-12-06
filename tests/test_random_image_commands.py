@@ -1,6 +1,7 @@
 """Random commands stay text-only and reuse task generation, not intent routing."""
 
 import asyncio
+import random
 from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
@@ -97,6 +98,59 @@ def test_random_image_accepts_omitted_category_and_fallback_arguments(payload, c
     assert summary["random_category"] == category
     assert summary["requested_count"] == count
     assert len({item["id"] for item in summary["random_prompt_items"]}) == count
+
+
+@pytest.mark.parametrize("category,category_id,expected_count", [
+    ("", "", 4436), ("UI", "ui", 224), ("摄影", "photography", 691),
+])
+def test_both_random_commands_draw_from_the_same_curated_candidates(monkeypatch, category, category_id, expected_count):
+    expected = tuple(item for item in load_random_image_prompts() if not category_id or item.category == category_id)
+    assert len(expected) == expected_count
+    calls = []
+
+    def sample(candidates, count):
+        calls.append((candidates, count))
+        return candidates[:count]
+
+    monkeypatch.setattr(random, "sample", sample)
+    image_plugin = make_plugin()
+    asyncio.run(consume(image_plugin.cmd_random_image(make_event(f"/随机生图 {category} 2"))))
+    summary = image_plugin.start_command_image_task.call_args.kwargs["summary"]
+    assert [item["id"] for item in summary["random_prompt_items"]] == [item.id for item in expected[:2]]
+    prompt_plugin = make_plugin()
+    result = asyncio.run(consume(prompt_plugin.cmd_random_prompts(make_event(f"/随机提示词 {category} 2"))))
+    assert result[1::2] == [item.prompt for item in expected[:2]]
+    assert calls == [(expected, 2), (expected, 2)]
+    image_plugin._draw_passthrough_once.assert_not_called()
+    prompt_plugin._draw_passthrough_once.assert_not_called()
+
+
+@pytest.mark.parametrize("item_id", ["qqsrc_14538", "qqsrc_14775"])
+def test_browser_source_is_available_to_both_commands_without_rewriting(monkeypatch, item_id):
+    item = next(item for item in load_random_image_prompts() if item.id == item_id)
+
+    def sample(candidates, count):
+        assert count == 1 and item in candidates
+        return [item]
+
+    monkeypatch.setattr(random, "sample", sample)
+    prompt_plugin = make_plugin()
+    result = asyncio.run(consume(prompt_plugin.cmd_random_prompts(make_event(f"/随机提示词 {item.category}"))))
+    assert result[1] == item.prompt
+    assert item.title in result[0] and item.id not in result[0]
+    assert "作者：" not in result[0] and "英文标题：" not in result[0]
+    image_plugin = make_plugin()
+    asyncio.run(consume(image_plugin.cmd_random_image(make_event(f"/随机生图 {item.category}"))))
+    task = image_plugin.start_command_image_task.call_args.kwargs
+    assert task["summary"]["generation_mode"] == "text2img"
+    assert task["summary"]["random_prompt_items"][0]["id"] == item.id
+    asyncio.run(task["runner"]("task-id"))
+    call = image_plugin._draw_passthrough_once.call_args
+    assert call.args[1] == call.kwargs["original_prompt"] == item.prompt
+    assert call.args[4] == []
+    image_plugin._collect_event_references.assert_not_called()
+    image_plugin._call_text_llm.assert_not_called()
+    image_plugin._render_command_template.assert_not_called()
 
 
 @pytest.mark.parametrize("kind,error", [("quota", "额度不足"), ("rate", "请稍后再试")])

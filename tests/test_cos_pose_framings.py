@@ -335,7 +335,6 @@ def test_high_risk_cos_poses_and_combinations_are_tagged_and_use_positive_alignm
     expected_high_risk_poses = {
         "chair_diagonal_leg",
         "back_to_camera",
-        "front_arms_raised_arch",
         "front_behind_back_wrist_hold",
         "rear_wall_curve",
         "side_edge_bend",
@@ -582,11 +581,12 @@ def test_short_video_reference_poses_survive_the_final_cos_prompt(tmp_path):
 def test_reference_pose_views_are_close_and_camera_compatible():
     assert "high_angle_close_three_quarter" in COS_JSON_POSES["front_lean_v_sign"]["framing_ids"]
     assert "low_angle_close_three_quarter" in COS_JSON_POSES["kneeling_side_raised_arm"]["framing_ids"]
-    assert "low_angle_close_three_quarter" in COS_JSON_POSES["front_arms_raised_arch"]["framing_ids"]
+    assert COS_JSON_POSES["front_arms_raised_arch"]["framing_ids"] == ["front_raised_arms_asymmetric_low_close"]
 
     for framing_id in (
         "high_angle_close_three_quarter",
         "low_angle_close_three_quarter",
+        "front_raised_arms_asymmetric_low_close",
     ):
         framing = COS_JSON_FRAMINGS[framing_id]
         assert framing["random_camera_ids"] == ["third", "first", "selfie"]

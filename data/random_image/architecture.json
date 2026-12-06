@@ -24,13 +24,6 @@
       "title": "YouTube 缩略图 - 绘就苍穹的画师"
     },
     {
-      "author": "Anika",
-      "prompt": "这是一张高分辨率的时尚拼贴画，主角是一位留着深棕色长发、戴着墨镜的年轻女性。她身穿一件超大号橄榄绿 T 恤，下摆塞进宽腿蓝色牛仔裤中，并佩戴多层银色项链、圈形耳环和一个棕色小皮革单肩包。造型的焦点是一条系在头上的大号橙色佩斯利丝绸围巾，呈俄罗斯头巾（babushka）样式，两端垂至背部；腰间还系着一条同款围巾作为腰带。图像分为三个部分：左侧是她自信地走在繁忙城市街道斑马线上的全身照；右上角是她调整墨镜的特写肖像；右下角是她走远的背影，展示了围巾的自然垂坠感。背景是模糊的城市建筑，带有包含日文字符的垂直招牌。",
-      "title_en": "",
-      "id": "p20c34338fabf",
-      "title": "产品营销 - 都市街头风格拼贴画"
-    },
-    {
       "author": "Picts by AI",
       "prompt": "一位年轻的 {argument name=\"subject\" default=\"运动型男\"} 随意地坐在画面中央，身体微微前倾，双肩放松，手肘靠近膝盖，展现出一种冷静、自信且自然随性的美感。他头部向右转动 45 度，双眼被一副黑色墨镜完全遮住，表情中性，嘴唇微张。他留着中等长度的深色层次感发型，头发向后梳理至耳际，略微偏分，呈现出极其逼真的哑光质感，隐约可见自然的波浪纹理和随风飘动的细碎发丝。他身穿一件 {argument name=\"clothing\" default=\"干练的暖白色半拉链卫衣\"}，完美搭配同色系白色运动裤。他放松的右手轻轻握住网球拍的棕色握把胶带和黑色底柄，球拍靠在他的右大腿内侧；左手优雅地搭在双腿间的球拍拍颈上，手指松弛地弯曲在黄绿色网球上方。他坐在一把略显磨损的黑色金属折叠帆布椅上，置身于一个 {argument name=\"setting\" default=\"充满活力的赤陶红碎砖网球场\"}，地面上有清晰的白色漆线、扫过的刷痕以及零星的脚印。精心构建的环境在他身后向深处延展，左中方是一张洁白的板条公园长椅，上面放着折叠整齐的白毛巾，旁边是修剪成圆润球状的茂盛常青黄杨灌木。右中方是一张洁白的黑色网眼网球网，顶端有厚实的白色包边，横跨球场，引导视线投向远处深色的哑光铁丝网。背景左上方矗立着一根风化的金属桁架体育场灯柱，靠近远处一座带有红色老虎窗的纯净阿尔卑斯风格建筑，天空呈现浅蓝色。整个场景笼罩在充满活力的阳光明媚的夏日氛围中，由左上方射入的单一明亮、强烈的自然阳光照亮。这种极具方向感的暖金色光线营造出戏剧性的高对比度照明，在他的下巴下方、衣褶内投下深黑且边缘锐利的阴影，并将复杂的树影投射在前景的红土上，延伸至右下方，同时在他的右肩、发顶、大腿上部和鼻梁处保留了明亮的高光。画面采用 35mm 至 50mm 镜头在坐姿视平线高度正面拍摄，呈现出干净、结构严谨的编辑类生活方式摄影风格，主体对焦极其锐利，背景景深虽稍显柔和但细节丰富，暖色调处理增强了鲜艳红、明亮白和浓郁绿的三色调色板，最终以 3:4 的人像比例呈现。",
       "title_en": "",
@@ -267,6 +260,328 @@
       "title_en": "",
       "id": "pffbad6acca52",
       "title": "社交媒体帖子 - 高端时尚都市夜景大片"
+    },
+    {
+      "author": "",
+      "prompt": "一张电影级广角航拍图，展现了日落时分暴雨中的热带沿海城市，画面被戏剧性地分割为左侧阴暗的风暴云和右侧炽热的金色阳光。前景中，一架带有高机翼和明显尾翼的小型单引擎轻型飞机停靠或摇摇欲坠地置于平坦的屋顶上，视角从后方及上方俯瞰，位于画面底部中央。左侧半空中，1 架直升机低空飞过城市，探照灯向下投射。天空中，左侧远处可见 1 道微弱的闪电。下方的城市街道湿润，路面反光，建筑密集，包含低层商业建筑和几座较高的现代塔楼，其中中心附近有 1 座醒目的条纹高层建筑。中景处可见一个发光的红色圆形霓虹灯招牌。右侧，平静的海湾或入海口蜿蜒穿过城市，滨海道路旁排列着 1 排高大的棕榈树，远处横跨着 1 座长长的低矮桥梁。雨后的水面和街道闪闪发光，反射着穿透云层的橙色阳光。氛围紧张、充满戏剧性且略带超现实感，宛如一部城市灾难惊悚片的电影剧照。照片级写实，超高细节，高动态范围光照，体积光，风暴氛围，湿润表面，丰富的对比度，深邃的阴影，金色高光，广角镜头，史诗级构图。",
+      "title_en": "",
+      "id": "qqsrc_15973",
+      "title": "建筑写实雨城市"
+    },
+    {
+      "author": "",
+      "prompt": "使用提供的参考图像，在保持构图、建筑、塔楼、街道元素和取景完全不变的前提下，应用电影感的青橙色色彩分级。将蓝天加深为更暗、更浓郁的色调，增加云层对比度使其更具层次感，将建筑和街道上的阳光调暖，营造出傍晚时分的金色光影效果。同时提高对比度和清晰度，略微加深阴影，使整张照片呈现出精致的旅行摄影质感，并确保真实感以及所有标识和细节得以保留。",
+      "title_en": "",
+      "id": "qqsrc_16406",
+      "title": "建筑电影感写实街头"
+    },
+    {
+      "author": "",
+      "prompt": "这是一张充满情绪感的写实建筑室内图，展示了一条漫长的中世纪石质走廊。左侧墙壁上整齐排列着 14 个摩尔风格的拱形窗洞，视角处于低平视线，朝向远处的消失点延伸。空间极其阴暗且简约，墙壁由粗糙的浅色石灰岩构成，地面为平整的石板，顶部横跨着厚重的深色木质横梁。强烈的过曝白光从拱窗倾泻而入，使窗外景象完全过曝且不可见，而每一扇窗户都在地面上投射出节奏感十足、清晰且拉长的光影。画面具有强烈的对比度、戏剧性的明暗对照法、静谧空灵的氛围、几何重复感、深邃的透视效果、电影级的构图、超精细的纹理、逼真的全局光照、清晰的焦点以及宽幅横向构图。",
+      "title_en": "",
+      "id": "qqsrc_17106",
+      "title": "建筑写实室内"
+    },
+    {
+      "author": "",
+      "prompt": "一张极简主义建筑摄影作品，展现了一条长长的赤陶色柱廊，两排巨大的圆柱平行排列，向远方延伸，形成强烈的单点透视，尽头中心处有一扇小巧的深色长方形门。温暖的午后阳光从右侧射入，在浅色石质地面上投射出富有戏剧性的长条状阴影，明暗交替的条纹横跨整个走廊。墙壁、天花板和立柱均呈现出温暖的泥土色和砂岩色调，表面平滑且带有细腻的哑光质感。构图保持对称，但略微偏移，使左侧边缘由一根巨大的前景立柱占据，而右侧重复的立柱则形成富有节奏感的图案。画面中无人、无家具、无装饰、无植物。宁静而庄严的现代主义建筑，肃穆简洁，高对比度，电影级自然光，线条极其干净，照片级真实感，细节锐利，宽幅横向构图。",
+      "title_en": "",
+      "id": "qqsrc_17107",
+      "title": "建筑极简写实温暖"
+    },
+    {
+      "author": "",
+      "prompt": "一个精致的建筑演示项目，展示 {argument name=\"building type\" default=\"现代极简风格别墅\"}，呈现为对称双层豪华住宅的写实黄昏外观渲染图。主视觉图像占据上半部分：一座正面朝向的现代住宅，拥有简洁的白色与炭灰色立面、宽大的屋檐、带玻璃栏杆的全宽阳台、落地暖光窗户、居中的深色入户门、景观草坪、铺设好的小径、精致的庭院灯，屋顶大部分覆盖着太阳能电池板。整体氛围优雅、高端，呈现宁静的傍晚蓝调光影与温暖的室内灯光，材质真实，阴影柔和，具备顶级房地产可视化品质。下半部分为白色背景上的整洁演示布局，配有中文标签和细分割线，如同建筑概念项目。左侧为文本块，包含 1 个标题和 3 行规格说明：标题为 {argument name=\"headline text\" default=\"现代极简风格别墅\"}，随后是中文的面积、尺寸以及结构/特征说明。中间是 2 张带标签的平面图，均以灰度建筑平面图风格绘制，包含家具和房间轮廓：一张标注为“一层平面图”，另一张标注为“二层平面图”，均标有 13000 x 10000 的尺寸。右侧是一列 4 个室内透视缩略图，每个图均配有中文房间标签：“客厅”、“餐厅”、“主卧”、“主卧”。底部是一条横向排列的 4 个额外透视缩略图，分别标注为“厨房”、“楼梯间”、“卫生间”、“阳台”。缩略图渲染总数：8 个，平面图总数：2 张，主要布局区域总数：4 个。室内缩略图应与房屋整体设计语言保持一致：温暖的中性色调、米色与木质色调、极简奢华家具、集成照明、整洁的橱柜、现代楼梯、酒店式卫生间以及景观阳台座位。整体风格为高端开发商销售项目或建筑师概念页，网格布局清晰，边距平衡，具有编辑级演示效果，超细节，写实，高分辨率。",
+      "title_en": "",
+      "id": "qqsrc_17415",
+      "title": "建筑写实极简黄昏温暖优雅"
+    },
+    {
+      "author": "",
+      "prompt": "{\"type\":\"分割式建筑可视化\",\"objective\":\"创建一个 3:4 的垂直建筑可视化图像，采用精确的 50/50 水平分割：上半部分为精准的豪华俯视蓝图，下半部分为与蓝图布局完全一致的写实风格现代单层住宅渲染图。确保所有封闭房间均有平屋顶覆盖，且建筑实体与平面图一一对应。\",\"aspect_ratio\":\"3:4\",\"composition\":{\"layout\":\"两个堆叠面板，精确的 50/50 垂直分割\",\"top_half\":\"真实的俯视正投影建筑蓝图\",\"bottom_half\":\"同一住宅的正面高位写实外观渲染图\",\"alignment\":\"建筑体量、车库、门廊、右侧翼、后部泳池平台及房间布局必须与蓝图精确匹配\"},\"top_section\":{\"style\":\"深海军炭灰色背景上的深色豪华建筑蓝图\",\"linework\":\"纤细且带有微光的米色和金色技术线条，包含清晰的墙体轮廓、开门方向、窗户、家具符号、管道装置、橱柜、楼梯、露台板、草坪和泳池轮廓\",\"labels\":{\"count\":10,\"items\":[\"车库\",\"洗衣房\",\"厨房/餐厅\",\"客厅\",\"前门廊\",\"次卧\",\"主卧套房\",\"露台\",\"泳池\",\"草坪\"]},\"layout_details\":\"左前方为大车库，车库上方为洗衣房，上方中心为带岛台和吧台椅的厨房/餐厅，中央为带沙发符号的客厅，下方中部为居中的前门廊，右上翼为次卧，右下翼为带床位符号的主卧套房，卧室之间设有浴室和走廊，右上方为后露台，露台内嵌矩形泳池，最右侧为草坪区域\",\"visual_mood\":\"精准、高端、柔和微光、极简无衬线字体标注\"},\"bottom_section\":{\"render_style\":\"写实风格现代住宅建筑，黄金时刻日光，清晰的商业建筑可视化\",\"house\":\"单层现代住宅，采用互锁式平屋顶、白色和奶油色石墙、温暖的垂直木质装饰、黑色边框落地玻璃、左侧大型深色车库门、内凹式居中前入口和门廊、右侧卧室翼，所有房间均有屋顶\",\"site\":\"通往车库的浅灰色铺路石前车道、通往门廊的笔直踏脚石步道、修剪整齐的绿草坪、低矮灌木、前景人行道、带围栏的后院、右侧后方可见矩形游泳池和木质露台\",\"camera\":\"正面高位四分之三视角，略微向下俯视，广角，住宅居中\",\"lighting\":\"柔和的日落或清晨光线，长而柔和的阴影，玻璃和泳池水面的逼真反射\",\"materials\":\"光滑的白色灰泥、浅色石灰岩或混凝土饰面、深色金属饰条、木质檐底板和板条、浅灰色平屋顶膜、清澈的蓝色泳池水\"},\"constraints\":[\"仅限单层\",\"所有封闭房间上方不得缺失屋顶\",\"底部渲染图必须保留车库在左、门廊居中、客厅居中、主卧在右、次卧在右上、后露台及泳池的布局\",\"不得有额外楼层、不匹配的侧翼或无屋顶的室内房间\",\"使上下两部分视觉上清晰，并以鲜明的水平边界分隔\"],\"customization\":{\"architectural style\":\"{argument name=\\\"architectural style\\\" default=\\\"现代单层豪华住宅\\\"}\",\"blueprint background\":\"{argument name=\\\"blueprint background\\\" default=\\\"深海军炭灰色\\\"}\",\"blueprint line color\":\"{argument name=\\\"blueprint line color\\\" default=\\\"微光米金色\\\"}\",\"exterior wall material\":\"{argument name=\\\"exterior wall material\\\" default=\\\"白色灰泥和浅色石材\\\"}\",\"time of day\":\"{argument name=\\\"time of day\\\" default=\\\"黄金时刻\\\"}\"}}",
+      "title_en": "",
+      "id": "qqsrc_18601",
+      "title": "建筑写实极简温暖室内"
+    },
+    {
+      "author": "",
+      "prompt": "创建一个 1:1 的方形社交媒体轮播图封面，采用近乎黑色的背景，呈现高级的深色科技美学。使用巨大的粗体大写压缩无衬线字体，左对齐并分行排列，文字内容为“{argument name=\"headline text\" default=\"60 CLAUDE PROMPTS EVERY BEGINNER NEEDS\"}”，其中“60”和“BEGINNER”使用鲜艳的橙色发光效果，其余文字使用亮白色。在标题下方，添加一行字间距较宽的小号大写副标题，内容为“{argument name=\"subtitle text\" default=\"A STARTER PACK FOR REAL LIFE\"}”，颜色为淡桃色。在左下角添加一个微小的页脚标签，内容为“{argument name=\"footer text\" default=\"CLAUDE · BEGINNER PROMPTS\"}”，右下角添加橙色的行动号召语“{argument name=\"call to action\" default=\"SWIPE →\"}”。包含 3 个巨大的柔和模糊橙红色渐变球体：一个部分新月形球体从右上角切入，一个部分热粉色/橙色光晕从右下边缘切入，以及一个小粉色光晕从左侧边缘露出。在标题左上方包含 1 个橙色轮廓的八角星图标。在四个角各添加 1 个细白色角标裁剪标记，并在右上角添加一个小的页面指示器，内容为“{argument name=\"page indicator\" default=\"01 / 12\"}”。整体风格：高对比度黑色、霓虹橙色光晕、简洁的编辑网格、锐利的现代初创公司品牌感、极简的未来主义 UI 细节、清晰的排版、专业的轮播图缩略图设计。",
+      "title_en": "",
+      "id": "qqsrc_18856",
+      "title": "深色霓虹轮播图封面"
+    },
+    {
+      "author": "",
+      "prompt": "将输入图像转换为适合社交媒体头像的 1:1 极简象征性线条插画。主体可以是人物、动物或植物。不要复制物理形态，不要描述细节，也不要使用完整的轮廓；相反，要像早期壁画或原始雕刻那样，提取主体最本质的神韵、姿态和轮廓特征，用最少的线条直接刻画。目标不是完成一幅画，而是一个精炼的具象符号，仅需几笔即可辨认出气质与精髓。线条数量必须极少，最好在 3 到 6 笔之间。每一笔都应简单、直接、果断，仿佛一气呵成，带有自然的停顿和轻微的起伏——既不机械也不圆滑，不过分平整，也不是现代 Logo 风格的闭合轮廓。允许断笔、留白和省略，让空白处参与表达。不要绘制面部特征、头发纹理、衣褶、叶脉或其他描述性细节；仅保留最关键的轮廓转折和情感焦点。整体审美应原始、直接、克制且精准，如同祖先的视觉语言。背景应保持简洁、安静、稳重，使用纯净的浅地色、石墙色、灰白色、深色调或其他能衬托线条的素色。主线条应清晰、简洁且有力。避免写实、阴影、体积感、复杂的装饰或现代图形设计风格。最终结果应是一个极其精炼的具象符号：稀疏、准确、锐利且宁静，以寥寥数笔捕捉主体的精髓。深红色背景。长宽比 9:10。",
+      "title_en": "",
+      "id": "qqsrc_19251",
+      "title": "动物插画极简"
+    },
+    {
+      "author": "",
+      "prompt": "设计一款奢华极简主义海报，以你选择的著名建筑地标为中心（{argument name=\"building name\" default=\"[建筑名称]\"}）。核心元素是该建筑的插画渲染图。在建筑后方，放置一个巨大的粗体英文单词，字体设计需与建筑风格相契合，并在附近配以描述其设计理念的小字正文。整体构图应呈现出超高端艺术海报的质感。使用克制、低调的配色方案，让图形元素与建筑相互交错，仿佛它们是建筑结构的一部分，或是从其轮廓中延伸出来。",
+      "title_en": "",
+      "id": "qqsrc_19264",
+      "title": "建筑插画极简"
+    },
+    {
+      "author": "",
+      "prompt": "创建一个专业创意工作室风格的高端平面设计作品集样机。展示一个整洁、优雅的工作空间，其中包含以精致网格布局排列的多个平面设计项目卡片、显示作品集主页的现代笔记本电脑屏幕，以及整齐摆放在桌面上和挂在墙上的多张印刷海报。\n\n采用精致的创意总监美学，运用柔和的阴影、微妙的景深、逼真的材质和高端的工作室氛围。包含时尚的排版占位符、品牌样本、编辑风格的海报设计、名片、文具、笔记本、钢笔、咖啡杯、台灯和小盆栽，以营造逼真的工作室场景。\n\n设计应具备整洁的网格布局、均衡的间距、柔和逼真的阴影、优质的灯光，以及黑色、白色、暖米色、灰色、香槟色和奶油色等中性奢华色调。笔记本电脑屏幕应显示极简的作品集界面，包含项目缩略图、导航菜单和醒目的主标题文字。\n\n添加多个作品集项目卡片，例如 Logo 设计、品牌识别、海报设计、包装设计、社交媒体设计、UI/UX 设计和广告活动样机。以现代极简风格专业地排列所有元素，呈现清晰的细节、整洁的排版、优雅的构图以及高端创意代理公司的展示效果。\n\n风格：高端平面设计作品集、现代创意工作室、奢华品牌样机、整洁桌面布置、逼真阴影、编辑排版、极简高端设计、专业展示、4K、超精细。",
+      "title_en": "",
+      "id": "qqsrc_20028",
+      "title": "高端平面设计作品集样机"
+    },
+    {
+      "author": "",
+      "prompt": "创建一个电影级、写实风格的广角场景，描绘一个处于黄金时刻的沙漠军事通信前哨站，灵感源自现代战术电子游戏环境。摄像机位置贴近地面并略微倾斜（Dutch-tilted），沿着尘土飞扬的土路向上拍摄，视野中是一个带有混凝土检查站的复合建筑，包含一个中央哨塔/控制楼、一扇敞开的深色车库门、堆叠的混凝土路障、防爆沙墙、铁丝网围栏、金属猫道、管道、天线，以及右侧屋顶上巨大的抛物面卫星天线。添加 2 处清晰可见的文字标记：左下方的混凝土路障上写着“{argument name=\"barrier text\" default=\"G.T.I HAWK\"}”，塔楼上的垂直横幅写着“{argument name=\"banner text\" default=\"G.T.I HAWK\"}”并配有一个简单的鹰形徽章。基地周围环绕着干旱的沙漠细节：左侧的岩石悬崖、几棵棕榈树、灌木丛、干草、散落的板条箱和工具箱、磨损的车辙，以及构成前景框架的黄褐色石墙。使用温暖的橙色夕阳灯光、戏剧性的多云天空、长长的阴影、尘土飞扬的大气雾霾、逼真的风化混凝土和金属纹理、高动态范围、清晰的环境细节，画面中无人、无车辆、无 UI、无水印。整体氛围：紧张、废弃、战术感，位于 {argument name=\"setting\" default=\"中东沙漠\"} 中被烈日炙烤的沙漠基地。",
+      "title_en": "",
+      "id": "qqsrc_20318",
+      "title": "猫写实UI沙漠温暖"
+    },
+    {
+      "author": "",
+      "prompt": "创作一张电影级超写实广角概念艺术场景，描绘偏远岩石地貌中一座未来主义混凝土军事检查站和瞭望塔。主体是一座巨大的粗野主义风格岗哨塔，标记为 {argument name=\"tower number\" default=\"01\"}，位置略微偏右，配有倾斜的钢筋混凝土支撑结构、风化的米灰色表面、深色金属支架、屋顶天线以及环绕顶部的玻璃观景台。周围环绕着加固的周边围墙、大型工业大门、栏杆、左侧升高的行人通道、底座附近的堆叠货箱和沙袋屏障，以及右侧通往大院的倾斜车辆坡道。前景为泥泞的土地，带有反射天空的浅水坑、轮胎痕迹、碎石和磨损的混凝土边缘。远处的右侧地平线上添加一座岩石山脉，以及带有零星柔云的深蓝色天空。光照应为左侧傍晚的金色阳光，营造出长长的阴影、玻璃上逼真的高光以及大气雾霾。风格：高端 AAA 游戏环境艺术，超写实，精细的硬表面建筑，画面中无人，无车辆，除塔号外无额外文字，16:9 宽屏构图，低机位仰拍以展现规模感，清晰对焦，自然色彩分级。",
+      "title_en": "",
+      "id": "qqsrc_20320",
+      "title": "车写实未来山"
+    },
+    {
+      "author": "",
+      "prompt": "创建一个电影级写实风格的广角镜头，展示位于沙漠峡谷中、处于黄金时刻的未来感军事指挥大院。场景中，一座巨大的混凝土与钢结构战术基地从左中向右上对角延伸，建筑采用粗野主义风格，带有风化的棕褐色混凝土、深色金属饰边、工业通风口、装甲门、栏杆、天线塔、泛光灯，以及位于上方中心附近的控制塔。在设施上添加 4 处醒目的文字标记：一个黑色标牌，上面写着 {argument name=\"facility name\" default=\"DELTA FORCE\"}，下方附有较小的文字 \"TACTICAL COMMAND CENTER\"；一块标有 {argument name=\"sector label\" default=\"A2\"} 的大型蓝色墙板，下方带有较小的 \"SECTOR\" 文字；一个大型橙色门牌号 {argument name=\"door number\" default=\"12\"}；以及控制塔上一个小型三角形警告风格的徽标。在前景中，放置一个横跨下画面的大型混凝土路障，上面涂有黑黄相间的对角危险条纹，并带有污垢、缺口和两个金属吊环。在其后方，包含一条沿着基地弯曲的空旷铺装道路、低矮的安全围栏、护柱、堆叠的板条箱以及工业堆场的细节。背景左侧有岩石沙漠悬崖，几棵稀疏的棕榈树，以及温暖的橙色日落天空，太阳位于左侧地平线附近，伴有柔和的云层。使用略微倾斜的动态摄像机角度，16:9 纵横比，中低视角，高细节游戏电影级写实感，戏剧性的暖色轮廓光，长阴影，清晰的纹理，逼真的灰尘和风化效果，无人，无车辆，无水印。",
+      "title_en": "",
+      "id": "qqsrc_20321",
+      "title": "建筑写实Logo未来沙漠"
+    },
+    {
+      "author": "",
+      "prompt": "创作一张 9:16 竖版数字超现实主义建筑复古拼贴画，背景为带有细微颗粒、污渍和陈旧印刷斑点的暖奶油色纹理纸。构图中心为一个巨大的灰色混凝土拱门，具有两个粗壮的垂直支腿和圆拱顶部，呈现出带有气孔和缺口的写实粗野主义质感。在拱门后方放置一个巨大的柔和红橙色圆圈，部分被拱门遮挡，如同平面的太阳或手绘纸盘。在拱门前方左侧偏中心位置，垂直悬浮一个古典石膏柱碎片，包含柱头和柱基，呈现无支撑的悬浮感。添加 4 个悬浮的混凝土立方体：右上角附近一个大立方体，其左下方一个小立方体，左下角一个微型立方体，以及左下边缘附近一个中等大小的立方体。在左下角添加 1 个不规则的破碎混凝土岩石碎片。添加 6 只从拱门右侧飞向右上区域的鸟，呈现为带有深色翅膀和奶油色腹部的复古剪纸燕子风格。包含抽象的绘图标记：虚线构造线、拱门左上方后方的矩形网格、右侧细圆形的瞄准线、左侧虚线对角引导线，以及横跨拼贴画的淡淡水平和垂直对齐线。在底部叠加撕纸形状：左侧拱门支腿下方一块米色纹理纸屑，右侧支腿后方一块橄榄绿撕纸补丁，以及右下角支腿前方一道带有粗糙笔触边缘的赭黄色垂直色块。使用克制的调色板：{argument name=\"background paper color\" default=\"暖奶油色\"}、{argument name=\"main circle color\" default=\"柔和红橙色\"}、{argument name=\"architecture material\" default=\"灰色混凝土\"}、橄榄绿、赭黄色和炭灰色绘图线条。保持混合媒介复古编辑拼贴的风格，超现实且优雅，在中心物体周围留出充足的空白，无排版，无边框，无水印。",
+      "title_en": "",
+      "id": "qqsrc_20869",
+      "title": "建筑写实手绘复古优雅"
+    },
+    {
+      "author": "",
+      "prompt": "现代极简高端住宅室内设计展示，超长细节页比例，平面图与 3D 效果图组合布局，开放式空间结构，客餐厅厨一体化设计，超大落地窗引入自然光，空间通透开阔，大面积留白，低饱和度高级灰、米白色与原木色配色，隐藏式灯带营造温馨氛围，精致软装，线条干净利落，极简且富有层次感，展厅级精细度，高端住宅设计方案，建筑杂志风格，高清，写实渲染，细节丰富，商业级视觉表现。",
+      "title_en": "",
+      "id": "qqsrc_23019",
+      "title": "建筑3D极简室内高级"
+    },
+    {
+      "author": "",
+      "prompt": "建筑可视化分割图，垂直 3:4 构图，上下两部分结构完美对齐。\n\n上半部分，{argument name=\"blueprint style\" default=\"深色奢华蓝图\"}：深海军蓝 / 炭蓝色背景，纤细的发光米金色线条，墙体带有轻微的 3D 挤压效果，简洁的现代无衬线字体标签，柔和的环境光。平面图显示 3 间卧室（左侧、右侧、右下角）、一个中央客厅、顶部中央的厨房和餐厅、2 间浴室、左侧连接的车库、前廊以及带露台的后院泳池。包含家具轮廓（床、沙发、餐桌）、门开启方向、窗户位置、动线以及精确的比例。\n\n下半部分，相同 {argument name=\"building type\" default=\"房屋\"} 的照片级逼真渲染图：现代单层设计，平层叠式屋顶，光滑的混凝土墙面搭配木质镶板，大面积玻璃窗。布局必须与蓝图完全一致，左侧车库，主入口与客厅对齐，后院泳池与蓝图占地面积匹配，窗户位置对应每个房间，卧室体块在外部正确位置可见。郊区环境，绿色草坪，极简景观，通往车库的整洁车道，以及配套的泳池露台。黄金时刻光照，柔和的自然光与逼真的阴影。略微抬高的正面视角，35mm 建筑镜头。\n\n硬性规则：蓝图与渲染图之间的房间位置必须完全一致，不得添加额外结构，所有门窗逻辑对齐，泳池大小和位置必须完全匹配。避免不匹配、幻想元素、不切实际的比例或杂乱的环境。",
+      "title_en": "",
+      "id": "qqsrc_23050",
+      "title": "建筑3D字体卧室"
+    },
+    {
+      "author": "",
+      "prompt": "以提供的纽约天际线参考图作为视觉和光影基础，创作一张 {argument name=\"resolution target\" default=\"4K 桌面壁纸\"}，采用 16:9 宽屏构图。将视角切换为以曼哈顿大桥为前景的滨水场景，清晰呈现其深色钢塔、悬索以及温暖的串灯。将原图中以帝国大厦为中心的天际线替换为背景中的下曼哈顿天际线，并在右侧突出显示世界贸易中心一号大楼。将氛围调整为 {argument name=\"time of day\" default=\"日落后的蓝调时刻\"}：深沉柔和的蓝灰色天空、闪烁的办公楼窗户、温暖的琥珀色桥灯，以及河面上柔和的倒影。添加平静的东河前景，呈现细微的涟漪、岸线轮廓以及增加深度的写实城市雾气。风格应为电影级写实、清晰、高细节，并针对壁纸用途进行精修，画面中不得包含人物、文字、标志或水印。",
+      "title_en": "",
+      "id": "qqsrc_23228",
+      "title": "纽约大桥蓝调时刻壁纸"
+    },
+    {
+      "author": "",
+      "prompt": "目标：创作一个高度精细的 3D 旅游拼贴画，让全球著名城市仿佛从撕裂、折叠的世界地图中向上迸发，如同地图变身为旅游目的地的微型弹出式立体模型。\n\n画布：宽幅水平 3:2 构图，明亮干净的白色背景，具有电影级光效的超写实 CGI，清晰的景深，逼真的纸张纹理、阴影以及场景周围向上卷曲的撕裂地图边缘。\n\n核心概念：一张巨大的撕裂世界地图横跨图像下半部分，锯齿状的纸张撕裂处和卷曲的边缘展现出四个弹出式城市环境。这些城市融合为一个连续的全景拼贴画，包含水体、绿植、建筑、道路和天际线元素。在纸张表面添加细微的地图标签和海洋色彩，但保持其辅助地位。\n\n城市区域：包含 4 个精确标注的城市区域，每个区域前方均放置加粗的白色 3D 挤压大写文字，并带有灰色投影：1) {argument name=\"London label\" default=\"LONDON\"}, 2) {argument name=\"Tokyo label\" default=\"TOKYO\"}, 3) {argument name=\"Beijing label\" default=\"BEIJING\"}, 4) {argument name=\"Dubai label\" default=\"DUBAI\"}。\n\n伦敦区域：放置于左上方。展示从地图中浮现的精细伦敦天际线，以大本钟 / 伊丽莎白塔为最高地标，最左侧为伦敦眼，后方为议会大厦，塔桥横跨在蓝色水面上，一辆红色双层巴士正穿过桥梁。使用暖色调石材建筑、逼真的倒影和柔和的日光。\n\n东京区域：放置于中上方至右上方。展示充满活力的东京场景，红白相间的东京塔、高耸纤细的东京晴空塔、背景中白雪皑皑的富士山、前景中盛开的粉色樱花、水平穿过的新干线列车，以及带有彩色招牌的密集霓虹城市区。让东京标签位于列车和花朵上方。\n\n北京区域：放置于左下方。展示从地图中浮现的北京地标，前方左侧为天坛，中间为天安门风格的传统红金宫殿建筑，背景为央视总部大楼，还有鸟巢体育场，以及蜿蜒穿过绿色山丘并延伸至图像中心的中国长城。使用浓郁的绿色、传统红色和石材纹理。\n\n迪拜区域：放置于右下方。展示从绿松石色的沿海地图区域升起的迪拜，哈利法塔在中右侧高耸入云，帆船酒店位于最右侧，前景中间为亚特兰蒂斯风格的度假村建筑，现代化的码头摩天大楼，棕榈树环绕的滨水区，清澈蓝色水面上的豪华白色游艇和快艇。让迪拜标签在水面上的前方显得醒目。\n\n视觉风格：超精细超写实 3D 渲染，精致的旅游广告美学，明亮的日光，高对比度，干净的构图，逼真的比例模型外观，清晰的建筑细节，饱和但自然的色彩，由建筑物和卷曲纸张投射出的柔和环境阴影。地图应看起来是物理撕裂的，具有可见的纤维、折痕、褶皱和分层的纸张厚度。\n\n构图限制：保持所有四个城市区域在统一的弹出式地图场景中可见且平衡。使用 4 个城市名称标签，不添加额外的巨大标题。避免将人物作为主体。无 Logo，无水印，无边框。图像应呈现出 {argument name=\"theme phrase\" default=\"世界地图化身为豪华旅游立体模型，栩栩如生\"} 的感觉。",
+      "title_en": "",
+      "id": "qqsrc_23683",
+      "title": "建筑3D写实城市霓虹"
+    },
+    {
+      "author": "",
+      "prompt": "创建一个现代甜品店的照片级建筑室内渲染图，店名为 {argument name=\"cafe name\" default=\"Some ice\"}。展示从顾客座位区看向服务柜台的宽视角，空间呈长条状，层高较高。采用温馨的日式/斯堪的纳维亚极简风格，使用米色灰泥墙面、灰色混凝土底面、后墙采用纹理灰色瓷砖、浅色木质天花板和搁板，以及柔和的间接暗槽照明。主体构图应包含：右侧中心处 1 个白色瓷砖服务柜台，柜台上 1 台台式电脑，柜台上方 1 个带有嵌入式射灯的悬挂式木质顶棚，最右侧 1 根灰色垂直混凝土柱，柜台上方 1 个背光品牌标识（内容为 {argument name=\"cafe name\" default=\"Some ice\"}，深色字母配有黄色小点缀），柜台后方 4 个发光菜单项目，右侧墙上 2 个空木质搁板，左侧墙上 3 张宣传甜品的海报，可见 5 张圆形咖啡桌，以及 11 把可见的椅子/凳子：左前方两张桌子周围 4 把木椅，中间走廊座位区 4 把木椅，柜台处 1 把高脚凳，右前方桌子 1 把淡黄色椅子，右侧桌子 1 把深炭灰色椅子。在左侧海报上方增加 2 个小型壁挂式射灯，并在柜台前设置 2 根带有水平扶手的细长垂直栏杆柱。咖啡店应呈现安静、整洁、全新的设计感，拥有柔和的暖色日光和人工照明、逼真的阴影、抛光的材质，以及专业的商业室内可视化效果。避免出现人物、杂物、食物特写、水印和额外的标识。",
+      "title_en": "",
+      "id": "qqsrc_24493",
+      "title": "建筑极简品牌室内咖啡馆"
+    },
+    {
+      "author": "",
+      "prompt": "创建一个照片级真实感的建筑室内渲染图，展示一家名为 {argument name=\"shop name\" default=\"Some ice\"} 的现代极简风格冰淇淋店。视角从前部座位区看向服务台，呈现午后温暖的阳光。空间高而狭窄，采用奶油色抹灰墙面、灰色混凝土地面、灰色纹理背景墙、白色方砖柜台、暖色木质天花板顶棚、隐藏式灯带，左侧墙面和地面上有树叶投下的柔和阴影。在柜台上方放置大型店铺 Logo，采用深灰色字母并带有少量黄色点缀。服务区包含 1 个白色瓷砖前台，柜台上放置 1 台大型银色台式电脑，柜台后有 1 名身穿奶油色衬衫和米色围裙的员工，后墙上挂有 4 个发光的菜单项目，分别标注为 Signature、Sweet、Yogurt 和 Classic，并配有甜点图片。在右侧墙面上，包含 3 个木质零售货架，展示带有品牌标识的小纸袋或包装盒。在左侧墙面上，包含 3 张悬挂在纤细黄铜壁灯下的促销海报，其中一张印有可爱的吉祥物和文字 {argument name=\"poster headline\" default=\"Have Someice Day\"}。顾客区共布置 6 张圆形咖啡桌：左前方 2 张，左侧中部沿墙 2 张，右侧 2 张；总共包含 10 把可见的椅子，大部分为暖色曲木椅配镀铬椅腿，右侧另有 1 把淡黄色椅子和 1 把黑色椅子。在左后方增加楼梯和狭窄通道，配有木质踏板、黑色金属扶手，远处可见砖墙和玻璃门。采用宁静的斯堪的纳维亚-日式咖啡馆美学，使用天然材料，具备真实的全局光照、柔和的景深、简洁的构图，除一名员工外无其他人物，无杂物，无水印，3:2 横向比例。",
+      "title_en": "",
+      "id": "qqsrc_24494",
+      "title": "建筑写实极简室内温暖可爱"
+    },
+    {
+      "author": "",
+      "prompt": "目标：为 {argument name=\"project title\" default=\"Milano Soft Luxe Living Proposal\"} 创建一份精致的室内设计提案项目，主标题为“米兰意式轻奢客厅提案”，并呈现优雅的意式轻奢客厅概念。\n\n画布：方形演示项目，暖象牙色纸张背景，细炭灰色分割线，精致的编辑排版，高端室内设计工作室风格。使用米色、胡桃木色、灰褐色、象牙色、香槟金及橄榄绿的平衡配色。排版需体现高级感：左上角为大型中文衬线标题，下方为较小的英文副标题，顶部居中处为标语“Elegant · Textured · Soft Luxe · Comfortable · Timeless”，上方配有对应的中文关键词。\n\n布局：项目中心设有一幅巨大的主体渲染图，带有白色边框和细微的投影。左侧为垂直的“材质灵感”栏，包含 6 个堆叠的材质样本。右侧为垂直的“配色方案”栏，包含 6 个堆叠的色块。底部为“核心软装”条，包含 8 个抠图产品图标及标签。底部页脚包含 2 个文本分析面板：左侧为带有拱窗线条图标的“材质分析”，右侧为带有古典柱式线条图标的“风格定位”。\n\n中心主体图：展示一个宁静的米兰轻奢客厅，风格为 {argument name=\"interior style\" default=\"Italian light luxury contemporary\"}。房间内包含一张带有多个靠垫的长款米白色组合沙发、一对圆形石材咖啡桌、一块纹理地毯、左侧墙面配有深色电视的胡桃木电视柜、大窗户上的透光纱帘、温暖的嵌入式灯带、米色石材纹理墙面、沙发后方的垂直格栅墙板、沙发上方的抽象艺术画、黄铜弧形落地灯、橄榄色休闲椅以及室内绿植，地面为光泽石材。灯光温暖、自然且富有氛围感，如同高端建筑可视化效果。\n\n左侧材质栏：包含 6 个带标签的样本，从上至下：1. 洞石，浅米色石材纹理；2. 胡桃木，深棕色木纹；3. 纹理布艺，编织米色织物；4. 软皮，光滑暖米色皮革；5. 香槟金，拉丝金属；6. 纱帘，半透明象牙色窗帘布。\n\n右侧配色栏：包含 6 个带标签的矩形色块，从上至下：1. 象牙白；2. 雾灰色；3. 摩卡色；4. 胡桃木色；5. 石灰色；6. 橄榄绿。标签采用双语风格，中文标签下方标注小型英文名称。\n\n底部核心软装：包含 8 个带有阴影和标签的抠图物品，从左至右：1. 组合沙发；2. 咖啡桌；3. 休闲椅；4. 地毯；5. 电视柜；6. 落地灯；7. 绿植；8. 装饰托盘。使用与中心客厅相匹配的微缩产品渲染图。\n\n页脚文本面板：添加简洁的双语风格说明段落。“材质分析”面板应描述天然石材、胡桃木、纹理织物、香槟金点缀及软皮如何营造出一个温暖、精致且舒适的奢华空间。“风格定位”面板应描述意式轻奢如何将现代极简主义与古典材质、平衡比例、柔和灯光以及微妙的都市精致生活美学相结合。\n\n约束：保持项目整洁、奢华且信息丰富，避免杂乱。使用精确的对齐、一致的边距、细分割线、细微投影，且无水印。严格遵守指定的数量：6 个材质样本、6 个配色色块、8 个软装图标及 2 个页脚分析面板。整体氛围保持 {argument name=\"mood\" default=\"warm, timeless, textured, comfortable, sophisticated\"}。",
+      "title_en": "",
+      "id": "qqsrc_27962",
+      "title": "建筑极简产品室内工作室优雅"
+    },
+    {
+      "author": "",
+      "prompt": "创作一张极具电影感的超现实风景摄影作品，主体为 {argument name=\"subject\" default=\"一扇孤独的独立开启之门\"}，矗立在蓝色暮光下潮湿且具有反射效果的海滩上。门位于画面中心，呈深蓝灰色，带有经典的凹槽面板和清晰可见的门把手，向观者方向微微开启。门内透出强烈的暖金色光芒，宛如阳光或异世界的光辉，从缝隙中溢出并在门框周围形成光晕。金色光芒在前景的浅水区和光亮的沙滩上投射出长长的、闪烁的垂直倒影。海滩宁静空旷，散布着小石块和海藻，地平线上有低矮的海浪，右侧是深色的岩石岬角，远处可见几座海蚀柱。天空充满戏剧性和忧郁感，层叠的深蓝色风暴云中，地平线附近带有一抹淡淡的橙粉色夕阳。采用正方形构图，低机位贴近水面，强烈的中心对称，高动态范围，写实的纹理，大气深度，冷蓝色与暖琥珀色光影对比的电影级调色，柔和的自然倒影，无人物，无文字，无水印。",
+      "title_en": "",
+      "id": "qqsrc_28020",
+      "title": "风景电影感写实冷调忧郁"
+    },
+    {
+      "author": "",
+      "prompt": "目标：为 {argument name=\"destination\" default=\"马拉喀什\"} 创作一张精致的旅行海报风格早安问候图，融合摩洛哥美学、强烈的几何阴影、散落的微缩物件以及编辑排版。\n\n画布：宽幅 16:9 构图，温暖的赤陶粉色灰泥地面与墙面，柔和的胶片颗粒感，柔和的桃色与陶土色调，点缀青绿色、赭黄色、焦橙色和黑色。光线为左上角低角度晨光，产生向右下方斜向延伸的超长戏剧性阴影。\n\n布局：左侧三分之二为大面积留白的赤陶空间，带有建筑阴影图案。左上角边缘展示深色垂直墙面，墙上有 4 个镂空窗/格栅开口，将清晰的摩洛哥几何阴影投射在地面上。中心及中下部包含散落的微缩旅行物件及其长影。右侧三分之一包含一个仅由排版、细线、图标和小标签组成的垂直信息面板。\n\n散落物件：地面上包含 6 个独立的物件，每个物件都孤立并投射出长影：1) 一个带有桃色墙壁和绿色瓦顶的小型摩洛哥拱门或大门，2) 一盏深色金属摩洛哥灯笼，3) 一棵高大的棕榈树，4) 一块平铺的带图案方形地毯，5) 一杯带有薄荷叶的透明薄荷茶，6) 一个装饰性的陶土塔吉锅。保持微缩、整洁、略带写实感，并以充裕的负空间进行排列。\n\n右侧文字内容：右上角设置一个大型粗体做旧黑色中文标题 {argument name=\"Chinese title\" default=\"马拉喀什\"}。下方添加间距宽阔的大写拉丁文“MARRAKECH”。再下方添加日期 {argument name=\"date\" default=\"2026-07-08\"}。添加一条带有居中菱形标记的细水平线。添加带引号的中文引言：{argument name=\"quote\" default=\"早安，把生活过成有香料的诗。\"}。引言下方添加两个小型胶囊标签：位于柔和鼠尾草绿条上的“收藏推荐 COLLECTIBLE”，以及位于柔和赭色条上的“美学档案 AESTHETIC ARCHIVE”。\n\n信息列表：标签下方包含 5 行由虚线水平线分隔的图标加文字内容：1) 指南针图标配“31.6295°N / 7.9811°W”，2) 拱门图标配“地标 / 麦地那古城”，3) 太阳或花朵图标配“气质 / 香料 · 庭院 · 晨热”，4) 茶杯图标配“城市切片 / 茶杯与拱门”，5) 档案盒图标配“编号 / GA-09”。使用赤陶色、青绿色和赭色的小图标，搭配黑色中文字体。\n\n视觉风格：极简编辑旅行档案，现代中式海报设计，以清晰阴影作为主要视觉记忆点，质感灰泥纹理，带有微妙等距视角的写实微缩道具，平衡的负空间，高级收藏明信片美学。无人物，无多余物件，无水印，无边框。",
+      "title_en": "",
+      "id": "qqsrc_28024",
+      "title": "建筑胶片海报温暖城市高级"
+    },
+    {
+      "author": "",
+      "prompt": "主题导向：{argument name=\"theme\" default=\"东方禅意极简海报\"}\n风格分支：{argument name=\"style\" default=\"高对比度季节性风格\"}\n主体内容：{argument name=\"subject\" default=\"一个人正缓慢地走上长长的阶梯\"}\n情感基调：清爽秋日，向上运动，静中蕴含生命力\n场景与意象：柠檬黄银杏叶，深蓝色阶梯阴影，冷白色墙面，人物剪影\n构图与空间：深远构图，长阶梯向上延伸，人物位于中下部，银杏叶点缀在阶梯和留白区域\n色彩控制：以冷白色作为墙面和背景基调，深蓝色用于阶梯阴影和空间层次，柠檬黄作为银杏叶点缀，墨灰色用于人物剪影；避免整体泛黄\n光影与质感：明亮的自然光，轻薄纸张质感，边缘清晰，极少颗粒感\n纵横比：9:16\n附加要求：阶梯应保持极简，银杏叶点缀少量但醒目，整体呈现轻盈通透的质感",
+      "title_en": "",
+      "id": "qqsrc_28118",
+      "title": "禅意极简秋日阶梯海报"
+    },
+    {
+      "author": "",
+      "prompt": "创作一张电影质感的极简主义旅行海报，主题为 {argument name=\"city name\" default=\"东京\"}，背景使用宏大的深海军蓝建筑立面，底部点缀一个微小的孤独行人以体现比例感。构图应呈现出宏伟、冷峻、干净、静谧且具有仪式感的氛围，包含纪念碑式的墙面、锐利的垂直接缝、中心附近狭窄的城市玻璃反射缝隙，以及底部的浅色混凝土路面。采用深蓝色单色调色，高对比度的光影，优雅的编辑海报美学，精致的白色字体，充裕的留白，以及宁静的清晨氛围。\n\n布局：16:9 横版海报。左侧三分之一区域包含小型结构化引导文字和覆盖在建筑墙面上的编号项目；右侧三分之一区域包含主要目的地标题。左上角以宽间距的小号衬线大写字母书写“G O O D M O R N I N G”。在左侧，展示 3 个编号信息块：圆角矩形内的“01”，后接“地标｜东京塔与山手线”；细横线分隔符上的“02”，后接“气息｜站台广播、夏祭薄风、清晨街角”；细双线圆圈内的“03”，后接“色彩｜藏蓝 / 提灯红 / 和纸白”。左下角显示 2 个小型图标徽章：标记为“收藏价值 / COLLECTIBLE VALUE”的菱形图标，以及标记为“美学价值 / AESTHETIC VALUE”的古典柱式图标。\n\n右侧排版：放置巨大的垂直白色汉字“东京”作为主标题，旁边垂直排列间距宽阔的衬线字母“T O K Y O”。在标题下方，添加一条细横线，中心处放置一个小红印章，随后是小字“东京”和“とうきょう”。下方添加日期“{argument name=\"date\" default=\"2026-07-10\"}”以及句子“早安，愿你在秩序与霓光之间，保持清醒与温柔。”在最右侧边缘，包含一个标记为“04”的华丽垂直标签框，文字为“漫游｜先去便利店买一瓶冰水”。在右下角附近，包含一个标记为“05 记忆｜收藏日常里的 精准与留白”的矩形轮廓框。\n\n主体细节：画面中唯一的角色是位于左下中心附近浅色广场上行走的一个微小深色身影，投下长而微妙的阴影。无车辆，无人群，无杂物。\n\n风格限制：超干净的 PPT 式网格逻辑，精致的日式编辑设计，写实的建筑背景，清爽的白色叠加层，一个小的红色点缀印章，无水印，除指定的排版元素外无额外文字。使用 {argument name=\"main color palette\" default=\"深海军蓝、纸张白、少量朱红色点缀\"}，并保持氛围为 {argument name=\"mood\" default=\"静谧、宏伟、冷峻、干净、仪式感\"}。",
+      "title_en": "",
+      "id": "qqsrc_28158",
+      "title": "建筑极简海报城市优雅"
+    },
+    {
+      "author": "",
+      "prompt": "为巴黎的 {argument name=\"tournament name\" default=\"Roland Garros\"} 创作一张竖版电影质感的体育赛事海报，采用完全居中的轴对称构图。下半部分为红土网球场，线条清晰洁白，一名身穿白衣的网球选手独自站在中线上，背对镜头望向地平线。两侧为左右镜像的看台，坐满观众，配有深色赞助商“项目”和法国国旗。远处，埃菲尔铁塔位于球场正后方，耸立在淡蓝色的晨空下，云层柔和，氛围明亮通透。在天空中央透视轴线上，添加超现实的对称排列的黄色网球：总计 12 个球，左上和右上前景处各有两个巨大的网球，上面标注“ROLAND GARROS PARIS”，下方各有两个中型网球，其余 8 个网球由大到小向埃菲尔铁塔方向延伸，两侧保持平衡。采用精致的奢华旅行海报美学，逼真的照片合成光影，优雅的极简排版，红土橙与天空蓝及网球黄形成对比。顶部文字布局：顶部居中放置间距较小的“2025”；下方为字间距极宽的“ROLAND GARROS”；更下方居中放置“PARIS”，两侧配有细横线；日期行“MAY 19 - JUNE 8”；橙色大写标语“THE CLAY. THE LEGEND.”；更大的橙色大写标题“THE MOMENT.”；底部一行白色小号大写字母“TICKETS ON SALE NOW.”。底部中心：红土上有一个白色的 Roland Garros 圆形标志，下方为口号 {argument name=\"bottom slogan\" default=\"ONE COURT. COUNTLESS STORIES.\"}。保持所有排版简洁、大写、宽字间距、高级感且居中。除单名选手外，画面中不应出现其他人，除网球上的标签和底部圆形标志外，不应出现其他标志，且无水印。",
+      "title_en": "",
+      "id": "qqsrc_28162",
+      "title": "海报极简优雅"
+    },
+    {
+      "author": "",
+      "prompt": "目标：为 {argument name=\"city name\" default=\"上海\"} 创作一张精致的极简主义早安问候海报，融合城市旅行美学、轻盈的编辑排版以及窗边咖啡的静谧氛围。\n\n画布：宽幅横向海报，16:9 比例，简洁的白色背景，留白充裕，点缀淡蓝灰色调。整体感觉轻盈、宁静、高级且富有诗意。\n\n布局：左半部分为排版与信息面板；右半部分为大尺寸柔焦生活方式照片面板。左上角放置一个小巧的淡蓝色圆形徽章，写有「早安」，后接一条细斜线及小字「每一座城市，都有清晨的温度」。下方放置超大号黑色中文字体「上海」，下方叠加超大号淡蓝灰色衬线英文字体 “SHANGHAI”，与中文字符部分重叠。在白色背景上添加细微的轨道曲线和蓝色小圆点。\n\n右侧图片面板：位于中右侧的矩形照片区域，展示白色陶瓷咖啡杯置于明亮的窗台或桌面上，背景为朦胧的上海天际线，包含东方明珠塔及高耸的现代摩天大楼。晨光熹微，轻微过曝，柔和的蓝色调，浅景深。在最右侧边缘附近放置一个装有绿叶枝条的小玻璃花瓶。照片面板的右下角采用圆角或弧形切割边缘。\n\n右上角日期卡：在右上角添加一个细边框白色方框，内含 {argument name=\"date\" default=\"2026-07-17\"} 的黑色衬线数字，下方配以小字：「星期五 农历六月初四」。\n\n信息行：在左侧主标题下方，创建 5 个间距均匀的小型垂直信息项，使用淡蓝灰色数字和精致的分割线。这 5 项为：1) “01 / 天光 / 微蓝”，2) 一个标注为「节奏」的圆角垂直胶囊形图标，下方为「明快」及一个小蓝点，3) “03 / 灵感 / 向上”，4) 一个标注为「推荐」的蓝色填充矩形，下方为「先喝 / 咖啡」，5) 一个标注为 “05 / 心情 / 清醒” 的细边框圆形，边缘带有一个小蓝点。\n\n引言部分：在信息行下方，为引言 {argument name=\"quote\" default=\"让清晨先温柔你，再把锋芒交给今天。\"} 添加大型淡蓝色引号。使用优雅的中文字体，在信息行下方左对齐居中。\n\n正文：在左下角添加一条细垂直蓝线，并配以简短的中文正文：「上海的清晨，从一束光开始。阳光穿过梧桐的缝隙，落在街角的咖啡店与江面的微波上。给自己一段安静的时间，整理思绪，明确方向，让每一个清醒的开始，都通向更好的自己。」\n\n页脚与二维码：沿底部添加间距宽阔的淡蓝色大写页脚文字：“MORNING GREETING / CITY NOTE”。在右下角放置一个小型二维码，配以两行中文说明：「城市早安计划」和「扫码开启美好一天」。\n\n视觉风格：编辑杂志排版，奢华城市明信片风格，淡天蓝色点缀，黑色书法感衬线标题，高端衬线英文字体，细线条，精准对齐，柔和渐变，静谧的清晨氛围。保持设计宽敞、平衡且整洁。无需额外图标、水印或指定内容之外的文字。",
+      "title_en": "",
+      "id": "qqsrc_28920",
+      "title": "上海早安问候海报"
+    },
+    {
+      "author": "",
+      "prompt": "目标：为 {argument name=\"project name\" default=\"云栖东方\"} 创建一张高端中式房地产开盘海报，采用奢华的东方府邸美学，以深邃的吉祥红为背景，搭配金属质感金色字体，并以写实风格的府邸入口作为主视觉。\n\n画布：竖版海报，9:16 比例，高分辨率商业广告设计。采用强对称构图，上半部分留出充裕的红色负空间，下半部分展示写实的建筑景观。\n\n布局：左上角放置一个小巧的圆形金色徽标，下方为项目名称及小型英文副标题“ORIENTAL MANSIONS”。右上角放置精致的短标语及英文副标题。中心上方区域为醒目的超大金色书法标题 {argument name=\"headline text\" default=\"东方院落 大境初开\"}，以两列竖排方式排列，两列之间加入微小的竖排英文标签“ORIENTAL MANSION”。标题下方添加一行较小的金色文字 {argument name=\"subheadline text\" default=\"首期开盘 恭迎品鉴\"}。中部展示宏伟对称的中式府邸大门：米色石墙、金色金属格栅、暖色灯光、宽阔台阶，两侧设有倒影池，点缀修剪整齐的松树和盛开的白花树，背景隐约可见现代住宅楼。底部添加一个由细金线分隔的红色信息栏，并配以居中的金色印章装饰。\n\n文字内容：在底部面板中，放置大号日期 {argument name=\"opening date\" default=\"5月18日\"}，随后是中式风格的“首期开盘”小字，接着是产品信息行 {argument name=\"area range\" default=\"168–220㎡ 臻席叠墅 恭迎品鉴\"}。下方并排包含 5 个特色项目，每个项目配有一个小型圆形金线图标和两行精致文字：1) 东方院落风格，2) 滨水聚财，3) 礼序门第，4) 低密纯墅生活，5) 精工匠造。最底部包含 VIP 专线 {argument name=\"phone number\" default=\"021-8888 8888\"}、项目地址行、开发商信息行以及极小的法律免责声明。\n\n视觉风格：超高端中式豪宅海报，红金配色，优雅的衬线字体与富有表现力的烫金书法相结合，写实建筑渲染，温暖的金色光影，细节清晰，水面光泽倒影，平衡对称，具备高端宣传册品质。\n\n约束条件：底部一行必须包含 5 个特色图标。保持府邸入口居中且对称。不要添加人物、车辆、二维码或多余的装饰性杂物。避免使用现代霓虹色；保持整体风格庄重、典雅且富有底蕴。",
+      "title_en": "",
+      "id": "qqsrc_28950",
+      "title": "建筑海报字体霓虹温暖优雅"
+    },
+    {
+      "author": "",
+      "prompt": "创作一个垂直构图的电影级写实场景：一座极具未来感的混凝土观景桥，横跨在两座高耸的深色岩石悬崖之间的狭窄缝隙上，采用对称的仰视视角。桥梁下方有两层巨大的弧形拱结构，每一层都由一条连续的暖橙色霓虹灯带勾勒，在冷蓝灰色的环境中形成极具戏剧性的发光双拱框架。在桥面上，放置两个极小的人影，站在靠近中心位置的护栏后，以突显宏大的比例感。两侧是两面巨大的垂直岩壁，岩石粗糙且近乎黑色，点缀着稀疏的植被。透过桥下的缝隙，展现远处黄昏时分水畔的现代城市天际线，布满了无数微小的金色城市灯光、摩天大楼、沿海公路以及海湾上的倒影。天空阴沉，云层厚重，地平线处透着淡淡的微光。使用 {argument name=\"aspect ratio\" default=\"垂直 9:16\"}、{argument name=\"lighting mood\" default=\"冷蓝色暮色与暖橙色霓虹点缀\"}、{argument name=\"bridge style\" default=\"极简未来感混凝土桥梁\"}、{argument name=\"city setting\" default=\"遥远的沿海大都市\"} 以及 {argument name=\"viewpoint\" default=\"岩石峡谷内部的低角度仰视\"}。超写实建筑摄影，高动态范围，细节清晰，大气深度，电影级调色，无文字，无水印，无多余人物，桥上无车辆。",
+      "title_en": "",
+      "id": "qqsrc_29219",
+      "title": "建筑写实极简霓虹未来"
+    },
+    {
+      "author": "",
+      "prompt": "提示词：\r\n建筑摄影写实风格，岭南骑楼内部拱形走廊，连续的半圆形拱券结构，利用竹编工艺在拱廊之间搭建巨大的仿生装置，弯曲的竹篾和竹片编织成流动的有机曲面，形态模拟喀斯特溶洞岩壁与垂挂的石钟乳，疏密有致，竹面上留有天然的孔洞透光。自然天光从骑楼顶部洒落，在墙面上形成斑驳的竹影，超高清，8k，细节丰富的纹理，电影级光线，建筑空间摄影，广角透视",
+      "title_en": "",
+      "id": "qqsrc_32468",
+      "title": "提示词："
+    },
+    {
+      "author": "",
+      "prompt": "A premium 9:16 premium paint advertising poster.Main Subject:\r\nA giant professional paint roller moving downward across the composition.Wherever the roller passes,\r\nthe flat two-dimensional environment instantly becomes realistic three-dimensional architecture.The roller appears to paint reality into existence.Typography:\r\n\"BRING WALLS TO LIFE\"Style:\r\nVisual illusion advertising.\r\nLuxury commercial campaign.\r\nMinimal editorial aesthetic.\r\nUltra detailed.\r\n8K masterpiece.",
+      "title_en": "",
+      "id": "qqsrc_32799",
+      "title": "极简建筑"
+    },
+    {
+      "author": "",
+      "prompt": "Design Style:\nName: \"Neo Mondrian\"\n\nConcept: >\nモンドリアンとデ・ステイル運動から\nインスピレーションを得た\nモダニストプレゼンテーションデザイン。\n\n太いブラックグリッド、\n幾何学図形、\n原色アクセントを用いて\n情報を構造的に整理する。\n\nアート、教育、\n戦略資料、研究発表、\nデザイン提案書、\nAI・テクノロジー資料に適する。\n\nCanvas:\nRatio: \"16:9\"\n\nMood:\n- Modernist\n- Structured\n- Rational\n- Geometric\n- Academic\n- Bold\n- Minimal\n- Editorial\n\nColor Palette:\n\nBackground:\nPrimary: \"#ECECEC\"\n\nText:\nPrimary: \"#111111\"\n\nAccent:\nRed: \"#E53935\"\nBlue: \"#1565C0\"\nYellow: \"#F4C20D\"\n\nLines:\nBlack: \"#000000\"\n\nTypography:\n\nHeadings:\nStyle: Condensed Sans\nWeight: 800\n\nBody:\nStyle: Geometric Sans\nWeight: 400\n\nLayout:\n\nStructure:\n- Strong grid system\n- Modular composition\n- Rectangular content zones\n- Asymmetrical balance\n\nGrid:\n\nStroke:\nThickness: Heavy\n\nBehavior:\n- Visible framework\n- Structural element\n- Content alignment guide\n\nIllustration:\n\nStyle:\nMinimal Line Art\n\nSubjects:\n- Classical sculptures\n- Architecture\n- Abstract objects\n- Educational diagrams\n- Icons\n\nRendering:\nMonoline\nBlack outline only\n\nComponents:\n\nCover:\n- Large title block\n- Mondrian composition\n\nSection Divider:\n- Large section number\n- Color block emphasis\n\nContent:\n- Grid aligned cards\n- Diagram based layouts\n- Structured comparison blocks\n\nConclusion:\n- Strong geometric closure\n\nShapes:\n\nAllowed:\n- Rectangle\n- Square\n- Circle\n\nForbidden:\n- Organic shapes\n- Gradients\n- Soft shadows\n\nEffects:\n\nShadows:\nNone\n\nGradients:\nNone\n\nTexture:\nNone\n\nRules:\n- Use only primary colors\n- Maintain strict grid alignment\n- Use thick black dividers\n- Favor geometry over decoration\n- Prioritize structure and clarity\n- Keep illustrations simple\n- Avoid visual noise\n- Create architectural balance",
+      "title_en": "",
+      "id": "qqsrc_33056",
+      "title": "3D建筑"
+    },
+    {
+      "author": "",
+      "prompt": "A massive brutalist concrete building with stacked geometric balconies, raw gray concrete texture, deep rectangular windows glowing orange, saturated orange sky, hard sunlight and sharp shadows, architectural photography with bold graphic contrast.",
+      "title_en": "",
+      "id": "qqsrc_33090",
+      "title": "建筑界面设计"
+    },
+    {
+      "author": "",
+      "prompt": "**Designer-grade vertical mobile wallpaper poster, 9:16 aspect ratio. Asymmetric composition with intentional imbalance and editorial rhythm. Luxury fashion magazine aesthetics.** **【Visual Style】** Cream white base with deep brown and warm orange as primary and secondary accent tones. Cold, editorial aesthetic with aggressive negative space, modular grid system, layered visual rhythm, cinematic cropping and element overflow, strong typographic contrast, luxury brand-level finish. **【Content — Academic Integrity Theme】** Left side: A geometric open book, aggressively cropped beyond the frame edge, in warm orange and deep brown tones, emanating a soft warm glow. Right side: Cinematic close-up of a hand gripping a fountain pen, tip lightly touching a geometric grid. Bright starburst light radiates from the pen tip, symbolizing integrity as a guiding light. Hand and pen partially overflow the frame, creating visual tension. Top: Vertically rotated headline \"ACADEMIC INTEGRITY\", ultra-thin elegant serif typeface, deep brown, placed at the extreme frame edge for visual tension. Bottom: Ultra-small metadata typography \"青春筑诚信 · 笃行向未来\", deep brown, generously spaced. Warm orange thin horizontal line as graphic anchor. Corner details: Minimalist geometric clock element partially visible in top right; three four-pointed stars scattered asymmetrically, warm orange, symbolizing the light of honesty. Overall feeling: Premium, editorial, cinematic. Not a typical campus poster — feels like a luxury brand campaign for integrity. Clean, bold, sophisticated.",
+      "title_en": "",
+      "id": "qqsrc_33298",
+      "title": "电影感女性"
+    },
+    {
+      "author": "",
+      "prompt": "Create a fully original, copyright-safe luxury identity board. This is a completely blank, universal template designed for users to insert their own character, symbol, brand, or concept. No predefined product, subject, or identity should be assumed.\r\n\r\nPresent as a cinematic 16:9 IDENTITY BOARD.\r\n\r\nCONCEPT SEED\r\n\r\nA high-end abstract luxury identity system designed to visually present any user-defined character, symbol, brand, or idea. The composition represents a curated visual identity framework where meaning is fully defined by the user. The design should feel premium, editorial, and adaptable to any concept.\r\n\r\nSUBJECT TYPE / FORM\r\n\r\nNot predefined.\r\nUser may insert: character, symbol, object, idea, entity, or abstract identity.\r\n\r\nVISUAL MEDIUM\r\n\r\nultra-realistic cinematic concept art rendering, luxury editorial design, high-detail material simulation, soft studio lighting, premium identity-board composition, clean graphic layout, 16:9 aspect ratio\r\n\r\nSTYLE\r\n\r\nluxury editorial aesthetic, modern high-fashion presentation, minimalist premium branding, cinematic concept visualization, refined visual storytelling, soft structured elegance, adaptable identity design language\r\n\r\nOTHER DETAILS – OPTIONAL\r\n\r\nAll visual elements should be designed as modular identity components that can adapt to any user-provided concept.\r\n\r\nThe subject can be interpreted as:\r\n\r\na character (human, non-human, fictional, or abstract)\r\n\r\na symbolic identity system\r\na conceptual object or artifact\r\na brand identity or creative universe element\r\nNothing is fixed — everything is open for user customization.\r\n\r\nColor Palette (FULLY ADAPTABLE):\r\n\r\nDefault direction: soft luxury neutral spectrum — ivory, cream, warm beige, muted gold, soft blush, subtle champagne highlights.\r\nUsers may replace or redefine this palette completely based on their concept. No fixed thematic constraint.\r\n\r\nDesign Language:\r\nsculptural and/or conceptual central form (user-defined meaning)\r\n\r\nhigh-end material realism (glass, metal, fabric, organic or abstract surfaces depending on concept)\r\nrefined gradients and controlled highlights\r\nelegant structural balance between visual elements\r\nminimal but premium composition language\r\nNo predefined symbolism or recognizable object references.\r\nMood / Personality:\r\n\r\nfully user-defined\r\nCan range from calm minimalism to chaotic maximalism, from soft emotional tone to intense futuristic identity systems, depending entirely on inserted concept\r\n\r\nSilhouette Language:\r\n\r\nstrong, readable central form with iconic visual structure potential, adaptable geometry or organic shaping depending on user input, designed for instant recognition and identity flexibility\r\nInvent Everything Else (USER INPUT REQUIRED)\r\n\r\nUsers define:\r\n\r\ncentral concept / identity\r\n\r\nmeaning or narrative\r\n\r\nsymbolic language\r\n\r\nvisual motifs\r\nemotional tone\r\nmaterial direction\r\nbranding or character essence\r\ncomposition focus points\r\nOriginality Rules\r\nThe design must be fully original and must not reference any existing product, franchise, or recognizable intellectual property.\r\nAvoid:\r\npredefined characters or brand references\r\n\r\nreal-world product replication\r\n\r\ncopied advertising layouts or known design systems\r\n\r\nrecognizable symbol duplication from existing media\r\nMedium and Style Control\r\n[VISUAL MEDIUM] defines rendering quality and realism level\r\n[STYLE] defines aesthetic direction only\r\nThis is a universal identity framework, not a fixed subject\r\nCreate an Artistic 16:9 UNIVERSAL IDENTITY BOARD\r\nBoard Content\r\nCentral hero visual area (user-defined subject)\r\nMultiple angle or interpretation views (if applicable)\r\nMaterial / texture study panels\r\nSymbol or form breakdown area\r\nAbstract mood visualization zones\r\nStructural or silhouette exploration sheet\r\nLight interaction / surface behavior studies\r\nColor palette strip (fully customizable)\r\nMinimal identity notes section (user-defined text space)\r\nLayout\r\npremium editorial composition, asymmetrical but balanced luxury design, strong negative space, clean segmentation of modules, high-end visual hierarchy, no clutter, no overlap, flexible structure\r\nBackground\r\nsoft neutral studio gradient by default (ivory, cream, warm gray tones). Fully replaceable depending on user concept. No environment, no watermark, no logos, no predefined thematic setting.\r\n\r\nPrioritize\r\n\r\nmaximum adaptability, luxury editorial presentation, strong silhouette readability, high-end cinematic rendering, modular identity system design, and complete user-driven creative freedom.",
+      "title_en": "",
+      "id": "qqsrc_33308",
+      "title": "电影感女性"
+    },
+    {
+      "author": "",
+      "prompt": "目标：为名为 {argument name=\"gallery name\" default=\"MeiGen Gallery\"} 的 AI 图像提示词库创建一个精致的移动端网页截图，以垂直滚动的信息流形式展示视觉提示词示例。\n\n画布：高长比例智能手机截图，720×1200 像素，白色与极淡蓝色背景，圆角浏览器页面边缘，右上角附近有一条细长的深色垂直滚动条。\n\n页眉：顶部放置一个极简黑色三角形山峰 Logo，后接加粗的“MeiGen”文本，以及灰色的手写体“Gallery”。保持页眉简洁，留出充足的留白。\n\n布局：在页眉下方，在一个柔和圆角的浅色容器内创建一个双列瀑布流图库。使用带有统一间距和柔和阴影的大圆角矩形图片卡片。展示 6 张可见的图库卡片：\n1. 左上大卡片：温暖的生活方式人像，{argument name=\"cafe subject\" default=\"一位身穿奶油色无袖衬衫、系领结、穿薰衣草色长裤的优雅女性\"} 坐在圆木咖啡桌旁，背景是高大的工业风窗户和砖墙，她手持铅笔靠近嘴唇，桌上放着一本打开的书和冰咖啡；营造舒适的电影感阳光。\n2. 右上大卡片：极简风格端午节海报，水边场景，垂直构图，一位身穿白衣的女性坐在倒影池旁，墙上有竹影，平静的湖面地平线，大号汉字“端午”，小号英文文本“Slow into summer”，以及精细的垂直排版汉字。\n3. 中左大卡片：充满活力的街头服饰照片，{argument name=\"streetwear subject\" default=\"一位身穿牛仔夹克、白衬衫、米色短裤、白袜和运动鞋的年轻人\"} 坐在混凝土台阶上，背景是带有卡通大猩猩、涂鸦箭头、皇冠、X 标记和霓虹黄装饰的亮蓝色涂鸦墙。\n4. 中右大卡片：雪天冬季人像，{argument name=\"winter subject\" default=\"一位裹着厚实蓝色花纹披肩的女性\"} 在夜晚或黄昏时分站在户外，可见雪花，背景有温暖的模糊灯光，具有电影感的景深效果。\n5. 左下部分可见的宽卡片：简洁的产品设计/规格说明拼贴，包含四个标注区域，展示未来感小工具：“AEROFOLD ONE”电动滑板车、“HELIX CHEF”紧凑型厨房设备、“SYNAPSE BAND”耳机或可穿戴手环，以及“LUMEN CAST”半透明科技设备；包含小型渲染图、注释、图标和整齐的网格排版。\n6. 右下部分可见的宽卡片：动漫风格角色横幅，展示 {argument name=\"anime character name\" default=\"HINATA HYUGA\"}，身穿白紫色服装，长黑发，动作姿态，带有紫色 UI 装饰，粗体大字“HINATA HYUGA”，圆形徽章和动态线条。\n\n视觉风格：整体截图应呈现现代 AI 提示词灵感网站的质感：清晰的 UI、柔和的圆角、写实的混合媒体缩略图、高分辨率图像、平衡的间距、整洁的排版，且无杂乱感。\n\n约束：保持双列图库排列，严格展示列表中的 6 张卡片，底部两张卡片需被下边缘截断以体现页面延续感，避免额外卡片，避免水印，并确保所有指定文本清晰可读。",
+      "title_en": "",
+      "id": "qqsrc_34926",
+      "title": "等轴测圆形博物馆建筑"
+    },
+    {
+      "author": "",
+      "prompt": "使用 GPT Image 2 生成一张 Nano Banana product bundle 风格的电商主图案例。画面为无品牌商品组合：一个小型护肤罐、一个柔软收纳包、一支香薰蜡烛和一个圆润配件，放在暖黄色与奶白色的干净摄影棚台面上。构图为 4:5 竖版，商品居中，留出可裁切负空间，适合电商 PDP、prompt gallery 和社媒广告。光线为大型柔光箱加轻微反射，材质需要清晰：玻璃、皮革纹理、蜡烛和丝带。不要出现可读文字、品牌 logo、水印、真实商标、过多道具、变形包装或杂乱背景。",
+      "title_en": "",
+      "id": "qqsrc_35105",
+      "title": "Nano Banana 商品组合 GPT Image 2 Prompt"
+    },
+    {
+      "author": "",
+      "prompt": "使用 GPT Image 2 生成一张广告创意变体视觉。画面以一个无品牌空白产品盒为主体，搭配抽象纸张折面、亚克力反射和干净的几何构图，形成适合 A/B 测试的品牌海报系统。画幅为 4:5 竖版，主体位于下方中心，周围留出可裁切空间，不添加任何文字。光线干净但有层次，使用白色、石墨灰和一处钴蓝强调色。避免 logo、可读文字、水印、复杂拼贴、人物模特、产品边缘变形和低清晰度。",
+      "title_en": "",
+      "id": "qqsrc_35110",
+      "title": "GPT Image 2 广告创意变体 Prompt"
+    },
+    {
+      "author": "",
+      "prompt": "AI 图片 Prompt 示例：无文字教育科普视觉，透明玻璃球内的小型温室生态系统微距剖面，根系、土壤层、水滴、微型传感器、柔和实验室光、干净背景，高细节 3D 科学插画风格，无标签，无可读文字。",
+      "title_en": "",
+      "id": "qqsrc_35117",
+      "title": "玻璃生态球科普视觉 Prompt 示例"
+    },
+    {
+      "author": "",
+      "prompt": "生成一张高级植物基零食活动视觉，场景是明亮厨房影棚。一只无品牌陶瓷碗中装有酥脆零食片，搭配香草、蘸酱、柠檬角和无文字的干净包装轮廓。背景包含瓷砖墙、石材台面、分层色卡布景，使用清晨阳光、诱人高光、清晰阴影，配色为叶绿色、柠檬黄、象牙白、陶土色和石墨色点缀。右侧保留强留白用于标题排版，但不要生成文字。禁止可读文字、Logo、水印、人物、手和品牌标识。4:3 商业食品摄影构图。",
+      "title_en": "",
+      "id": "qqsrc_35137",
+      "title": "植物基零食活动视觉 AI Image Prompt 案例"
+    },
+    {
+      "author": "",
+      "prompt": "生成一张高端无品牌商品摄影图：安静设计工作室中的模块化台灯，摆放在石墨色桌面上。台灯包含哑光黑色灯臂、拉丝黄铜转轴、半透明磨砂玻璃灯罩和简洁加重底座。背景为温暖灰泥墙，旁边有一小摞空白笔记本。使用台灯自身的温暖晚间实用光和柔和补光，表现拉丝金属、哑光喷涂钢、磨砂玻璃、纸张、灰泥和石材质感，右侧保留干净留白。禁止可读文字、Logo、水印、人物、手和品牌标识。4:3 高级目录主图。",
+      "title_en": "",
+      "id": "qqsrc_35140",
+      "title": "模块化台灯商品摄影 Prompt"
+    },
+    {
+      "author": "",
+      "prompt": "生成一张写实精品酒店大堂室内图：雕塑感沙发、低矮茶几、室内树、肌理灰泥墙、石材地面、胡桃木、圈圈绒面料、拉丝黄铜和温暖建筑灯光。空间要有高级、欢迎感，禁止人物、标识牌、可读文字、Logo 和品牌标识。配色为深绿、陶土色、象牙白、胡桃木、石墨色和黄铜点缀。4:3 横向建筑摄影构图，座位区居中，边缘适合裁切，背景走廊有自然纵深，避免鱼眼畸变。",
+      "title_en": "",
+      "id": "qqsrc_35141",
+      "title": "精品酒店大堂 AI Image Prompt 案例"
+    },
+    {
+      "author": "",
+      "prompt": "生成一张无品牌极简运动鞋的参考图转 Prompt 工作流视觉。左侧是一张夹板上的运动鞋参考图卡片，右侧是一张沿用同一造型语言的新活动视觉卡片。中间用图标和色块表现材料、角度、光线、背景、质感和风格等 Prompt 模块，不出现任何文字。加入网布材料样本、橡胶鞋底草图、金属夹和泡棉材质色卡。配色为米白、石墨色、钴蓝、暖棕和亮青绿色点缀。禁止可读文字、Logo、水印、人物和真实品牌标识。4:3 写实设计工作流构图。",
+      "title_en": "",
+      "id": "qqsrc_35142",
+      "title": "运动鞋参考图转 Prompt 工作流"
+    },
+    {
+      "author": "",
+      "prompt": "生成一张干净的设计桌面工作流图，展示“参考图如何变成结构化 AI 图片 Prompt”。左侧是一张夹板上的无品牌陶瓷花瓶参考图，右侧是同一风格的新产品海报变体。中间排列模块化 Prompt 卡片，仅使用图标和抽象形状表示主体、相机、光线、色彩、质感和约束，不出现文字。使用哑光纸卡、低饱和蓝、暖沙色、石墨色和少量绿色点缀。禁止可读文字、Logo、水印和人物。写实桌面 mockup 与清晰 UI 卡片结合，4:3 横构图。",
+      "title_en": "",
+      "id": "qqsrc_35147",
+      "title": "参考图反推花瓶 Prompt 工作流案例"
+    },
+    {
+      "author": "",
+      "prompt": "生成一张高端无品牌商品摄影图：哑光陶瓷质感的圆柱智能音箱与小型胡桃木充电底座，摆放在暖灰混凝土台面上。背景为柔软亚麻布景，使用北向窗光、克制阴影、轻微抛光混凝土反光，并在右上方保留干净电商留白。配色：暖灰、瓷白、胡桃木、低饱和橄榄绿、石墨色。禁止可读文字、Logo、水印、手、人物和品牌标识。写实电商主图，4:3 横构图。",
+      "title_en": "",
+      "id": "qqsrc_35148",
+      "title": "智能音箱商品摄影 Prompt"
+    },
+    {
+      "author": "",
+      "prompt": "生成一张现代品牌视觉活动图，但不要出现任何可读文字：分层海报纸张、抽象包装轮廓、色卡、透明亚克力板和中心展示台，置于干净展厅影棚中。配色为珊瑚色、深青绿色、象牙白、石墨灰，并加入少量黄色点缀。画面上三分之一保持适合标题排版的留白，但不要生成文字。高级艺术指导风格，写实 3D 与印刷设计物件结合，清晰展厅光，4:3 构图。禁止 Logo、水印和真实品牌标识。",
+      "title_en": "",
+      "id": "qqsrc_35150",
+      "title": "品牌视觉与海报设计 AI Prompt"
     }
   ]
 }

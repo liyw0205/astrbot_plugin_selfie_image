@@ -26,6 +26,9 @@ from astrbot_plugin_selfie_image.webui.dashboard_api import SelfieImageDashboard
         ("page_studio_get", ("studio-1",), "_canvas_controller", "studio_get"),
         ("page_studio_canvas_get", ("studio-1",), "_canvas_controller", "studio_canvas"),
         ("page_studio_gallery", (), "_canvas_controller", "gallery"),
+        ("page_random_prompt_index", (), "_prompt_catalog_controller", "random_prompt_index"),
+        ("page_random_prompts", (), "_prompt_catalog_controller", "list_random_prompts"),
+        ("page_random_prompt_detail", (), "_prompt_catalog_controller", "random_prompt_detail"),
     ],
 )
 def test_slow_dashboard_io_keeps_event_loop_responsive(

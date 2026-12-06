@@ -1,9 +1,10 @@
 """Bundled prompt integrity, flexible category parsing and unbiased sampling."""
 
+import hashlib
 import json
 import random
 from collections import Counter
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import pytest
@@ -14,17 +15,74 @@ from astrbot_plugin_selfie_image.scripts import import_image_prompt_hub as impor
 
 
 ROOT = Path(__file__).resolve().parents[1]
+PINNED_SOURCE = {
+    "name": "ImagePromptHub",
+    "repository": "https://github.com/Sxuan-Coder/ImagePromptHub",
+    "revision": "8e8dc9ed19af552956cb9d139ee1e3721f6b7000",
+    "path": "src/data/prompts.json",
+    "sha256": "eb7ffcab97a91ed0bec17843eccb3a24d3d40f31f63755ec43b8606292964e28",
+}
+APPROVED_REMOVALS = frozenset("""
+    p1260c99edbc1 p158066f4e403 p853cb10c2238 p628528d3400a p692069b07907
+    p6527bc928d84 pd92f6d68dc7a p0933e72c7fc1 p799567e19a65 p8e893a5ba86e
+    pb8c961b3368e pdf4e128056eb p13118cc80db2 p3bdc32d80163 pde261cd0b076
+    pa959ca09ac08 pb133d2d28a4b pbc66484c4627 pa11404f40bad p9f4e720b3b1d
+    p9600d2cbf780 pe8a88583f106 pc5f421c74862 pf105de34bc4a p32e660ebd4ac
+    p77a1dd3ab4e3 p6422b1a0bd30 p76cd730247c0 p1fcb60321424 p149babceb8dc
+    p1259f01dd064 p9c686e5f22be p4df379d0e347 pfb9e048a90e4
+""".split())
+PENDING_COMPLETION = frozenset("""
+    p0aad4dc5951c p59c9ef8f9e11 p3cb47dd2e029 p219a3c382c23 p477216e39ee5
+    p425fa205d7e8 p4914d3a3daa5 p8bdb312f9718 pabe8d36aa76b p1bfa2408dc4d
+    p63c3ca6be677 pc6a06315a0aa p1cb3bb38343c p357813ac44cb p6298fb8411ff
+""".split())
+APPROVED_MOVES = {
+    "p01d505aa6fae": "3d", "p945a058e0018": "3d", "p1b7b2aa324ca": "historical",
+    "p38fc7ae76b2d": "poster", "p73730cb8d00a": "photography",
+    "p863ed93b0019": "infographic", "pbc39515b138e": "infographic",
+    "p0cf6aa31fe58": "brand", "p97bfe9716bfb": "product",
+    "p20c34338fabf": "photography", "pbf90e350f1b5": "product",
+}
+CURATED_COUNTS = {
+    "photography": 407, "character": 582, "scene": 104, "historical": 34,
+    "illustration": 154, "anime": 149, "3d": 118, "poster": 212,
+    "infographic": 78, "product": 124, "brand": 77, "architecture": 37,
+    "ui": 177, "document": 95, "other": 88,
+}
+ADDITIONAL_COUNTS = {
+    "photography": 284, "character": 195, "scene": 0, "historical": 50,
+    "illustration": 268, "anime": 309, "3d": 16, "poster": 319,
+    "infographic": 120, "product": 238, "brand": 14, "architecture": 46,
+    "ui": 47, "document": 34, "other": 60,
+}
+COMBINED_COUNTS = {category: count + ADDITIONAL_COUNTS[category] for category, count in CURATED_COUNTS.items()}
+
+
+def fingerprint(rows):
+    return hashlib.sha256(json.dumps(
+        rows, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+    ).encode("utf-8")).hexdigest()
 
 
 def test_bundled_snapshot_is_complete_unique_and_normalized():
     categories = pool.random_image_categories()
     items = pool.load_random_image_prompts()
+    index = json.loads((pool.DATA_PATH / "index.json").read_text(encoding="utf-8"))
+    rules = json.loads((pool.DATA_PATH / "curation.json").read_text(encoding="utf-8"))
     assert len(categories) == 15
-    assert len(items) == len({item.id for item in items}) == 2485
-    assert Counter(item.category for item in items) == {category.id: category.count for category in categories}
+    assert index["source"] == PINNED_SOURCE
+    assert len(APPROVED_REMOVALS) == 34 and len(PENDING_COMPLETION) == 15
+    assert set(rules["excluded_ids"]) == APPROVED_REMOVALS | PENDING_COMPLETION
+    assert len(rules["excluded_ids"]) == 49
+    assert len(items) == len({item.id for item in items}) == index["total"] == 2485 - 49 + 2000
+    assert not {item.id for item in items} & set(rules["excluded_ids"])
+    assert Counter(item.category for item in items) == COMBINED_COUNTS
+    assert {category.id: category.count for category in categories} == COMBINED_COUNTS
     for category in categories:
         data = json.loads((pool.DATA_PATH / category.file).read_text(encoding="utf-8"))
+        assert data["version"] == 1
         assert data["category"] == category.id
+        assert [item["id"] for item in data["items"]] == sorted(item["id"] for item in data["items"])
         for item in data["items"]:
             assert set(item) == {"author", "prompt", "title_en", "id", "title"}
             assert all(isinstance(value, str) for value in item.values())
@@ -34,6 +92,43 @@ def test_bundled_snapshot_is_complete_unique_and_normalized():
     assert "[real object]" in example.prompt
     assert example.author == "@azed_ai"
     assert example.title_en == "Real Object & Hand-Drawn Doodle Creative Ad"
+
+    # Baselines from the SHA-verified original snapshot, with only A/B/C applied.
+    rows = [asdict(item) for item in sorted(items, key=lambda item: item.id) if not item.id.startswith("qqsrc_")]
+    assert len(rows) == 2436
+    assert Counter(row["category"] for row in rows) == CURATED_COUNTS
+    bodies = [{key: row[key] for key in ("id", "author", "prompt")} for row in rows]
+    assert fingerprint(bodies) == "e85ed6a7b94766a14e16f3f8a52bca14a23b069e33cafbcb9521846a55d85c03"
+    assert fingerprint(rows) == "f56586265d305905e708f21212a689669c1a20831933243eca1febb2aa0fa959"
+
+    additional = [asdict(item) for item in items if item.id.startswith("qqsrc_")]
+    assert len(additional) == 2000
+    assert Counter({category: count for category, count in ADDITIONAL_COUNTS.items() if count}) == Counter(
+        row["category"] for row in additional)
+    assert all(row["author"] == row["title_en"] == "" for row in additional)
+    assert fingerprint(sorted(additional, key=lambda row: row["id"])) == "3380d8c6cd19b3ba39b6d3f56dd1c97bf7190bb1d0b3ad5183a108faf6da5884"
+    assert index["additional_sources"] == [{
+        "name": "水仙提示词花园", "url": "https://prompt.qqsrc.com/", "collected_date": "2026-12-06",
+        "asset_version": "73", "id_prefix": "qqsrc_", "count": 2000,
+        "sha256": "3380d8c6cd19b3ba39b6d3f56dd1c97bf7190bb1d0b3ad5183a108faf6da5884",
+    }]
+    assert len({importer.prompt_key(item.prompt) for item in items}) == 4436
+
+
+def test_curation_moves_keep_ids_bodies_authors_and_apply_both_titles():
+    rules = importer.load_curation(
+        pool.DATA_PATH,
+        {item.id for item in pool.load_random_image_prompts()} | APPROVED_REMOVALS | PENDING_COMPLETION,
+        {category.id for category in pool.random_image_categories()},
+    )
+    assert rules["category_overrides"] == APPROVED_MOVES
+    assert set(rules["title_overrides"]) == set(APPROVED_MOVES)
+    items = {item.id: item for item in pool.load_random_image_prompts()}
+    for item_id, category in APPROVED_MOVES.items():
+        item = items[item_id]
+        assert item.category == category
+        assert item.title == rules["title_overrides"][item_id]["title"]
+        assert item.title_en == rules["title_overrides"][item_id]["title_en"]
 
 
 @pytest.mark.parametrize("text,category,count", [
@@ -109,6 +204,173 @@ def test_importer_rejects_wrong_snapshot_before_writing(tmp_path):
     assert list(tmp_path.iterdir()) == [path]
 
 
+@pytest.fixture
+def import_fixture(tmp_path):
+    upstream = [
+        {"id": "keep_photo", "title": "街头摄影", "titleEn": "Street Photo", "author": "@test",
+         "nativeCategory": "photography", "prompt": "  photograph\nhttps://example.com/original\n"},
+        {"id": "keep_scene", "title": "月光废墟", "nativeCategory": "scene", "prompt": "moonlit ruins"},
+        {"id": "moved", "title": "UI与界面", "nativeCategory": "scene", "author": "@original",
+         "prompt": '{"prompt": "[subject]", "count": 8}\n{argument name="role" default="adult"}\n'},
+        {"id": "remove_a", "title": "广告", "nativeCategory": "photography", "prompt": "advertisement"},
+        {"id": "remove_b", "title": "未补全", "nativeCategory": "scene", "prompt": "{{topic}}"},
+    ]
+    raw = json.dumps(upstream, ensure_ascii=False).encode("utf-8")
+    index = {"version": 1, "source": {"sha256": hashlib.sha256(raw).hexdigest()}, "total": 5,
+             "categories": [{"id": category, "title": category, "file": category + ".json", "count": count}
+                            for category, count in (("photography", 2), ("scene", 3))]}
+    rules = {"version": 1, "excluded_ids": ["remove_a", "remove_b"],
+             "category_overrides": {"moved": "photography"},
+             "title_overrides": {"moved": {"title": "保留的摄影", "title_en": "Retained Photography"}}}
+    for name, payload in {"index.json": index, "curation.json": rules,
+                          "photography.json": {"old": "photo"}, "scene.json": {"old": "scene"}}.items():
+        (tmp_path / name).write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    return tmp_path, raw, upstream, rules
+
+
+def test_importer_applies_offline_curation_and_reimport_is_identical(import_fixture):
+    directory, raw, upstream, rules = import_fixture
+    original = {item["id"]: importer.normalize(item) for item in upstream}
+    expected = {
+        "keep_photo": ("photography", original["keep_photo"]),
+        "keep_scene": ("scene", original["keep_scene"]),
+        "moved": ("photography", {**original["moved"], **rules["title_overrides"]["moved"]}),
+    }
+    before_rules = (directory / "curation.json").read_bytes()
+    result = importer.import_snapshot(raw, directory)
+    assert result == {"total": 3, "categories": {"photography": 2, "scene": 1}}
+    index = json.loads((directory / "index.json").read_text(encoding="utf-8"))
+    assert index["total"] == 3
+    assert index["source"]["sha256"] == hashlib.sha256(raw).hexdigest()
+    actual = {}
+    for category in index["categories"]:
+        data = json.loads((directory / category["file"]).read_text(encoding="utf-8"))
+        assert data["version"] == 1 and data["category"] == category["id"]
+        assert len(data["items"]) == category["count"]
+        assert [item["id"] for item in data["items"]] == sorted(item["id"] for item in data["items"])
+        actual.update({item["id"]: (category["id"], item) for item in data["items"]})
+    assert actual == expected
+    before = {path.name: path.read_bytes() for path in directory.iterdir()}
+    assert importer.import_snapshot(raw, directory) == result
+    assert {path.name: path.read_bytes() for path in directory.iterdir()} == before
+    assert (directory / "curation.json").read_bytes() == before_rules
+
+
+@pytest.mark.parametrize("corruption,error", [
+    ("version", "schema or version"), ("boolean_version", "schema or version"),
+    ("missing_field", "schema or version"), ("extra_field", "schema or version"),
+    ("root_list", "schema or version"), ("excluded_type", "rule types"),
+    ("excluded_item", "rule types"), ("empty_id", "rule types"),
+    ("category_type", "rule types"), ("title_type", "rule types"),
+    ("duplicate_id", "duplicate excluded"), ("unknown_excluded", "unknown curation ids"),
+    ("unknown_category_id", "unknown curation ids"), ("unknown_title_id", "unknown curation ids"),
+    ("invalid_category", "invalid curation category"), ("category_value_type", "invalid curation category"),
+    ("excluded_category_override", "cannot have overrides"), ("excluded_title_override", "cannot have overrides"),
+    ("incomplete_titles", "incomplete curation title"), ("blank_title", "incomplete curation title"),
+    ("title_value_type", "incomplete curation title"), ("extra_title_field", "incomplete curation title"),
+    ("titles_not_object", "incomplete curation title"),
+    ("duplicate_key", "duplicate curation key"), ("duplicate_title_key", "duplicate curation key"),
+    ("empty_final_category", "empty category"),
+])
+def test_invalid_curation_never_writes_any_output(import_fixture, corruption, error):
+    directory, raw, _, rules = import_fixture
+    if corruption == "version":
+        rules["version"] = 2
+    elif corruption == "boolean_version":
+        rules["version"] = True
+    elif corruption == "missing_field":
+        del rules["title_overrides"]
+    elif corruption == "extra_field":
+        rules["weight"] = 1
+    elif corruption == "root_list":
+        rules = []
+    elif corruption == "excluded_type":
+        rules["excluded_ids"] = "remove_a"
+    elif corruption == "excluded_item":
+        rules["excluded_ids"].append([])
+    elif corruption == "empty_id":
+        rules["excluded_ids"].append(" ")
+    elif corruption == "category_type":
+        rules["category_overrides"] = []
+    elif corruption == "title_type":
+        rules["title_overrides"] = []
+    elif corruption == "duplicate_id":
+        rules["excluded_ids"].append("remove_a")
+    elif corruption == "unknown_excluded":
+        rules["excluded_ids"].append("unknown")
+    elif corruption == "unknown_category_id":
+        rules["category_overrides"]["unknown"] = "photography"
+    elif corruption == "unknown_title_id":
+        rules["title_overrides"]["unknown"] = {"title": "标题", "title_en": "Title"}
+    elif corruption == "invalid_category":
+        rules["category_overrides"]["moved"] = "unknown"
+    elif corruption == "category_value_type":
+        rules["category_overrides"]["moved"] = []
+    elif corruption == "excluded_category_override":
+        rules["category_overrides"]["remove_a"] = "photography"
+    elif corruption == "excluded_title_override":
+        rules["title_overrides"]["remove_b"] = {"title": "标题", "title_en": "Title"}
+    elif corruption == "incomplete_titles":
+        del rules["title_overrides"]["moved"]["title_en"]
+    elif corruption == "blank_title":
+        rules["title_overrides"]["moved"]["title"] = " "
+    elif corruption == "title_value_type":
+        rules["title_overrides"]["moved"]["title_en"] = None
+    elif corruption == "extra_title_field":
+        rules["title_overrides"]["moved"]["prompt"] = "must not rewrite"
+    elif corruption == "titles_not_object":
+        rules["title_overrides"]["moved"] = "Title"
+    elif corruption == "empty_final_category":
+        rules["excluded_ids"].append("keep_scene")
+    content = json.dumps(rules, ensure_ascii=False)
+    if corruption == "duplicate_key":
+        content = content.replace('"moved": "photography"', '"moved": "scene", "moved": "photography"')
+    elif corruption == "duplicate_title_key":
+        content = content.replace('"title_en":', '"title_en": "duplicate", "title_en":')
+    (directory / "curation.json").write_text(content, encoding="utf-8")
+    before = {path.name: path.read_bytes() for path in directory.iterdir()}
+    with pytest.raises(ValueError, match=error):
+        importer.import_snapshot(raw, directory)
+    assert {path.name: path.read_bytes() for path in directory.iterdir()} == before
+
+
+def test_missing_curation_does_not_silently_restore_excluded_items(import_fixture):
+    directory, raw, _, _ = import_fixture
+    (directory / "curation.json").unlink()
+    before = {path.name: path.read_bytes() for path in directory.iterdir()}
+    with pytest.raises(FileNotFoundError, match="curation.json"):
+        importer.import_snapshot(raw, directory)
+    assert {path.name: path.read_bytes() for path in directory.iterdir()} == before
+
+
+@pytest.mark.parametrize("corruption,error", [
+    ("not_list", "nonempty array"), ("empty", "nonempty array"),
+    ("non_object", "must be an object"), ("duplicate", "duplicate id"),
+    ("empty_prompt", "missing prompt"),
+])
+def test_invalid_upstream_never_writes_any_output(import_fixture, corruption, error):
+    directory, _, upstream, _ = import_fixture
+    if corruption == "not_list":
+        upstream = {}
+    elif corruption == "empty":
+        upstream = []
+    elif corruption == "non_object":
+        upstream.append("not an object")
+    elif corruption == "duplicate":
+        upstream.append(upstream[0])
+    elif corruption == "empty_prompt":
+        upstream[-1]["prompt"] = " "
+    raw = json.dumps(upstream, ensure_ascii=False).encode("utf-8")
+    path = directory / "index.json"
+    index = json.loads(path.read_text(encoding="utf-8"))
+    index["source"]["sha256"] = hashlib.sha256(raw).hexdigest()
+    path.write_text(json.dumps(index), encoding="utf-8")
+    before = {path.name: path.read_bytes() for path in directory.iterdir()}
+    with pytest.raises(ValueError, match=error):
+        importer.import_snapshot(raw, directory)
+    assert {path.name: path.read_bytes() for path in directory.iterdir()} == before
+
+
 @pytest.mark.parametrize("title,prompt,category", [
     ("个人资料 / 头像 - 动漫少女", "photorealistic", "anime"),
     ("电商主图 - 欧洲街头抓拍摄影", "", "photography"),
@@ -171,6 +433,11 @@ def test_help_and_documentation_cover_all_categories():
     docs = (ROOT / "docs/COMMANDS.md").read_text(encoding="utf-8")
     assert all(category.title in full and category.title in docs for category in pool.random_image_categories())
     assert "/随机生图" in quick and "/随机提示词" in quick
+    for path in (ROOT / "README.md", ROOT / "docs/COMMANDS.md", pool.DATA_PATH / "README.md"):
+        text = path.read_text(encoding="utf-8")
+        assert "4436" in text and "2436" in text and "2000" in text
+        assert "水仙" in text
+    assert "水仙" in quick and "水仙" in full
 
 
 def test_prompt_metadata_shows_retained_fields_but_not_internal_id():
@@ -189,4 +456,7 @@ def test_release_manifest_includes_entire_bundled_library():
     files = set(checks.release_files())
     assert "prompts/random_image_pool.py" in files
     assert "data/random_image/index.json" in files
+    assert "data/random_image/curation.json" in files
+    assert "data/random_image/curation.json" in checks.APPROVED_RUNTIME_ADDITIONS
+    assert "data/random_image/curation.json" in checks.REQUIRED_FILES
     assert all(f"data/random_image/{category.file}" in files for category in pool.random_image_categories())

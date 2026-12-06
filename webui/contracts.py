@@ -649,6 +649,18 @@ CANVAS_ROUTE_CONTRACTS = (
 
 PROMPT_CATALOG_ROUTE_CONTRACTS = (
     PromptCatalogRouteContract(
+        "random_prompt_index", "/api/random-prompts/index", "random-prompts/index", ("GET",),
+        "random_prompt_index", "page_random_prompt_index", "Selfie Image random prompt index",
+    ),
+    PromptCatalogRouteContract(
+        "random_prompts", "/api/random-prompts", "random-prompts", ("GET",),
+        "random_prompts", "page_random_prompts", "Selfie Image random prompt page",
+    ),
+    PromptCatalogRouteContract(
+        "random_prompt_detail", "/api/random-prompts/detail", "random-prompts/detail", ("GET",),
+        "random_prompt_detail", "page_random_prompt_detail", "Selfie Image random prompt detail",
+    ),
+    PromptCatalogRouteContract(
         "prompt_presets", "/api/prompt-presets", "prompt-presets", ("GET",),
         "prompt_presets", "page_prompt_presets", "Selfie Image prompt presets",
     ),

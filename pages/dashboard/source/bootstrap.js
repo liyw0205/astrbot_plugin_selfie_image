@@ -137,6 +137,7 @@
       else if (mask === $('mediaSourceModal')) closeMediaSourceModal();
       else if (mask === $('mediaLightboxModal')) closeMediaLightbox();
       else if (mask === $('presetEditorModal')) closePresetEditor();
+      else if (mask === $('randomPromptModal')) closeRandomPromptDetail();
       else if (mask === $('cosPoolModal')) closeCosPoolModal();
       else if (mask === $('studioCreateModal')) closeStudioCreateModal();
       else if (mask === $('studioConnectModal')) closeStudioConnectModal();
@@ -146,6 +147,7 @@
     document.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
       if ($('confirmModal')?.classList.contains('show')) { closeConfirmAction(false); return; }
+      if ($('randomPromptModal')?.classList.contains('show')) { closeRandomPromptDetail(); return; }
       if ($('mediaLightboxModal')?.classList.contains('show')) { closeMediaLightbox(); return; }
       if ($('cosPoolModal')?.classList.contains('show')) { closeCosPoolModal(); return; }
       if ($('catalogPickerModal')?.classList.contains('show')) { closeCatalogPicker(); return; }
@@ -187,6 +189,7 @@
     $('presetAddBtn').onclick = () => openPresetEditor();
     $('presetKindImage').onclick = () => switchPresetKind('image');
     $('presetKindCos').onclick = () => switchPresetKind('cos');
+    $('presetKindRandom').onclick = () => switchPresetKind('random');
     $('presetKindNai').onclick = () => switchPresetKind('nai');
     $('presetManagerSearch').oninput = event => {
       schedulePresetManagerSearch(PRESET_KIND === 'nai' ? 'nai' : 'image', event.target.value);
@@ -204,6 +207,19 @@
       PRESET_MANAGER_PAGES.cos = 1;
       void loadManagedCosPool();
     };
+    $('presetRandomManagerSearch').oninput = event => schedulePresetManagerSearch('random', event.target.value);
+    $('presetRandomManagerSeries').onchange = event => {
+      clearTimeout(PRESET_MANAGER_SEARCH_TIMERS.random);
+      PRESET_MANAGER_FILTERS.random = String(event.target.value || '');
+      PRESET_MANAGER_PAGES.random = 1;
+      cancelRandomPromptRequests('page:');
+      void loadManagedRandomPrompts();
+    };
+    $('randomPromptClose').onclick = closeRandomPromptDetail;
+    $('randomPromptCopy').innerHTML = copyIconSvg();
+    $('randomPromptCopy').onclick = copyRandomPromptDetail;
+    $('randomPromptSavePreset').onclick = saveRandomPromptAsPreset;
+    $('randomPromptRetry').onclick = retryRandomPromptDetail;
     $('presetImportBtn').onclick = openPresetImport;
     $('presetExportBtn').onclick = openPresetExport;
     $('presetCosMaintainBtn').onclick = openCosPoolModal;
