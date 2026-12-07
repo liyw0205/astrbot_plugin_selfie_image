@@ -387,7 +387,7 @@
         preview.removeAttribute('src');
         preview.style.display = 'none';
       }
-      const appearanceLabel = ({auto:'自动', real:'真人', anime:'动漫'})[data.appearance_type || 'auto'] || '自动';
+      const appearanceLabel = ({auto:'自动', real:'真人', real_mosaic:'真人-马赛克遮脸', anime:'动漫'})[data.appearance_type || 'auto'] || '自动';
       if ($('selfieStatus')) $('selfieStatus').textContent = `${mode === 'persona' ? '使用形象人设池' : (data.has_image ? '形象参考图已设置' : '尚未设置形象参考图')} · 类型：${appearanceLabel}`;
       if (mode === 'image' && data.has_image && !image) void loadSelfiePreview();
     }
@@ -789,7 +789,7 @@
         if (hasIdentity) renderSelfieIdentity(data);
         if ($('selfieAppearanceType')) $('selfieAppearanceType').value = data.appearance_type || appearance_type;
         if (!hasIdentity) {
-          const appearanceLabel = ({auto:'自动', real:'真人', anime:'动漫'})[data.appearance_type || appearance_type] || '自动';
+          const appearanceLabel = ({auto:'自动', real:'真人', real_mosaic:'真人-马赛克遮脸', anime:'动漫'})[data.appearance_type || appearance_type] || '自动';
           $('selfieStatus').textContent = `${data.has_image ? '形象参考图已设置' : '尚未设置形象参考图'} · 类型：${appearanceLabel}`;
         }
         showToast('形象类型已保存', 'ok');

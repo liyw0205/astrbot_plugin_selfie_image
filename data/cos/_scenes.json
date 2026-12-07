@@ -174,6 +174,19 @@
       "tags": ["domestic", "indoor", "mirror", "night"],
       "makeup_ids": ["natural_clean", "warm_blush", "soft_feminine"]
     },
+    "mirror_armchair_selfie_room": {
+      "title": "全身镜前浅色软包扶手椅",
+      "aliases": ["全身镜前浅色扶手椅", "扶手椅镜前", "镜前扶手椅", "扶手椅搭膝对镜自拍"],
+      "prompt": "安静的居家更衣角，一张浅色软包扶手椅正对唯一一面落地全身镜，椅背、座面和两侧扶手完整清楚并能稳定承托坐姿；镜面与椅子正面相对，留出足够距离反射人物从头到鞋的坐姿全身。背景为克制的浅墙、门框和少量日常室内结构，不增加第二面镜子或无关家具；只呈现这一名主体的一处正常镜像，不出现镜外的另一具身体、其他人物或重复倒影。",
+      "style_prompt": "自然居家光线和浅色软包椅保留真实使用质感，镜面反射清楚但不过曝，人物和服装仍是画面主体。",
+      "lighting_ids": ["room_diffuse", "window_lateral"],
+      "style_weights": {"natural_snapshot": 5, "warm_daily_snapshot": 3, "retro_ccd_static": 2, "soft_creator_static": 2},
+      "style_family": "domestic_snapshot",
+      "style_ids": ["natural_snapshot", "warm_daily_snapshot", "retro_ccd_static", "soft_creator_static"],
+      "pose_ids": ["armchair_crossed_leg_mirror_selfie"],
+      "tags": ["domestic", "indoor", "mirror", "chair"],
+      "makeup_ids": ["natural_clean", "warm_blush", "soft_feminine"]
+    },
     "gray_rug_recline": {
       "title": "灰色地毯半躺角落",
       "aliases": ["灰色地毯半躺", "灰色地毯角落", "灰色织物地毯", "灰色地毯", "浅灰地毯"],
@@ -1473,7 +1486,7 @@
       "lighting_ids": ["window_direct_daylight"],
       "style_family": "domestic_snapshot",
       "style_ids": ["natural_snapshot"],
-      "pose_ids": ["wide_sofa_supported_sit_legs_forward"],
+      "pose_ids": ["wide_sofa_supported_sit_legs_forward", "soft_seat_upright_upward_gaze"],
       "tags": ["indoor", "domestic", "chair", "daylight"],
       "makeup_ids": ["natural_clean"]
     },

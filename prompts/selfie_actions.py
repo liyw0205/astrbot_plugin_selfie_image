@@ -9,6 +9,7 @@ from typing import Iterable, List, Tuple
 
 from ..cos.cos_looks_loader import COS_JSON_REAR_HAIR_REQUEST_TERMS
 from ..features.persona import (
+    APPEARANCE_TYPE_LABELS,
     appearance_type_output_instruction,
     current_period,
     extra_overrides_outfit,
@@ -1028,7 +1029,7 @@ def build_group_selfie_action(
         + identity_expression_line
         + reference_population_line
     )
-    base += {"real": "形象类型：真人。", "anime": "形象类型：动漫。", "auto": "形象类型：自动。"}[appearance_type]
+    base += f"形象类型：{APPEARANCE_TYPE_LABELS[appearance_type]}。"
     base += style_blob
     group_staging = str(composition["prompt"])
     framing_prompt = {

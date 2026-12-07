@@ -81,7 +81,9 @@
     "upper_body_high_oblique_waist_hand_crop": ["暗室衣装·颈下斜俯", "暗室衣装颈下斜俯", "upper_body_high_oblique_waist_hand_crop"],
     "rear_oblique_folded_leg_seat_hanger_hold": ["深色长凳·背侧折腿扶衣架", "深色长凳背侧折腿扶衣架", "rear_oblique_folded_leg_seat_hanger_hold"],
     "stone_floor_kneel_high_oblique_crop": ["灰石地面·跪坐斜俯", "灰石地面跪坐斜俯", "stone_floor_kneel_high_oblique_crop"],
-    "bathroom_mirror_seated_knees_together": ["卫浴镜前·并膝坐姿", "卫浴镜前并膝坐姿", "bathroom_mirror_seated_knees_together"]
+    "bathroom_mirror_seated_knees_together": ["卫浴镜前·并膝坐姿", "卫浴镜前并膝坐姿", "bathroom_mirror_seated_knees_together"],
+    "soft_seat_upright_upward_gaze": ["软座坐姿抬眼", "扶手椅坐姿抬眼", "斜俯坐姿抬眼", "soft_seat_upright_upward_gaze"],
+    "armchair_crossed_leg_mirror_selfie": ["扶手椅搭膝对镜自拍", "软包椅搭膝自拍", "对镜自拍交叠腿", "armchair_crossed_leg_mirror_selfie"]
   },
   "classification_terms": {
     "edge": ["侧边", "边缘", "门框边", "门框侧", "墙角", "墙边", "柱子侧面", "柱边", "侧板"],
@@ -1629,6 +1631,33 @@
       "expression_ids": ["calm", "gentle"],
       "camera_ids": ["third"],
       "random_camera_ids": ["third"]
+    },
+    "soft_seat_upright_upward_gaze": {
+      "title": "软座坐姿抬眼",
+      "compound": true,
+      "scene_ids": ["window_wide_sofa_chair"],
+      "prompt": "人物臀部稳定坐在已有宽座浅色软包扶手椅内，坐垫明确承托臀部与大腿；上身自然立起并略微向一侧靠近镜头，肩线与髋线轻微错开，形成舒展的斜向身体轮廓。头颈自然抬起，视线看向斜前上方的镜头，神情松弛。一侧前臂自然落在身侧扶手或座面附近，另一只手放松停在同侧腿外侧，不做夸张手势、不向镜头伸手；双腿保持自然坐姿并由座面承托。沿用当前 COS 服装、发型、配饰与鞋袜，不改变衣装结构。",
+      "pose_family": "seated",
+      "contact_shadow_id": "seated",
+      "random_weight": 2,
+      "framing_ids": ["soft_seat_high_angle_close"],
+      "expression_ids": ["gentle", "confident", "playful"],
+      "camera_ids": ["third", "selfie"],
+      "random_camera_ids": ["third", "selfie"]
+    },
+    "armchair_crossed_leg_mirror_selfie": {
+      "title": "软包扶手椅·搭膝对镜自拍",
+      "compound": true,
+      "scene_ids": ["mirror_armchair_selfie_room"],
+      "prompt": "人物正面朝向已有的全身镜，臀部和背部自然靠在软包扶手椅的座垫与靠背上。一条腿屈膝后自然搭过另一侧膝部，形成清晰但放松的交叠关系；上方小腿斜向下方一侧舒展，另一条小腿自然垂向地面，双脚与踝部保持连续、互不穿插。一只手在胸肩高度握持唯一一部手机对镜自拍，手机位于面部一侧并自然遮住部分脸，仍留出可辨的眼睛或脸侧轮廓；另一只手臂屈肘抬至肩侧，手指自然放松微曲，不捏扯衣料。保持稳定坐姿与真实椅面接触，沿用当前 COS 服装、发型、配饰与鞋袜，不提拉衣摆或改变服装结构。",
+      "pose_family": "seated",
+      "contact_shadow_id": "seated",
+      "random_weight": 2,
+      "handheld_selfie": true,
+      "framing_ids": ["armchair_mirror_selfie_full_body"],
+      "expression_ids": ["gentle", "playful", "confident"],
+      "camera_ids": ["selfie"],
+      "random_camera_ids": ["selfie"]
     }
   }
 }

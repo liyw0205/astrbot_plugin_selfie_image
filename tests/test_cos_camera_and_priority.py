@@ -1922,7 +1922,10 @@ def test_preset_manager_lists_are_switchable_sibling_views():
     assert 'id="presetManagerViews"' in page
     assert 'id="presetPromptManager"' in page
     assert 'id="presetCosManager" class="preset-manager-view" hidden' in page
+    assert 'id="presetRandomManager" class="preset-manager-view" hidden' in page
     assert ".preset-manager-view[hidden] { display: none !important; }" in page
-    assert "promptManager.style.display = isCos ? 'none' : '';" in page
+    assert "promptManager.style.display = isCos || isRandom ? 'none' : '';" in page
     assert "cosManager.style.display = isCos ? '' : 'none';" in page
+    assert "randomManager.style.display = isRandom ? '' : 'none';" in page
     assert 'id="presetKindCos"' in page
+    assert 'id="presetKindRandom"' in page

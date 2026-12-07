@@ -799,7 +799,10 @@ class ConfigModelTests(unittest.TestCase):
 
     def test_selfie_builtin_prompt_has_compact_english_version(self) -> None:
         from astrbot_plugin_selfie_image.cos.leg_focus import build_leg_focus_action
-        from astrbot_plugin_selfie_image.prompts.prompt_templates import build_selfie_builtin_prompt
+        from astrbot_plugin_selfie_image.prompts.prompt_templates import (
+            build_selfie_builtin_prompt,
+            photographic_realism_prompt,
+        )
 
         action = build_leg_focus_action(
             force_pose="chair_thigh_cross_slant", force_camera="third", has_refs=True,
@@ -819,7 +822,9 @@ class ConfigModelTests(unittest.TestCase):
         self.assertIn("User request: soft window light", en)
         self.assertNotIn("waist to shoes", en)
         self.assertNotRegex(en, r"[\u3400-\u9fff]")
-        self.assertLess(len(en), 2400)
+        realism = photographic_realism_prompt("real", language="en", has_reference_image=True)
+        self.assertEqual(en.count(realism), 1)
+        self.assertLess(len(en.replace(realism, "")), 2400)
         selfie_zh = build_selfie_builtin_prompt(
             "【自拍 / 看看模式】展示现在的样子。", has_reference_image=True, appearance_type="real",
         )
@@ -7895,7 +7900,7 @@ class AstrBotSmokeContractTests(unittest.TestCase):
             "cmd_raw_image_to_image": "不会自动使用形象图",
             "cmd_selfie": "用当前形象自拍",
             "cmd_group_selfie": "自己使用当前形象",
-            "cmd_persona_set": "自动 / 真人 / 动漫",
+            "cmd_persona_set": "自动 / 真人 / 真人-马赛克遮脸 / 动漫",
             "cmd_view_prompt": "引用一张图片",
             "cmd_reverse_image_prompt": "所选识图模型反推",
         }
@@ -8590,7 +8595,7 @@ class LegFocusTests(unittest.TestCase):
                 "qipao_ivory_blue_peony", "qipao_red_brocade_long_slit",
                 "qipao_cyan_wrap_top_skirt",
                 "blue_archive_kisaki_navy_gold_qipao",
-            },
+            } | {f"qipao_design_20261205_{index:02d}" for index in range(1, 21)},
         )
         xishi_qipao_ids = {item["id"] for item in plugin_main.match_cos_look_sets("西施旗袍")}
         self.assertEqual(
@@ -8783,7 +8788,7 @@ class LegFocusTests(unittest.TestCase):
                 "ancient_cream_gray_floral_hanfu", "ancient_iceblue_sleepwear_ruqun",
                 "ancient_lavender_gold_collar_hanfu", "ancient_palegreen_floral_embroidery",
                 "ancient_warring_states_burgundy_crown", "ancient_cool_red_warring_robe",
-            },
+            } | {f"ancient_design_20261205_{index:02d}" for index in range(1, 21)},
         )
         self.assertEqual(
             {item["id"] for item in plugin_main.match_cos_look_sets("兜兜")},

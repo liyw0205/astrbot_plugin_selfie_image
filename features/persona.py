@@ -79,6 +79,7 @@ from ..prompts.prompt_templates import (
     has_explicit_gaze_request,
     has_viewpoint_change_request,
     photographic_realism_prompt,
+    partial_face_mosaic_prompt,
     resolve_appearance_type,
 )
 from ..prompts.group_prompt_pool import (
@@ -91,10 +92,11 @@ from ..prompts.group_identity import (
 )
 
 
-APPEARANCE_TYPES = ("auto", "real", "anime")
+APPEARANCE_TYPES = ("auto", "real", "real_mosaic", "anime")
 APPEARANCE_TYPE_LABELS = {
     "auto": "自动",
     "real": "真人",
+    "real_mosaic": "真人-马赛克遮脸",
     "anime": "动漫",
 }
 
@@ -115,6 +117,9 @@ def normalize_appearance_type(value: Any) -> str:
         "photo": "real",
         "真人": "real",
         "写实": "real",
+        "真人-马赛克遮脸": "real_mosaic",
+        "真人马赛克遮脸": "real_mosaic",
+        "马赛克遮脸": "real_mosaic",
         "anime": "anime",
         "cartoon": "anime",
         "2d": "anime",
@@ -140,9 +145,9 @@ def appearance_type_instruction(
         if has_reference_image
         else "若角色设定未写明性别，默认成年女性；禁止无故改成男性。"
     )
-    if kind == "real":
+    if kind in {"real", "real_mosaic"}:
         return (
-            "形象类型：真人。主角形象是真人；最终成像媒介保持写实真人摄影与真人五官体态；自拍和 COS 只决定镜头、动作、服装与场景，不改变成像媒介。"
+            f"形象类型：{APPEARANCE_TYPE_LABELS[kind]}。主角形象是真人；最终成像媒介保持写实真人摄影与真人五官体态；自拍和 COS 只决定镜头、动作、服装与场景，不改变成像媒介。"
             + build_real_identity_reference_prompt()
             + ("COS 池中的角色和服装描述照常执行。" if is_cos else "")
             + gender_lock
@@ -166,7 +171,7 @@ def appearance_type_instruction(
 
 def appearance_type_output_instruction(appearance_type: str) -> str:
     kind = normalize_appearance_type(appearance_type)
-    return APPEARANCE_OUTPUT_PROMPTS_ZH.get(kind, "")
+    return APPEARANCE_OUTPUT_PROMPTS_ZH.get("real" if kind == "real_mosaic" else kind, "")
 
 
 def group_style_lines(appearance_type: str) -> list[str]:
@@ -177,7 +182,7 @@ def group_style_lines(appearance_type: str) -> list[str]:
             group_scene_prompt(),
             build_group_companion_identity_prompt(),
         ]
-    if kind == "real":
+    if kind in {"real", "real_mosaic"}:
         return [
             "整张合影统一为写实真人摄影，像在现场拍下的聚会或旅行记录，表情、零散发丝和衣料褶皱自然，光线、色调和景深一致；真人同伴保留本人外观及相对关系，拟人同伴采用自然真人造型，不混入动漫、玩偶或夸张Q版。",
             group_scene_prompt(),
@@ -2205,6 +2210,10 @@ class PersonaManager(IdentityPoolMixin):
             self.get_appearance_type(),
             user_text,
         )
+        face_visibility_rule = (
+            "面部轮廓自然，眼鼻局部像素化按所选形象类型执行"
+            if appearance_type == "real_mosaic" else "面部清晰自然"
+        )
         if intent.is_cos_look:
             act = adapt_cos_prompt_for_appearance(act, appearance_type)
         cos_contract = bool(
@@ -2362,6 +2371,8 @@ class PersonaManager(IdentityPoolMixin):
                         (
                             "性别跟随参考图一；姿势优先，面部可被手臂或发丝自然局部遮挡，不为露脸改变动作。"
                             if cos_face_optional
+                            else f"性别跟随参考图一；仅{face_visibility_rule}，表情眼神按本次场景重画。"
+                            if appearance_type == "real_mosaic"
                             else "性别跟随参考图一；若当前构图允许面部入镜，面部清晰自然，表情眼神按本次场景重画。"
                             if back_facing_shot or side_facing_shot
                             else "性别跟随参考图一；除非用户要求遮脸，否则主角面部清晰自然，表情眼神按本次场景重画。"
@@ -2373,6 +2384,8 @@ class PersonaManager(IdentityPoolMixin):
                         (
                             "姿势优先，面部可被手臂或发丝自然局部遮挡，不为露脸改变动作。"
                             if cos_face_optional
+                            else f"若当前构图允许面部入镜，{face_visibility_rule}。"
+                            if appearance_type == "real_mosaic"
                             else "若当前构图允许面部入镜，主角面部清晰自然。"
                             if back_facing_shot or side_facing_shot
                             else "除非用户要求遮脸，否则主角面部清晰自然。"
@@ -2421,17 +2434,18 @@ class PersonaManager(IdentityPoolMixin):
                 if camera_is_third:
                     mode_lines.append(
                         "别人视角的单人成品照：摄影师在画面外，机位、景别、姿势和表情按用户要求或套装描述执行；"
-                        "未指定时保持单人、面部清晰、动作自然。"
+                        f"未指定时保持单人、{face_visibility_rule}、动作自然。"
                     )
                 elif camera_kind == "first":
                     mode_lines.append(
                         "第一视角主观单人成品照：镜头位于观察者自然视线的位置，像观察者亲眼看到主角；"
-                        "不出现手持设备、镜面反射、拍摄者、记录设备、观察者身体或第二人物；未指定时保持单人、面部清晰、动作自然。"
+                        "不出现手持设备、镜面反射、拍摄者、记录设备、观察者身体或第二人物；"
+                        f"未指定时保持单人、{face_visibility_rule}、动作自然。"
                     )
                 else:
                     mode_lines.append(
                         "单人自拍成片：机位、景别、姿势和表情按用户要求或套装描述执行；"
-                        "未指定时保持面部清晰、动作自然。"
+                        f"未指定时保持{face_visibility_rule}、动作自然。"
                     )
                 mode_lines.append(
                     "套装或用户明确要求的歪头、仰头、低头、闭眼或夸张表情应保留；"
@@ -2444,7 +2458,7 @@ class PersonaManager(IdentityPoolMixin):
                 mode_lines.append("【合影 / 同框模式】")
                 if appearance_type == "anime":
                     mode_lines.append("先确定你自己的柔光京阿尼动漫形象，再把每张额外参考图落实为独立的同框动漫人物。")
-                elif appearance_type == "real":
+                elif appearance_type in {"real", "real_mosaic"}:
                     mode_lines.append("先确定你自己的写实形象，再把每张额外参考图落实为独立的同框写实人物。")
                 else:
                     mode_lines.append("先锁定主形象参考图的媒介和身份，再把每张额外参考图落实为独立同框对象；额外参考不得改变主角媒介。")
@@ -2598,7 +2612,7 @@ class PersonaManager(IdentityPoolMixin):
                         "机位与场景可自然变化，例如：半身平视、三分之四侧身、中远景环境人像、近景胸像、靠墙门框、轻微低机位、走路抓拍等。",
                         "场景可在窗边沙发、书桌、咖啡馆、街边树荫、阳台、夜灯房间、书店角落等日常地点中自然选择。",
                         "可带一点生活瞬间：端杯抬眼、托腮、整理发丝/袖口、翻书抬头、插兜靠站等，仍保持写实抓拍。",
-                        "画面带轻微抓拍感和生活感，同时脸部、穿搭、姿态、背景层次和光线清晰自然。",
+                        f"画面带轻微抓拍感和生活感，同时{face_visibility_rule}、穿搭、姿态、背景层次和光线清晰自然。",
                     ]
                 )
             if intent.change_clothes:
@@ -2626,7 +2640,7 @@ class PersonaManager(IdentityPoolMixin):
                     "保持身份：脸型五官、发型发色、体态稳定——是「你」穿上参考服装，不是变成参考图里的另一个人。",
                     "只替换衣服、配饰、材质、配色、印花文字和造型氛围；不要迁移参考图人物的脸或发型。",
                     "表情眼神随新穿搭与场景自然调整（可微笑、害羞、俏皮等），不要整脸复制参考图原表情。",
-                    "默认面部清晰可见、自然看向镜头；不要背对镜头、低头藏脸或被头发大面积遮挡。",
+                    f"默认{face_visibility_rule}、自然看向镜头；不要背对镜头、低头藏脸或被头发大面积遮挡。",
                     "额外参考图用于服装、配饰、造型、颜色、材质和穿搭层次参考。",
                     "额外参考图里的遮挡面部物件不属于穿搭内容，除非用户明确要求保留。",
                 ]
@@ -2869,6 +2883,9 @@ class PersonaManager(IdentityPoolMixin):
         )
         if realism_instruction:
             output_lines.append(realism_instruction)
+        mosaic_instruction = partial_face_mosaic_prompt(appearance_type, existing_text=act)
+        if mosaic_instruction:
+            output_lines.append(mosaic_instruction)
         if final_style_instruction and not group_contract:
             output_lines.append(final_style_instruction)
 

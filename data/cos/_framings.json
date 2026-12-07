@@ -553,6 +553,20 @@
       ],
       "camera_ids": ["third"],
       "random_camera_ids": ["third"]
+    },
+    "soft_seat_high_angle_close": {
+      "title": "软座斜前高机位抬眼近景",
+      "prompt": "9:16竖幅近距离人像，相机位于坐姿人物斜前上方约三十五至四十五度向下拍摄；从头顶取至大腿上段，脸部位于画面上部，肩颈与上身沿画面对角线延伸，人物占据主要画幅并抬眼看向镜头。画面下缘保留部分软座和腿部承托关系，手臂自然处于身体两侧，可在下缘局部出画；不扩展成全身远景，不改成正上方顶视、平视或低角度仰拍，使用正常焦段保持自然人体比例。",
+      "scene_ids": ["window_wide_sofa_chair"],
+      "camera_ids": ["third", "selfie"],
+      "random_camera_ids": ["third", "selfie"]
+    },
+    "armchair_mirror_selfie_full_body": {
+      "title": "扶手椅搭膝对镜全身自拍",
+      "prompt": "9:16竖幅全身对镜自拍，只通过一面正对人物的全身镜呈现同一人物的一处倒影；从头饰到双脚完整入画，并保留软包扶手椅的座垫、扶手和靠背以交代承托关系。人物正面坐在椅内，交叠的膝部、小腿和双脚方向清楚；一只手在脸侧持唯一一部手机，手机只遮住部分面部，另一只手屈肘停在肩旁。镜中手机与手指连接自然，不出现镜外人物、第二个倒影、额外肢体或第二部手机；镜面不歪斜变形，不使用夸张广角，足部不裁切。",
+      "scene_ids": ["mirror_armchair_selfie_room"],
+      "camera_ids": ["selfie"],
+      "random_camera_ids": ["selfie"]
     }
   }
 }

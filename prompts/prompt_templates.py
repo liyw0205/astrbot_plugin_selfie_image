@@ -75,6 +75,32 @@ APPEARANCE_OUTPUT_PROMPTS_ZH = {
 }
 
 
+PARTIAL_FACE_MOSAIC_PROMPTS = {
+    "zh": (
+        "局部遮脸规则：仅对主角自然入画且未被遮挡的面部做轻量后期像素化，集中在眼周至鼻梁的局部区域，"
+        "约占脸部面积的四分之一至五分之二，不铺满整张脸；以略错落的中小像素块弱化局部五官，"
+        "像素颜色取自原面部肤色与明暗，仍隐约保留五官起伏，不做不透明色板、黑条、白雾、贴纸或动漫脸替换。"
+        "自然入画的发际线、脸侧、下颌轮廓、嘴部及原有表情仍保留，遮挡下仍是当前同一个人的真人面部。"
+        "面部清晰或五官可见的要求仅约束未像素化部分，不恢复已弱化的眼鼻细节。"
+        "这是局部朦胧感，不模糊整张照片；头发、皮肤、服装、身体与环境保持原有摄影细节。"
+        "已有手机、手、发丝、眼罩遮挡及侧脸、背影或裁脸构图优先，不移开遮挡、不改变姿势与视线、"
+        "不强行补脸或拉远镜头；脸未入画或已被完全挡住时不额外添加像素块。合影中仅处理 AI 主角，不处理同伴。"
+    ),
+    "en": (
+        "Partial face mosaic: apply light post-capture pixelation only to the main subject's naturally visible, unoccluded face, "
+        "localized around the eyes and nose bridge, covering about one quarter to two fifths of the face, never the entire face. "
+        "Use slightly staggered small-to-medium pixel blocks sampled from the face's original skin colors and shading, "
+        "softening only some facial detail while retaining underlying contours; no opaque panel, black bar, white haze, sticker, or anime face replacement. "
+        "Keep the naturally visible hairline, sides of the face, jaw outline, mouth, and original expression; the underlying live-action face belongs to the same person. "
+        "Face clarity or visible-feature requirements apply only outside the pixelated region; do not restore the obscured eye and nose details. "
+        "This is localized ambiguity, not whole-image blur; retain photographic detail in hair, skin, clothing, body, and environment. "
+        "Existing phone, hand, hair, or eye-cover occlusion and selected profile, rear view, or face crop take priority. "
+        "Do not move occluders, change pose or gaze, invent a face, or widen the framing; add no pixel blocks if the face is out of frame or already fully hidden. "
+        "In a group photo, affect only the AI main subject, not companions."
+    ),
+}
+
+
 @dataclass(frozen=True)
 class BilingualPrompt:
     builtin_zh: str
@@ -136,13 +162,16 @@ def resolve_appearance_type(appearance_type: str, user_text: str = "") -> str:
         "photographic": "real",
         "真人": "real",
         "写实": "real",
+        "真人-马赛克遮脸": "real_mosaic",
+        "真人马赛克遮脸": "real_mosaic",
+        "马赛克遮脸": "real_mosaic",
         "cartoon": "anime",
         "2d": "anime",
         "动漫": "anime",
         "动画": "anime",
         "二次元": "anime",
     }.get(configured, configured)
-    if configured not in {"auto", "real", "anime"}:
+    if configured not in {"auto", "real", "real_mosaic", "anime"}:
         configured = "auto"
 
     text = str(user_text or "")
@@ -177,8 +206,31 @@ def resolve_appearance_type(appearance_type: str, user_text: str = "") -> str:
                 matches.append(
                     (match.start(), opposite[kind] if negation.search(prefix) else kind)
                 )
+    mosaic_matches = []
+    mosaic_negation = re.compile(
+        r"(?:取消|去掉|移除|不用|不加|不需要)\s*$|\b(?:without|remove)\s+(?:the\s+)?$", re.I,
+    )
+    for match in re.finditer(
+        r"(?:真人[-\s]*)?(?:局部)?马赛克遮脸|"
+        r"\b(?:partial\s+face\s+mosaic|real_mosaic)\b",
+        text, re.I,
+    ):
+        prefix = text[max(0, match.start() - 32) : match.start()]
+        enabled = not (negation.search(prefix) or mosaic_negation.search(prefix))
+        mosaic_matches.append((match.start(), enabled))
+        if enabled:
+            matches.append((match.start(), "real"))
+    for match in re.finditer(
+        r"(?:取消|去掉|移除|不用|不加|不要|不需要)(?:局部|脸部)?马赛克(?:遮脸)?|"
+        r"\b(?:without|remove|no)\s+(?:the\s+)?(?:partial\s+)?(?:face\s+)?mosaic\b",
+        text, re.I,
+    ):
+        if not negation.search(text[max(0, match.start() - 32) : match.start()]):
+            mosaic_matches.append((match.start(), False))
     if matches:
-        return max(matches)[1]
+        resolved = max(matches)[1]
+    else:
+        resolved = configured
     # A named medium takes priority over a request for more convincing detail.
     realism_requests = re.compile(
         r"(?:更|更加|再)(?:真实|写实)(?:一点|一些|点|些)?|"
@@ -187,10 +239,26 @@ def resolve_appearance_type(appearance_type: str, user_text: str = "") -> str:
         r"\bmore\s+(?:realistic|lifelike|photo[- ]?realistic)\b",
         re.I,
     )
-    for match in realism_requests.finditer(text):
-        if not negation.search(text[max(0, match.start() - 32) : match.start()]):
-            return "real"
-    return configured
+    if not matches:
+        for match in realism_requests.finditer(text):
+            if not negation.search(text[max(0, match.start() - 32) : match.start()]):
+                resolved = "real"
+                break
+    if resolved in {"real", "real_mosaic"}:
+        mosaic_enabled = max(mosaic_matches)[1] if mosaic_matches else configured == "real_mosaic"
+        return "real_mosaic" if mosaic_enabled else "real"
+    return resolved
+
+
+def partial_face_mosaic_prompt(
+    appearance_type: str, *, language: str = "zh", existing_text: str = "",
+) -> str:
+    """Keep the optional face finish separate from medium and capture contracts."""
+    if resolve_appearance_type(appearance_type) != "real_mosaic":
+        return ""
+    prompt = PARTIAL_FACE_MOSAIC_PROMPTS["en" if language == "en" else "zh"]
+    existing = re.sub(r"\s+", " ", str(existing_text or ""))
+    return "" if re.sub(r"\s+", " ", prompt) in existing else prompt
 
 
 def photographic_realism_prompt(
@@ -227,7 +295,7 @@ def photographic_realism_prompt(
         exposure = "Exposure, white balance, reflections, and depth of field belong to one capture."
         artifacts = "Avoid waxy highlights, excessive blur, or over-sharpened fabric by default; do not manufacture pores or noise."
         skin_default = "Avoid uniform skin smoothing by default."
-        if kind == "real":
+        if kind in {"real", "real_mosaic"}:
             capture += (
                 "Follow explicit retouching requests. Render only parts naturally within the selected framing; do not widen the crop to show a face, texture, or environment."
             )
@@ -272,7 +340,7 @@ def photographic_realism_prompt(
         exposure = "曝光、白平衡、反光与景深像同一次拍摄。"
         artifacts = "默认避免蜡质高光、过度虚化或过锐的衣料纹理，不刻意添加毛孔和噪点。"
         skin_default = "默认避免全身均匀磨皮。"
-        if kind == "real":
+        if kind in {"real", "real_mosaic"}:
             capture += "修饰处理按用户明确要求执行；仅处理自然入画的部位，不拉远镜头补脸、展示纹理或环境。"
             face = (
                 "面部服从本次姿势、表情与遮挡：仅自然可见的眼周、鼻翼和唇部保留局部起伏与明暗，不补出被遮挡或出画的五官；"
@@ -441,6 +509,7 @@ def build_selfie_builtin_prompt(
         appearance_type,
         _join(extract_user_prompt(raw_action), translated_user),
     )
+    effective_medium = "real" if effective_appearance_type == "real_mosaic" else effective_appearance_type
     rendered_action = str(action_content or action or "").strip()
 
     def finish(*parts: str, final_style: str = "") -> str:
@@ -464,7 +533,7 @@ def build_selfie_builtin_prompt(
             prompt = _join(prompt, build_group_reference_mapping(
                 extra_reference_count, has_reference_image=has_reference_image, language=language,
             ))
-        if raw_is_group and effective_appearance_type == "real" and not any(
+        if raw_is_group and effective_medium == "real" and not any(
             marker in prompt for marker in ("主角真人化规则：", "Real identity reconstruction:")
         ):
             prompt = _join(prompt, build_real_identity_reference_prompt(language))
@@ -480,7 +549,10 @@ def build_selfie_builtin_prompt(
             # assembled prompt when deciding whether realism is already there.
             existing_text=_join(prompt, raw_action),
         )
-        return _join(prompt, realism, final_style)
+        mosaic = partial_face_mosaic_prompt(
+            effective_appearance_type, language=language, existing_text=prompt,
+        )
+        return _join(prompt, realism, mosaic, final_style)
 
     is_cos = raw_is_cos
     covered_eyes = "【cos_eye:full_cover】" in str(action).lower()
@@ -515,7 +587,7 @@ def build_selfie_builtin_prompt(
             "real": "realistic photographic",
             "anime": "soft Kyoto Animation-like anime with a finer face and ethereal atmosphere",
             "auto": "the primary identity reference's visual medium",
-        }.get(effective_appearance_type, "the primary reference's visual medium")
+        }.get(effective_medium, "the primary reference's visual medium")
         if effective_appearance_type == "anime":
             opening = (
                 "Create one cohesive soft Kyoto Animation-like anime illustration with a natural vertical legwear-focused outfit composition."
@@ -537,7 +609,7 @@ def build_selfie_builtin_prompt(
         elif is_cos:
             opening = (
                 "Create one live-action cosplay photograph following the selected camera, pose, framing, scene, and lighting."
-                if effective_appearance_type == "real"
+                if effective_medium == "real"
                 else f"Create one natural {style} COS cover photo."
             )
         elif is_group_contract:
@@ -681,10 +753,10 @@ def build_selfie_builtin_prompt(
         final_style_contract = {
             "real": "Final visual medium: a cohesive realistic human photograph. Selfie, phone, camera, and COS wording controls composition and content, not a different visual medium.",
             "anime": "Final visual medium: a cohesive 2D anime illustration. Selfie, phone, camera, photo, and COS wording controls framing and content only; never render photorealistically or mix anime and live-action styles.",
-        }.get(effective_appearance_type, "") if not is_group_contract else (
+        }.get(effective_medium, "") if not is_group_contract else (
             "Final visual medium: a cohesive realistic human photograph. "
             + build_real_identity_reference_prompt("en")
-            if effective_appearance_type == "real" else ""
+            if effective_medium == "real" else ""
         )
         return finish(*lines, user_line, final_style=final_style_contract)
 

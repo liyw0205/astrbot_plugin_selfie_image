@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 from ..prompts.random_image_pool import random_image_categories
 
 
-HELP_IMAGE_LAYOUT_VERSION = "2026-12-06-random-image-sources-v9"
+HELP_IMAGE_LAYOUT_VERSION = "2026-12-06-partial-face-mosaic-v10"
 WIDTH = 2200
 MARGIN = 56
 GAP = 28
@@ -100,7 +100,7 @@ FULL_SECTIONS = [
         ("批量附图", "一次任务仅反推、合并一次；失败则停止。不保证复现原图人物、构图或种子。"),
     ]),
     ("形象池", [
-        ("/形象设置 [编号]", "附图、引用图或图片 URL 添加并选中；写 1-10 选已有图片，写 自动、真人、动漫 改类型。"),
+        ("/形象设置 [编号]", "附图、引用图或图片 URL 添加并选中；写 1-10 选已有图片，写 自动、真人、真人-马赛克遮脸、动漫 改类型。"),
         ("/形象切换 人设池 / 形象池", "分别用 /形象切换 人设池 或 /形象切换 形象池；切换后另一池内容保留。"),
         ("/形象移除 编号", "删除指定形象图；/形象清除 只删当前图。两池各 10 位，删除不重排，新增优先补空位。"),
         ("/形象人设添加 名称 描述", "添加固定外貌，也支持 名称=小玉 描述=外貌特征；添加后需按编号选择。"),

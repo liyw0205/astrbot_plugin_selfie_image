@@ -626,6 +626,10 @@ COS_RANDOM_CAMERA_POSE_IDS: Dict[str, frozenset[str]] = {
     for camera in ("third", "first", "selfie")
 }
 COS_RANDOM_SELFIE_POSE_IDS = COS_RANDOM_CAMERA_POSE_IDS["selfie"]
+COS_RANDOM_HANDHELD_SELFIE_POSE_IDS = frozenset(
+    pose_id for pose_id, pose in COS_JSON_POSES.items()
+    if pose.get("handheld_selfie")
+)
 COS_DEFAULT_RANDOM_POSE_IDS = frozenset(
     pose_id for pose_id, pose in COS_JSON_POSES.items()
     if not pose.get("explicit_only")
@@ -3201,25 +3205,33 @@ def build_cos_look_action(
             + hand_rule
         )
     elif camera_kind == "selfie":
-        hand_rule = (
-            "可对镜取景；画面只允许主角既有的一只手握持唯一一部普通手机，从脸侧或下方自然遮住半张脸；"
-            "若该手原本做动作或持道具，手机替代它原本的动作或道具，原道具不入镜；"
-            "另一只手保持原有动作或道具。人物恰好两条手臂、两只手和正常数量手指，禁止新增手、手臂、镜像手、第二部手机或其它拍摄设备；"
-            if phone_face_cover
-            else (
+        if phone_face_cover:
+            hand_rule = (
+                "可对镜取景；画面只允许主角既有的一只手握持唯一一部普通手机，从脸侧或下方自然遮住半张脸；"
+                "若该手原本做动作或持道具，手机替代它原本的动作或道具，原道具不入镜；"
+                "另一只手保持原有动作或道具。人物恰好两条手臂、两只手和正常数量手指，禁止新增手、手臂、镜像手、第二部手机或其它拍摄设备；"
+            )
+        elif pose_id in COS_RANDOM_HANDHELD_SELFIE_POSE_IDS:
+            hand_rule = (
+                "按本姿势进行对镜手持自拍：主角原有的一只手自然握持唯一一部手机，手机只遮住部分面部并保留眼睛或脸侧轮廓；"
+                "另一只手保持已选姿势，手机和手指连接清楚；镜中只出现同一人物的一处倒影，不出现镜外身体、第二人物、额外肢体或第二部手机。"
+            )
+        elif recline_handheld_fallback:
+            hand_rule = (
                 "按明确要求的自拍方式，由主角原有的一只手自然持唯一一部普通手机，空闲手保持当前姿势；"
                 "持机手替代原有同侧手部动作或道具，不额外增加持机手；"
                 "手机和手指连接清楚，不遮挡服装主体；若为对镜自拍，镜面中只出现同一人物与手机，不重复出现镜外身体或第二人物；"
                 "人物保持两条手臂和两只手，不添加额外肢体或第二部手机。"
-                if recline_handheld_fallback
-                else "采用固定或定时自拍，拍摄设备完全在画面外；双手严格保持已选姿势和道具，不添加手持手机，也不强行遮脸。"
-                if not handheld_allowed
-                else (
-                    ("按明确要求对镜取景，但" if mirror_selfie_requested else "采用固定或定时自拍，")
-                    + "拍摄设备完全在画面外；主角双手保持已选动作，未明确要求遮脸时不要用物件遮脸挡衣服。"
-                )
             )
-        )
+        elif not handheld_allowed:
+            hand_rule = (
+                "采用固定或定时自拍，拍摄设备完全在画面外；双手严格保持已选姿势和道具，不添加手持手机，也不强行遮脸。"
+            )
+        else:
+            hand_rule = (
+                ("按明确要求对镜取景，但" if mirror_selfie_requested else "采用固定或定时自拍，")
+                + "拍摄设备完全在画面外；主角双手保持已选动作，未明确要求遮脸时不要用物件遮脸挡衣服。"
+            )
         framing = (
             "【自拍 / 看看COS模式】"
             "展示 AI 现在的样子，但本次强制换装为指定 COS 套装。"

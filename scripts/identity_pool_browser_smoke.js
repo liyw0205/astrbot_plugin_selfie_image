@@ -46,7 +46,7 @@ addEventListener('message', async event => {
 });</script>`;
 let state, calls, failAdd, thumbnailFailure, holdIdentity, holdDaily, releaseIdentity, releaseDaily;
 const nextSlot = pool => Array.from({length:10}, (_, i) => i + 1).find(slot => !pool.some(item => item.slot === slot));
-const payload = () => ({...state, pool_limit:10, appearance_type:'auto',
+const payload = () => ({...state, pool_limit:10, appearance_type:state.appearance_type || 'auto',
   has_image:state.identity_mode === 'image' && state.image_pool.length > 0,
   image:state.identity_mode === 'image' ? png : undefined, wardrobe:{items:[],selection_mode:'random'},
   daily_schedule:{schedule:{date:'2026-11-19',outfits:{},events:[{id:'day',start:'08:00',end:'18:00',title:'今日安排'}]}},
@@ -75,7 +75,9 @@ async function main() {
       }
       return;
     }
-    if (request.method === 'POST' && url.pathname === '/api/selfie-reference') {
+    if (request.method === 'POST' && url.pathname === '/api/selfie-appearance-type') {
+      state.appearance_type = body.appearance_type;
+    } else if (request.method === 'POST' && url.pathname === '/api/selfie-reference') {
       const slot = nextSlot(state.image_pool);
       state.image_pool.push({slot,available:true,mime_type:'image/png'}); state.active_image_slot = slot;
     } else if (request.method === 'POST' && url.pathname === '/api/selfie-identity') {
@@ -91,7 +93,7 @@ async function main() {
     }
     let data = payload();
     if (url.pathname === '/api/selfie-identity' && (url.searchParams.get('view') === 'summary' || body.view === 'summary')) {
-      data = {...state, pool_limit:10, appearance_type:'auto', has_image:state.identity_mode === 'image' && state.image_pool.length > 0};
+      data = {...state, pool_limit:10, appearance_type:state.appearance_type || 'auto', has_image:state.identity_mode === 'image' && state.image_pool.length > 0};
     } else if (url.pathname === '/api/selfie-profile/ensure-today') {
       data = {daily_schedule:data.daily_schedule, wardrobe:data.wardrobe};
     } else if (url.pathname === '/api/selfie-reference' && url.searchParams.get('view') === 'preview') {
@@ -153,6 +155,21 @@ async function main() {
       const readsAfterLoad = calls.length;
       await evaluate("navigateToTab('base'); navigateToTab('selfie');");
       assert.equal(calls.length, readsAfterLoad, 'quick tab switches refetched fresh state');
+      assert.deepEqual(await evaluate("Array.from($('selfieAppearanceType').options, option => option.value)"), ['auto', 'real', 'real_mosaic', 'anime']);
+      const dailyReads = calls.filter(call => call.path === '/api/selfie-profile/ensure-today').length;
+      const poolBeforeAppearance = JSON.stringify(state.image_pool);
+      for (const kind of ['real_mosaic', 'real', 'real_mosaic']) {
+        await evaluate(`$('selfieAppearanceType').value = ${JSON.stringify(kind)}; $('selfieAppearanceType').dispatchEvent(new Event('change', {bubbles:true}));`);
+        await until(`SELFIE_IDENTITY_DATA.appearance_type === ${JSON.stringify(kind)}`);
+        assert.equal(state.appearance_type, kind);
+        const mutation = calls.filter(call => call.path === '/api/selfie-appearance-type').at(-1);
+        assert.deepEqual(mutation.body, {appearance_type:kind});
+      }
+      await evaluate('refreshSelfieIdentity(true)');
+      assert.equal(await evaluate("$('selfieAppearanceType').value"), 'real_mosaic');
+      assert.equal(await evaluate("$('selfieStatus').textContent.includes('真人-马赛克遮脸')"), true);
+      assert.equal(JSON.stringify(state.image_pool), poolBeforeAppearance, 'appearance changed the identity pool');
+      assert.equal(calls.filter(call => call.path === '/api/selfie-profile/ensure-today').length, dailyReads, 'appearance regenerated the schedule');
       assert.equal(await evaluate("document.querySelectorAll('[data-selfie-image-slot]').length"), 10);
       await until("document.querySelector('[data-selfie-identity-thumb=\"1\"] img')?.getAttribute('src') === " + JSON.stringify(jpeg));
       await until("document.querySelector('[data-selfie-identity-thumb=\"1\"] img')?.naturalWidth > 0");
@@ -211,7 +228,7 @@ async function main() {
       assert.equal(await evaluate("$('selfieDailySchedule').hidden"), false);
       const shot = await cdp.send('Page.captureScreenshot', {format:'png'});
       fs.writeFileSync(path.join(output, `${embedded ? 'embedded' : 'standalone'}-${width}.png`), Buffer.from(shot.data, 'base64'));
-      console.log(`[identity-pool-browser] ${embedded ? 'embedded' : 'standalone'} ${width}: independent loading, mode state, cache reuse, pool operations, thumbnail retry and layout passed`);
+      console.log(`[identity-pool-browser] ${embedded ? 'embedded' : 'standalone'} ${width}: appearance save/reload, independent loading, mode state, cache reuse, pool operations, thumbnail retry and layout passed`);
     }
     assert.deepEqual(exceptions, []); console.log(`[identity-pool-browser] screenshots: ${output}`);
   } finally {

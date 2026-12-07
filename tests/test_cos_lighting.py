@@ -28,9 +28,11 @@ def test_each_scene_emits_one_compatible_light_and_one_natural_style(tmp_path, s
     assert validate_json_catalog() == []
     scene = COS_JSON_SCENES[scene_id]
     pose_id = scene["pose_ids"][0]
+    pose_cameras = cos.COS_RANDOM_POSE_CLASSES[pose_id]["random_camera_ids"]
+    camera = "third" if "third" in pose_cameras else pose_cameras[0]
     action = cos.build_cos_look_action(
         f"{scene['aliases'][0]} {COS_JSON_POSE_REQUEST_ALIASES[pose_id][0]} 自然手机快照",
-        force_id="roxy_cream", camera="third", has_refs=True,
+        force_id="roxy_cream", camera=camera, has_refs=True,
     )
     final = PersonaManager(str(tmp_path)).build_selfie_prompt(
         action, bot_name="", personality="", has_reference_image=True, extra_reference_count=1,

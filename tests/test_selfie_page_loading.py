@@ -11,6 +11,32 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "pages/dashboard/source/selfie_auth.js"
 
 SCENARIOS = {
+    "partial_face_mosaic_load_and_save_preserve_identity_and_schedule": r"""
+renderSelfieIdentity({...identity('persona'), appearance_type:'real_mosaic'});
+assert.equal(el('selfieAppearanceType').value, 'real_mosaic');
+assert.ok(el('selfieStatus').textContent.includes('真人-马赛克遮脸'));
+const pendingDaily = refreshSelfieDailySchedule();
+const save = saveAppearanceType();
+const mutation = take('/api/selfie-appearance-type');
+assert.deepEqual(JSON.parse(mutation.options.body), {appearance_type:'real_mosaic'});
+mutation.resolve({data:{...identity('persona'), appearance_type:'real_mosaic'}});
+await save;
+respond('/api/selfie-profile/ensure-today', daily('same schedule'));
+await pendingDaily;
+assert.ok(el('selfieDailySchedule').innerHTML.includes('same schedule'));
+assert.equal(el('selfieAppearanceType').value, 'real_mosaic');
+assert.ok(el('selfieStatus').textContent.includes('真人-马赛克遮脸'));
+const oldRead = refreshSelfieIdentity(true);
+const oldResponse = take('/api/selfie-identity?view=summary');
+el('selfieAppearanceType').value = 'real';
+const plainSave = saveAppearanceType();
+respond('/api/selfie-appearance-type', {has_image:false, appearance_type:'real'});
+await plainSave;
+oldResponse.resolve({data:{...identity('persona'), appearance_type:'real_mosaic'}});
+await oldRead;
+assert.equal(el('selfieAppearanceType').value, 'real');
+assert.ok(!el('selfieStatus').textContent.includes('马赛克'));
+""",
     "identity_ready_before_schedule_and_short_cache_reuses_requests": r"""
 const first = refreshSelfie();
 assert.equal(requests.length, 2);
@@ -211,7 +237,7 @@ function respond(path, data) { take(path).resolve({data}); }
 const flush = () => new Promise(resolve => setImmediate(resolve));
 for (const name of ['refreshSelfie', 'refreshSelfieIdentity', 'renderSelfieIdentity',
   'refreshSelfieDailySchedule', 'retrySelfieDailySchedule', 'saveSelfieIdentityMode',
-  'beginSelfieMutation', 'enterApp', 'refreshDashboardAfterStartupReady']) {
+  'beginSelfieMutation', 'enterApp', 'refreshDashboardAfterStartupReady', 'saveAppearanceType']) {
   globalThis[name] = vm.runInContext(name, context);
 }
 globalThis.DASHBOARD_VISITED_TABS = context.DASHBOARD_VISITED_TABS;
