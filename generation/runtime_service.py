@@ -26,6 +26,8 @@ class GenerationRuntimeService:
         self.plugin = plugin
         self._model_slots_lock = threading.RLock()
         self._model_slots_active: Dict[tuple[str, str], int] = {}
+        self._model_slots_limits: Dict[tuple[str, str], int] = {}
+        self._model_slot_waiters: set[asyncio.Future] = set()
 
     @staticmethod
     def _model_slot_key(target: ImageModelTarget) -> tuple[str, str]:
@@ -47,16 +49,64 @@ class GenerationRuntimeService:
             value = 10
         return max(1, min(100, value))
 
+    def _slot_limits(
+        self, target: Optional[ImageModelTarget] = None,
+    ) -> tuple[Dict[tuple[str, str], int], Dict[str, int]]:
+        """Resolve routing capacity under the slot lock, including live overrides."""
+        config = getattr(self.plugin, "config", None)
+        getter = getattr(config, "get_image_targets_for_mode", None)
+        if callable(getter):
+            # Random routing can use every candidate across concurrent shots.
+            mode = "fixed" if getattr(config, "image_model_call_mode", "") == "fixed" else "sequence"
+            targets = getter(mode)
+        else:
+            getter = getattr(config, "get_enabled_image_targets", None)
+            targets = getter() if callable(getter) else []
+        model_limits = {
+            self._model_slot_key(item): self._model_slot_limit(item)
+            for item in targets if all(self._model_slot_key(item))
+        }
+        # Explicit model/group routes can bypass global priority. Count only
+        # their live slots, and honor hot limit updates without resetting usage.
+        extra_limits = dict(self._model_slots_limits)
+        if target is not None:
+            extra_limits[self._model_slot_key(target)] = self._model_slot_limit(target)
+        getter = getattr(config, "get_enabled_image_targets", None)
+        if extra_limits and callable(getter):
+            for item in getter():
+                key = self._model_slot_key(item)
+                if key in extra_limits:
+                    extra_limits[key] = self._model_slot_limit(item)
+        for key, limit in extra_limits.items():
+            model_limits.setdefault(key, limit)
+        channel_limits: Dict[str, int] = {}
+        for (channel, _model), limit in model_limits.items():
+            channel_limits[channel] = max(channel_limits.get(channel, 0), limit)
+        return model_limits, channel_limits
+
+    def _model_slot_available(
+        self, key: tuple[str, str], model_limits: Dict[tuple[str, str], int],
+        channel_limits: Dict[str, int],
+    ) -> bool:
+        channel_active = sum(
+            count for (channel, _model), count in self._model_slots_active.items()
+            if channel == key[0]
+        )
+        return (
+            self._model_slots_active.get(key, 0) < model_limits[key]
+            and channel_active < channel_limits[key[0]]
+        )
+
     def try_acquire_model_slot(self, target: ImageModelTarget) -> bool:
         key = self._model_slot_key(target)
         if not all(key):
             return True
-        limit = self._model_slot_limit(target)
         with self._model_slots_lock:
-            active = self._model_slots_active.get(key, 0)
-            if active >= limit:
+            model_limits, channel_limits = self._slot_limits(target)
+            if not self._model_slot_available(key, model_limits, channel_limits):
                 return False
-            self._model_slots_active[key] = active + 1
+            self._model_slots_active[key] = self._model_slots_active.get(key, 0) + 1
+            self._model_slots_limits[key] = model_limits[key]
             return True
 
     def release_model_slot(self, target: ImageModelTarget) -> None:
@@ -67,20 +117,45 @@ class GenerationRuntimeService:
             active = self._model_slots_active.get(key, 0)
             if active <= 1:
                 self._model_slots_active.pop(key, None)
+                self._model_slots_limits.pop(key, None)
             else:
                 self._model_slots_active[key] = active - 1
+            for waiter in self._model_slot_waiters:
+                waiter.get_loop().call_soon_threadsafe(self._wake_model_slot_waiter, waiter)
+
+    @staticmethod
+    def _wake_model_slot_waiter(waiter: asyncio.Future) -> None:
+        if not waiter.done():
+            waiter.set_result(None)
+
+    async def wait_for_model_slot(self, targets: List[ImageModelTarget], timeout: float) -> None:
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + max(0.0, timeout)
+        while (remaining := deadline - loop.time()) > 0:
+            with self._model_slots_lock:
+                for target in targets:
+                    key = self._model_slot_key(target)
+                    if not all(key):
+                        return
+                    if self._model_slot_available(key, *self._slot_limits(target)):
+                        return
+                waiter = loop.create_future()
+                self._model_slot_waiters.add(waiter)
+            try:
+                # Releases wake immediately; periodically recheck hot settings
+                # without switching the task's visible waiting state.
+                await asyncio.wait_for(waiter, timeout=min(remaining, 1.0))
+            except asyncio.TimeoutError:
+                pass
+            finally:
+                with self._model_slots_lock:
+                    self._model_slot_waiters.discard(waiter)
 
     def model_concurrency_snapshot(self) -> Dict[str, int]:
-        config = getattr(self.plugin, "config", None)
-        getter = getattr(config, "get_enabled_image_targets", None)
-        try:
-            targets = getter() if callable(getter) else []
-        except Exception:
-            targets = []
-        limit = sum(self._model_slot_limit(target) for target in targets)
         with self._model_slots_lock:
+            _model_limits, channel_limits = self._slot_limits()
             active = sum(self._model_slots_active.values())
-        return {"active": active, "limit": limit}
+        return {"active": active, "limit": sum(channel_limits.values())}
 
     def set_generation_stage(
         self,

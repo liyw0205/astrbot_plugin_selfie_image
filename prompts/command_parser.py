@@ -6,6 +6,7 @@ import re
 from typing import Any, Iterable, List, Tuple
 
 from ..core.utils import normalize_aspect_ratio_value
+from ..core.gif_animation import GIF_FRAME_HINT_RE, clamp_gif_frame_hints, gif_frames_from_prompt
 
 FULLWIDTH_DIGIT_TRANS = str.maketrans("０１２３４５６７８９", "0123456789")
 # Counts intentionally use Arabic numerals only.  Chinese number words are
@@ -15,7 +16,7 @@ COUNT_PATTERN = r"[0-9]{1,3}"
 COUNT_SUFFIX_PATTERN = r"(?:张|次|幅)?"
 PROMPT_SEPARATOR_PATTERN = r"[\s·/／、，,：:（）()\[\]【】;；。.!！？?]+"
 NON_COUNT_FOLLOWING_UNITS = {
-    "岁", "年", "月", "日", "号", "点", "时", "分", "秒",
+    "岁", "年", "月", "日", "号", "点", "时", "分", "秒", "帧",
     "厘米", "米", "公里", "mm", "cm", "m", "km", "kg", "斤", "%",
 }
 
@@ -248,7 +249,7 @@ def split_attached_count_token(token: str) -> Tuple[str, int]:
     if match:
         count = parse_count_token(match.group(1))
         remainder = match.group(2).strip()
-        classifiers = "只位个名件套条张幅次本辆杯碗颗粒朵座间栋台部份种组对双"
+        classifiers = "只位个名件套条张幅次本辆杯碗颗粒朵座间栋台部份种组对双帧"
         is_measure_phrase = bool(re.match(rf"[{classifiers}]", remainder))
         if count and remainder and not re.search(r"[\dA-Za-z]", remainder) and not is_measure_phrase:
             return remainder, count
@@ -340,8 +341,10 @@ def extract_command_count(
     for index in dict.fromkeys(indices):
         if index >= len(tokens):
             continue
+        if is_prompt_quantity(tokens, index):
+            continue
         count = parse_count_token(tokens[index])
-        if count and not is_prompt_quantity(tokens, index):
+        if count:
             remaining = [token for pos, token in enumerate(tokens) if pos != index]
             return " ".join(remaining).strip(), normalize_count(count, max_count)
         if allow_attached:
@@ -363,6 +366,53 @@ _PROMPT_RESOLUTION_FIELD_RE = re.compile(
 _PROMPT_RESOLUTION_TIER_RE = re.compile(r"(?<![a-z0-9_-])([124]k)(?![a-z0-9_])", re.IGNORECASE)
 _ASPECT_OPTIONS = {"ar", "aspect", "aspect_ratio", "ratio"}
 _RESOLUTION_OPTIONS = {"resolution", "res", "quality", "size"}
+_OUTPUT_FORMAT_RE = re.compile(
+    r"(?<!\S)--(?:format|output[-_]format)(?:[=\s]+([^\s]+))?(?=\s|$)", re.IGNORECASE,
+)
+_GIF_FRAME_HINT_RE = GIF_FRAME_HINT_RE
+_GIF_REQUEST_RE = re.compile(
+    r"(?<![A-Za-z0-9_./-])(?:生成|制作|输出|导出|做|改成|转换成)\s*(?:一[个张份]\s*)?gif(?![A-Za-z0-9_./-])"
+    r"|(?<![A-Za-z0-9_./-])gif\s*(?:动图|动画)", re.I,
+)
+
+
+def extract_gif_frame_hint(text: str) -> str:
+    matches = list(_GIF_FRAME_HINT_RE.finditer(str(text or "")))
+    return matches[-1].group(0) if matches else ""
+
+
+def extract_gif_options(text: str, *, original_text: str = "") -> Tuple[str, int]:
+    original_hint = extract_gif_frame_hint(original_text)
+    frames = gif_frames_from_prompt(original_hint or text)
+    return clamp_gif_frame_hints(text, frames), frames
+
+
+def extract_output_format(text: str, *, original_text: str = "") -> Tuple[str, str]:
+    """Consume format options, or infer GIF from a frame hint kept in the prompt.
+
+    Explicit options win over frame hints; the original user's option wins
+    over options introduced by preset expansion or prompt rewriting.
+    """
+    output_format = ""
+
+    def consume(match: re.Match[str]) -> str:
+        nonlocal output_format
+        value = str(match.group(1) or "").strip("\"'").lower()
+        if value == "jpg":
+            value = "jpeg"
+        if value not in {"png", "jpeg", "webp", "gif"}:
+            raise ValueError("输出格式仅支持 png、jpeg、webp、gif，例如 --format gif")
+        output_format = value
+        return ""
+
+    cleaned = _OUTPUT_FORMAT_RE.sub(consume, str(text or "")).strip()
+    original_cleaned = _OUTPUT_FORMAT_RE.sub(consume, str(original_text or "")).strip()
+    if not output_format and (
+        extract_gif_frame_hint(cleaned) or extract_gif_frame_hint(original_cleaned)
+        or _GIF_REQUEST_RE.search(cleaned) or _GIF_REQUEST_RE.search(original_cleaned)
+    ):
+        output_format = "gif"
+    return cleaned, output_format
 
 
 def _has_aspect_option(text: str) -> bool:
@@ -417,6 +467,10 @@ def merge_quoted_prompt(inline: str, quoted: str, *, allow_attached_count: bool 
     without_count, _ = extract_command_count(inline, 100, allow_attached=allow_attached_count, allow_trailing=True)
     has_count = without_count != " ".join(command_tokens_for_count(inline))
     without_options, _, _ = parse_prompt_options(without_count)
+    try:
+        without_options, _ = extract_output_format(without_options)
+    except ValueError:
+        return inline
     body, _, _ = extract_template_options(without_options)
     if body:
         return inline
@@ -431,6 +485,8 @@ def merge_quoted_prompt(inline: str, quoted: str, *, allow_attached_count: bool 
                 overridden.update(_ASPECT_OPTIONS)
             elif key in _RESOLUTION_OPTIONS:
                 overridden.update(_RESOLUTION_OPTIONS)
+            elif key in {"format", "output_format"}:
+                overridden.update({"format", "output_format"})
     if _prompt_resolution_value(inline):
         overridden.update(_RESOLUTION_OPTIONS)
     if _REFERENCE_ASPECT_FIELD_RE.search(inline):

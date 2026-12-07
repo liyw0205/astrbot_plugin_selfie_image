@@ -179,7 +179,7 @@ def looks_like_image_bytes(data: bytes) -> bool:
     )
 
 
-def image_validation_limits(config: Any = None) -> Tuple[int, int, int]:
+def image_validation_limits(config: Any = None, *, generated: bool = False) -> Tuple[int, int, int]:
     """Return bounded image geometry limits from a plugin config-like object."""
     def bounded(name: str, default: int, minimum: int, maximum: int) -> int:
         try:
@@ -191,6 +191,7 @@ def image_validation_limits(config: Any = None) -> Tuple[int, int, int]:
     return (
         bounded("image_max_image_dimension", DEFAULT_MAX_IMAGE_DIMENSION, 256, 65_536),
         bounded("image_max_image_pixels", DEFAULT_MAX_IMAGE_PIXELS, 1_048_576, 512 * 1024 * 1024),
+        bounded("image_max_generated_animation_frames", 256, 1, 512) if generated else
         bounded("image_max_animation_frames", DEFAULT_MAX_ANIMATION_FRAMES, 1, 64),
     )
 
@@ -1078,6 +1079,9 @@ def compact_generation_record(record: Dict[str, Any]) -> Dict[str, Any]:
             "timeout_seconds",
             "size",
             "media_type",
+            "output_format",
+            "frame_count",
+            "frame_duration_ms",
             "channel",
             "model",
             "prompt_enhance",

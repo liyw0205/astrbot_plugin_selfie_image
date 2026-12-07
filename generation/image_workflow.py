@@ -17,9 +17,10 @@ from astrbot.api import logger
 from ..core.models import ImageModelTarget
 from ..core.constants import GENERATION_TIMING_STAGES, PROVIDER_TYPES
 from ..core.error_classify import classify_generation_error
-from ..core.providers import ImageGenerateRequest, ImageReference
+from ..core.providers import ImageGenerateRequest, ImageReference, is_gpt_image_model
 from ..features.access_policy import audit_enabled_for_event
-from ..prompts.command_parser import REFERENCE_ASPECT
+from ..prompts.command_parser import REFERENCE_ASPECT, extract_gif_options, extract_output_format
+from ..core.gif_animation import GIF_FRAME_DURATION_MS
 from ..prompts.group_prompt_pool import group_outfit_record_context
 from ..core.utils import (
     detect_mime_by_bytes,
@@ -237,6 +238,22 @@ async def run_image_generation_workflow(
     )
     request_prompt = str(prompt or "")
     original_prompt = str(original_prompt or request_prompt)
+    output_format = ""
+    output_format_error = ""
+    gif_frame_count = 0
+    try:
+        request_prompt, output_format = extract_output_format(request_prompt, original_text=original_prompt)
+        if output_format == "gif":
+            request_prompt, gif_frame_count = extract_gif_options(request_prompt, original_text=original_prompt)
+    except ValueError as exc:
+        output_format_error = str(exc)
+    if output_format:
+        selected_targets = [
+            target for target in selected_targets
+            if target.provider_type == "openai" and is_gpt_image_model(target.model)
+        ]
+        if not selected_targets and not cooldown_attempts:
+            output_format_error = "指定输出格式需要 OpenAI Images 协议的 GPT Image 模型；GIF 还需要渠道支持 output_format=gif"
     reference_aspect_error = ""
     if aspect_ratio == REFERENCE_ASPECT:
         if refs:
@@ -402,6 +419,11 @@ async def run_image_generation_workflow(
     )
 
     def add_selection_metadata(request: Dict[str, Any]) -> Dict[str, Any]:
+        if output_format:
+            request["output_format"] = output_format
+        if gif_frame_count:
+            request["frame_count"] = gif_frame_count
+            request["frame_duration_ms"] = GIF_FRAME_DURATION_MS
         request.update({
             key: value for key, value in source_meta.items()
             if key == "group_scene_id" or key.startswith("group_outfit_")
@@ -464,9 +486,11 @@ async def run_image_generation_workflow(
         retry_sources = record_context.get("source_images")
         if isinstance(retry_sources, list):
             source_meta["source_images"] = [dict(item) for item in retry_sources if isinstance(item, Mapping)][:8]
-    if reference_aspect_error or not selected_targets:
+    if output_format_error or reference_aspect_error or not selected_targets:
         cooldown_state = {}
-        if reference_aspect_error:
+        if output_format_error:
+            error = output_format_error
+        elif reference_aspect_error:
             error = reference_aspect_error
         elif cooldown_attempts:
             remaining = min(item["cooldown_remaining_seconds"] for item in cooldown_attempts)
@@ -488,7 +512,7 @@ async def run_image_generation_workflow(
         })
         response_data = {
             "success": False,
-            "stage": "reference_aspect" if reference_aspect_error else "select_model",
+            "stage": "output_format" if output_format_error else "reference_aspect" if reference_aspect_error else "select_model",
             "error": error,
             "attempts": cooldown_attempts,
             **cooldown_state,
@@ -777,6 +801,8 @@ async def run_image_generation_workflow(
             request_data["request_prompt_en"] = request_prompt
     request = ImageGenerateRequest(
         prompt=request_prompt,
+        output_format=output_format,
+        frame_count=gif_frame_count,
         aspect_ratio=aspect_ratio,
         resolution=resolution,
         images=refs,
@@ -827,6 +853,8 @@ async def run_image_generation_workflow(
             target_prompt = clean_leg_focus_prompt(target_prompt, original_prompt)
         return ImageGenerateRequest(
             prompt=target_prompt,
+            output_format=output_format,
+            frame_count=gif_frame_count,
             aspect_ratio=aspect_ratio,
             resolution=resolution,
             images=[] if use_text_description else refs,
@@ -851,6 +879,14 @@ async def run_image_generation_workflow(
         "generating",
         "生成画布结果" if is_studio_run else "生成图片结果",
     )
+
+    async def wait_for_capacity(targets: List[ImageModelTarget], timeout: float) -> None:
+        self._set_generation_stage(record_context, "queue", "等待渠道并发槽位")
+        await self._wait_for_model_concurrency_slot(targets, timeout)
+        self._set_generation_stage(
+            record_context, "generating", "生成画布结果" if is_studio_run else "生成图片结果",
+        )
+
     result = await generate_images(
         selected_targets,
         request,
@@ -862,6 +898,7 @@ async def run_image_generation_workflow(
         request_factory=request_for_target,
         target_slot_acquire=getattr(self, "_try_acquire_model_concurrency_slot", None),
         target_slot_release=getattr(self, "_release_model_concurrency_slot", None),
+        target_slot_wait=wait_for_capacity if callable(getattr(self, "_wait_for_model_concurrency_slot", None)) else None,
     )
     if cooldown_attempts:
         result.attempts = [*cooldown_attempts, *(result.attempts or [])]
@@ -881,6 +918,7 @@ async def run_image_generation_workflow(
             "image_response_extract",
             "image_base64_decode",
             "result_url_download",
+            "gif_composition",
         ):
             duration = _safe_log_duration(timings.get(stage))
             if duration is not None:
@@ -1010,7 +1048,7 @@ async def run_image_generation_workflow(
         }
 
     generated_images = [image for image in result.images if image]
-    max_dimension, max_pixels, max_frames = image_validation_limits(getattr(self, "config", None))
+    max_dimension, max_pixels, max_frames = image_validation_limits(getattr(self, "config", None), generated=True)
     geometry_error = ""
     validation_started = time.monotonic()
     try:

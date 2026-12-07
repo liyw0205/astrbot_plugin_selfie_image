@@ -417,7 +417,7 @@ class ReferenceMediaMixin:
     ) -> Any:
         if not self._preview_hidden_enabled_for_event(event):
             return self._create_image_component(file_path)
-        dimension, pixels, frames = image_validation_limits(self.config)
+        dimension, pixels, frames = image_validation_limits(self.config, generated=True)
         data = await asyncio.to_thread(
             build_hidden_preview, file_path,
             font_loader=getattr(self, "_status_report_font", None),

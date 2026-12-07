@@ -66,6 +66,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         "max_image_dimension": 16_384,
         "max_image_pixels": 64 * 1024 * 1024,
         "max_animation_frames": 8,
+        "max_generated_animation_frames": 256,
         # Cache headroom must cover the retained record window; otherwise the
         # cache evicts files that records still point at ("已被清理").
         "cache_limit_mb": 2048,
@@ -320,6 +321,7 @@ class AICatConfig:
     image_max_image_dimension: int
     image_max_image_pixels: int
     image_max_animation_frames: int
+    image_max_generated_animation_frames: int
     image_cache_limit_mb: int
     image_cache_limit_count: int
     image_record_keep_limit: int
@@ -551,6 +553,7 @@ class AICatConfig:
             image_max_image_dimension=to_int(image.get("max_image_dimension"), 16_384, minimum=256, maximum=65_536),
             image_max_image_pixels=to_int(image.get("max_image_pixels"), 64 * 1024 * 1024, minimum=1_048_576, maximum=512 * 1024 * 1024),
             image_max_animation_frames=to_int(image.get("max_animation_frames"), 8, minimum=1, maximum=64),
+            image_max_generated_animation_frames=to_int(image.get("max_generated_animation_frames"), 256, minimum=1, maximum=512),
             image_cache_limit_mb=to_int(image.get("cache_limit_mb"), 2048, minimum=10, maximum=102400),
             image_cache_limit_count=to_int(image.get("cache_limit_count"), 1000, minimum=10, maximum=10000),
             image_record_keep_limit=to_int(image.get("record_keep_limit"), 1000, minimum=10, maximum=10000),
@@ -646,6 +649,7 @@ class AICatConfig:
                     proxy=target.proxy,
                     extra=extra,
                     api_keys=list(target.api_keys or []),
+                    channel_id=target.channel_id,
                 )
             )
         return out

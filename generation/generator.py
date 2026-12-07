@@ -13,7 +13,7 @@ import copy
 import hashlib
 import time
 from dataclasses import replace
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Awaitable, Callable, Dict, List, Optional
 
 import aiohttp
 
@@ -244,6 +244,7 @@ async def generate_image_with_fallback(
     request_factory: Optional[Callable[[ImageModelTarget], ImageGenerateRequest]] = None,
     target_slot_acquire: Optional[Callable[[ImageModelTarget], bool]] = None,
     target_slot_release: Optional[Callable[[ImageModelTarget], None]] = None,
+    target_slot_wait: Optional[Callable[[List[ImageModelTarget], float], Awaitable[None]]] = None,
 ) -> ImageGenerateResult:
     if not targets:
         return ImageGenerateResult(error="未配置生图模型")
@@ -256,14 +257,29 @@ async def generate_image_with_fallback(
     if max_attempts is not None:
         limit = max(1, min(len(targets), int(max_attempts)))
     slot_admission_enabled = callable(target_slot_acquire) and callable(target_slot_release)
+    pending = list(enumerate(targets[:limit], start=1))
+    deferred: List[tuple[int, ImageModelTarget]] = []
+    skipped_slots: set[int] = set()
+    next_key_index: Dict[int, int] = {}
 
-    for index, target in enumerate(targets[:limit], start=1):
+    def failed_attempt_count() -> int:
+        return sum(
+            1 for item in attempts
+            if not item.get("success") and item.get("error_category") != "model_concurrency"
+        )
+
+    while pending or deferred:
         remain = deadline - time.monotonic()
         if remain <= 1:
             return ImageGenerateResult(
                 error=redact_sensitive_text(format_timeout_user_message("global", chain_timeout)),
                 attempts=redact_channel_attempts(attempts),
             )
+        if not pending:
+            await target_slot_wait([target for _index, target in deferred], remain)
+            pending, deferred = deferred, []
+            continue
+        index, target = pending.pop(0)
 
         label = redact_sensitive_text(target.label)
         api_keys = target.resolved_api_keys() if hasattr(target, "resolved_api_keys") else ([target.api_key] if target.api_key else [""])
@@ -271,7 +287,8 @@ async def generate_image_with_fallback(
             api_keys = [""]
 
         target_slot_denied = False
-        for key_index, api_key in enumerate(api_keys):
+        for key_index in range(next_key_index.get(index, 0), len(api_keys)):
+            api_key = api_keys[key_index]
             remain = deadline - time.monotonic()
             if remain <= 1:
                 return ImageGenerateResult(
@@ -282,7 +299,7 @@ async def generate_image_with_fallback(
                 attempt_info = _target_attempt_base(
                     target, index, key_index=key_index, multi_key=len(api_keys) > 1
                 )
-                reason = "模型并发已达上限，已跳过"
+                reason = "渠道或模型并发已达上限，等待空位" if callable(target_slot_wait) else "渠道或模型并发已达上限，已跳过"
                 attempt_info.update({
                     "elapsed_seconds": 0.0,
                     "success": False,
@@ -291,11 +308,16 @@ async def generate_image_with_fallback(
                     "error_category": "model_concurrency",
                     "retryable": True,
                     "image_count": 0,
-                    "retry_count": sum(1 for item in attempts if not item.get("success")),
+                    "retry_count": failed_attempt_count(),
                     "retry_action": NEXT_MODEL if index < limit else STOP,
                     "retry_reason": "model_concurrency",
                 })
-                attempts.append(attempt_info)
+                if index not in skipped_slots:
+                    attempts.append(attempt_info)
+                    skipped_slots.add(index)
+                if callable(target_slot_wait):
+                    next_key_index[index] = key_index
+                    deferred.append((index, target))
                 last_error = f"{label}: {reason}"
                 target_slot_denied = True
                 break
@@ -310,14 +332,14 @@ async def generate_image_with_fallback(
             attempt_info = _target_attempt_base(target, index, key_index=key_index, multi_key=len(api_keys) > 1)
             attempt_info["timeout_seconds"] = budget
             started = time.monotonic()
-            active = _target_with_api_key(target, api_key) if api_key else target
-            active_req = request_factory(target) if request_factory is not None else req
-            active_req = replace(
-                active_req,
-                resolution=resolve_image_resolution(active_req.resolution, target.model),
-            )
-            attempt_info["resolution"] = active_req.resolution
             try:
+                active = _target_with_api_key(target, api_key) if api_key else target
+                active_req = request_factory(target) if request_factory is not None else req
+                active_req = replace(
+                    active_req,
+                    resolution=resolve_image_resolution(active_req.resolution, target.model),
+                )
+                attempt_info["resolution"] = active_req.resolution
                 result = await _try_model(active, active_req, budget, session)
             finally:
                 if slot_admission_enabled:
@@ -339,11 +361,11 @@ async def generate_image_with_fallback(
             if decision == SUCCESS:
                 attempt_info["success"] = True
                 attempt_info["image_count"] = len(result.images)
-                attempt_info["retry_count"] = sum(1 for item in attempts if not item.get("success"))
+                attempt_info["retry_count"] = failed_attempt_count()
                 attempt_info["retry_action"] = STOP
                 attempts.append(attempt_info)
                 result.used_model = label
-                result.retry_count = sum(1 for item in attempts if not item.get("success"))
+                result.retry_count = failed_attempt_count()
                 result.attempts = redact_channel_attempts([*attempts, *getattr(result, "attempts", [])])
                 return result
 
@@ -364,7 +386,7 @@ async def generate_image_with_fallback(
                 attempt_info["http_status"] = class_info["http_status"]
             attempt_info["retryable"] = bool(class_info.get("retryable"))
             attempt_info["image_count"] = len(result.images or [])
-            attempt_info["retry_count"] = sum(1 for item in attempts if not item.get("success"))
+            attempt_info["retry_count"] = failed_attempt_count()
             next_key_available = decision == NEXT_KEY and key_index + 1 < len(api_keys)
             next_target_available = index < limit
             action = retry_action(
@@ -401,6 +423,6 @@ async def generate_image_with_fallback(
             attempts=redact_channel_attempts(attempts),
         )
     result = ImageGenerateResult(error=redact_sensitive_text(last_error), attempts=redact_channel_attempts(attempts))
-    result.retry_count = sum(1 for item in attempts if not item.get("success"))
+    result.retry_count = failed_attempt_count()
     result.retry_exhausted = bool(attempts)
     return result

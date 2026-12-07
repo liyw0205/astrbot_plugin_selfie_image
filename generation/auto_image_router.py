@@ -30,6 +30,11 @@ IMAGE_TOOL_ROUTING_RULES = (
     "只有用户明确要 AI 自己的自拍/换装/看看你/看看COS/看看腿，"
     "或明确与 AI 合影时才用 generate_selfie，并保留模式词。"
     "‘形象照/同框/合照’本身不表示 AI 必须入镜，不要凭空添加 AI 身份、今日穿搭或自拍场景。"
+    "这两个工具也支持 GIF 动图：在 prompt/action 保留用户的‘数字帧gif’要求，例如‘256帧gif’；"
+    "用户要 GIF 但未指定帧数时追加 --format gif，不编造帧数。"
+    "count 是生图调用次数，帧数不能填入 count；未指定生成份数时 count=1。"
+    "GIF 使用 GPT Image 模型和 OpenAI Images 渠道，默认9帧、每帧200ms，超过256帧自动按256帧请求。"
+    "超过16帧且上游没有返回GIF时尝试本地分镜合成；已有GIF直接使用。"
 )
 
 

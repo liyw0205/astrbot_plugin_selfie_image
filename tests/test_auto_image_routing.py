@@ -12,6 +12,7 @@ from astrbot_plugin_selfie_image.core.providers import ImageReference
 from astrbot_plugin_selfie_image.features.persona import PersonaManager
 from astrbot_plugin_selfie_image.main import SelfieImagePlugin
 from astrbot_plugin_selfie_image.prompts.preset import ImagePresetManager
+from astrbot_plugin_selfie_image.prompts.command_parser import extract_output_format
 from astrbot_plugin_selfie_image.generation.auto_image_router import (
     AutoImageRouter, IMAGE_TOOL_ROUTING_RULES, local_image_route, routing_request,
 )
@@ -109,6 +110,37 @@ def test_llm_paraphrase_keeps_users_canvas_option(tmp_path, option, expected):
     event = make_event(f"把图改成水彩 {option}", images=["https://cdn.example/image.png"])
     asyncio.run(plugin.tool_generate_image(event, "水彩画 1:1", aspect_ratio="1:1"))
     assert plugin.captured["summary"]["aspect_ratio"] == expected
+
+
+@pytest.mark.parametrize("entry", ["tool_generate_image", "tool_generate_selfie"])
+@pytest.mark.parametrize("selfie", [False, True])
+@pytest.mark.parametrize("option,expected", [("256帧gif", "gif"), ("256帧gif --format png", "png"), ("GIF 动图", "gif")])
+def test_llm_paraphrase_keeps_user_frame_hint_and_format(tmp_path, entry, selfie, option, expected):
+    plugin = make_plugin(tmp_path)
+    request = ("你的自拍，挥手，" if selfie else "生成从1到256的动画，") + option
+    event = make_event(request)
+
+    async def run():
+        format = "gif" if option == "GIF 动图" else "webp"
+        await getattr(plugin, entry)(event, f"a short animation --format {format}")
+        if not selfie:
+            await plugin.captured["runner"]("task")
+
+    asyncio.run(run())
+    if selfie:
+        call = plugin._run_llm_selfie_flow.call_args
+        prompt, count = call.args[1:3]
+    else:
+        call = plugin._background_draw_batches.call_args
+        prompt, count = call.args[2], call.args[7]
+        assert plugin.captured["summary"]["requested_count"] == 1
+    assert count == 1
+    assert call.kwargs["original_prompt"] == request
+    if "256帧gif" in option:
+        assert "256帧gif" in prompt
+    assert extract_output_format(prompt)[1] == expected
+    remembered = plugin._last_llm_generation(event)["params"]
+    assert extract_output_format(remembered.get("prompt", remembered.get("action")))[1] == expected
 
 
 @pytest.mark.parametrize("text,has_refs,mode,avatar", [

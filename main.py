@@ -97,7 +97,7 @@ from .generation.generator import generate_image_with_fallback
 from .generation.image_workflow import run_image_generation_workflow
 from .generation.counted_workflow import CountedGenerationWorkflow
 from .generation.image_command_service import ImageCommandService
-from .prompts.command_parser import REFERENCE_ASPECT
+from .prompts.command_parser import REFERENCE_ASPECT, extract_gif_frame_hint, extract_output_format
 from .generation.auto_image_router import AutoImageRouter, IMAGE_TOOL_ROUTING_RULES, routing_request
 from .generation.image_prompt_service import ImagePromptService
 from .generation.runtime_service import (
@@ -2500,6 +2500,12 @@ class SelfieImagePlugin(
         ).strip()
         if not prompt:
             raise ValueError("这条记录没有可重试的提示词")
+        output_format = str(request_data.get("output_format") or "").strip().lower()
+        if output_format in {"png", "jpeg", "webp", "gif"}:
+            prompt = f"{prompt}\n--format {output_format}"
+        if output_format == "gif" and request_data.get("frame_count"):
+            from .core.gif_animation import normalize_gif_frames
+            prompt = f"{prompt}\n{normalize_gif_frames(request_data['frame_count'])}帧gif"
         feedback_text = str(feedback or "").strip()[:2000]
         if feedback_text:
             prompt = f"{prompt}\n\nAdditional revision request: {feedback_text}"
@@ -3222,6 +3228,9 @@ class SelfieImagePlugin(
 
     def _release_model_concurrency_slot(self, target: ImageModelTarget) -> None:
         _generation_runtime_service_for(self).release_model_slot(target)
+
+    async def _wait_for_model_concurrency_slot(self, targets: List[ImageModelTarget], timeout: float) -> None:
+        await _generation_runtime_service_for(self).wait_for_model_slot(targets, timeout)
 
     def _model_concurrency_snapshot(self) -> Dict[str, int]:
         return _generation_runtime_service_for(self).model_concurrency_snapshot()
@@ -5125,16 +5134,18 @@ class SelfieImagePlugin(
         ack_message: str = "",
     ) -> Optional[str]:
         """
-        使用生图模型生成普通图片，支持文生图和参考图图生图。
+        使用生图模型生成普通图片或 GIF 动图，支持文生图和参考图图生图。
         用户的头像、我的版本、表情包改图、普通人物自拍、多人合照/同框都使用本工具。
         “我/我的”是发起用户，不是 AI；使用用户头像和表情包时保留身份参考与模板的关系，不要改写成 AI 形象照。
         只有明确要求 AI 自己的自拍、看看COS、看看腿、看看你或与 AI 合影时才使用 generate_selfie。
         prompt 保持简洁，保留主体、场景、动作/风格、构图和参考图关系即可。
+        用户要 GIF 时保留“数字帧gif”要求，例如“生成从1到256的动画，256帧gif”；未指定帧数时追加 --format gif，不编造帧数。
+        GIF 默认 9 帧、每帧 200ms，最多 256 帧，超出自动截到 256；帧数不是 count。超过 16 帧且未返回 GIF 时尝试静态分镜合成，已有 GIF 直接使用。
         用户点名要用某个非 NAI 模型时，把提到的模型关键词填入 model；没有点名就留空，自动按启用顺序路由。LLM 工具不允许指定或调用 NAI。
         闲聊中顺势画图时，ack_message 用当前人格自然短句接话，简体中文 10-40 字。
         Args:
             prompt(string): 简洁生图提示词，描述主体、场景、动作/风格、构图和参考图使用方式。
-            count(number): 调用生图次数，默认 1；每次调用可能返回一张或多张图片。
+            count(number): 调用生图次数，默认 1；不是 GIF 帧数。每次调用可能返回多张结果，包括 GIF 和附带静态图，均会发送。
             aspect_ratio(string): 宽高比，例如 1:1、3:4、9:16、16:9。用户要求沿用参考图画幅时填「原比例」，留空使用默认值。
             resolution(string): 分辨率，例如 1K、2K、4K；留空使用默认值。
             size(string): 兼容参数，可传 1024x1024、2048x2048 或 4096x4096。
@@ -5177,6 +5188,7 @@ class SelfieImagePlugin(
         router = AutoImageRouter(self)
         route = None
         if not force_plain_image:
+            tool_prompt = prompt
             user_request = routing_request(event, prompt)
             route = await router.resolve(event, user_request)
             if (selfie_tool and not route.is_selfie) or route.use_sender_avatar:
@@ -5187,6 +5199,19 @@ class SelfieImagePlugin(
                 ack_message = ""
             if route.is_selfie:
                 prompt = route.selfie_action(user_request)
+                original_prompt = user_request
+            try:
+                _, user_format = extract_output_format(user_request)
+                if not user_format:
+                    _, user_format = extract_output_format(tool_prompt)
+            except ValueError as exc:
+                return self._tool_soft_fail(str(exc))
+            if user_format:
+                # Preserve output controls and frame hints lost in LLM paraphrases.
+                frame_hint = extract_gif_frame_hint(user_request)
+                if frame_hint and frame_hint not in prompt:
+                    prompt = f"{prompt}\n{frame_hint}"
+                prompt = f"{prompt}\n--format {user_format}"
                 original_prompt = user_request
         prompt, aspect, resol, preset_name, _ = self._resolve_image_preset(prompt, aspect_ratio, resolution or size)
         if route is not None and REFERENCE_ASPECT in user_request:
@@ -5300,12 +5325,14 @@ class SelfieImagePlugin(
         非合影换装或换姿势时，附带图片默认只作为服装、姿势、构图或风格参考，AI 的脸和身份仍来自当前形象参考图。
         如果附带图片里的人用手机、手、道具、口罩、面具或其他东西挡脸，默认不要把挡脸物迁移到 AI 身上，除非用户明确要求遮脸。
         action 保持简洁，整理出动作/场景/情绪/服装/镜头语言；合影时写清同框关系和参考图对象。
+        支持 GIF 动图：在 action 保留用户的“数字帧gif”要求，例如“挥手，24帧gif”；未指定帧数时追加 --format gif，不编造帧数。
+        GIF 默认 9 帧、每帧 200ms，最多 256 帧，超出自动截到 256；帧数不是 count。超过 16 帧且未返回 GIF 时尝试静态分镜合成，已有 GIF 直接使用。
         对“看看COS / 看看腿 / 看看你 / 自拍”等模式请求，在 action 中保留对应模式词，不要改写成丢失模式的纯服装描述。
         用户点名要用某个非 NAI 模型时，把提到的模型关键词填入 model；没有点名就留空，自动按启用顺序路由。LLM 工具不允许指定或调用 NAI。
         ack_message 使用简体中文，以当前人格自然回应，10-40 字。
         Args:
             action(string): 简洁自拍/合影要求，包含动作、表情、服装、环境、镜头或同框关系。
-            count(number): 调用自拍生图次数，默认 1；每次调用可能返回一张或多张图片。
+            count(number): 调用自拍生图次数，默认 1；不是 GIF 帧数。每次调用可能返回多张结果，包括 GIF 和附带静态图，均会发送。
             aspect_ratio(string): 宽高比，例如 1:1、3:4、9:16、16:9；留空使用默认值。
             resolution(string): 分辨率，例如 1K、2K、4K；留空使用默认值。
             size(string): 兼容参数，可传 1024x1024、2048x2048 或 4096x4096。

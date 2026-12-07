@@ -59,6 +59,8 @@ def test_development_requirements_are_standalone_and_ci_installs_both_sets():
 
 def test_git_archive_omits_developer_tools_and_keeps_entire_runtime(tmp_path):
     runtime = checks.release_files()
+    assert "core/gif_animation.py" in runtime
+    assert "core/gif_animation.py" in checks.APPROVED_RUNTIME_ADDITIONS
     development = [
         "scripts/verify_release.py", "tests/test_release_gates.py", "requirements-dev.txt",
         ".github/workflows/ci.yml", ".gitignore", "doc/DASHBOARD_DEVELOPMENT.md",

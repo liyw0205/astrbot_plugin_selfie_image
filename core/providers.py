@@ -44,6 +44,10 @@ from .provider_parser import (
 from .utils import bytes_to_data_url, normalize_aspect_ratio_value, normalize_image_mime
 from .proxy import image_client_timeout
 from .error_classify import format_timeout_user_message
+from .gif_animation import (
+    GIF_FRAME_DURATION_MS, NATIVE_GIF_FRAMES, compose_gif, gif_frames_from_prompt,
+    gif_request_prompt, has_animated_gif, normalize_gif_frames,
+)
 
 
 @dataclass
@@ -65,6 +69,8 @@ class ImageGenerateRequest:
     reference_fidelity: str = ""
     img2img_strength: Optional[float] = None
     negative_prompt: str = ""
+    output_format: str = ""
+    frame_count: int = 0
 
 
 @dataclass
@@ -425,6 +431,29 @@ def is_gpt_image_model(model: str) -> bool:
     return "gpt-image" in str(model or "").lower()
 
 
+def _has_animated_gif(images: List[bytes]) -> bool:
+    return has_animated_gif(images)
+
+
+def _gif_frames(req: ImageGenerateRequest) -> int:
+    return normalize_gif_frames(req.frame_count) if req.frame_count else gif_frames_from_prompt(req.prompt)
+
+
+def _image_request_prompt(req: ImageGenerateRequest) -> str:
+    return gif_request_prompt(req.prompt, _gif_frames(req)) if req.output_format == "gif" else req.prompt
+
+
+def _gif_payload_options(req: ImageGenerateRequest) -> Dict[str, int]:
+    if req.output_format != "gif":
+        return {}
+    options = {"frame_duration_ms": GIF_FRAME_DURATION_MS}
+    frames = _gif_frames(req)
+    # Avoid large native frame counts; request a prompt-driven storyboard fallback.
+    if frames <= NATIVE_GIF_FRAMES:
+        options["frame_count"] = frames
+    return options
+
+
 def _gpt_request_size(req: ImageGenerateRequest, model: str, resolution: str) -> str:
     fixed_sizes = str(model).lower() in {"gpt-image-1", "gpt-image-1-mini", "gpt-image-1.5"}
     return map_aspect_ratio_to_gpt_image_size(req.aspect_ratio, resolution, fixed_sizes=fixed_sizes)
@@ -432,7 +461,8 @@ def _gpt_request_size(req: ImageGenerateRequest, model: str, resolution: str) ->
 
 def _prompt_with_canvas(req: ImageGenerateRequest) -> str:
     ratio = normalize_aspect_ratio_value(req.aspect_ratio)
-    return f"{req.prompt}\n\nOutput canvas aspect ratio: {ratio}." if ratio else req.prompt
+    prompt = _image_request_prompt(req)
+    return f"{prompt}\n\nOutput canvas aspect ratio: {ratio}." if ratio else prompt
 
 
 def _looks_like_url_only_error(error: Any) -> bool:
@@ -465,10 +495,13 @@ def _gpt_image_payload_profiles(req: ImageGenerateRequest, model: str) -> List[D
     size = _gpt_request_size(req, base_model, resolution)
     standard: Dict[str, Any] = {
         "model": base_model,
-        "prompt": req.prompt,
+        "prompt": _image_request_prompt(req),
         "n": 1,
         "size": size,
     }
+    if req.output_format:
+        standard["output_format"] = req.output_format
+    standard.update(_gif_payload_options(req))
     if resolution in {"2K", "4K"} or (
         resolution == "1K" and resolve_image_resolution("自动", model) != "1K"
     ):
@@ -496,11 +529,40 @@ def _gpt_image_payload_profiles(req: ImageGenerateRequest, model: str) -> List[D
 
 class OpenAIImageAdapter(BaseImageAdapter):
     async def generate(self, req: ImageGenerateRequest) -> ImageGenerateResult:
+        if req.output_format and (
+            req.output_format not in {"png", "jpeg", "webp", "gif"}
+            or not is_gpt_image_model(self.target.model)
+        ):
+            return ImageGenerateResult(error="该模型或输出格式不支持，请使用 GPT Image 模型和 png、jpeg、webp、gif 格式")
         if req.images:
             if not is_gpt_image_model(self.target.model):
                 return ImageGenerateResult(error="OpenAI 图生图仅支持 gpt-image 系列模型，DALL-E 系列不支持参考图")
-            return await self.generate_edit(req)
-        return await self.generate_image(req)
+            result = await self.generate_edit(req)
+        else:
+            result = await self.generate_image(req)
+        if req.output_format == "gif" and not result.error:
+            # Keep companion static images and their original source metadata.
+            if not await asyncio.to_thread(_has_animated_gif, result.images):
+                frames = _gif_frames(req)
+                if frames > NATIVE_GIF_FRAMES:
+                    started = time.monotonic()
+                    try:
+                        # An echoed reference is not a generated storyboard.
+                        references = {ref.data for ref in req.images}
+                        candidates = [image for image in result.images if image not in references]
+                        animation = await asyncio.to_thread(compose_gif, candidates, frames, req.prompt, req.max_image_bytes)
+                        result.images.insert(0, animation)
+                        result.source_media.insert(0, {"type": "base64", "value": base64.b64encode(animation).decode("ascii")})
+                    except (OSError, ValueError) as exc:
+                        result.error = f"上游未返回多帧 GIF，本地合成失败：{exc}"
+                    finally:
+                        result.stage_timings["gif_composition"] = round(time.monotonic() - started, 3)
+                else:
+                    result.error = "已请求 GIF 动图，但上游未返回多帧 GIF；16 帧以内不进行本地合成"
+                if result.error:
+                    result.images = []
+                    result.source_media = []
+        return result
 
     def build_image_payload(self, req: ImageGenerateRequest, *, profile: str = "standard") -> Dict[str, Any]:
         gpt_image = is_gpt_image_model(self.target.model)
@@ -537,11 +599,13 @@ class OpenAIImageAdapter(BaseImageAdapter):
         if images:
             source_media = await asyncio.to_thread(image_sources_from_response, data, base)
             extract_timings["image_response_extract"] = extract_elapsed
-            return ImageGenerateResult(
-                images=images,
-                source_media=source_media,
-                stage_timings=extract_timings,
-            )
+            # A mixed response still needs to download its URL-backed outputs.
+            if not any(source["type"] == "url" for source in source_media):
+                return ImageGenerateResult(
+                    images=images,
+                    source_media=source_media,
+                    stage_timings=extract_timings,
+                )
         result = await self.result_from_response(data, req, base, detailed_error=True)
         for stage, elapsed in extract_timings.items():
             if stage == "image_base64_decode":
@@ -607,8 +671,12 @@ class OpenAIImageAdapter(BaseImageAdapter):
     ) -> aiohttp.FormData:
         form = aiohttp.FormData()
         form.add_field("model", self.target.model or "gpt-image-1")
-        form.add_field("prompt", req.prompt if include_size else _prompt_with_canvas(req))
+        form.add_field("prompt", _image_request_prompt(req) if include_size else _prompt_with_canvas(req))
         form.add_field("n", "1")
+        if req.output_format:
+            form.add_field("output_format", req.output_format)
+        for name, value in _gif_payload_options(req).items():
+            form.add_field(name, str(value))
         resolution = resolve_image_resolution(req.resolution, self.target.model)
         if include_size:
             size = _gpt_request_size(req, self.target.model or "gpt-image-1", resolution)
