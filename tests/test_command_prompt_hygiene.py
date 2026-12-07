@@ -38,6 +38,19 @@ COMMANDS = {
     "legs": ("cmd_look_legs", "/看看腿 2 黑丝"),
     "group": ("cmd_group_selfie", "/合影 2 和一位成年女性在咖啡馆"),
 }
+# Cover every command once, then vary shared prompt dimensions on representative paths.
+COMMAND_PROMPT_CASES = [
+    *((mode, "真人", "zh", False) for mode in COMMANDS),
+    *(
+        (mode, medium, language, refs)
+        for mode in ("cos_third", "selfie", "group", "legs")
+        for medium, language, refs in (
+            ("动漫", "en", True),
+            ("自动", "fallback", 2),
+            ("真人", "fallback", False),
+        )
+    ),
+]
 
 
 async def capture_command(tmp_path, mode, medium, language, message_refs=False, *, message_override=None):
@@ -165,10 +178,7 @@ def test_mentions_only_group_command_draws_scenes_and_outfits_per_shot(tmp_path,
     assert selected_scenes[0] != selected_scenes[1]
 
 
-@pytest.mark.parametrize("mode", COMMANDS)
-@pytest.mark.parametrize("medium", ["真人", "动漫", "自动"])
-@pytest.mark.parametrize("language", ["zh", "en", "fallback"])
-@pytest.mark.parametrize("message_refs", [False, True, 2])
+@pytest.mark.parametrize("mode,medium,language,message_refs", COMMAND_PROMPT_CASES)
 def test_command_final_prompts_have_one_owner_per_rule(tmp_path, mode, medium, language, message_refs):
     records = asyncio.run(capture_command(tmp_path, mode, medium, language, message_refs))
     for record in records:

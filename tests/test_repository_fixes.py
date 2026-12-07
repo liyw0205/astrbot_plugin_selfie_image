@@ -30,6 +30,7 @@ from astrbot_plugin_selfie_image.tests.test_storage import TestStorage as Storag
 def runtime_plugin(root: Path) -> SelfieImagePlugin:
     plugin = object.__new__(SelfieImagePlugin)
     plugin.config = AICatConfig.from_dict({"web": {"enable": False}})
+    plugin.RUNTIME_SHUTDOWN_GRACE_SECONDS = 0.0
     plugin._web_task_lock = threading.RLock()
     plugin._web_tasks = {}
     plugin._web_task_seq = 0

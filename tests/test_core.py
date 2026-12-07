@@ -8840,9 +8840,9 @@ class LegFocusTests(unittest.TestCase):
         )
         self.assertEqual(plugin_main.match_cos_look_sets("夜晚霓虹街道"), [])
         self.assertEqual(plugin_main.match_cos_look_sets("鹿角"), [])
-        series_ids = {item["id"] for item in plugin_main.match_cos_look_sets("王者荣耀")}
-        self.assertTrue(series_ids)
         series_items = plugin_main.match_cos_look_sets("王者荣耀")
+        series_ids = {item["id"] for item in series_items}
+        self.assertTrue(series_ids)
         self.assertTrue(all(item["cos_type"] == "王者荣耀" for item in series_items))
         series_item = next(item for item in series_items if item["id"] == "xiao_qiao_white_bear")
         series_action = plugin_main.build_cos_look_action(
@@ -8853,7 +8853,6 @@ class LegFocusTests(unittest.TestCase):
             {item["id"] for item in plugin_main.match_cos_look_sets("王者荣耀 西施")},
             xishi_ids,
         )
-        self.assertTrue(plugin_main.match_cos_look_sets("永劫无间 20 特殊预设"))
         naraka_items = plugin_main.match_cos_look_sets("永劫无间 20 特殊预设")
         self.assertTrue(naraka_items)
         self.assertTrue(all(item["cos_type"] == "永劫无间" for item in naraka_items))
