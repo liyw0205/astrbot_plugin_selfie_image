@@ -4762,7 +4762,7 @@ class SelfieImagePlugin(
 
     @filter.command("形象设置")
     async def cmd_persona_set(self, event: AstrMessageEvent) -> AsyncGenerator[Any, None]:
-        """设置形象参考图，按编号切换形象图；也可改类型：自动 / 真人 / 真人-马赛克遮脸 / 动漫。"""
+        """设置形象参考图，按编号切换形象图；也可改类型：自动 / 真人 / 真人-emoji / 真人-白色圆块 / 动漫。"""
         sources = extract_image_sources_from_event(event, include_at_avatar=False)
         text = extract_event_text(event)
         sources.extend(extract_image_urls(text))
@@ -4778,11 +4778,12 @@ class SelfieImagePlugin(
             return
         # More specific appearance variants must precede the plain real token.
         type_hint = ""
-        compact = re.sub(r"[\s，。！？、；：,.!?]", "", str(text or ""))
+        compact = re.sub(r"[\s，。！？、；：,.!?]", "", str(text or "")).lower()
         for token, value in (
-            ("真人-马赛克遮脸", "real_mosaic"),
-            ("真人马赛克遮脸", "real_mosaic"),
-            ("马赛克遮脸", "real_mosaic"),
+            ("真人-emoji", "real_emoji"),
+            ("真人emoji", "real_emoji"),
+            ("emoji遮脸", "real_emoji"),
+            ("白色圆块", "real_white_circle"),
             ("二次元", "anime"),
             ("动漫", "anime"),
             ("动画", "anime"),
@@ -4802,7 +4803,7 @@ class SelfieImagePlugin(
                 return
             yield reply_result(self, event,
                 "请发送图片、引用图片，或在指令后附带图片链接。\n"
-                "也可：形象设置 自动 / 形象设置 真人 / 形象设置 真人-马赛克遮脸 / 形象设置 动漫"
+                "也可：形象设置 自动 / 形象设置 真人 / 形象设置 真人-emoji / 形象设置 真人-白色圆块 / 形象设置 动漫"
             )
             return
         max_bytes = self.config.image_max_image_size_mb * 1024 * 1024

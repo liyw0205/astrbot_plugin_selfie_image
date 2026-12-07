@@ -75,29 +75,34 @@ APPEARANCE_OUTPUT_PROMPTS_ZH = {
 }
 
 
-PARTIAL_FACE_MOSAIC_PROMPTS = {
-    "zh": (
-        "局部遮脸规则：仅对主角自然入画且未被遮挡的面部做轻量后期像素化，集中在眼周至鼻梁的局部区域，"
-        "约占脸部面积的四分之一至五分之二，不铺满整张脸；以略错落的中小像素块弱化局部五官，"
-        "像素颜色取自原面部肤色与明暗，仍隐约保留五官起伏，不做不透明色板、黑条、白雾、贴纸或动漫脸替换。"
-        "自然入画的发际线、脸侧、下颌轮廓、嘴部及原有表情仍保留，遮挡下仍是当前同一个人的真人面部。"
-        "面部清晰或五官可见的要求仅约束未像素化部分，不恢复已弱化的眼鼻细节。"
-        "这是局部朦胧感，不模糊整张照片；头发、皮肤、服装、身体与环境保持原有摄影细节。"
-        "已有手机、手、发丝、眼罩遮挡及侧脸、背影或裁脸构图优先，不移开遮挡、不改变姿势与视线、"
-        "不强行补脸或拉远镜头；脸未入画或已被完全挡住时不额外添加像素块。合影中仅处理 AI 主角，不处理同伴。"
-    ),
-    "en": (
-        "Partial face mosaic: apply light post-capture pixelation only to the main subject's naturally visible, unoccluded face, "
-        "localized around the eyes and nose bridge, covering about one quarter to two fifths of the face, never the entire face. "
-        "Use slightly staggered small-to-medium pixel blocks sampled from the face's original skin colors and shading, "
-        "softening only some facial detail while retaining underlying contours; no opaque panel, black bar, white haze, sticker, or anime face replacement. "
-        "Keep the naturally visible hairline, sides of the face, jaw outline, mouth, and original expression; the underlying live-action face belongs to the same person. "
-        "Face clarity or visible-feature requirements apply only outside the pixelated region; do not restore the obscured eye and nose details. "
-        "This is localized ambiguity, not whole-image blur; retain photographic detail in hair, skin, clothing, body, and environment. "
-        "Existing phone, hand, hair, or eye-cover occlusion and selected profile, rear view, or face crop take priority. "
-        "Do not move occluders, change pose or gaze, invent a face, or widen the framing; add no pixel blocks if the face is out of frame or already fully hidden. "
-        "In a group photo, affect only the AI main subject, not companions."
-    ),
+FACE_COVER_PROMPTS = {
+    "real_emoji": {
+        "zh": (
+            "编辑这张照片，保持人物的发型、服装、身体、姿势、背景、光线和构图不变。"
+            "用🥵表情，在人物面部叠加一枚不透明的平面表情贴纸，大小刚好完整遮住脸部。"
+            "每张照片只使用一枚贴纸，呈现照片后期添加的效果，人物与场景保持真人摄影质感。"
+        ),
+        "en": (
+            "Edit this photo, keeping the person's hairstyle, clothing, body, pose, background, lighting, and composition unchanged. "
+            "Overlay one opaque, flat 🥵 emoji sticker on the person's face, sized to fully cover the face. "
+            "Use only one sticker per photo, with the appearance of a post-capture photo overlay; "
+            "the person and scene retain live-action photographic realism."
+        ),
+    },
+    "real_white_circle": {
+        "zh": (
+            "编辑这张照片，在人物面部叠加一个纯白色、不透明的实心圆块，大小刚好完整遮住整张脸。"
+            "圆块呈现照片后期添加的平面遮挡效果，边缘干净，没有文字、图案或立体阴影。"
+            "保持人物原有的发型、服装、身体、姿势，以及背景、光线和构图不变，"
+            "其余区域保留原有清晰度和真人摄影质感。"
+        ),
+        "en": (
+            "Edit this photo by overlaying one pure white, opaque, solid circle on the person's face, sized to fully cover the entire face. "
+            "The circle is a flat post-capture photo overlay with clean edges, no text, patterns, or three-dimensional shadows. "
+            "Keep the person's original hairstyle, clothing, body, and pose, as well as the background, lighting, and composition unchanged. "
+            "The remaining areas retain their original clarity and live-action photographic realism."
+        ),
+    },
 }
 
 
@@ -162,16 +167,24 @@ def resolve_appearance_type(appearance_type: str, user_text: str = "") -> str:
         "photographic": "real",
         "真人": "real",
         "写实": "real",
-        "真人-马赛克遮脸": "real_mosaic",
-        "真人马赛克遮脸": "real_mosaic",
-        "马赛克遮脸": "real_mosaic",
+        "真人-emoji": "real_emoji",
+        "真人emoji": "real_emoji",
+        "emoji遮脸": "real_emoji",
+        "真人-白色圆块": "real_white_circle",
+        "真人白色圆块": "real_white_circle",
+        "白色圆块": "real_white_circle",
+        # Preserve face covering when loading the retired mosaic setting.
+        "real_mosaic": "real_white_circle",
+        "真人-马赛克遮脸": "real_white_circle",
+        "真人马赛克遮脸": "real_white_circle",
+        "马赛克遮脸": "real_white_circle",
         "cartoon": "anime",
         "2d": "anime",
         "动漫": "anime",
         "动画": "anime",
         "二次元": "anime",
     }.get(configured, configured)
-    if configured not in {"auto", "real", "real_mosaic", "anime"}:
+    if configured not in {"auto", "real", "real_emoji", "real_white_circle", "anime"}:
         configured = "auto"
 
     text = str(user_text or "")
@@ -206,27 +219,30 @@ def resolve_appearance_type(appearance_type: str, user_text: str = "") -> str:
                 matches.append(
                     (match.start(), opposite[kind] if negation.search(prefix) else kind)
                 )
-    mosaic_matches = []
-    mosaic_negation = re.compile(
+    cover_matches = []
+    cover_negation = re.compile(
         r"(?:取消|去掉|移除|不用|不加|不需要)\s*$|\b(?:without|remove)\s+(?:the\s+)?$", re.I,
     )
-    for match in re.finditer(
-        r"(?:真人[-\s]*)?(?:局部)?马赛克遮脸|"
-        r"\b(?:partial\s+face\s+mosaic|real_mosaic)\b",
-        text, re.I,
+    for kind, pattern in (
+        ("real_emoji", r"真人[-\s]*emoji|emoji\s*遮脸|\breal_emoji\b|\bemoji\s+face\s+(?:cover|sticker)\b"),
+        ("real_white_circle", r"(?:真人[-\s]*)?白色圆块|\breal_white_circle\b|\bwhite\s+circle\s+face\s+cover\b"),
     ):
-        prefix = text[max(0, match.start() - 32) : match.start()]
-        enabled = not (negation.search(prefix) or mosaic_negation.search(prefix))
-        mosaic_matches.append((match.start(), enabled))
-        if enabled:
-            matches.append((match.start(), "real"))
+        for match in re.finditer(pattern, text, re.I):
+            prefix = text[max(0, match.start() - 32) : match.start()]
+            removal = cover_negation.search(prefix)
+            if removal and negation.search(prefix[:removal.start()]):
+                continue
+            enabled = not (negation.search(prefix) or removal)
+            cover_matches.append((match.start(), kind if enabled else "real"))
+            if enabled:
+                matches.append((match.start(), "real"))
     for match in re.finditer(
-        r"(?:取消|去掉|移除|不用|不加|不要|不需要)(?:局部|脸部)?马赛克(?:遮脸)?|"
-        r"\b(?:without|remove|no)\s+(?:the\s+)?(?:partial\s+)?(?:face\s+)?mosaic\b",
+        r"(?:取消|去掉|移除|不用|不加|不要|不需要)\s*(?:遮脸|面部遮挡|emoji(?:遮脸|贴纸)?|白色圆块)|"
+        r"\b(?:without|remove|no)\s+(?:the\s+)?(?:face\s+cover|emoji(?:\s+sticker)?|white\s+circle)\b",
         text, re.I,
     ):
         if not negation.search(text[max(0, match.start() - 32) : match.start()]):
-            mosaic_matches.append((match.start(), False))
+            cover_matches.append((match.start(), "real"))
     if matches:
         resolved = max(matches)[1]
     else:
@@ -244,19 +260,34 @@ def resolve_appearance_type(appearance_type: str, user_text: str = "") -> str:
             if not negation.search(text[max(0, match.start() - 32) : match.start()]):
                 resolved = "real"
                 break
-    if resolved in {"real", "real_mosaic"}:
-        mosaic_enabled = max(mosaic_matches)[1] if mosaic_matches else configured == "real_mosaic"
-        return "real_mosaic" if mosaic_enabled else "real"
+    if resolved == "real" or resolved in FACE_COVER_PROMPTS:
+        if cover_matches:
+            return max(cover_matches)[1]
+        return configured if configured in FACE_COVER_PROMPTS else "real"
     return resolved
 
 
-def partial_face_mosaic_prompt(
+def face_cover_prompt(
     appearance_type: str, *, language: str = "zh", existing_text: str = "",
 ) -> str:
     """Keep the optional face finish separate from medium and capture contracts."""
-    if resolve_appearance_type(appearance_type) != "real_mosaic":
+    kind = resolve_appearance_type(appearance_type)
+    if kind not in FACE_COVER_PROMPTS:
         return ""
-    prompt = PARTIAL_FACE_MOSAIC_PROMPTS["en" if language == "en" else "zh"]
+    language = "en" if language == "en" else "zh"
+    effect = FACE_COVER_PROMPTS[kind][language]
+    if language == "en":
+        prompt = (
+            "Face covering after composing the photo according to this request: " + effect
+            + " Apply only to the AI main subject, not companions. If the face is out of frame or already fully hidden, add no overlay. "
+            "Keep the selected pose and crop; face-detail requirements do not reveal features behind the overlay."
+        )
+    else:
+        prompt = (
+            "按本次要求完成人物造型与构图后，再应用面部遮挡：" + effect
+            + "仅处理 AI 主角，不处理同伴；脸未入画或已完全被遮挡时不添加遮挡物。"
+            "保持选定的姿势和裁切，五官细节要求不覆盖面部遮挡效果。"
+        )
     existing = re.sub(r"\s+", " ", str(existing_text or ""))
     return "" if re.sub(r"\s+", " ", prompt) in existing else prompt
 
@@ -295,7 +326,7 @@ def photographic_realism_prompt(
         exposure = "Exposure, white balance, reflections, and depth of field belong to one capture."
         artifacts = "Avoid waxy highlights, excessive blur, or over-sharpened fabric by default; do not manufacture pores or noise."
         skin_default = "Avoid uniform skin smoothing by default."
-        if kind in {"real", "real_mosaic"}:
+        if kind == "real" or kind in FACE_COVER_PROMPTS:
             capture += (
                 "Follow explicit retouching requests. Render only parts naturally within the selected framing; do not widen the crop to show a face, texture, or environment."
             )
@@ -340,7 +371,7 @@ def photographic_realism_prompt(
         exposure = "曝光、白平衡、反光与景深像同一次拍摄。"
         artifacts = "默认避免蜡质高光、过度虚化或过锐的衣料纹理，不刻意添加毛孔和噪点。"
         skin_default = "默认避免全身均匀磨皮。"
-        if kind in {"real", "real_mosaic"}:
+        if kind == "real" or kind in FACE_COVER_PROMPTS:
             capture += "修饰处理按用户明确要求执行；仅处理自然入画的部位，不拉远镜头补脸、展示纹理或环境。"
             face = (
                 "面部服从本次姿势、表情与遮挡：仅自然可见的眼周、鼻翼和唇部保留局部起伏与明暗，不补出被遮挡或出画的五官；"
@@ -509,7 +540,7 @@ def build_selfie_builtin_prompt(
         appearance_type,
         _join(extract_user_prompt(raw_action), translated_user),
     )
-    effective_medium = "real" if effective_appearance_type == "real_mosaic" else effective_appearance_type
+    effective_medium = "real" if effective_appearance_type in FACE_COVER_PROMPTS else effective_appearance_type
     rendered_action = str(action_content or action or "").strip()
 
     def finish(*parts: str, final_style: str = "") -> str:
@@ -549,10 +580,10 @@ def build_selfie_builtin_prompt(
             # assembled prompt when deciding whether realism is already there.
             existing_text=_join(prompt, raw_action),
         )
-        mosaic = partial_face_mosaic_prompt(
+        face_cover = face_cover_prompt(
             effective_appearance_type, language=language, existing_text=prompt,
         )
-        return _join(prompt, realism, mosaic, final_style)
+        return _join(prompt, realism, face_cover, final_style)
 
     is_cos = raw_is_cos
     covered_eyes = "【cos_eye:full_cover】" in str(action).lower()

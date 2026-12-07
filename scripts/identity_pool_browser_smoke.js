@@ -155,10 +155,10 @@ async function main() {
       const readsAfterLoad = calls.length;
       await evaluate("navigateToTab('base'); navigateToTab('selfie');");
       assert.equal(calls.length, readsAfterLoad, 'quick tab switches refetched fresh state');
-      assert.deepEqual(await evaluate("Array.from($('selfieAppearanceType').options, option => option.value)"), ['auto', 'real', 'real_mosaic', 'anime']);
+      assert.deepEqual(await evaluate("Array.from($('selfieAppearanceType').options, option => option.value)"), ['auto', 'real', 'real_emoji', 'real_white_circle', 'anime']);
       const dailyReads = calls.filter(call => call.path === '/api/selfie-profile/ensure-today').length;
       const poolBeforeAppearance = JSON.stringify(state.image_pool);
-      for (const kind of ['real_mosaic', 'real', 'real_mosaic']) {
+      for (const kind of ['real_emoji', 'real', 'real_white_circle']) {
         await evaluate(`$('selfieAppearanceType').value = ${JSON.stringify(kind)}; $('selfieAppearanceType').dispatchEvent(new Event('change', {bubbles:true}));`);
         await until(`SELFIE_IDENTITY_DATA.appearance_type === ${JSON.stringify(kind)}`);
         assert.equal(state.appearance_type, kind);
@@ -166,8 +166,8 @@ async function main() {
         assert.deepEqual(mutation.body, {appearance_type:kind});
       }
       await evaluate('refreshSelfieIdentity(true)');
-      assert.equal(await evaluate("$('selfieAppearanceType').value"), 'real_mosaic');
-      assert.equal(await evaluate("$('selfieStatus').textContent.includes('真人-马赛克遮脸')"), true);
+      assert.equal(await evaluate("$('selfieAppearanceType').value"), 'real_white_circle');
+      assert.equal(await evaluate("$('selfieStatus').textContent.includes('真人-白色圆块')"), true);
       assert.equal(JSON.stringify(state.image_pool), poolBeforeAppearance, 'appearance changed the identity pool');
       assert.equal(calls.filter(call => call.path === '/api/selfie-profile/ensure-today').length, dailyReads, 'appearance regenerated the schedule');
       assert.equal(await evaluate("document.querySelectorAll('[data-selfie-image-slot]').length"), 10);

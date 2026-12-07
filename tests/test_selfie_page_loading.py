@@ -11,31 +11,36 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "pages/dashboard/source/selfie_auth.js"
 
 SCENARIOS = {
-    "partial_face_mosaic_load_and_save_preserve_identity_and_schedule": r"""
-renderSelfieIdentity({...identity('persona'), appearance_type:'real_mosaic'});
-assert.equal(el('selfieAppearanceType').value, 'real_mosaic');
-assert.ok(el('selfieStatus').textContent.includes('真人-马赛克遮脸'));
+    "face_cover_load_and_save_preserve_identity_and_schedule": r"""
+renderSelfieIdentity({...identity('persona'), appearance_type:'real_emoji'});
+assert.equal(el('selfieAppearanceType').value, 'real_emoji');
+assert.ok(el('selfieStatus').textContent.includes('真人-emoji'));
 const pendingDaily = refreshSelfieDailySchedule();
+for (const [kind, label] of [['real_emoji', '真人-emoji'], ['real_white_circle', '真人-白色圆块']]) {
+el('selfieAppearanceType').value = kind;
 const save = saveAppearanceType();
 const mutation = take('/api/selfie-appearance-type');
-assert.deepEqual(JSON.parse(mutation.options.body), {appearance_type:'real_mosaic'});
-mutation.resolve({data:{...identity('persona'), appearance_type:'real_mosaic'}});
+assert.deepEqual(JSON.parse(mutation.options.body), {appearance_type:kind});
+mutation.resolve({data:{...identity('persona'), appearance_type:kind}});
 await save;
+assert.equal(el('selfieAppearanceType').value, kind);
+assert.ok(el('selfieStatus').textContent.includes(label));
+}
 respond('/api/selfie-profile/ensure-today', daily('same schedule'));
 await pendingDaily;
 assert.ok(el('selfieDailySchedule').innerHTML.includes('same schedule'));
-assert.equal(el('selfieAppearanceType').value, 'real_mosaic');
-assert.ok(el('selfieStatus').textContent.includes('真人-马赛克遮脸'));
+assert.equal(el('selfieAppearanceType').value, 'real_white_circle');
+assert.ok(el('selfieStatus').textContent.includes('真人-白色圆块'));
 const oldRead = refreshSelfieIdentity(true);
 const oldResponse = take('/api/selfie-identity?view=summary');
 el('selfieAppearanceType').value = 'real';
 const plainSave = saveAppearanceType();
 respond('/api/selfie-appearance-type', {has_image:false, appearance_type:'real'});
 await plainSave;
-oldResponse.resolve({data:{...identity('persona'), appearance_type:'real_mosaic'}});
+oldResponse.resolve({data:{...identity('persona'), appearance_type:'real_white_circle'}});
 await oldRead;
 assert.equal(el('selfieAppearanceType').value, 'real');
-assert.ok(!el('selfieStatus').textContent.includes('马赛克'));
+assert.ok(!el('selfieStatus').textContent.includes('白色圆块'));
 """,
     "identity_ready_before_schedule_and_short_cache_reuses_requests": r"""
 const first = refreshSelfie();

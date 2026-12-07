@@ -781,7 +781,7 @@ LEG_FACE_ACTIONS: Dict[str, str] = {}
 
 
 def leg_focus_appearance_prompt(appearance_type: str, language: str = "zh", existing_text: str = "") -> str:
-    appearance_type = "real" if appearance_type == "real_mosaic" else appearance_type
+    appearance_type = "real" if appearance_type in {"real_emoji", "real_white_circle"} else appearance_type
     prompts = LEGFOCUS_APPEARANCE_PROMPTS.get(appearance_type, LEGFOCUS_APPEARANCE_PROMPTS["auto"])
     prompt = prompts["en" if language == "en" else "zh"]
     return "" if prompt in existing_text else prompt

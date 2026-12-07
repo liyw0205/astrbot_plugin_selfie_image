@@ -7900,7 +7900,7 @@ class AstrBotSmokeContractTests(unittest.TestCase):
             "cmd_raw_image_to_image": "不会自动使用形象图",
             "cmd_selfie": "用当前形象自拍",
             "cmd_group_selfie": "自己使用当前形象",
-            "cmd_persona_set": "自动 / 真人 / 真人-马赛克遮脸 / 动漫",
+            "cmd_persona_set": "自动 / 真人 / 真人-emoji / 真人-白色圆块 / 动漫",
             "cmd_view_prompt": "引用一张图片",
             "cmd_reverse_image_prompt": "所选识图模型反推",
         }

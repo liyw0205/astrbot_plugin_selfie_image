@@ -28,7 +28,7 @@ def build_group_companion_identity_prompt(
             "Do not carry over oversized anime eyes, line-art features, cel shading, flat faces, chibi head-to-body ratios, doll-like symmetry, vinyl or porcelain skin, or a 3D toy finish. "
             "Keep similar-looking characters distinct instead of blending their faces, hair or accessories. "
             "Rebuild other nonhuman sources with adult human anatomy as well, without source-species or object structure."
-            if appearance_type in {"real", "real_mosaic"} else
+            if appearance_type in {"real", "real_emoji", "real_white_circle"} else
             "Keep recognizable colors, patterns, hair, accessories and personality in a natural human design matching the main subject's medium, "
             "without source-species anatomy, toy materials, exaggerated chibi proportions or object structure."
         )
@@ -46,7 +46,7 @@ def build_group_companion_identity_prompt(
         "面部轻微不对称，皮肤有细腻纹理和局部肤色变化。不要沿用夸张动漫大眼、线稿五官、赛璐璐平涂、扁平脸、Q版大头身比例、"
         "玩偶式对称、塑料或瓷质皮肤和3D玩具质感；相似角色也要分别保留身份，不混合脸、发型或饰品。"
         "其他非人原型同样按自然成年人体重建，不保留原物种或景物结构。"
-        if appearance_type in {"real", "real_mosaic"} else
+        if appearance_type in {"real", "real_emoji", "real_white_circle"} else
         "以配色、纹样、发型、饰品和气质保留原型辨识度，按主角媒介画为自然人类，不沿用原物种结构、玩具材质、夸张Q版或景物形态。"
     )
     return (

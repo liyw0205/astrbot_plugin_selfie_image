@@ -1914,7 +1914,8 @@
             <select id="selfieAppearanceType">
               <option value="auto">自动（不追加类型说明）</option>
               <option value="real">真人（补形象是真人）</option>
-              <option value="real_mosaic">真人-马赛克遮脸</option>
+              <option value="real_emoji">真人-emoji</option>
+              <option value="real_white_circle">真人-白色圆块</option>
               <option value="anime">动漫（补形象是动漫人物）</option>
             </select>
           </div>
@@ -9748,7 +9749,7 @@ Source prompt:
         preview.removeAttribute('src');
         preview.style.display = 'none';
       }
-      const appearanceLabel = ({auto:'自动', real:'真人', real_mosaic:'真人-马赛克遮脸', anime:'动漫'})[data.appearance_type || 'auto'] || '自动';
+      const appearanceLabel = ({auto:'自动', real:'真人', real_emoji:'真人-emoji', real_white_circle:'真人-白色圆块', anime:'动漫'})[data.appearance_type || 'auto'] || '自动';
       if ($('selfieStatus')) $('selfieStatus').textContent = `${mode === 'persona' ? '使用形象人设池' : (data.has_image ? '形象参考图已设置' : '尚未设置形象参考图')} · 类型：${appearanceLabel}`;
       if (mode === 'image' && data.has_image && !image) void loadSelfiePreview();
     }
@@ -10150,7 +10151,7 @@ Source prompt:
         if (hasIdentity) renderSelfieIdentity(data);
         if ($('selfieAppearanceType')) $('selfieAppearanceType').value = data.appearance_type || appearance_type;
         if (!hasIdentity) {
-          const appearanceLabel = ({auto:'自动', real:'真人', real_mosaic:'真人-马赛克遮脸', anime:'动漫'})[data.appearance_type || appearance_type] || '自动';
+          const appearanceLabel = ({auto:'自动', real:'真人', real_emoji:'真人-emoji', real_white_circle:'真人-白色圆块', anime:'动漫'})[data.appearance_type || appearance_type] || '自动';
           $('selfieStatus').textContent = `${data.has_image ? '形象参考图已设置' : '尚未设置形象参考图'} · 类型：${appearanceLabel}`;
         }
         showToast('形象类型已保存', 'ok');
