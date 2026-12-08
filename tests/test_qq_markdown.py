@@ -9,6 +9,7 @@ import threading
 from enum import Enum
 from html import escape
 from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
@@ -117,6 +118,58 @@ def test_long_content_can_be_sent_as_a_code_block_without_changing_other_adapter
     plain = reply_result(plugin, other, prompt, code_block=True)
     assert plain.text == prompt
     assert plain.use_markdown_ is plain.use_t2i_ is None
+
+
+@pytest.mark.parametrize("platform,enabled", [
+    ("qq_official", True), ("qq_official", False), ("aiocqhttp", True),
+])
+def test_prompt_only_message_keeps_both_blocks_without_rewriting_tags(platform, enabled):
+    plugin = SimpleNamespace(config=AICatConfig.from_dict({"image": {"qq_official_markdown": enabled}}))
+    prompts = ("1girl, {silver hair}, 1.2::white capelet, gold trim::", "lowres, bad anatomy")
+    result = reply_result(plugin, Event(platform), "", code_blocks=prompts)
+    if platform == "qq_official" and enabled:
+        assert result.text == "\n\n".join(
+            "```text\n" + prompt + "\n```" for prompt in prompts
+        )
+        assert result.use_markdown_ is True and result.use_t2i_ is False
+    else:
+        assert result.text == "\n\n".join(prompts)
+        assert result.use_markdown_ is result.use_t2i_ is None
+
+
+@pytest.mark.parametrize("nai", [False, True])
+def test_reverse_commands_separate_numbered_metadata_and_one_prompt_message(nai):
+    plugin = object.__new__(SelfieImagePlugin)
+    plugin.config = AICatConfig.from_dict({})
+    plugin._permission_denied_message = lambda _event: ""
+    prompt = "1girl, {silver hair}" if nai else "银发角色\n/自拍 & <tag>\n【保留正文】"
+    negative = "lowres, bad anatomy" if nai else ""
+    plugin._reverse_prompt_by_code = Mock(return_value={
+        "image_code": "X88HHD", "prompt_format": "nai" if nai else "plain",
+        "prompt": prompt, "negative_prompt": negative,
+        "prompt_details": {"style": "动漫", "source_type": "未知", "outfit": "白色披衣"},
+    })
+    plugin._reverse_image_prompt_with_llm = AsyncMock()
+    plugin._reverse_nai_image_prompt_with_llm = AsyncMock()
+
+    async def run():
+        command = plugin.cmd_view_nai_prompt if nai else plugin.cmd_reverse_image_prompt
+        return [result async for result in command(Event(), "X88HHD")]
+
+    results = asyncio.run(run())
+    assert len(results) == 2
+    assert "反推编号：X88HHD" in results[0].text
+    assert "LLM 反推结果，非原始提示词。" in results[0].text
+    assert "图片风格：动漫" in results[0].text and "服饰细节：白色披衣" in results[0].text
+    assert prompt not in results[0].text
+    assert "反推编号：" not in results[1].text and "服饰细节：" not in results[1].text
+    assert "```text\n" + prompt + "\n```" in results[1].text
+    assert results[1].text.count("```text\n") == (2 if nai else 1)
+    if nai:
+        assert results[1].text.endswith("```text\n" + negative + "\n```")
+    assert all(result.use_markdown_ is True and result.use_t2i_ is False for result in results)
+    plugin._reverse_image_prompt_with_llm.assert_not_awaited()
+    plugin._reverse_nai_image_prompt_with_llm.assert_not_awaited()
 
 
 def test_blue_commands_preserve_paging_arguments_and_escape_preset_names():

@@ -173,17 +173,26 @@ def reply_result(
     *,
     raw: bool = False,
     code_block: bool = False,
+    code_blocks: tuple[str, ...] = (),
     task_cancel_ids: Mapping[int, str] | None = None,
 ) -> Any:
     """Format only replies explicitly created by this plugin, including direct sends."""
+    plain_parts = ((text,) if text else ()) + code_blocks
+    plain_text = "\n\n".join(plain_parts) if code_blocks else text
     if raw or not getattr(getattr(plugin, "config", None), "image_qq_official_markdown", True):
-        return event.plain_result(text)
+        return event.plain_result(plain_text)
     try:
         if event.get_platform_name() != "qq_official":
-            return event.plain_result(text)
+            return event.plain_result(plain_text)
     except Exception:
-        return event.plain_result(text)
-    rendered = _fenced_code_block(text) if code_block else format_qq_markdown(text, task_cancel_ids=task_cancel_ids)
+        return event.plain_result(plain_text)
+    if code_blocks:
+        blocks = [_fenced_code_block(prompt) for prompt in code_blocks]
+        if text:
+            blocks.insert(0, format_qq_markdown(text, task_cancel_ids=task_cancel_ids))
+        rendered = "\n\n".join(blocks)
+    else:
+        rendered = _fenced_code_block(text) if code_block else format_qq_markdown(text, task_cancel_ids=task_cancel_ids)
     result = event.plain_result(rendered)
     return result.use_markdown(True).use_t2i(False)
 

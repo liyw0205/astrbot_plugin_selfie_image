@@ -9,6 +9,7 @@ from astrbot_plugin_selfie_image.generation.reverse_prompt import (
     parse_reverse_prompt_response,
     reverse_prompt_description,
     reverse_prompt_instruction,
+    reverse_prompt_reply_parts,
 )
 
 
@@ -56,13 +57,13 @@ def test_landscape_has_no_invented_costume_or_character():
     assert result["negative_prompt"] == ""
 
 
-def test_standard_json_has_descriptions_and_a_copyable_chinese_prompt():
+def test_standard_json_keeps_descriptions_separate_from_the_chinese_prompt():
     result = parse_reverse_prompt_response(response(prompt="银发角色身穿白色高领短披衣，黑色长裤与棕色短靴。"))
-    assert "图片风格：动漫" in result
-    assert "作品来源：动漫《葬送的芙莉莲》" in result
-    assert "角色：芙莉莲" in result and "金色滚边" in result
-    assert result.endswith("提示词：\n银发角色身穿白色高领短披衣，黑色长裤与棕色短靴。")
-    assert "lowres" not in result
+    assert result["style"] == "动漫"
+    assert result["source_type"] == "动漫" and result["work"] == "葬送的芙莉莲"
+    assert result["character"] == "芙莉莲" and "金色滚边" in result["outfit"]
+    assert result["prompt"] == "银发角色身穿白色高领短披衣，黑色长裤与棕色短靴。"
+    assert "negative_prompt" not in result
 
 
 @pytest.mark.parametrize("text", ["description", "```\n旧模型纯中文描述\n```"])
@@ -87,3 +88,44 @@ def test_instructions_keep_visible_details_and_distinct_nai_syntax():
     instruction = reverse_prompt_instruction(nai=True)
     for term in ("COS 池", "材质", "剪裁", "层次", "袜类", "鞋靴", "配饰", "遮挡", "不把无法识别当作原创", "1.2::tag::", "negative_prompt"):
         assert term in instruction
+
+
+@pytest.mark.parametrize("negative", ["lowres, bad anatomy, text, watermark", ""])
+def test_nai_reply_keeps_both_copyable_prompts_with_the_numbered_metadata(negative):
+    details = parse_reverse_prompt_response(response(negative_prompt=negative), nai=True)
+    record = {
+        "image_code": "X88HHD", "prompt_format": "nai", "prompt_details": details,
+        "prompt": details["prompt"], "negative_prompt": details["negative_prompt"],
+    }
+    label, prompts = reverse_prompt_reply_parts(record)
+    assert prompts == ((details["prompt"], negative) if negative else (details["prompt"],))
+    assert "反推编号：X88HHD" in label
+    assert "非原始提示词" in label
+    notice = "以下依次为正向、负向提示词。" if negative else "负向为空"
+    assert notice in label
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_plain_reply_moves_all_description_fields_to_the_numbered_message(legacy):
+    prompt = "银发角色身穿白色披衣。\n提示词：这是正文中的原有文字。"
+    fields = {
+        "style": "动漫", "source_type": "动漫", "work": "葬送的芙莉莲", "character": "芙莉莲",
+        "outfit": "白色高领披衣与金色滚边\n黑色长裤、棕色短靴",
+    }
+    description = reverse_prompt_description(fields)
+    record = {"image_code": "X88HHD", "prompt": prompt}
+    if legacy:
+        record["prompt"] = description + "\n\n提示词：\n" + prompt
+    else:
+        record["prompt_details"] = fields
+    label, prompts = reverse_prompt_reply_parts(record)
+    assert description in label
+    assert "反推编号：X88HHD" in label
+    assert prompts == (prompt,)
+
+
+def test_unstructured_legacy_prompt_is_not_split_on_incidental_prompt_labels():
+    prompt = "原图中的文字：\n\n提示词：\n保持这段正文，不要拆开。"
+    label, prompts = reverse_prompt_reply_parts({"image_code": "X88HHD", "prompt": prompt})
+    assert label == "反推编号：X88HHD\nLLM 反推结果，非原始提示词。"
+    assert prompts == (prompt,)

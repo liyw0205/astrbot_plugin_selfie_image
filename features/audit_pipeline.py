@@ -203,7 +203,7 @@ class AuditMixin:
         self,
         event: Optional[AstrMessageEvent],
         image: bytes,
-    ) -> str:
+    ) -> str | Dict[str, str]:
         """Use the selected framework vision model or current chat LLM."""
         if event is None:
             raise RuntimeError("当前会话不可用，无法调用 LLM 反推提示词。")

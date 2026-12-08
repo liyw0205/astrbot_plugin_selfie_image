@@ -437,10 +437,12 @@ class PromptLookupMixin:
                 "lookup_scope": self._context_session_key(event),
                 "time": time.strftime("%Y-%m-%d %H:%M:%S"),
             }
-            if prompt_format == "nai":
+            if prompt_format == "nai" or details is not None:
                 fields = dict(details or {})
-                row["prompt_format"] = "nai"
-                row["negative_prompt"] = str(fields.pop("negative_prompt", "") or "")
+                negative = str(fields.pop("negative_prompt", "") or "")
+                if prompt_format == "nai":
+                    row["prompt_format"] = "nai"
+                    row["negative_prompt"] = negative
                 fields.pop("prompt", None)
                 row["prompt_details"] = fields
             self._prompt_reverse_records = [row, *self._reverse_prompt_rows()][:100]

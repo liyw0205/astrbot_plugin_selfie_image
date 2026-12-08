@@ -442,6 +442,64 @@ def test_reverse_codes_are_separate_persistent_and_reusable(plugin):
     assert plugin._reverse_image_prompt_with_llm.await_count == 1
 
 
+def test_plain_reverse_persists_description_separately_and_retrieves_two_messages(plugin):
+    data = sample_image()
+    plugin._event_reference_images.return_value = [ImageReference(data=data, mime_type="image/png")]
+    details = {
+        "style": "动漫", "source_type": "未知", "work": "", "character": "",
+        "outfit": "白色长袖衬衫，黑色领结；下装无法确认",
+        "prompt": "白发角色戴格子帽，身穿白色衬衫和黑色领结。",
+    }
+    plugin.config = AICatConfig.from_dict({"image": {"reverse_prompt_model": ""}})
+    plugin._call_text_llm = AsyncMock(return_value=json.dumps(details, ensure_ascii=False))
+
+    async def reverse(event, image):
+        return await SelfieImagePlugin._reverse_image_prompt_with_llm(plugin, event, image)
+
+    plugin._reverse_image_prompt_with_llm = AsyncMock(side_effect=reverse)
+
+    async def run(code=""):
+        return [value async for value in plugin.cmd_reverse_image_prompt(Event(), code)]
+
+    results = asyncio.run(run())
+    assert len(results) == 3
+    assert results[0] == "稍等，我仔细看看这张图。"
+    assert "图片风格：动漫" in results[1]
+    assert "作品来源：无法确认（不等同于原创）" in results[1]
+    assert "服饰细节：" + details["outfit"] in results[1]
+    assert details["prompt"] not in results[1]
+    assert results[2] == details["prompt"]
+    code = re.search(r"反推编号：([A-Z0-9]{6})", results[1])[1]
+    saved = plugin._reverse_prompt_by_code(Event(), code)
+    assert saved["prompt"] == details["prompt"]
+    assert saved["prompt_details"]["outfit"] == details["outfit"]
+    assert "prompt" not in saved["prompt_details"]
+    del plugin._prompt_reverse_records
+    assert asyncio.run(run(code)) == results[1:]
+    plugin._reverse_image_prompt_with_llm.assert_awaited_once()
+    plugin._call_text_llm.assert_awaited_once()
+    assert plugin._call_text_llm.await_args.kwargs["images"] == [data]
+
+
+def test_cached_legacy_plain_reverse_moves_description_without_rewriting_record(plugin):
+    description = "图片风格：动漫\n作品来源：无法确认（不等同于原创）\n角色：无法确认 / 不适用\n服饰细节：白色衬衫"
+    prompt = "白发角色戴格子帽，身穿白色衬衫。"
+    rendered = description + "\n\n提示词：\n" + prompt
+    saved = plugin._save_reverse_prompt(Event(), sample_image(), rendered)
+    del plugin._prompt_reverse_records
+
+    async def run():
+        return [value async for value in plugin.cmd_reverse_image_prompt(Event(), saved["image_code"])]
+
+    result = asyncio.run(run())
+    assert len(result) == 2
+    assert description in result[0]
+    assert "反推编号：" + saved["image_code"] in result[0]
+    assert result[1] == prompt
+    assert plugin._reverse_prompt_by_code(Event(), saved["image_code"])["prompt"] == rendered
+    plugin._reverse_image_prompt_with_llm.assert_not_awaited()
+
+
 @pytest.mark.parametrize("simple", [True, False])
 @pytest.mark.parametrize("source", ["quote", "code"])
 def test_reverse_prompt_acknowledges_before_loading_images_and_calling_llm(plugin, simple, source):
@@ -530,18 +588,22 @@ def test_nai_reverse_codes_retrieve_both_prompts_without_another_model_call(plug
         return [value async for value in plugin.cmd_view_nai_prompt(Event(), code)]
 
     results = asyncio.run(run())
-    assert len(results) == 4
+    assert len(results) == 3
     assert "图片风格：动漫" in results[1]
     assert "动漫《葬送的芙莉莲》" in results[1] and "角色：芙莉莲" in results[1]
     assert "金色滚边" in results[1]
-    assert results[2:] == [plugin._reverse_nai_image_prompt_with_llm.return_value[key] for key in ("prompt", "negative_prompt")]
+    details = plugin._reverse_nai_image_prompt_with_llm.return_value
+    assert results[2] == details["prompt"] + "\n\n" + details["negative_prompt"]
+    assert details["prompt"] not in results[1]
+    assert "反推编号：" not in results[2] and "服饰细节：" not in results[2]
     code = re.search(r"反推编号：([A-Z0-9]{6})", results[1])[1]
     assert plugin._records == []
     del plugin._prompt_reverse_records
     assert asyncio.run(run(code.lower())) == results[1:]
     saved = plugin._reverse_prompt_by_code(Event(), code)
     assert saved["prompt_format"] == "nai"
-    assert saved["negative_prompt"] == results[-1]
+    assert saved["prompt"] == details["prompt"]
+    assert saved["negative_prompt"] == details["negative_prompt"]
     assert plugin._reverse_nai_image_prompt_with_llm.await_count == 1
     assert plugin._reverse_nai_image_prompt_with_llm.await_args.args[1] == data
     plugin._reverse_image_prompt_with_llm.assert_not_awaited()
@@ -604,7 +666,7 @@ def test_nai_reverse_acknowledges_before_loading_and_does_not_generate(plugin, s
         return [value async for value in command]
 
     result = asyncio.run(run())
-    assert len(result) == 2 and result[-1] == "1girl, white shirt, portrait, photo"
+    assert len(result) == 2 and result[1] == "1girl, white shirt, portrait, photo"
     assert "不等同于原创" in result[0] and "鞋靴被裁切" in result[0] and "负向为空" in result[0]
     assert (plugin._prompt_lookup_references.await_count == 1) == (source == "quote")
     plugin._reverse_nai_image_prompt_with_llm.assert_awaited_once()
@@ -626,7 +688,7 @@ def test_nai_reverse_saved_results_keep_session_permissions(plugin, admin):
         return [value async for value in plugin.cmd_view_nai_prompt(other, saved["image_code"])]
 
     result = asyncio.run(run())
-    assert ("1girl" in result) == admin
+    assert any("1girl" in message for message in result) == admin
     if not admin:
         assert all(saved["image_code"] not in line for line in result)
     plugin._reverse_nai_image_prompt_with_llm.assert_not_awaited()
@@ -666,7 +728,10 @@ def test_uppercase_nai_command_extracts_code_from_message(plugin):
     async def run():
         return [value async for value in plugin.cmd_view_nai_prompt(event)]
 
-    assert asyncio.run(run())[-1] == "1girl"
+    result = asyncio.run(run())
+    assert len(result) == 2
+    assert "反推编号：" + saved["image_code"] in result[0]
+    assert result[1] == "1girl"
 
 
 @pytest.mark.parametrize("show_generation_info", [False, True])

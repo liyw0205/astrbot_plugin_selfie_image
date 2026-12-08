@@ -4068,7 +4068,7 @@ class SelfieImagePlugin(
             yield reply_result(self, event, denied)
             return
         from .generation.prompt_lookup import CODE_PATTERN
-        from .generation.reverse_prompt import reverse_prompt_replies
+        from .generation.reverse_prompt import reverse_prompt_reply_parts
 
         command = "查看nai提示词" if nai else "查看生图提示词"
         argument = extract_command_message(event, (command, "查看NAI提示词") if nai else command, code).strip().upper()
@@ -4083,8 +4083,9 @@ class SelfieImagePlugin(
                     other = "查看nai提示词" if saved_nai else "查看生图提示词"
                     yield reply_result(self, event, f"此编号是{'NAI 标签' if saved_nai else '中文'}反推结果，请使用 /{other} {argument}。要转换格式，请引用或附带原图后使用 /{command}。")
                     return
-                for text, code_block in reverse_prompt_replies(saved):
-                    yield reply_result(self, event, text, code_block=code_block)
+                label, prompts = reverse_prompt_reply_parts(saved)
+                yield reply_result(self, event, label)
+                yield reply_result(self, event, "", code_blocks=prompts)
                 return
 
         yield reply_result(self, event, "稍等，我仔细看看这张图。")
@@ -4101,8 +4102,12 @@ class SelfieImagePlugin(
 
         ref = refs[0]
         try:
-            details = await self._reverse_nai_image_prompt_with_llm(event, ref.data) if nai else None
-            prompt = details["prompt"] if nai else await self._reverse_image_prompt_with_llm(event, ref.data)
+            if nai:
+                result = await self._reverse_nai_image_prompt_with_llm(event, ref.data)
+            else:
+                result = await self._reverse_image_prompt_with_llm(event, ref.data)
+            details = result if isinstance(result, Mapping) else None
+            prompt = details["prompt"] if details is not None else result
         except Exception as exc:
             logger.warning("[SelfieImage] 反推图片提示词失败: %s", redact_sensitive_text(str(exc)))
             yield reply_result(self, event, f"暂时无法反推提示词：{redact_sensitive_text(str(exc))[:200]}")
@@ -4114,8 +4119,9 @@ class SelfieImagePlugin(
             self._save_reverse_prompt, event, ref.data, prompt,
             prompt_format="nai" if nai else "plain", details=details,
         )
-        for text, code_block in reverse_prompt_replies(saved):
-            yield reply_result(self, event, text, code_block=code_block)
+        label, prompts = reverse_prompt_reply_parts(saved)
+        yield reply_result(self, event, label)
+        yield reply_result(self, event, "", code_blocks=prompts)
 
     @filter.command("最近生图记录")
     async def cmd_recent_image_records(self, event: AstrMessageEvent) -> AsyncGenerator[Any, None]:

@@ -107,7 +107,8 @@ def parse_reverse_prompt_response(response: str, *, nai: bool = False) -> str | 
         raise ValueError("识图模型返回的正向提示词为空或过长。")
     fields = _description_fields(payload)
     if not nai:
-        return reverse_prompt_description(fields) + "\n\n提示词：\n" + prompt.strip()
+        fields["prompt"] = prompt.strip()
+        return fields
     negative = payload.get("negative_prompt", "")
     if not isinstance(negative, str) or len(negative) > MAX_PROMPT_LENGTH:
         raise ValueError("识图模型返回的负向提示词格式无效。")
@@ -121,15 +122,26 @@ def parse_reverse_prompt_response(response: str, *, nai: bool = False) -> str | 
     return fields
 
 
-def reverse_prompt_replies(record: Mapping) -> list[tuple[str, bool]]:
+def reverse_prompt_reply_parts(record: Mapping) -> tuple[str, tuple[str, ...]]:
     label = f"反推编号：{record['image_code']}\nLLM 反推结果，非原始提示词。"
-    if record.get("prompt_format") != "nai":
-        return [(label, False), (str(record["prompt"]), True)]
+    prompts = (str(record["prompt"]),)
     details = record.get("prompt_details")
+    if record.get("prompt_format") != "nai":
+        if isinstance(details, Mapping):
+            label += "\n" + reverse_prompt_description(details)
+        else:
+            # Older records embedded the plugin-rendered description in prompt.
+            legacy = re.fullmatch(
+                r"(图片风格：[^\n]+\n作品来源：[^\n]+\n角色：[^\n]+\n服饰细节：[\s\S]+?)"
+                r"\n\n提示词：\n([\s\S]+)", prompts[0],
+            )
+            if legacy:
+                label += "\n" + legacy.group(1)
+                prompts = (legacy.group(2),)
+        return label, prompts
     label += "\n格式：NAI 英文标签\n" + reverse_prompt_description(details if isinstance(details, Mapping) else {})
     negative = str(record.get("negative_prompt") or "")
     label += "\n以下依次为正向、负向提示词。" if negative else "\n以下为正向提示词，负向为空。"
-    replies = [(label, False), (str(record["prompt"]), True)]
     if negative:
-        replies.append((negative, True))
-    return replies
+        prompts += (negative,)
+    return label, prompts
