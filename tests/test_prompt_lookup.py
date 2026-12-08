@@ -85,6 +85,11 @@ def plugin(tmp_path):
     obj._record_bot_image_context = lambda *_args: None
     obj._create_image_component = lambda path: ("image", path)
     obj._event_reference_images = AsyncMock(return_value=[])
+    async def reference_stats(event, **kwargs):
+        refs = await obj._event_reference_images(event, **kwargs)
+        return refs, len(refs), 0
+
+    obj._event_reference_images_with_stats = AsyncMock(side_effect=reference_stats)
     obj._reverse_image_prompt_with_llm = AsyncMock(return_value="reversed prompt")
     return obj
 
@@ -425,7 +430,7 @@ def test_unknown_image_does_not_silently_reverse_or_use_recent(plugin):
     plugin._reverse_image_prompt_with_llm.assert_not_awaited()
 
 
-def test_reverse_codes_are_separate_persistent_and_reusable(plugin):
+def test_reverse_codes_are_separate_and_persistent(plugin):
     plugin._event_reference_images.return_value = [ImageReference(data=sample_image(), mime_type="image/png")]
 
     async def run(code=""):
@@ -438,11 +443,11 @@ def test_reverse_codes_are_separate_persistent_and_reusable(plugin):
     code = re.search(r"[A-Z0-9]{6}", results[1])[0]
     assert plugin._records == []
     del plugin._prompt_reverse_records
-    assert asyncio.run(run(code)) == results[1:]
+    assert plugin._reverse_prompt_by_code(Event(), code)["prompt"] == "reversed prompt"
     assert plugin._reverse_image_prompt_with_llm.await_count == 1
 
 
-def test_plain_reverse_persists_description_separately_and_retrieves_two_messages(plugin):
+def test_plain_reverse_persists_description_separately_from_prompt(plugin):
     data = sample_image()
     plugin._event_reference_images.return_value = [ImageReference(data=data, mime_type="image/png")]
     details = {
@@ -453,8 +458,8 @@ def test_plain_reverse_persists_description_separately_and_retrieves_two_message
     plugin.config = AICatConfig.from_dict({"image": {"reverse_prompt_model": ""}})
     plugin._call_text_llm = AsyncMock(return_value=json.dumps(details, ensure_ascii=False))
 
-    async def reverse(event, image):
-        return await SelfieImagePlugin._reverse_image_prompt_with_llm(plugin, event, image)
+    async def reverse(event, image, **kwargs):
+        return await SelfieImagePlugin._reverse_image_prompt_with_llm(plugin, event, image, **kwargs)
 
     plugin._reverse_image_prompt_with_llm = AsyncMock(side_effect=reverse)
 
@@ -475,44 +480,41 @@ def test_plain_reverse_persists_description_separately_and_retrieves_two_message
     assert saved["prompt_details"]["outfit"] == details["outfit"]
     assert "prompt" not in saved["prompt_details"]
     del plugin._prompt_reverse_records
-    assert asyncio.run(run(code)) == results[1:]
+    assert plugin._reverse_prompt_by_code(Event(), code) == saved
     plugin._reverse_image_prompt_with_llm.assert_awaited_once()
     plugin._call_text_llm.assert_awaited_once()
     assert plugin._call_text_llm.await_args.kwargs["images"] == [data]
 
 
 def test_cached_legacy_plain_reverse_moves_description_without_rewriting_record(plugin):
+    from astrbot_plugin_selfie_image.generation.reverse_prompt import reverse_prompt_reply_parts
+
     description = "图片风格：动漫\n作品来源：无法确认（不等同于原创）\n角色：无法确认 / 不适用\n服饰细节：白色衬衫"
     prompt = "白发角色戴格子帽，身穿白色衬衫。"
     rendered = description + "\n\n提示词：\n" + prompt
     saved = plugin._save_reverse_prompt(Event(), sample_image(), rendered)
     del plugin._prompt_reverse_records
 
-    async def run():
-        return [value async for value in plugin.cmd_reverse_image_prompt(Event(), saved["image_code"])]
-
-    result = asyncio.run(run())
-    assert len(result) == 2
-    assert description in result[0]
-    assert "反推编号：" + saved["image_code"] in result[0]
-    assert result[1] == prompt
+    label, prompts = reverse_prompt_reply_parts(plugin._reverse_prompt_by_code(Event(), saved["image_code"]))
+    assert description in label
+    assert "反推编号：" + saved["image_code"] in label
+    assert prompts == (prompt,)
     assert plugin._reverse_prompt_by_code(Event(), saved["image_code"])["prompt"] == rendered
     plugin._reverse_image_prompt_with_llm.assert_not_awaited()
 
 
 @pytest.mark.parametrize("simple", [True, False])
-@pytest.mark.parametrize("source", ["quote", "code"])
-def test_reverse_prompt_acknowledges_before_loading_images_and_calling_llm(plugin, simple, source):
+@pytest.mark.parametrize("requirements", ["", "描述侧光"])
+def test_reverse_prompt_acknowledges_before_loading_images_and_calling_llm(plugin, simple, requirements):
     plugin.config.group_chat_configs = {Event.group_id: {"simple_mode": simple}}
     data = sample_image()
-    code = commit(plugin)["image_code"] if source == "code" else ""
-    plugin._prompt_lookup_references = AsyncMock(return_value=[ImageReference(data=data)])
+    plugin._event_reference_images.return_value = [ImageReference(data=data)]
     plugin._load_cache_image_bytes = Mock(return_value=(data, "image/png"))
 
     async def run():
-        command = plugin.cmd_reverse_image_prompt(Event(), code)
+        command = plugin.cmd_reverse_image_prompt(Event(), requirements)
         assert await anext(command) == "稍等，我仔细看看这张图。"
-        plugin._prompt_lookup_references.assert_not_awaited()
+        plugin._event_reference_images_with_stats.assert_not_awaited()
         plugin._load_cache_image_bytes.assert_not_called()
         plugin._reverse_image_prompt_with_llm.assert_not_awaited()
         return [item async for item in command]
@@ -521,6 +523,8 @@ def test_reverse_prompt_acknowledges_before_loading_images_and_calling_llm(plugi
     assert len(result) == 2 and result[-1] == "reversed prompt"
     assert "反推编号：" in result[0]
     plugin._reverse_image_prompt_with_llm.assert_awaited_once()
+    assert plugin._reverse_image_prompt_with_llm.await_args.kwargs == {"requirements": requirements}
+    plugin._load_cache_image_bytes.assert_not_called()
 
 
 def test_reverse_prompt_uses_selected_framework_vision_model(plugin):
@@ -574,7 +578,7 @@ def test_reverse_instructions_describe_style_source_and_cos_outfit_structure(plu
         assert term in request
 
 
-def test_nai_reverse_codes_retrieve_both_prompts_without_another_model_call(plugin):
+def test_nai_reverse_persists_both_prompts_and_sends_them_together(plugin):
     data = sample_image()
     plugin._event_reference_images.return_value = [ImageReference(data=data, mime_type="image/png")]
     plugin._reverse_nai_image_prompt_with_llm = AsyncMock(return_value={
@@ -599,7 +603,6 @@ def test_nai_reverse_codes_retrieve_both_prompts_without_another_model_call(plug
     code = re.search(r"反推编号：([A-Z0-9]{6})", results[1])[1]
     assert plugin._records == []
     del plugin._prompt_reverse_records
-    assert asyncio.run(run(code.lower())) == results[1:]
     saved = plugin._reverse_prompt_by_code(Event(), code)
     assert saved["prompt_format"] == "nai"
     assert saved["prompt"] == details["prompt"]
@@ -626,30 +629,30 @@ def test_nai_reverse_requires_image_and_obeys_permission_before_loading(plugin, 
 
 
 @pytest.mark.parametrize("nai", [False, True])
-def test_reverse_code_formats_cannot_be_mixed(plugin, nai):
+def test_reverse_code_from_other_format_is_an_extra_requirement(plugin, nai):
     saved = plugin._save_reverse_prompt(
         Event(), sample_image(), "1girl, white dress" if nai else "人物穿白裙",
         prompt_format="nai" if nai else "plain",
     )
-    plugin._reverse_nai_image_prompt_with_llm = AsyncMock()
+    plugin._event_reference_images.return_value = [ImageReference(data=sample_image())]
+    plugin._reverse_nai_image_prompt_with_llm = AsyncMock(return_value={"prompt": "white dress"})
 
     async def run():
         method = plugin.cmd_reverse_image_prompt if nai else plugin.cmd_view_nai_prompt
         return [value async for value in method(Event(), saved["image_code"])]
 
     result = asyncio.run(run())
-    assert len(result) == 1 and "要转换格式，请引用或附带原图" in result[0]
-    assert ("/查看nai提示词" if nai else "/查看生图提示词") in result[0]
-    plugin._reverse_nai_image_prompt_with_llm.assert_not_awaited()
-    plugin._reverse_image_prompt_with_llm.assert_not_awaited()
-    plugin._event_reference_images.assert_not_awaited()
+    assert len(result) == 3
+    method = plugin._reverse_image_prompt_with_llm if nai else plugin._reverse_nai_image_prompt_with_llm
+    method.assert_awaited_once()
+    assert method.await_args.kwargs == {"requirements": saved["image_code"]}
+    assert saved["image_code"] not in result[1]
 
 
-@pytest.mark.parametrize("source", ["quote", "code"])
-def test_nai_reverse_acknowledges_before_loading_and_does_not_generate(plugin, source):
+@pytest.mark.parametrize("requirements", ["", "描述侧光"])
+def test_nai_reverse_acknowledges_before_loading_and_does_not_generate(plugin, requirements):
     data = sample_image()
-    code = commit(plugin)["image_code"] if source == "code" else ""
-    plugin._prompt_lookup_references = AsyncMock(return_value=[ImageReference(data=data)])
+    plugin._event_reference_images.return_value = [ImageReference(data=data)]
     plugin._load_cache_image_bytes = Mock(return_value=(data, "image/png"))
     plugin._reverse_nai_image_prompt_with_llm = AsyncMock(return_value={
         "style": "人像", "source_type": "未知", "outfit": "白色衬衫，鞋靴被裁切无法确认",
@@ -658,9 +661,9 @@ def test_nai_reverse_acknowledges_before_loading_and_does_not_generate(plugin, s
     plugin._run_image_generation = AsyncMock()
 
     async def run():
-        command = plugin.cmd_view_nai_prompt(Event(), code)
+        command = plugin.cmd_view_nai_prompt(Event(), requirements)
         assert await anext(command) == "稍等，我仔细看看这张图。"
-        plugin._prompt_lookup_references.assert_not_awaited()
+        plugin._event_reference_images_with_stats.assert_not_awaited()
         plugin._load_cache_image_bytes.assert_not_called()
         plugin._reverse_nai_image_prompt_with_llm.assert_not_awaited()
         return [value async for value in command]
@@ -668,8 +671,10 @@ def test_nai_reverse_acknowledges_before_loading_and_does_not_generate(plugin, s
     result = asyncio.run(run())
     assert len(result) == 2 and result[1] == "1girl, white shirt, portrait, photo"
     assert "不等同于原创" in result[0] and "鞋靴被裁切" in result[0] and "负向为空" in result[0]
-    assert (plugin._prompt_lookup_references.await_count == 1) == (source == "quote")
+    plugin._event_reference_images_with_stats.assert_awaited_once()
+    plugin._load_cache_image_bytes.assert_not_called()
     plugin._reverse_nai_image_prompt_with_llm.assert_awaited_once()
+    assert plugin._reverse_nai_image_prompt_with_llm.await_args.kwargs == {"requirements": requirements}
     plugin._run_image_generation.assert_not_awaited()
 
 
@@ -684,13 +689,10 @@ def test_nai_reverse_saved_results_keep_session_permissions(plugin, admin):
     other.role = "admin" if admin else "member"
     plugin._reverse_nai_image_prompt_with_llm = AsyncMock()
 
-    async def run():
-        return [value async for value in plugin.cmd_view_nai_prompt(other, saved["image_code"])]
-
-    result = asyncio.run(run())
-    assert any("1girl" in message for message in result) == admin
-    if not admin:
-        assert all(saved["image_code"] not in line for line in result)
+    result = plugin._reverse_prompt_by_code(other, saved["image_code"])
+    assert bool(result) == admin
+    if admin:
+        assert result["prompt"] == "1girl"
     plugin._reverse_nai_image_prompt_with_llm.assert_not_awaited()
 
 
@@ -784,18 +786,20 @@ def test_reverse_prompt_retry_is_silent_until_final_result(plugin, nai, provider
     plugin._run_image_generation.assert_not_awaited()
 
 
-def test_uppercase_nai_command_extracts_code_from_message(plugin):
-    saved = plugin._save_reverse_prompt(Event(), sample_image(), "1girl", prompt_format="nai")
+def test_uppercase_nai_command_extracts_requirements_from_message(plugin):
+    plugin._event_reference_images.return_value = [ImageReference(data=sample_image())]
+    plugin._reverse_nai_image_prompt_with_llm = AsyncMock(return_value={"prompt": "1girl"})
     event = Event()
-    event.message_str = "/查看NAI提示词 " + saved["image_code"].lower()
+    event.message_str = "/查看NAI提示词 保留 Sheer fabric 细节"
 
     async def run():
         return [value async for value in plugin.cmd_view_nai_prompt(event)]
 
     result = asyncio.run(run())
-    assert len(result) == 2
-    assert "反推编号：" + saved["image_code"] in result[0]
-    assert result[1] == "1girl"
+    assert len(result) == 3
+    assert "反推编号：" in result[1]
+    assert result[2] == "1girl"
+    assert plugin._reverse_nai_image_prompt_with_llm.await_args.kwargs == {"requirements": "保留 Sheer fabric 细节"}
 
 
 @pytest.mark.parametrize("show_generation_info", [False, True])

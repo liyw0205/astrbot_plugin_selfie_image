@@ -11773,15 +11773,16 @@ class StudioStoreTests(unittest.TestCase):
 
         async def collect_refs(_event, **kwargs):
             collected_kwargs.append(kwargs)
-            return [quoted]
+            return [quoted], 1, 0
 
-        async def reverse(_event, image):
+        async def reverse(_event, image, *, requirements=""):
+            self.assertEqual(requirements, "")
             reversed_images.append(image)
             return "一位少女，半身构图，自然光，写实摄影，9:16"
 
         plugin._permission_denied_message = lambda _event: ""
-        plugin._quoted_original_image_sources = lambda _event: asyncio.sleep(0, result=[])
-        plugin._event_reference_images = collect_refs
+        plugin._quoted_original_image_sources = lambda _event, **_kwargs: asyncio.sleep(0, result=[])
+        plugin._event_reference_images_with_stats = collect_refs
         plugin._reverse_image_prompt_with_llm = reverse
         plugin._records_lock = threading.RLock()
         plugin._records = []
@@ -11806,6 +11807,7 @@ class StudioStoreTests(unittest.TestCase):
                     "allow_context_fallback": False,
                     "include_persona": False,
                     "include_image_alternates": True,
+                    "extra_sources": None,
                 }
             ],
         )
@@ -11818,8 +11820,8 @@ class StudioStoreTests(unittest.TestCase):
                 return text
 
         plugin._permission_denied_message = lambda _event: ""
-        plugin._quoted_original_image_sources = lambda _event: asyncio.sleep(0, result=[])
-        plugin._event_reference_images = lambda _event, **_kwargs: asyncio.sleep(0, result=[])
+        plugin._quoted_original_image_sources = lambda _event, **_kwargs: asyncio.sleep(0, result=[])
+        plugin._event_reference_images_with_stats = lambda _event, **_kwargs: asyncio.sleep(0, result=([], 0, 0))
         plugin._reverse_image_prompt_with_llm = lambda *_args: self.fail("unexpected LLM call")
 
         async def run():

@@ -3898,7 +3898,9 @@ class SelfieImagePlugin(
         walk(getattr(event, "raw_message", None))
         return found
 
-    async def _quoted_original_image_sources(self, event: Optional[AstrMessageEvent]) -> List[str]:
+    async def _quoted_original_image_sources(
+        self, event: Optional[AstrMessageEvent], *, remember_delivery: bool = True,
+    ) -> List[str]:
         """Fetch original sources for current replies before AstrBot JPEG conversion."""
         if event is None:
             return []
@@ -3943,13 +3945,14 @@ class SelfieImagePlugin(
             if not payload.get("message") and isinstance(payload.get("data"), Mapping):
                 payload = payload["data"]
             message = payload.get("message") or []
-            text = message if isinstance(message, str) else "".join(
-                str(part.get("data", {}).get("text") or "")
-                for part in message if isinstance(part, Mapping) and part.get("type") == "text"
-            )
-            linked = self._prompt_records_from_quote_text(event, text)
-            for record in linked:
-                await asyncio.to_thread(self._remember_prompt_delivery, event, record, {"message_id": reply_id})
+            if remember_delivery:
+                text = message if isinstance(message, str) else "".join(
+                    str(part.get("data", {}).get("text") or "")
+                    for part in message if isinstance(part, Mapping) and part.get("type") == "text"
+                )
+                linked = self._prompt_records_from_quote_text(event, text)
+                for record in linked:
+                    await asyncio.to_thread(self._remember_prompt_delivery, event, record, {"message_id": reply_id})
             raw_event = SimpleNamespace(message_obj=None, message=None, raw_message=payload)
             buckets = extract_structured_image_sources(raw_event, include_image_alternates=True)
             for role in ("message", "quote", "forward"):
@@ -4049,63 +4052,51 @@ class SelfieImagePlugin(
         return await self._event_reference_images(event, **collect_kwargs)
 
     @filter.command("查看生图提示词")
-    async def cmd_reverse_image_prompt(self, event: AstrMessageEvent, code: str = "") -> AsyncGenerator[Any, None]:
-        """引用图片由所选识图模型反推（未选择时用当前聊天 LLM），或按编号取回已有结果。"""
-        async for result in self._cmd_reverse_image_prompt(event, code):
+    async def cmd_reverse_image_prompt(self, event: AstrMessageEvent, requirements: str = "") -> AsyncGenerator[Any, None]:
+        """引用图片由所选识图模型反推（未选择时用当前聊天 LLM），参数作为额外识图要求。"""
+        async for result in self._cmd_reverse_image_prompt(event, requirements):
             yield result
 
     @filter.command("查看nai提示词", alias={"查看NAI提示词"})
-    async def cmd_view_nai_prompt(self, event: AstrMessageEvent, code: str = "") -> AsyncGenerator[Any, None]:
-        """引用图片反推 NAI 英文正向、负向标签，或按编号取回已有结果。"""
-        async for result in self._cmd_reverse_image_prompt(event, code, nai=True):
+    async def cmd_view_nai_prompt(self, event: AstrMessageEvent, requirements: str = "") -> AsyncGenerator[Any, None]:
+        """引用图片反推 NAI 英文正向、负向标签，参数作为额外识图要求。"""
+        async for result in self._cmd_reverse_image_prompt(event, requirements, nai=True):
             yield result
 
     async def _cmd_reverse_image_prompt(
-        self, event: AstrMessageEvent, code: str = "", *, nai: bool = False,
+        self, event: AstrMessageEvent, requirements: str = "", *, nai: bool = False,
     ) -> AsyncGenerator[Any, None]:
         denied = self._permission_denied_message(event)
         if denied:
             yield reply_result(self, event, denied)
             return
-        from .generation.prompt_lookup import CODE_PATTERN
         from .generation.reverse_prompt import reverse_prompt_reply_parts
 
         command = "查看nai提示词" if nai else "查看生图提示词"
-        argument = extract_command_message(event, (command, "查看NAI提示词") if nai else command, code).strip().upper()
-        if argument and not CODE_PATTERN.fullmatch(argument):
-            yield reply_result(self, event, f"用法：/{command} [六位编号]，或引用/附带图片。")
-            return
-        if argument:
-            saved = self._reverse_prompt_by_code(event, argument)
-            if saved:
-                saved_nai = saved.get("prompt_format") == "nai"
-                if saved_nai != nai:
-                    other = "查看nai提示词" if saved_nai else "查看生图提示词"
-                    yield reply_result(self, event, f"此编号是{'NAI 标签' if saved_nai else '中文'}反推结果，请使用 /{other} {argument}。要转换格式，请引用或附带原图后使用 /{command}。")
-                    return
-                label, prompts = reverse_prompt_reply_parts(saved)
-                yield reply_result(self, event, label)
-                yield reply_result(self, event, "", code_blocks=prompts)
-                return
+        requirements = extract_command_message(
+            event, (command, "查看NAI提示词") if nai else command, requirements,
+        ).strip()
 
         yield reply_result(self, event, "稍等，我仔细看看这张图。")
-        if argument:
-            generated = self._prompt_record_by_code(event, argument)
-            paths = (generated or {}).get("generated_image_paths") or []
-            loaded = await asyncio.to_thread(self._load_cache_image_bytes, paths[0]) if paths else None
-            refs = [ImageReference(data=loaded[0], mime_type=loaded[1])] if loaded else []
-        else:
-            refs = await self._prompt_lookup_references(event, command)
+        quoted_sources = await self._quoted_original_image_sources(event, remember_delivery=False)
+        refs, source_count, failed_count = await self._event_reference_images_with_stats(
+            event, include_at_avatar=False, context_hint=command,
+            allow_context_fallback=False, include_persona=False,
+            include_image_alternates=True, extra_sources=quoted_sources or None,
+        )
         if not refs:
-            yield reply_result(self, event, "编号不存在或图片缓存已清理，请引用或附带图片。" if argument else f"请引用或附带一张图片后再使用 /{command}。")
+            message = self._reference_failure_message(event) if source_count or failed_count else (
+                f"请引用或附带一张图片后再使用 /{command}。"
+            )
+            yield reply_result(self, event, message)
             return
 
         ref = refs[0]
         try:
             if nai:
-                result = await self._reverse_nai_image_prompt_with_llm(event, ref.data)
+                result = await self._reverse_nai_image_prompt_with_llm(event, ref.data, requirements=requirements)
             else:
-                result = await self._reverse_image_prompt_with_llm(event, ref.data)
+                result = await self._reverse_image_prompt_with_llm(event, ref.data, requirements=requirements)
             details = result if isinstance(result, Mapping) else None
             prompt = details["prompt"] if details is not None else result
         except Exception as exc:

@@ -202,18 +202,21 @@ class AuditMixin:
         self,
         event: Optional[AstrMessageEvent],
         image: bytes,
+        *, requirements: str = "",
     ) -> str | Dict[str, str]:
         """Use the selected framework vision model or current chat LLM."""
-        return await self._reverse_prompt_with_llm(event, image)
+        return await self._reverse_prompt_with_llm(event, image, requirements=requirements)
 
     async def _reverse_nai_image_prompt_with_llm(
         self, event: Optional[AstrMessageEvent], image: bytes,
+        *, requirements: str = "",
     ) -> Dict[str, str]:
         """Use the same selected vision provider without creating an image task."""
-        return await self._reverse_prompt_with_llm(event, image, nai=True)
+        return await self._reverse_prompt_with_llm(event, image, nai=True, requirements=requirements)
 
     async def _reverse_prompt_with_llm(
         self, event: Optional[AstrMessageEvent], image: bytes, *, nai: bool = False,
+        requirements: str = "",
     ) -> str | Dict[str, str]:
         """Retry one failed inference silently, including invalid model responses."""
         if event is None:
@@ -221,7 +224,7 @@ class AuditMixin:
         from ..generation.reverse_prompt import parse_reverse_prompt_response, reverse_prompt_instruction
 
         configured = str(getattr(self.config, "image_reverse_prompt_model", "") or "").strip()
-        instruct = reverse_prompt_instruction(nai=nai)
+        instruct = reverse_prompt_instruction(nai=nai, requirements=requirements)
         for attempt in range(2):
             try:
                 response = await self._call_auxiliary_model(

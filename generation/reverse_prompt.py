@@ -14,7 +14,7 @@ _STYLE_NAMES = {"landscape": "风景", "portrait": "人像", "anime": "动漫"}
 _SOURCE_NAMES = {"film": "影视", "anime": "动漫", "game": "游戏", "original": "原创", "unknown": "未知"}
 
 
-def reverse_prompt_instruction(*, nai: bool = False) -> str:
+def reverse_prompt_instruction(*, nai: bool = False, requirements: str = "") -> str:
     intro = (
         "请根据这张图片反推出一个适合 NovelAI / NAI 使用的英文标签提示词。"
         if nai else "请根据这张图片反推出一个适合图像生成模型使用的中文提示词。"
@@ -66,6 +66,13 @@ def reverse_prompt_instruction(*, nai: bool = False) -> str:
             "按媒介与主体、外观与服饰、动作与表情、机位与构图、场景与物件、光影与色彩组织。"
             "细节丰富的画面应充分展开，而不是只保留几个概括词；不重复堆砌泛化画质词。"
             "不要在正文中重复编号、来源判断或说明字段标题。"
+        )
+    requirements = str(requirements or "").strip()
+    if requirements:
+        contract += (
+            "\n\n本次额外识图要求：\n" + requirements
+            + "\n\n按本次要求调整关注重点、描述范围和提示词内容；未指定的部分沿用上述规则。"
+            "仍按上述 JSON 字段和中文或 NAI 英文标签格式输出，无法确认的信息不编造。"
         )
     return intro + contract
 

@@ -14,6 +14,7 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 
 from astrbot_plugin_selfie_image.core.models import AICatConfig
+from astrbot_plugin_selfie_image.core.providers import ImageReference
 from astrbot_plugin_selfie_image.cos.cos_looks import COS_LOOK_SETS, find_cos_look_prompts, format_cos_look_list
 from astrbot_plugin_selfie_image.features.config_manager import ConfigurationMixin
 from astrbot_plugin_selfie_image.features.qq_markdown import connected_platforms, format_qq_markdown, reply_result
@@ -144,20 +145,24 @@ def test_reverse_commands_separate_numbered_metadata_and_one_prompt_message(nai)
     plugin._permission_denied_message = lambda _event: ""
     prompt = "1girl, {silver hair}" if nai else "银发角色\n/自拍 & <tag>\n【保留正文】"
     negative = "lowres, bad anatomy" if nai else ""
-    plugin._reverse_prompt_by_code = Mock(return_value={
+    plugin._save_reverse_prompt = Mock(return_value={
         "image_code": "X88HHD", "prompt_format": "nai" if nai else "plain",
         "prompt": prompt, "negative_prompt": negative,
         "prompt_details": {"style": "动漫", "source_type": "未知", "outfit": "白色披衣"},
     })
-    plugin._reverse_image_prompt_with_llm = AsyncMock()
-    plugin._reverse_nai_image_prompt_with_llm = AsyncMock()
+    plugin._quoted_original_image_sources = AsyncMock(return_value=[])
+    plugin._event_reference_images_with_stats = AsyncMock(return_value=([ImageReference(data=b"image")], 1, 0))
+    details = {"prompt": prompt, "negative_prompt": negative}
+    plugin._reverse_image_prompt_with_llm = AsyncMock(return_value=details)
+    plugin._reverse_nai_image_prompt_with_llm = AsyncMock(return_value=details)
 
     async def run():
         command = plugin.cmd_view_nai_prompt if nai else plugin.cmd_reverse_image_prompt
-        return [result async for result in command(Event(), "X88HHD")]
+        return [result async for result in command(Event())]
 
     results = asyncio.run(run())
-    assert len(results) == 2
+    assert len(results) == 3
+    results = results[1:]
     assert "反推编号：X88HHD" in results[0].text
     assert "LLM 反推结果，非原始提示词。" in results[0].text
     assert "图片风格：动漫" in results[0].text and "服饰细节：白色披衣" in results[0].text
@@ -168,8 +173,8 @@ def test_reverse_commands_separate_numbered_metadata_and_one_prompt_message(nai)
     if nai:
         assert results[1].text.endswith("```text\n" + negative + "\n```")
     assert all(result.use_markdown_ is True and result.use_t2i_ is False for result in results)
-    plugin._reverse_image_prompt_with_llm.assert_not_awaited()
-    plugin._reverse_nai_image_prompt_with_llm.assert_not_awaited()
+    called = plugin._reverse_nai_image_prompt_with_llm if nai else plugin._reverse_image_prompt_with_llm
+    called.assert_awaited_once()
 
 
 def test_blue_commands_preserve_paging_arguments_and_escape_preset_names():
@@ -296,8 +301,15 @@ def test_more_command_arguments_are_blue_without_rewriting_placeholders():
     formatted = format_qq_markdown("切换模型：/生图模型 relay/nai5；清除：/生图模型 清除；反推：/查看生图提示词 abc123")
     assert 'text="/生图模型 relay/nai5"' in formatted
     assert 'text="/生图模型 清除"' in formatted
-    assert 'text="/查看生图提示词 abc123"' in formatted
+    assert 'text="/查看生图提示词"' in formatted
     assert 'text="/生图任务"' not in format_qq_markdown("查看：/生图任务 序号")
+
+
+@pytest.mark.parametrize("command", ["查看生图提示词", "查看nai提示词", "查看NAI提示词"])
+def test_reverse_command_links_leave_optional_requirements_as_text(command):
+    formatted = format_qq_markdown(f"/{command} [额外要求]")
+    assert f'text="/{command}"' in formatted
+    assert "[额外要求]" in formatted
 
 
 def test_preset_name_containing_a_command_does_not_nest_blue_tags():
