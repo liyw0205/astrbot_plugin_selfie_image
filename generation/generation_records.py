@@ -34,6 +34,70 @@ _PERMANENT_MODEL_ERRORS = {
 }
 
 
+def enrich_record_for_web(record: Dict[str, Any]) -> Dict[str, Any]:
+    """Infer historical route and failure fields without rewriting payloads."""
+    if not isinstance(record, dict):
+        return record
+    request_data = record.get("request_data") if isinstance(record.get("request_data"), Mapping) else {}
+    channel = str(record.get("channel") or request_data.get("channel") or "").strip()
+    model = str(record.get("model") or request_data.get("model") or "").strip()
+    attempts_for_route = record.get("attempts") if isinstance(record.get("attempts"), list) else []
+    response_for_route = record.get("response_data")
+    if not attempts_for_route and isinstance(response_for_route, Mapping):
+        attempts_for_route = response_for_route.get("attempts") if isinstance(response_for_route.get("attempts"), list) else []
+    for attempt in reversed(attempts_for_route):
+        if not isinstance(attempt, Mapping):
+            continue
+        if attempt.get("success") or not channel or not model:
+            channel = channel or str(attempt.get("channel") or "").strip()
+            model = model or str(attempt.get("model") or "").strip()
+        if channel and model and attempt.get("success"):
+            break
+    if (not channel or not model) and record.get("used_model"):
+        label_channel, separator, label_model = str(record.get("used_model") or "").partition("/")
+        if separator:
+            channel = channel or label_channel.strip()
+            model = model or label_model.strip()
+        else:
+            model = model or str(record.get("used_model") or "").strip()
+    if channel:
+        record["channel"] = channel
+    if model:
+        record["model"] = model
+    if isinstance(request_data, Mapping) and (channel or model):
+        request_copy = dict(request_data)
+        if channel:
+            request_copy.setdefault("channel", channel)
+        if model:
+            request_copy.setdefault("model", model)
+        record["request_data"] = request_copy
+    try:
+        from ..core.error_classify import summarize_generation_failures
+
+        attempts = list(record.get("attempts") or [])
+        response_data = record.get("response_data")
+        if not attempts and isinstance(response_data, Mapping):
+            attempts = list(response_data.get("attempts") or [])
+        if not attempts:
+            return record
+        summary = summarize_generation_failures(
+            attempts,
+            fallback_error=str(record.get("error") or record.get("failure_reason") or ""),
+        )
+        if not record.get("failure_reasons") and summary.get("failure_reasons"):
+            record["failure_reasons"] = summary["failure_reasons"]
+        if record.get("success") is False:
+            if not str(record.get("failure_reason") or "").strip() and summary.get("failure_reason"):
+                record["failure_reason"] = summary["failure_reason"]
+            if not str(record.get("used_model") or "").strip() and summary.get("last_failed_model"):
+                record["used_model"] = summary["last_failed_model"]
+        elif record.get("success") is True:
+            record.pop("failure_reason", None)
+    except Exception:
+        pass
+    return record
+
+
 def _status_target_identity(target: Any) -> tuple[str, str, str, str]:
     """Return channel/model identity for a config target or serialized row."""
     if isinstance(target, Mapping):

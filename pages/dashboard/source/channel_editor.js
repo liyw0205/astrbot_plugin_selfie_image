@@ -1035,6 +1035,7 @@
       const ch = (CONFIG.image_channels || []).find(c => c.enabled !== false && c.name === name) || {};
       const models = (ch.enabled_models?.length ? ch.enabled_models : [ch.model]).filter(Boolean);
       setSelectOptions('testModel', models, models.includes(ch.model) ? ch.model : (models[0] || ''));
+      syncTestImageSettings();
     }
     const PRIORITY_UI = {
       image: {channel:'priorityChannel', picker:'priorityPicker', list:'priorityList', rows:'priorityRows'},

@@ -234,7 +234,7 @@ def test_measured_aspect_is_encoded_in_provider_specific_fields():
     assert agnes.build_payload(req)["size"] == "1024x768"
     nai = NovelAIImageAdapter(target_for("nai-diffusion-4-5-full", "novelai"), None)
     params = nai.build_official_payload(req)["parameters"]
-    assert (params["width"], params["height"]) == (1024, 768)
+    assert (params["width"], params["height"]) == (832, 1216)
 
     req.aspect_ratio = "4031:3023"
     assert "imageConfig" not in gemini.build_payload(req)["generationConfig"]

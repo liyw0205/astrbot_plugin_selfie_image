@@ -1831,8 +1831,16 @@
       <div class="dashboard-filter-grid">
         <div><label>用哪个渠道</label><select id="testChannel"></select></div>
         <div><label>模型</label><select id="testModel"></select></div>
-        <div><label>画面比例</label><select id="testAspect"></select></div>
+        <div id="testAspectWrap"><label>画面比例</label><select id="testAspect"></select></div>
         <div id="testResolutionWrap"><label>清晰度</label><select id="testResolution"><option>自动</option><option>1K</option><option>2K</option><option>4K</option></select></div>
+        <div id="testNaiSizeWrap" class="filter-full" style="display:none"><label for="testNaiSize">NAI 比例</label>
+          <select id="testNaiSize">
+            <option value="832x1216">竖图 832×1216</option>
+            <option value="1216x832">横图 1216×832</option>
+            <option value="1024x1024">方图 1024×1024</option>
+            <option value="512x512">方图 512×512</option>
+          </select>
+        </div>
         <div id="testCountWrap" class="filter-full"><label>生成数量</label><input id="testCount" type="number" min="1" max="100" value="1" title="单次试画最多生成几张"></div>
       </div>
       <div class="between">
@@ -1862,6 +1870,14 @@
       <div class="dashboard-filter-grid">
         <div><label>默认比例</label><select id="defaultAspect"></select></div>
         <div><label>默认清晰度</label><select id="defaultResolution"><option>自动</option><option>1K</option><option>2K</option><option>4K</option></select></div>
+        <div class="filter-full"><label for="naiSize">NAI 比例</label>
+          <select id="naiSize">
+            <option value="832x1216">竖图 832×1216</option>
+            <option value="1216x832">横图 1216×832</option>
+            <option value="1024x1024">方图 1024×1024</option>
+            <option value="512x512">方图 512×512</option>
+          </select>
+        </div>
         <div class="filter-full"><label>连画失败时</label>
           <select id="batchOnFailure">
             <option value="skip">跳过失败张，继续后面</option>
@@ -1872,9 +1888,9 @@
         <div class="filter-full"><label>同时画几张上限</label><input id="maxConcurrent" type="number" min="1" max="10" title="同一时间最多几张图一起请求上游；批量 /看看COS 会按这个数并发"></div>
         <div class="filter-full"><label title="全部模型依次请求到结束的最长等待">整次最长等待（秒）</label><input id="globalTimeout" type="number" min="10" max="900"></div>
         <div class="filter-full"><label>参考图最大 MB</label><input id="maxImageSize" type="number" min="1" max="100"></div>
-        <div class="filter-full"><label>图片最大单边（像素）</label><input id="maxImageDimension" type="number" min="256" max="65536"></div>
-        <div class="filter-full"><label>图片总像素上限</label><input id="maxImagePixels" type="number" min="1048576" max="536870912"></div>
-        <div class="filter-full"><label>动画最大帧数</label><input id="maxAnimationFrames" type="number" min="1" max="64"></div>
+        <div class="filter-full"><label>参考图最大单边（像素）</label><input id="maxImageDimension" type="number" min="256" max="65536"></div>
+        <div class="filter-full"><label>参考图总像素上限</label><input id="maxImagePixels" type="number" min="1048576" max="536870912"></div>
+        <div class="filter-full"><label>参考动画最大帧数</label><input id="maxAnimationFrames" type="number" min="1" max="64"></div>
         <div class="filter-full"><label>单条指令最多请求几张</label><input id="maxBatchCount" type="number" min="1" max="100" title="限制单条指令最多请求几张；不同指令之间不共用这个上限"></div>
         <div class="filter-full"><label>最多跳过张数</label><input id="batchSkipMax" type="number" min="0" max="8" title="仅「最多跳过 N 张」时生效"></div>
         <div class="filter-full"><label>每人冷却（秒）</label><input id="rateLimitSeconds" type="number" min="0"></div>
@@ -3462,6 +3478,7 @@ Source prompt:
       img.enable_llm_tool ??= true;
       img.default_aspect_ratio ??= '9:16';
       img.default_resolution ??= '自动';
+      img.nai_size = ['832x1216', '1216x832', '1024x1024', '512x512'].includes(img.nai_size) ? img.nai_size : '832x1216';
       img.max_concurrent_tasks ??= 5;
       const configuredConcurrent = Number(img.max_concurrent_tasks);
       img.max_concurrent_tasks = Number.isInteger(configuredConcurrent) && configuredConcurrent >= 1 && configuredConcurrent <= 10 ? configuredConcurrent : 5;
@@ -3538,6 +3555,8 @@ Source prompt:
         for (const id of ['defaultAspect','selfieAspect','testAspect']) setSelectOptions(id, ASPECTS, img.default_aspect_ratio || '9:16');
         $('defaultResolution').value = img.default_resolution || '自动';
         $('testResolution').value = img.default_resolution || '自动';
+        if ($('naiSize')) $('naiSize').value = img.nai_size;
+        if ($('testNaiSize')) $('testNaiSize').value = img.nai_size;
         if ($('testCount')) {
           const testCountLimit = Math.max(1, Math.min(100, Number(img.max_batch_count || 10)));
           $('testCount').max = String(testCountLimit);
@@ -3600,6 +3619,7 @@ Source prompt:
       CONFIG.permission = {...(CONFIG.permission || {})};
       CONFIG.image.default_aspect_ratio = $('defaultAspect').value || $('selfieAspect').value || '9:16';
       CONFIG.image.default_resolution = $('defaultResolution').value || '自动';
+      CONFIG.image.nai_size = $('naiSize')?.value || CONFIG.image.nai_size;
       const maxConcurrent = Number($('maxConcurrent').value || 5);
       CONFIG.image.max_concurrent_tasks = Number.isInteger(maxConcurrent) && maxConcurrent >= 1 && maxConcurrent <= 10 ? maxConcurrent : 5;
       CONFIG.image.global_timeout = Number($('globalTimeout').value || 280);
@@ -4685,6 +4705,7 @@ Source prompt:
       const ch = (CONFIG.image_channels || []).find(c => c.enabled !== false && c.name === name) || {};
       const models = (ch.enabled_models?.length ? ch.enabled_models : [ch.model]).filter(Boolean);
       setSelectOptions('testModel', models, models.includes(ch.model) ? ch.model : (models[0] || ''));
+      syncTestImageSettings();
     }
     const PRIORITY_UI = {
       image: {channel:'priorityChannel', picker:'priorityPicker', list:'priorityList', rows:'priorityRows'},
@@ -9063,7 +9084,6 @@ Source prompt:
     async function switchTestMode() {
       TEST_MODE = 'image';
       if (TEST_TASK_ID && !(await prepareActiveTestTask('刷新试画'))) return;
-      $('testResolutionWrap').style.display = '';
       if ($('testCountWrap')) $('testCountWrap').style.display = '';
       $('useSelfieWrap').style.display = '';
       $('useSelfie').disabled = false;
@@ -9071,6 +9091,17 @@ Source prompt:
       setSelectOptions('testAspect', ASPECTS, CONFIG.image?.default_aspect_ratio || '9:16');
       refreshModelSelectors();
       clearTestData(false);
+    }
+    function testUsesNai() {
+      const ch = (CONFIG.image_channels || []).find(c => c.name === $('testChannel').value) || {};
+      const model = $('testModel').value;
+      return resolveModelProviderType(model, ch.provider_type, ch.model_provider_types?.[model]) === 'novelai';
+    }
+    function syncTestImageSettings() {
+      const nai = testUsesNai();
+      if ($('testAspectWrap')) $('testAspectWrap').style.display = nai ? 'none' : '';
+      $('testResolutionWrap').style.display = nai ? 'none' : '';
+      if ($('testNaiSizeWrap')) $('testNaiSizeWrap').style.display = nai ? '' : 'none';
     }
     function setTestBusy(busy) {
       $('testImageBtn').disabled = !!busy;
@@ -9173,6 +9204,11 @@ Source prompt:
       if (raw.success === false || terminalFailure) raw.success = false;
       else if (raw.success !== true && terminalSuccess) raw.success = true;
       if (error) raw.error = error;
+      const started = Number(task?.started_ts || task?.created_ts);
+      const finished = Number(task?.finished_ts);
+      if (Number.isFinite(started) && started > 0 && Number.isFinite(finished) && finished >= started) {
+        raw.task_elapsed_seconds = Number((finished - started).toFixed(2));
+      }
       return raw;
     }
     function renderImageTestResult(data) {
@@ -9187,7 +9223,10 @@ Source prompt:
       }
       const generatedCount = Number(data.succeeded_count || data.generated_image_paths?.length || 0);
       const prefix = partial ? '部分完成' : '成功';
-      $('testStatus').textContent = `${prefix}：${data.used_model || ''}，耗时 ${data.elapsed_seconds}s，${generatedCount || 1} 张，参考图 ${data.reference_images || 0} 张${partial && data.error ? `；${data.error}` : ''}`;
+      const timing = data.task_elapsed_seconds != null
+        ? `任务耗时 ${data.task_elapsed_seconds}s，生图耗时 ${data.elapsed_seconds}s`
+        : `生图耗时 ${data.elapsed_seconds}s`;
+      $('testStatus').textContent = `${prefix}：${data.used_model || ''}，${timing}，${generatedCount || 1} 张，参考图 ${data.reference_images || 0} 张${partial && data.error ? `；${data.error}` : ''}`;
       $('testImages').innerHTML = imageThumbs(data.generated_image_paths || [], '生成图', data.generated_image_sources || []);
       loadProtectedImages($('testImages'));
       showTestPanel('result', false);
@@ -9313,8 +9352,9 @@ Source prompt:
           channel: $('testChannel').value,
           model: $('testModel').value,
           prompt: $('testPrompt').value.trim(),
-          aspect_ratio: $('testAspect').value,
-          resolution: $('testResolution').value,
+          ...(testUsesNai()
+            ? {nai_size: $('testNaiSize').value || CONFIG.image?.nai_size || '832x1216'}
+            : {aspect_ratio: $('testAspect').value, resolution: $('testResolution').value}),
           count: Number($('testCount')?.value || 1),
           prompt_enhance: false,
           use_selfie_reference: $('useSelfie').checked,
@@ -13866,6 +13906,8 @@ Source prompt:
     if ($('refreshWardrobe')) $('refreshWardrobe').onclick = () => refreshSelfie(true);
     if ($('selfieAppearanceType')) $('selfieAppearanceType').onchange = saveAppearanceType;
     $('testChannel').onchange = refreshTestModels;
+    $('testModel').onchange = syncTestImageSettings;
+    $('naiSize').onchange = () => { $('testNaiSize').value = $('naiSize').value; };
     function mirrorValue(a, b) {
       const sync = () => { if ($(b).value !== $(a).value) $(b).value = $(a).value; };
       $(a).addEventListener('input', sync);

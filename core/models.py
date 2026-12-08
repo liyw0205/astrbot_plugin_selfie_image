@@ -11,7 +11,7 @@ from itertools import count
 import threading
 from typing import Any, Dict, Iterable, List, Optional
 
-from .constants import PROVIDER_TYPES
+from .constants import NAI_DEFAULT_SIZE, NAI_SIZES, PROVIDER_TYPES
 from .proxy import LOCAL_IMAGE_WAIT_SECONDS
 from .utils import unique as unique_values
 
@@ -45,6 +45,11 @@ def usable_api_keys(value: Any) -> List[str]:
     return [item for item in split_api_keys(value) if not is_masked_secret(item)]
 
 
+def normalize_nai_size(value: Any) -> str:
+    size = str(value or "").strip().lower().replace("\u00d7", "x")
+    return size if size in NAI_SIZES else NAI_DEFAULT_SIZE
+
+
 DEFAULT_CONFIG: Dict[str, Any] = {
     "schema_version": 2,
     "schedule": {"inject_into_chat": True},
@@ -58,8 +63,10 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         "enable_llm_tool": True,
         "default_aspect_ratio": "9:16",
         "default_resolution": "自动",
+        "nai_size": NAI_DEFAULT_SIZE,
         "max_concurrent_tasks": 5,
         "global_timeout": 280,
+        # Upload/reference limits; generated outputs have separate budgets.
         "max_image_size_mb": 10,
         # Geometry limits protect Pillow and downstream image processors from
         # oversized-but-compressed or unexpectedly animated inputs.
@@ -362,6 +369,7 @@ class AICatConfig:
     enabled_image_model_priority: List[str]
     image_model_call_mode: str
     schedule_inject_into_chat: bool = True
+    image_nai_size: str = NAI_DEFAULT_SIZE
     # Every normalized config object gets a fresh revision.  Exclude it from
     # dataclass equality so callers comparing normalized config values retain
     # the historical value-based behavior.
@@ -421,6 +429,7 @@ class AICatConfig:
         schedule = ensure_dict(raw, "schedule")
         schedule["inject_into_chat"] = to_bool(schedule.get("inject_into_chat"), True)
         image = ensure_dict(raw, "image")
+        image["nai_size"] = normalize_nai_size(image.get("nai_size"))
         image["qq_official_markdown"] = to_bool(image.get("qq_official_markdown"), True)
         # Retired media settings are ignored during legacy config migration and
         # are never copied into the normalized image-only config.
@@ -547,6 +556,7 @@ class AICatConfig:
             image_enable_llm_tool=to_bool(image.get("enable_llm_tool"), True),
             image_default_aspect_ratio=str(image.get("default_aspect_ratio") or "9:16").strip() or "9:16",
             image_default_resolution=str(image.get("default_resolution") or "自动").strip() or "自动",
+            image_nai_size=image["nai_size"],
             image_max_concurrent_tasks=normalize_concurrent_count(image.get("max_concurrent_tasks")),
             image_global_timeout=to_int(image.get("global_timeout"), 180, minimum=10, maximum=900),
             image_max_image_size_mb=to_int(image.get("max_image_size_mb"), 10, minimum=1, maximum=100),

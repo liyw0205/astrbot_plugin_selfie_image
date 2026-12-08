@@ -8,6 +8,7 @@ import json
 import math
 import re
 import time
+from io import BytesIO
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
@@ -16,7 +17,9 @@ from urllib.parse import urlsplit
 import aiohttp
 from astrbot.api import logger
 
-from .models import ImageModelTarget
+from .models import ImageModelTarget, normalize_nai_size
+from .media_memory import media_to_thread
+from .constants import MAX_GENERATED_IMAGE_BYTES, MAX_GENERATED_RESPONSE_BYTES, NAI_DEFAULT_SIZE
 from .provider_parser import (
     add_html_image_candidate,
     add_maybe_image_url,
@@ -65,12 +68,13 @@ class ImageGenerateRequest:
     resolution: str = "1K"
     images: List[ImageReference] = field(default_factory=list)
     allow_compat_retry: bool = True
-    max_image_bytes: int = 25 * 1024 * 1024
+    max_image_bytes: int = MAX_GENERATED_IMAGE_BYTES
     reference_fidelity: str = ""
     img2img_strength: Optional[float] = None
     negative_prompt: str = ""
     output_format: str = ""
     frame_count: int = 0
+    nai_size: str = NAI_DEFAULT_SIZE
 
 
 @dataclass
@@ -148,14 +152,14 @@ class BaseImageAdapter:
         content = getattr(response, "content", None)
         iter_chunked = getattr(content, "iter_chunked", None)
         if callable(iter_chunked):
-            chunks: List[bytes] = []
             total = 0
-            async for chunk in iter_chunked(64 * 1024):
-                total += len(chunk)
-                if total > max_bytes:
-                    return None, f"上游响应超过 {max_bytes} bytes"
-                chunks.append(chunk)
-            return b"".join(chunks), ""
+            with BytesIO() as buffer:
+                async for chunk in iter_chunked(64 * 1024):
+                    total += len(chunk)
+                    if total > max_bytes:
+                        return None, f"上游响应超过 {max_bytes} bytes"
+                    buffer.write(chunk)
+                return buffer.getvalue(), ""
         try:
             raw = await response.read()
         except Exception as exc:
@@ -172,7 +176,7 @@ class BaseImageAdapter:
         http_preview_limit: int = 500,
         invalid_json_preview_limit: int = 300,
     ) -> tuple[Optional[Any], str]:
-        max_response_bytes = max(1024, int(self.target.extra.get("max_response_bytes") or 32 * 1024 * 1024))
+        max_response_bytes = max(1024, int(self.target.extra.get("max_response_bytes") or MAX_GENERATED_RESPONSE_BYTES))
         content_length = response.headers.get("content-length", "")
         try:
             if content_length and int(content_length) > max_response_bytes:
@@ -209,7 +213,7 @@ class BaseImageAdapter:
                 return None, f"接口返回非 JSON 内容: {response_preview(text, invalid_json_preview_limit)}"
             return parsed, ""
 
-        return await asyncio.to_thread(_decode_and_parse, raw)
+        return await media_to_thread(_decode_and_parse, raw)
 
     async def post_json_data_or_error(
         self,
@@ -263,7 +267,6 @@ class BaseImageAdapter:
                 source_media=source_media,
                 stage_timings=stage_timings,
             )
-        preview = await asyncio.to_thread(response_preview, data)
         prefix = f"{provider_name} " if provider_name else ""
         if collected["urls"]:
             detail = "；原因: " + "；".join(download_diagnostics[:3]) if download_diagnostics else ""
@@ -271,22 +274,26 @@ class BaseImageAdapter:
                 "[SelfieImage] generated image URL download failed: %s",
                 "; ".join(download_diagnostics[:3]) or f"{len(collected['urls'])} URL(s)",
             )
-            if not detailed_error:
+            if not detailed_error or collected["b64"]:
                 return ImageGenerateResult(
                     error=f"{prefix}接口返回了图片链接但下载失败。链接数: {len(collected['urls'])}{detail}",
                     stage_timings=stage_timings,
                 )
+            preview = await asyncio.to_thread(response_preview, data)
             return ImageGenerateResult(
                 error=f"{prefix}接口返回了图片链接但下载失败。链接数: {len(collected['urls'])}{detail}；返回预览: {preview}",
                 stage_timings=stage_timings,
             )
-        if not detailed_error:
-            return ImageGenerateResult(error="未生成任何图片", stage_timings=stage_timings)
         if collected["b64"]:
+            detail = "；".join(download_diagnostics[:3]) or "未取得有效图片数据"
+            logger.warning("[SelfieImage] generated inline image processing failed: %s", detail)
             return ImageGenerateResult(
-                error=f"{prefix}接口返回了 base64 图片但解码失败。数量: {len(collected['b64'])}；返回预览: {preview}",
+                error=f"{prefix}接口返回的 Base64 图片处理失败。数量: {len(collected['b64'])}；原因: {detail}",
                 stage_timings=stage_timings,
             )
+        if not detailed_error:
+            return ImageGenerateResult(error="未生成任何图片", stage_timings=stage_timings)
+        preview = await asyncio.to_thread(response_preview, data)
         return ImageGenerateResult(
             error=f"{prefix}未识别到可下载图片字段。返回预览: {preview}",
             stage_timings=stage_timings,
@@ -592,7 +599,7 @@ class OpenAIImageAdapter(BaseImageAdapter):
     ) -> ImageGenerateResult:
         parse_started = time.monotonic()
         extract_timings: Dict[str, float] = {}
-        images = await asyncio.to_thread(
+        images = await media_to_thread(
             extract_openai_images_data, data, req.max_image_bytes, extract_timings
         )
         extract_elapsed = round(max(0.0, min(86400.0, time.monotonic() - parse_started)), 3)
@@ -1056,45 +1063,9 @@ def _nai_img2img_strength(target: ImageModelTarget, request: Optional[ImageGener
     return strength if math.isfinite(strength) and 0 <= strength <= 1 else NAI_DEFAULT_IMG2IMG_STRENGTH
 
 
-def map_aspect_ratio_to_nai_size(aspect: str, resolution: str = "1K") -> tuple[int, int]:
-    """Map Selfie aspect presets to NovelAI-friendly pixel sizes."""
-    aspect = str(aspect or "自动").strip()
-    res = str(resolution or "1K").strip().upper()
-    # Official common presets; 2K/4K only meaningfully used by gateway size labels.
-    orientation = _aspect_orientation(aspect)
-    if orientation == "landscape":
-        base = (1216, 832)
-    elif orientation == "portrait":
-        base = (832, 1216)
-    else:
-        base = (1024, 1024)
-    if res == "2K":
-        base = (min(base[0] * 2, 2048), min(base[1] * 2, 2048))
-    elif res == "4K":
-        # Official NAI rarely accepts true 4K; keep modest upscale for gateways.
-        base = (1536, 1536)
-    ratio = normalize_aspect_ratio_value(aspect)
-    if ratio:
-        return _fit_canvas(ratio, max(base), 64)
-    return base
-
-
-def map_aspect_ratio_to_nai_gateway_size(aspect: str, resolution: str = "1K") -> str:
-    """Nai2API / third-party GET gateways use Chinese size labels."""
-    aspect = str(aspect or "自动").strip()
-    res = str(resolution or "1K").strip().upper()
-    orientation = _aspect_orientation(aspect)
-    if orientation == "landscape":
-        orient = "横图"
-    elif orientation == "portrait":
-        orient = "竖图"
-    else:
-        orient = "方图"
-    if res == "4K":
-        return f"4K{orient}"
-    if res == "2K":
-        return f"2K{orient}"
-    return orient
+def nai_size_dimensions(size: str = NAI_DEFAULT_SIZE) -> tuple[int, int]:
+    width, height = normalize_nai_size(size).split("x")
+    return int(width), int(height)
 
 
 def novelai_model_family(model: str) -> str:
@@ -1109,7 +1080,7 @@ def novelai_model_family(model: str) -> str:
     return "nai4.5"
 
 
-def _extract_image_bytes_from_nai_body(body: bytes, max_bytes: int = 32 * 1024 * 1024) -> Optional[bytes]:
+def _extract_image_bytes_from_nai_body(body: bytes, max_bytes: int = MAX_GENERATED_IMAGE_BYTES) -> Optional[bytes]:
     """Official NAI returns zip; gateways may return raw image bytes."""
     if not body:
         return None
@@ -1218,7 +1189,7 @@ class NovelAIImageAdapter(BaseImageAdapter):
         """Build the full NAI dialect expected inside a relay chat request."""
         import random
 
-        width, height = map_aspect_ratio_to_nai_size(req.aspect_ratio, req.resolution)
+        width, height = nai_size_dimensions(req.nai_size)
         prompt = str(req.prompt or "").strip()
         model = self.target.model or self.default_model
         family = novelai_model_family(model)
@@ -1267,7 +1238,7 @@ class NovelAIImageAdapter(BaseImageAdapter):
 
     def build_relay_fallback_payload(self, req: ImageGenerateRequest) -> Dict[str, Any]:
         """Build the minimal images/generations fallback for old relays."""
-        width, height = map_aspect_ratio_to_nai_size(req.aspect_ratio, req.resolution)
+        width, height = nai_size_dimensions(req.nai_size)
         return {
             "model": self.target.model or self.default_model,
             "prompt": str(req.prompt or "").strip(),
@@ -1280,7 +1251,7 @@ class NovelAIImageAdapter(BaseImageAdapter):
     def build_official_payload(self, req: ImageGenerateRequest) -> Dict[str, Any]:
         import random
 
-        width, height = map_aspect_ratio_to_nai_size(req.aspect_ratio, req.resolution)
+        width, height = nai_size_dimensions(req.nai_size)
         prompt = str(req.prompt or "").strip()
         negative = _nai_negative_prompt(self.target, req)
         seed = random.randint(1, 2**31 - 1)
@@ -1340,11 +1311,14 @@ class NovelAIImageAdapter(BaseImageAdapter):
         }
 
     def build_gateway_params(self, req: ImageGenerateRequest) -> Dict[str, str]:
+        width, height = nai_size_dimensions(req.nai_size)
         params = {
             "token": str(self.target.api_key or "").strip(),
             "tag": str(req.prompt or "").strip(),
             "model": self.target.model or self.default_model,
-            "size": map_aspect_ratio_to_nai_gateway_size(req.aspect_ratio, req.resolution),
+            "size": "横图" if width > height else "竖图" if width < height else "方图",
+            "width": str(width),
+            "height": str(height),
             "steps": "28",
             "scale": "6",
             "cfg": "0",
@@ -1370,12 +1344,12 @@ class NovelAIImageAdapter(BaseImageAdapter):
                 payload = self.build_official_payload(req)
                 headers = self.build_json_headers()
                 async with self.session.post(url, json=payload, headers=headers, timeout=timeout, proxy=proxy) as response:
-                    max_response_bytes = max(1024, int(self.target.extra.get("max_response_bytes") or 32 * 1024 * 1024))
+                    max_response_bytes = max(1024, int(self.target.extra.get("max_response_bytes") or MAX_GENERATED_RESPONSE_BYTES))
                     body, read_error = await self._read_response_bytes(response, max_response_bytes)
                     if read_error or body is None:
                         return ImageGenerateResult(error=read_error or "上游响应未完整接收")
                     charset = getattr(response, "charset", None) or "utf-8"
-                    data, _kind = await asyncio.to_thread(
+                    data, _kind = await media_to_thread(
                         _parse_nai_response_body, body, charset, max_response_bytes, req.max_image_bytes,
                     )
                     if response.status >= 400:
@@ -1443,14 +1417,14 @@ class NovelAIImageAdapter(BaseImageAdapter):
                 "User-Agent": "AI-Cat/1.0",
             }
             async with self.session.get(url, params=params, headers=headers, timeout=timeout, proxy=proxy) as response:
-                max_response_bytes = max(1024, int(self.target.extra.get("max_response_bytes") or 32 * 1024 * 1024))
+                max_response_bytes = max(1024, int(self.target.extra.get("max_response_bytes") or MAX_GENERATED_RESPONSE_BYTES))
                 body, read_error = await self._read_response_bytes(response, max_response_bytes)
                 if read_error or body is None:
                     return ImageGenerateResult(error=read_error or "上游响应未完整接收")
                 if response.status >= 400:
                     preview = body[:400].decode("utf-8", errors="replace")
                     return ImageGenerateResult(error=f"HTTP {response.status}: {preview or 'NAI 网关请求失败'}")
-                image = await asyncio.to_thread(
+                image = await media_to_thread(
                     _extract_image_bytes_from_nai_body, body, min(max_response_bytes, req.max_image_bytes)
                 )
                 if image:

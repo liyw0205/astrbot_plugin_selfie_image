@@ -39,7 +39,6 @@
     async function switchTestMode() {
       TEST_MODE = 'image';
       if (TEST_TASK_ID && !(await prepareActiveTestTask('刷新试画'))) return;
-      $('testResolutionWrap').style.display = '';
       if ($('testCountWrap')) $('testCountWrap').style.display = '';
       $('useSelfieWrap').style.display = '';
       $('useSelfie').disabled = false;
@@ -47,6 +46,17 @@
       setSelectOptions('testAspect', ASPECTS, CONFIG.image?.default_aspect_ratio || '9:16');
       refreshModelSelectors();
       clearTestData(false);
+    }
+    function testUsesNai() {
+      const ch = (CONFIG.image_channels || []).find(c => c.name === $('testChannel').value) || {};
+      const model = $('testModel').value;
+      return resolveModelProviderType(model, ch.provider_type, ch.model_provider_types?.[model]) === 'novelai';
+    }
+    function syncTestImageSettings() {
+      const nai = testUsesNai();
+      if ($('testAspectWrap')) $('testAspectWrap').style.display = nai ? 'none' : '';
+      $('testResolutionWrap').style.display = nai ? 'none' : '';
+      if ($('testNaiSizeWrap')) $('testNaiSizeWrap').style.display = nai ? '' : 'none';
     }
     function setTestBusy(busy) {
       $('testImageBtn').disabled = !!busy;
@@ -149,6 +159,11 @@
       if (raw.success === false || terminalFailure) raw.success = false;
       else if (raw.success !== true && terminalSuccess) raw.success = true;
       if (error) raw.error = error;
+      const started = Number(task?.started_ts || task?.created_ts);
+      const finished = Number(task?.finished_ts);
+      if (Number.isFinite(started) && started > 0 && Number.isFinite(finished) && finished >= started) {
+        raw.task_elapsed_seconds = Number((finished - started).toFixed(2));
+      }
       return raw;
     }
     function renderImageTestResult(data) {
@@ -163,7 +178,10 @@
       }
       const generatedCount = Number(data.succeeded_count || data.generated_image_paths?.length || 0);
       const prefix = partial ? '部分完成' : '成功';
-      $('testStatus').textContent = `${prefix}：${data.used_model || ''}，耗时 ${data.elapsed_seconds}s，${generatedCount || 1} 张，参考图 ${data.reference_images || 0} 张${partial && data.error ? `；${data.error}` : ''}`;
+      const timing = data.task_elapsed_seconds != null
+        ? `任务耗时 ${data.task_elapsed_seconds}s，生图耗时 ${data.elapsed_seconds}s`
+        : `生图耗时 ${data.elapsed_seconds}s`;
+      $('testStatus').textContent = `${prefix}：${data.used_model || ''}，${timing}，${generatedCount || 1} 张，参考图 ${data.reference_images || 0} 张${partial && data.error ? `；${data.error}` : ''}`;
       $('testImages').innerHTML = imageThumbs(data.generated_image_paths || [], '生成图', data.generated_image_sources || []);
       loadProtectedImages($('testImages'));
       showTestPanel('result', false);
@@ -289,8 +307,9 @@
           channel: $('testChannel').value,
           model: $('testModel').value,
           prompt: $('testPrompt').value.trim(),
-          aspect_ratio: $('testAspect').value,
-          resolution: $('testResolution').value,
+          ...(testUsesNai()
+            ? {nai_size: $('testNaiSize').value || CONFIG.image?.nai_size || '832x1216'}
+            : {aspect_ratio: $('testAspect').value, resolution: $('testResolution').value}),
           count: Number($('testCount')?.value || 1),
           prompt_enhance: false,
           use_selfie_reference: $('useSelfie').checked,

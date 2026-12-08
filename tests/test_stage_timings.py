@@ -97,6 +97,29 @@ def test_successful_workflow_keeps_stage_and_generation_durations_separate(workf
     }
 
 
+@pytest.mark.parametrize("size", [(4096, 6144), (8192, 12_288)])
+def test_workflow_preserves_high_resolution_output_with_small_reference_limits(workflow, size):
+    buffer = BytesIO()
+    Image.new("1", size).save(buffer, "PNG")
+    image = buffer.getvalue()
+    workflow.plugin.config.image_max_image_size_mb = 1
+    workflow.plugin.config.image_max_image_dimension = 1024
+    workflow.plugin.config.image_max_image_pixels = 1_048_576
+    workflow.generate.side_effect = None
+    workflow.generate.return_value = ImageGenerateResult(images=[image], used_model="test/model")
+
+    result = workflow.run(refs=[], resolution="4K" if size[0] == 4096 else "8K")
+
+    assert result["success"]
+    call = workflow.generate.await_args
+    request = call.args[1]
+    per_target = call.kwargs["request_factory"](SimpleNamespace(label="test/model", extra={}))
+    assert request.max_image_bytes >= 512 * 1024 * 1024
+    assert per_target.max_image_bytes == request.max_image_bytes
+    assert request.resolution == per_target.resolution == result["request_data"]["resolution"]
+    assert workflow.records[-1]["generated_image_paths"] == ["output.png"]
+
+
 @pytest.mark.parametrize("size,orientation,ratio,edit_size", [
     ((160, 90), 1, "16:9", "3072x1728"),
     ((160, 90), 6, "9:16", "1728x3072"),

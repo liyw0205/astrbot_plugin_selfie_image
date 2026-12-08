@@ -16,6 +16,7 @@
 ## 版本记录
 
 - [当前更新日志](../CHANGELOG.md)
+- [1.9 系列](../data/CHANGELOG_1.9.md)
 - [1.8 系列](../data/CHANGELOG_1.8.md)
 - [1.7 系列](../data/CHANGELOG_1.7.md)
 - [更早版本](../data/CHANGELOG_HISTORY.md)

@@ -427,6 +427,119 @@ def test_snapshot_health_tracks_merge_bytes_and_flush_duration(tmp_path):
     assert persisted["snapshot"]["forced_flush_count"] == 1
 
 
+@pytest.mark.parametrize("phase", ["encoding", "write"])
+def test_timer_snapshot_does_not_lock_readers_or_lose_interleaved_progress(tmp_path, monkeypatch, phase):
+    plugin = snapshot_plugin(tmp_path)
+    plugin.WEB_TASK_SNAPSHOT_DELAY = 0.01
+    plugin._web_tasks = {"task": {"task_id": "task", "status": "running"}}
+    write_started = threading.Event()
+    continue_write = threading.Event()
+    operation = plugin._encode_task_snapshot if phase == "encoding" else task_manager.save_json_file_compact
+    first_call = True
+
+    def slow_first_call(*args):
+        nonlocal first_call
+        if first_call:
+            first_call = False
+            assert not plugin._web_task_lock._is_owned()
+            write_started.set()
+            assert continue_write.wait(timeout=2)
+        return operation(*args)
+
+    if phase == "encoding":
+        monkeypatch.setattr(plugin, "_encode_task_snapshot", slow_first_call)
+    else:
+        monkeypatch.setattr(task_manager, "save_json_file_compact", slow_first_call)
+    with plugin._web_task_lock:
+        plugin._schedule_web_task_snapshot_locked()
+
+    try:
+        assert write_started.wait(timeout=1)
+        assert plugin._web_task_lock.acquire(timeout=0.2)
+        plugin._web_task_lock.release()
+        plugin._set_web_image_task("task", generation_stage_label="调用模型")
+    finally:
+        continue_write.set()
+    _wait_for_snapshot_timer(plugin)
+
+    stored, _ = read_snapshot(plugin)
+    assert stored["tasks"]["task"]["generation_stage_label"] == "调用模型"
+    assert plugin._web_task_snapshot_timer_flush_count == 1
+    assert plugin._web_task_snapshot_skipped_write_count == 1
+    assert not list(tmp_path.glob("*.tmp"))
+
+
+def test_terminal_flush_does_not_wait_for_timer_or_allow_stale_overwrite(tmp_path, monkeypatch):
+    plugin = snapshot_plugin(tmp_path)
+    plugin.WEB_TASK_SNAPSHOT_DELAY = 0.01
+    plugin._persistent_state_lock = threading.RLock()
+    plugin._web_tasks = {"task": {"task_id": "task", "status": "running"}}
+    write_started = threading.Event()
+    continue_write = threading.Event()
+    original_save = task_manager.save_json_file_compact
+
+    def slow_timer_write(path, payload):
+        if isinstance(threading.current_thread(), threading.Timer):
+            write_started.set()
+            assert continue_write.wait(timeout=2)
+        original_save(path, payload)
+
+    monkeypatch.setattr(task_manager, "save_json_file_compact", slow_timer_write)
+    with plugin._web_task_lock:
+        plugin._schedule_web_task_snapshot_locked()
+        timer = plugin._web_task_snapshot_timer
+
+    try:
+        assert write_started.wait(timeout=1)
+        assert plugin._web_task_lock.acquire(timeout=0.2)
+        plugin._web_task_lock.release()
+        assert plugin._persistent_state_lock.acquire(blocking=False)
+        plugin._persistent_state_lock.release()
+        plugin._set_web_image_task("task", status="succeeded", success=True)
+        stored, _ = read_snapshot(plugin)
+        assert stored["tasks"]["task"]["status"] == "succeeded"
+        assert plugin._web_task_snapshot_forced_flush_count == 1
+    finally:
+        continue_write.set()
+        timer.join(timeout=1)
+
+    assert not timer.is_alive()
+    stored, _ = read_snapshot(plugin)
+    assert stored["tasks"]["task"]["status"] == "succeeded"
+    assert stored["snapshot"]["write_count"] == 1
+    assert not list(tmp_path.glob("*.tmp"))
+
+
+def test_timer_snapshot_retries_busy_storage_without_holding_task_lock(tmp_path):
+    plugin = snapshot_plugin(tmp_path)
+    plugin.WEB_TASK_SNAPSHOT_DELAY = 0.02
+    plugin._persistent_state_lock = threading.RLock()
+    plugin._web_tasks = {"task": {"task_id": "task", "status": "running"}}
+
+    plugin._persistent_state_lock.acquire()
+    try:
+        plugin._set_web_image_task("task", generation_stage="provider")
+        with plugin._web_task_lock:
+            timer = plugin._web_task_snapshot_timer
+        timer.join(timeout=1)
+        assert not timer.is_alive()
+        assert plugin._web_task_lock.acquire(timeout=0.2)
+        plugin._web_task_lock.release()
+        assert not Path(plugin.tasks_path).exists()
+        assert plugin.get_task_snapshot_health()["pending"] is True
+    finally:
+        plugin._persistent_state_lock.release()
+
+    _wait_for_snapshot_timer(plugin)
+    stored, _ = read_snapshot(plugin)
+    assert stored["tasks"]["task"]["generation_stage"] == "provider"
+    health = plugin.get_task_snapshot_health()
+    assert health["scheduled_flush_count"] >= 2
+    assert health["timer_flush_count"] == 1
+    assert health["failure_count"] == 0
+    assert not list(tmp_path.glob("*.tmp"))
+
+
 def test_duplicate_generation_record_link_is_skipped_without_rewrite(tmp_path):
     from astrbot_plugin_selfie_image.generation.generation_store import GenerationStoreMixin
 

@@ -178,7 +178,8 @@ class AuditMixin:
         if not re.fullmatch(r"[0-9a-f]{32}", wanted):
             return None
         with self._records_lock:
-            records = [dict(item) for item in self._records if isinstance(item, dict)]
+            getter = getattr(self, "_iter_generation_records", None)
+            records = [dict(item) for item in (getter() if callable(getter) else self._records) if isinstance(item, dict)]
         for record in records:
             if not record.get("generated_image_paths"):
                 continue
@@ -366,16 +367,22 @@ class AuditMixin:
         if not files:
             return False, "没有待审核图片"
 
-        images: List[bytes] = []
-        for file_path in files:
-            try:
-                with open(file_path, "rb") as handle:
-                    data = handle.read()
-            except OSError:
-                return False, "待审核图片读取失败"
-            if not data:
-                return False, "待审核图片为空"
-            images.append(data)
+        def read_images():
+            images: List[bytes] = []
+            for file_path in files:
+                try:
+                    with open(file_path, "rb") as handle:
+                        data = handle.read()
+                except OSError:
+                    return [], "待审核图片读取失败"
+                if not data:
+                    return [], "待审核图片为空"
+                images.append(data)
+            return images, ""
+
+        images, read_error = await asyncio.to_thread(read_images)
+        if read_error:
+            return False, read_error
         audit_prompt = self.config.image_output_audit_template.replace("{prompt}", str(prompt or ""))
         audit_prompt = audit_prompt.replace("{threshold}", str(self.config.image_output_audit_threshold))
         try:

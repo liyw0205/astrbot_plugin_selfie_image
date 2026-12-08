@@ -14,7 +14,9 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from .generation_records import _record_timestamp, generation_metric_record
+from .generation_records import _record_timestamp, generation_metric_record, enrich_record_for_web
+from .record_cache import RecordDetailCache
+from ..core.utils import summarize_record_for_list, collect_record_cache_paths
 
 
 class RecordStorageUnavailableError(RuntimeError):
@@ -29,7 +31,7 @@ class RecordDatabase:
     explicit detail/copy requests.
     """
 
-    _MATERIALIZED_SCHEMA_VERSION = 1
+    _MATERIALIZED_SCHEMA_VERSION = 2
     _MATERIALIZED_COLUMNS = {
         "media_type": "TEXT NOT NULL DEFAULT 'image'",
         "status": "TEXT NOT NULL DEFAULT ''",
@@ -38,6 +40,7 @@ class RecordDatabase:
         "used_model": "TEXT NOT NULL DEFAULT ''",
         "image_code": "TEXT NOT NULL DEFAULT ''",
         "prompt_digest": "TEXT NOT NULL DEFAULT ''",
+        "list_summary": "TEXT NOT NULL DEFAULT '{}'",
     }
     # FTS5 is optional in the SQLite builds used by some Android/Python
     # distributions.  The normal generation_records table remains the source
@@ -53,6 +56,7 @@ class RecordDatabase:
     def __init__(self, path: str) -> None:
         self.path = os.path.abspath(str(path))
         self._lock = threading.RLock()
+        self._detail_cache = RecordDetailCache()
         self._fts5_enabled = False
         started = time.monotonic()
         started_at = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
@@ -217,6 +221,9 @@ class RecordDatabase:
             if added_columns or user_version < self._MATERIALIZED_SCHEMA_VERSION:
                 self._backfill_materialized_fields(connection)
                 connection.execute(f"PRAGMA user_version = {self._MATERIALIZED_SCHEMA_VERSION}")
+            elif connection.execute("SELECT 1 FROM generation_records WHERE list_summary = '{}' LIMIT 1").fetchone():
+                # A rollback can leave rows written by the old, payload-only writer.
+                self._backfill_materialized_fields(connection, missing_only=True)
             required_indexes = {
                 "idx_generation_records_seq", "idx_generation_records_asset",
                 "idx_generation_records_created", "idx_generation_records_normal",
@@ -585,13 +592,15 @@ class RecordDatabase:
             self._invalidate_fts(connection)
 
     @staticmethod
-    def _materialized_fields(record: Mapping[str, Any]) -> tuple[str, str, str, str, str, str, str]:
+    def _materialized_fields(record: Mapping[str, Any]) -> tuple:
         """Extract the small, frequently filtered fields from a record.
 
         These values are intentionally duplicated outside the JSON payload so
         list queries do not have to parse every payload. The payload remains
         the source of truth and is retained for forward/backward compatibility.
         """
+
+        record = enrich_record_for_web(dict(record))
 
         def text(value: Any, *, lower: bool = False) -> str:
             result = str(value or "").strip()
@@ -617,13 +626,17 @@ class RecordDatabase:
             )
             if prompt:
                 prompt_digest = hashlib.sha256(prompt.encode("utf-8", "ignore")).hexdigest()
-        return media_type, status, source, source_label, used_model, image_code, prompt_digest
+        summary = summarize_record_for_list(dict(record))
+        summary["image_paths"] = collect_record_cache_paths(dict(record))
+        for key in ("media_sources_file", "lookup_scope", "image_fingerprint", "image_alias_md5s", "stage", "blocked_images_retained"):
+            if key in record:
+                summary[key] = record[key]
+        return media_type, status, source, source_label, used_model, image_code, prompt_digest, json.dumps(summary, ensure_ascii=False, separators=(",", ":"))
 
     @classmethod
-    def _backfill_materialized_fields(cls, connection: sqlite3.Connection) -> None:
+    def _backfill_materialized_fields(cls, connection: sqlite3.Connection, *, missing_only: bool = False) -> None:
         """Backfill materialized columns for records written by older versions."""
-        rows = connection.execute("SELECT id, payload FROM generation_records").fetchall()
-        updates = []
+        rows = connection.execute("SELECT id, time, payload FROM generation_records" + (" WHERE list_summary = '{}'" if missing_only else ""))
         for row in rows:
             try:
                 payload = json.loads(row["payload"])
@@ -631,17 +644,69 @@ class RecordDatabase:
                 continue
             if not isinstance(payload, Mapping):
                 continue
-            updates.append((cls._materialized_fields(payload), str(row["id"])))
-        if updates:
-            connection.executemany(
+            payload.setdefault("id", row["id"])
+            if row["time"]:
+                payload.setdefault("time", row["time"])
+            connection.execute(
                 """
                 UPDATE generation_records
                 SET media_type = ?, status = ?, source = ?, source_label = ?,
-                    used_model = ?, image_code = ?, prompt_digest = ?
+                    used_model = ?, image_code = ?, prompt_digest = ?, list_summary = ?
                 WHERE id = ?
                 """,
-                [(*fields, record_id) for fields, record_id in updates],
+                (*cls._materialized_fields(payload), str(row["id"])),
             )
+
+    def iter_records(self, *, summary: bool = False, task_id=None, record_ids=None) -> Iterator[Dict[str, Any]]:
+        """Stream a snapshot; never keep all durable payloads in a Python list."""
+        field = "list_summary" if summary else "payload"
+        clauses, params = [], []
+        if task_id is not None:
+            clauses.append("json_extract(list_summary, '$.task_id') = ?")
+            params.append(str(task_id))
+        if record_ids:
+            ids = list(dict.fromkeys(str(item) for item in record_ids))
+            clauses.append("id IN (" + ",".join("?" for _ in ids) + ")")
+            params.extend(ids)
+        filters = ["(" + " OR ".join(clauses) + ")"] if clauses else []
+        if summary:
+            filters.insert(0, "json_valid(list_summary) AND list_summary != '{}'")
+        where = " WHERE " + " AND ".join(filters) if filters else ""
+        with self._connection() as connection:
+            cursor = connection.execute(
+                f"SELECT id, time, {field} AS payload, favorite, pinned, tags, note, created_ts "
+                "FROM generation_records" + where + " ORDER BY time DESC, seq DESC, id DESC", params,
+            )
+            for row in cursor:
+                yield from self._decode_rows([row])
+
+    def get_record(self, record_id: str) -> Optional[Dict[str, Any]]:
+        with self._lock:
+            cached = self._detail_cache.get(record_id)
+            if cached is not None:
+                return cached
+            with self._connection() as connection:
+                row = connection.execute("SELECT * FROM generation_records WHERE id = ?", (record_id,)).fetchone()
+            records = self._decode_rows([row]) if row is not None else []
+            if not records:
+                return None
+            self._detail_cache.put(record_id, records[0])
+            return records[0]
+
+    def record_exists(self, record_id: str) -> bool:
+        with self._connection() as connection:
+            return connection.execute("SELECT 1 FROM generation_records WHERE id = ?", (record_id,)).fetchone() is not None
+
+    def image_codes(self) -> set[str]:
+        with self._connection() as connection:
+            return {str(row[0]).upper() for row in connection.execute("SELECT image_code FROM generation_records")}
+
+    def count_records(self, *, since: float = 0) -> int:
+        with self._connection() as connection:
+            if since:
+                stamp = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(since))
+                return int(connection.execute("SELECT COUNT(*) FROM generation_records WHERE time >= ?", (stamp,)).fetchone()[0])
+            return int(connection.execute("SELECT COUNT(*) FROM generation_records").fetchone()[0])
 
     @staticmethod
     def _metadata(record: Mapping[str, Any]) -> tuple[int, int, str, str]:
@@ -741,18 +806,20 @@ class RecordDatabase:
         pinned: Optional[bool] = None, tag: str = "", source: str = "", model: str = "",
         media_type: str = "", success: Optional[bool] = None, keyword: str = "",
         start_time: str = "", end_time: str = "", offset: int = 0,
-        limit: int = 1000, sort: str = "recent",
+        limit: int = 1000, sort: str = "recent", summary: bool = False,
     ) -> tuple[List[Dict[str, Any]], Dict[str, int]]:
         """Filter and page in SQLite before decoding record payloads."""
         keep = max(1, min(int(keep_limit), 10000))
         safe_limit = max(1, min(int(limit or keep), keep))
         safe_offset = max(0, int(offset or 0))
+        columns = "id, seq, time, list_summary AS payload, favorite, pinned, tags, note, created_ts" if summary else "*"
+        joined_columns = ", ".join("generation_records." + item for item in columns.split(", ")) if summary else "generation_records.*"
         retained = (
             "WITH retained AS (SELECT * FROM generation_records WHERE pinned != 0 OR favorite != 0 "
             "OR id IN (SELECT id FROM generation_records WHERE pinned = 0 AND favorite = 0 "
             "ORDER BY time DESC, seq DESC, id DESC LIMIT ?)) "
         )
-        clauses = ["json_valid(payload)"]
+        clauses = ["json_valid(list_summary) AND list_summary != '{}'" if summary else "json_valid(payload)"]
         params: List[Any] = [keep]
         for name, value in (("favorite", favorite), ("pinned", pinned)):
             if value is not None:
@@ -875,7 +942,7 @@ class RecordDatabase:
                     if prefix_count == int(total):
                         # Every retained row is a valid prefix match, so filtering cannot remove rows.
                         rows = connection.execute(
-                            retained + f"SELECT * FROM retained ORDER BY {order} LIMIT ? OFFSET ?",
+                            retained + f"SELECT {columns} FROM retained ORDER BY {order} LIMIT ? OFFSET ?",
                             [keep, safe_limit, safe_offset],
                         ).fetchall()
                         return self._decode_rows(rows), {
@@ -893,9 +960,9 @@ class RecordDatabase:
                     "COUNT(*) OVER() AS filtered_count FROM retained"
                     + where
                     + f" ORDER BY {order} LIMIT ? OFFSET ?) "
-                    "SELECT generation_records.*, filtered.filtered_count "
+                    f"SELECT {joined_columns}, filtered.filtered_count "
                     "FROM filtered JOIN generation_records ON generation_records.id = filtered.id "
-                    f"ORDER BY {order}"
+                    f"ORDER BY {', '.join('generation_records.' + term for term in order.split(', '))}"
                 )
                 rows = connection.execute(
                     page_query, [*params, safe_limit, safe_offset]
@@ -925,7 +992,7 @@ class RecordDatabase:
                     fallback_params,
                 ).fetchone()[0]
                 rows = connection.execute(
-                    retained + "SELECT * FROM retained" + fallback_where + f" ORDER BY {order} LIMIT ? OFFSET ?",
+                    retained + f"SELECT {columns} FROM retained" + fallback_where + f" ORDER BY {order} LIMIT ? OFFSET ?",
                     [*fallback_params, safe_limit, safe_offset],
                 ).fetchall()
         return self._decode_rows(rows), {"total": total, "filtered": count, "offset": safe_offset, "limit": safe_limit}
@@ -974,8 +1041,8 @@ class RecordDatabase:
             connection.executemany(
                 "INSERT INTO generation_records "
                 "(id, seq, time, payload, favorite, pinned, tags, note, created_ts, "
-                "media_type, status, source, source_label, used_model, image_code, prompt_digest) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "media_type, status, source, source_label, used_model, image_code, prompt_digest, list_summary) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 rows,
             )
             for record in reversed(incoming):
@@ -991,6 +1058,7 @@ class RecordDatabase:
             else:
                 self._invalidate_fts(connection)
             connection.commit()
+            self._detail_cache.clear()
 
     def upsert_record(self, record: Mapping[str, Any], *, sequence: Optional[int] = None) -> None:
         """Insert or update one retained record without rebuilding the table."""
@@ -1019,8 +1087,8 @@ class RecordDatabase:
                 """
                 INSERT INTO generation_records
                     (id, seq, time, payload, favorite, pinned, tags, note, created_ts,
-                     media_type, status, source, source_label, used_model, image_code, prompt_digest)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     media_type, status, source, source_label, used_model, image_code, prompt_digest, list_summary)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET
                     seq = excluded.seq,
                     time = excluded.time,
@@ -1036,7 +1104,8 @@ class RecordDatabase:
                     source_label = excluded.source_label,
                     used_model = excluded.used_model,
                     image_code = excluded.image_code,
-                    prompt_digest = excluded.prompt_digest
+                    prompt_digest = excluded.prompt_digest,
+                    list_summary = excluded.list_summary
                 """,
                 (
                     record_id,
@@ -1054,8 +1123,9 @@ class RecordDatabase:
             self._sync_prompt_prefix_record(connection, record_id)
             self._sync_fts_record(connection, record_id)
             self._upsert_metric_record(connection, record_id, record)
+            self._detail_cache.discard(record_id)
 
-    def prune_to_limit(self, limit: int) -> List[str]:
+    def prune_to_limit(self, limit: int, *, return_records: bool = False) -> List:
         """Drop the oldest unpinned records beyond ``limit``.
 
         Pinned and favorite records are never evicted: they are excluded from
@@ -1073,20 +1143,22 @@ class RecordDatabase:
         keep = max(1, int(limit or 1))
         with self._lock, self._connection() as connection:
             rows = connection.execute(
-                "SELECT id FROM generation_records "
+                "SELECT id, time, list_summary AS payload, favorite, pinned, tags, note, created_ts FROM generation_records "
                 "WHERE COALESCE(pinned, 0) = 0 AND COALESCE(favorite, 0) = 0 "
                 "ORDER BY time DESC, seq DESC, id DESC LIMIT -1 OFFSET ?",
                 (keep,),
             ).fetchall()
             ids = [str(row["id"]) for row in rows]
             if ids:
+                for record_id in ids:
+                    self._detail_cache.discard(record_id)
                 placeholders = ",".join("?" for _ in ids)
                 self._delete_fts_records(connection, ids)
                 self._delete_prompt_prefix_records(connection, ids)
                 connection.execute(
                     f"DELETE FROM generation_records WHERE id IN ({placeholders})", ids
                 )
-        return ids
+        return self._decode_rows(rows) if return_records else ids
 
     def update_metadata(
         self,
@@ -1134,6 +1206,7 @@ class RecordDatabase:
             # projection for those high-frequency toggles.
             if next_note != current_note:
                 self._sync_fts_record(connection, target)
+            self._detail_cache.discard(target)
             return {
                 "id": target,
                 "favorite": bool(next_favorite),
@@ -1155,10 +1228,13 @@ class RecordDatabase:
                 f"DELETE FROM generation_records WHERE id IN ({placeholders})",
                 ids,
             )
+            for record_id in ids:
+                self._detail_cache.discard(record_id)
             return int(cursor.rowcount or 0)
 
     def clear(self) -> None:
         with self._lock, self._connection() as connection:
+            self._detail_cache.clear()
             connection.execute("DELETE FROM generation_records")
             connection.execute(f"DELETE FROM {self._PROMPT_PREFIX_TABLE}")
             if self._fts5_enabled:

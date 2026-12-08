@@ -120,7 +120,7 @@ def commit(plugin, data=None, **extra):
     }
     payload.update(extra)
     plugin._commit_generation_records(payload)
-    return copy.deepcopy(plugin._records[0])
+    return plugin._generation_record(plugin._records[0]["id"])
 
 
 def test_codes_have_letters_and_digits_and_retry_collisions():
@@ -193,7 +193,7 @@ def test_hidden_preview_delivery_alias_survives_restart_and_resolves_original(pl
     wrapped = event.sent[0][0]
     digest = hashlib.md5(wrapped).hexdigest()
     plugin._records = plugin._load_records()
-    assert digest in plugin._records[0]["image_alias_md5s"]
+    assert digest in plugin._generation_record(row["id"])["image_alias_md5s"]
     assert plugin._records[0]["md5"] == row["md5"]
     matched, method, _ = plugin._lookup_prompt_image(
         event, [ImageReference(data=wrapped, mime_type="image/png")], [],
@@ -262,7 +262,7 @@ def test_batch_delivery_receipts_persist_once_and_ignore_duplicates(plugin, monk
     plugin._remember_prompt_deliveries(Event(), deliveries)
 
     assert writes == [row["id"]]
-    assert plugin._records[0]["delivery_messages"] == [
+    assert plugin._generation_record(plugin._records[0]["id"])["delivery_messages"] == [
         {"scope": Event.unified_msg_origin, "message_id": "701"},
         {"scope": Event.unified_msg_origin, "message_id": "702"},
     ]
@@ -294,7 +294,7 @@ def test_onebot_get_msg_recovers_label_and_links_reply_id(plugin):
     assert len(results) == 2
     assert results[1] == "final actual prompt"
     assert "引用消息" in results[0]
-    assert plugin._records[0]["delivery_messages"][0]["message_id"] == "42"
+    assert plugin._generation_record(row["id"])["delivery_messages"][0]["message_id"] == "42"
 
 
 def test_candidate_confirmation_learns_only_for_current_user_and_expires(plugin):
@@ -344,7 +344,7 @@ def test_view_by_code_sends_metadata_then_exact_final_prompt_without_llm(plugin)
     assert "噜皮生图" not in results[0]
     assert results[1] == "final actual prompt"
     assert plugin._records[0]["used_model"] == "噜皮生图/gpt-image-2.5-flare"
-    assert plugin._records[0]["prompt_selection"] == {"pose": "seated", "cam": "third"}
+    assert plugin._generation_record(row["id"])["prompt_selection"] == {"pose": "seated", "cam": "third"}
     plugin._reverse_image_prompt_with_llm.assert_not_awaited()
 
 
@@ -547,7 +547,7 @@ def test_send_awaits_current_image_commit_and_records_message_id(plugin, show_ge
     if show_generation_info:
         expected_message.append("\n生图编号：" + record["image_code"] + "\n画质：低于1k\nsize：240x400")
     assert event.sent == [expected_message]
-    assert plugin._records[0]["delivery_messages"][0]["message_id"] == "701"
+    assert plugin._generation_record(record["id"])["delivery_messages"][0]["message_id"] == "701"
     matched, method, candidates = plugin._lookup_prompt_image(event, [], ["701"])
     assert matched["image_code"] == record["image_code"]
     assert method == "引用消息" and not candidates

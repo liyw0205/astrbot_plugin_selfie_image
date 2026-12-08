@@ -334,7 +334,7 @@ def test_cooldown_drains_inflight_results_before_final_notification(plugin, late
 
     result = asyncio.run(run())
 
-    assert started == [0, 1, 2]
+    assert sorted(started) == [0, 1, 2]
     assert result["status"] == "partial_success"
     assert result["files"] == ["late.png"]
     assert result["succeeded_count"] == 1

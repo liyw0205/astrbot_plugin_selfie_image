@@ -404,6 +404,7 @@ def test_real_generation_pipeline_sends_resolved_tags_without_reference_payload(
     ref = ImageReference(data=b"reference", mime_type="image/png")
     plugin, captured = plugin_for_nai(tmp_path, refs=[ref])
     plugin.config.image_enable_image_prompt_en = global_translation
+    plugin.config.image_default_resolution = "4K"
     plugin._run_image_generation = SelfieImagePlugin._run_image_generation.__get__(plugin)
     plugin._select_healthy_generation_targets = lambda targets: (targets, [])
     plugin._save_reference_images_to_cache = lambda _refs: []
@@ -431,6 +432,8 @@ def test_real_generation_pipeline_sends_resolved_tags_without_reference_payload(
         run_command(plugin, captured, "/nai [海报构图] 樱花树下")
     assert len(requests) == 2
     for request in requests:
+        assert request.nai_size == "832x1216"
+        assert request.resolution == "832x1216"
         assert request.images == []
         assert "cherry blossoms" in request.prompt
         assert request.prompt.count("artist:ciloranko") == request.prompt.count("best quality") == 1
@@ -446,6 +449,7 @@ def test_real_generation_pipeline_sends_resolved_tags_without_reference_payload(
     record = plugin._record_task.call_args.args[0]
     assert record["raw_reference_image_count"] == 1
     assert record["request_data"]["reference_image_count"] == 0
+    assert record["request_data"]["resolution"] == "832x1216"
     assert record["request_data"]["nai_reference"]["mode"] == "pseudo_img2img"
     assert "cherry blossoms" in record["request_data"]["nai_reference"]["resolved_prompt"]
     plugin._translate_prompt_to_english.assert_not_awaited()

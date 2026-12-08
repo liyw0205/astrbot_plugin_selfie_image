@@ -14,10 +14,12 @@ from typing import Any, Callable, Dict, List, Optional
 
 from astrbot.api import logger
 
-from ..core.models import ImageModelTarget
+from ..core.async_compat import to_thread_complete
+from ..core.media_memory import media_to_thread
+from ..core.models import ImageModelTarget, normalize_nai_size
 from ..core.constants import GENERATION_TIMING_STAGES, PROVIDER_TYPES
 from ..core.error_classify import classify_generation_error
-from ..core.providers import ImageGenerateRequest, ImageReference, is_gpt_image_model
+from ..core.providers import ImageGenerateRequest, ImageReference, is_gpt_image_model, nai_size_dimensions
 from ..features.access_policy import audit_enabled_for_event
 from ..prompts.command_parser import REFERENCE_ASPECT, extract_gif_options, extract_output_format
 from ..core.gif_animation import GIF_FRAME_DURATION_MS
@@ -236,6 +238,14 @@ async def run_image_generation_workflow(
     selected_targets, cooldown_attempts = self._select_healthy_generation_targets(
         candidate_targets
     )
+    nai_size = normalize_nai_size(
+        (record_context.get("nai_size") if isinstance(record_context, Mapping) else None)
+        or getattr(getattr(self, "config", None), "image_nai_size", None)
+    )
+    nai_width, nai_height = nai_size_dimensions(nai_size)
+    nai_aspect = f"{nai_width}:{nai_height}"
+    if candidate_targets and all(getattr(target, "provider_type", "") == "novelai" for target in candidate_targets):
+        aspect_ratio, resolution = nai_aspect, nai_size
     request_prompt = str(prompt or "")
     original_prompt = str(original_prompt or request_prompt)
     output_format = ""
@@ -443,7 +453,7 @@ async def run_image_generation_workflow(
         }
         return request
 
-    self._set_generation_stage(
+    await to_thread_complete(self._set_generation_stage,
         record_context,
         "preflight",
         "准备画布任务" if is_studio_run else "准备图片请求",
@@ -549,8 +559,8 @@ async def run_image_generation_workflow(
     if task_id:
         task_setter = getattr(self, "_set_web_image_task", None)
         if callable(task_setter):
-            task_setter(task_id, request_image_paths=list(request_image_paths))
-    self._set_generation_stage(
+            await to_thread_complete(task_setter, task_id, request_image_paths=list(request_image_paths))
+    await to_thread_complete(self._set_generation_stage,
         record_context,
         "prompt_translation",
         "处理画布提示词" if is_studio_run else "处理图片提示词",
@@ -686,6 +696,15 @@ async def run_image_generation_workflow(
         "targets": [redact_sensitive_text(target.label) for target in selected_targets],
         "image_to_text": image_to_text_meta,
     }
+    if any(getattr(target, "provider_type", "") == "novelai" for target in selected_targets):
+        request_data["nai_size"] = nai_size
+        request_data["image_settings_by_model"] = {
+            redact_sensitive_text(target.label): {
+                "aspect_ratio": nai_aspect if getattr(target, "provider_type", "") == "novelai" else aspect_ratio,
+                "resolution": nai_size if getattr(target, "provider_type", "") == "novelai" else resolution,
+            }
+            for target in selected_targets
+        }
     if isinstance(record_context, Mapping) and isinstance(record_context.get("nai_reference"), Mapping):
         request_data["nai_reference"] = dict(record_context["nai_reference"])
     if reference_fidelity:
@@ -805,9 +824,9 @@ async def run_image_generation_workflow(
         frame_count=gif_frame_count,
         aspect_ratio=aspect_ratio,
         resolution=resolution,
+        nai_size=nai_size,
         images=refs,
         allow_compat_retry=allow_compat_retry,
-        max_image_bytes=self.config.image_max_image_size_mb * 1024 * 1024,
         reference_fidelity=reference_fidelity,
         img2img_strength=img2img_strength,
         negative_prompt=str(
@@ -839,6 +858,8 @@ async def run_image_generation_workflow(
             label: dict(meta) for label, meta in model_prompt_meta.items()
         }
 
+    base_aspect_ratio, base_resolution = aspect_ratio, resolution
+
     def request_for_target(target: ImageModelTarget) -> ImageGenerateRequest:
         use_text_description = bool(
             (getattr(target, "extra", {}) or {}).get("image_to_text_enabled") and refs
@@ -855,11 +876,11 @@ async def run_image_generation_workflow(
             prompt=target_prompt,
             output_format=output_format,
             frame_count=gif_frame_count,
-            aspect_ratio=aspect_ratio,
-            resolution=resolution,
+            aspect_ratio=nai_aspect if getattr(target, "provider_type", "") == "novelai" else base_aspect_ratio,
+            resolution=nai_size if getattr(target, "provider_type", "") == "novelai" else base_resolution,
+            nai_size=nai_size,
             images=[] if use_text_description else refs,
             allow_compat_retry=allow_compat_retry,
-            max_image_bytes=self.config.image_max_image_size_mb * 1024 * 1024,
             reference_fidelity=reference_fidelity if not use_text_description else "",
             img2img_strength=img2img_strength if not use_text_description else None,
             negative_prompt=str(
@@ -869,21 +890,21 @@ async def run_image_generation_workflow(
         )
 
     started = time.monotonic()
-    self._set_generation_stage(
+    await to_thread_complete(self._set_generation_stage,
         record_context,
         "queue",
         "等待画布并发槽位" if is_studio_run else "等待图片并发槽位",
     )
-    self._set_generation_stage(
+    await to_thread_complete(self._set_generation_stage,
         record_context,
         "generating",
         "生成画布结果" if is_studio_run else "生成图片结果",
     )
 
     async def wait_for_capacity(targets: List[ImageModelTarget], timeout: float) -> None:
-        self._set_generation_stage(record_context, "queue", "等待渠道并发槽位")
+        await to_thread_complete(self._set_generation_stage, record_context, "queue", "等待渠道并发槽位")
         await self._wait_for_model_concurrency_slot(targets, timeout)
-        self._set_generation_stage(
+        await to_thread_complete(self._set_generation_stage,
             record_context, "generating", "生成画布结果" if is_studio_run else "生成图片结果",
         )
 
@@ -955,6 +976,9 @@ async def run_image_generation_workflow(
             and refs
             and (getattr(used_target, "extra", {}) or {}).get("image_to_text_enabled")
         )
+        if used_target is not None and getattr(used_target, "provider_type", "") == "novelai":
+            aspect_ratio, resolution = nai_aspect, nai_size
+            request_data.update({"aspect_ratio": aspect_ratio, "resolution": resolution})
         request_data["image_to_text"]["used_by_model"] = used_image_to_text
         if not used_image_to_text:
             request_prompt = plain_request_prompt
@@ -1053,7 +1077,7 @@ async def run_image_generation_workflow(
     validation_started = time.monotonic()
     try:
         for image in generated_images:
-            geometry_error = await asyncio.to_thread(
+            geometry_error = await media_to_thread(
                 image_geometry_error,
                 image,
                 max_dimension=max_dimension,
@@ -1065,7 +1089,12 @@ async def run_image_generation_workflow(
     finally:
         finish_stage("image_validation", validation_started)
     if geometry_error:
-        error = "上游返回的图片尺寸、像素或动画帧数超过限制"
+        detail = {
+            "too_large_dimensions": f"单边超过 {max_dimension} 像素的资源保护上限",
+            "too_many_pixels": f"总像素超过 {max_pixels} 的资源保护上限",
+            "too_many_frames": f"动画帧数超过 {max_frames}",
+        }.get(geometry_error, geometry_error)
+        error = f"上游返回的图片超过限制：{detail}"
         response_data = {
             "success": False,
             "stage": "generate",
@@ -1127,7 +1156,14 @@ async def run_image_generation_workflow(
     finally:
         finish_stage("image_digest", digest_started)
     files = [self._cache_absolute_path(path) for path in generated_image_paths]
-    self._set_generation_stage(
+    compact_sources = getattr(self, "_compact_media_sources", None)
+    if callable(compact_sources):
+        sources = await asyncio.to_thread(compact_sources,
+            {"generated_image_paths": generated_image_paths},
+            {"generated_image_sources": result.source_media},
+        )
+        result.source_media = sources["generated_image_sources"]
+    await to_thread_complete(self._set_generation_stage,
         record_context,
         "output_audit",
         "检查画布结果" if is_studio_run else "检查图片结果",

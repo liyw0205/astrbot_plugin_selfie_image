@@ -84,12 +84,15 @@ class ImagePromptService:
         resolution: str = "",
     ) -> Tuple[str, str, str]:
         default_aspect, default_resolution = self.image_parser_defaults()
+        from ..studio.studio import prompt_owns_staging
+
         return parse_prompt_options(
             text,
             aspect_ratio,
             resolution,
             default_aspect_ratio=default_aspect,
             default_resolution=default_resolution,
+            preserve_whitespace=prompt_owns_staging(text),
         )
 
     def resolve_image_preset(

@@ -382,6 +382,8 @@
     if ($('refreshWardrobe')) $('refreshWardrobe').onclick = () => refreshSelfie(true);
     if ($('selfieAppearanceType')) $('selfieAppearanceType').onchange = saveAppearanceType;
     $('testChannel').onchange = refreshTestModels;
+    $('testModel').onchange = syncTestImageSettings;
+    $('naiSize').onchange = () => { $('testNaiSize').value = $('naiSize').value; };
     function mirrorValue(a, b) {
       const sync = () => { if ($(b).value !== $(a).value) $(b).value = $(a).value; };
       $(a).addEventListener('input', sync);

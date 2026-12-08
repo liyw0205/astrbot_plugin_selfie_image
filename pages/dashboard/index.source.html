@@ -507,8 +507,16 @@
       <div class="dashboard-filter-grid">
         <div><label>用哪个渠道</label><select id="testChannel"></select></div>
         <div><label>模型</label><select id="testModel"></select></div>
-        <div><label>画面比例</label><select id="testAspect"></select></div>
+        <div id="testAspectWrap"><label>画面比例</label><select id="testAspect"></select></div>
         <div id="testResolutionWrap"><label>清晰度</label><select id="testResolution"><option>自动</option><option>1K</option><option>2K</option><option>4K</option></select></div>
+        <div id="testNaiSizeWrap" class="filter-full" style="display:none"><label for="testNaiSize">NAI 比例</label>
+          <select id="testNaiSize">
+            <option value="832x1216">竖图 832×1216</option>
+            <option value="1216x832">横图 1216×832</option>
+            <option value="1024x1024">方图 1024×1024</option>
+            <option value="512x512">方图 512×512</option>
+          </select>
+        </div>
         <div id="testCountWrap" class="filter-full"><label>生成数量</label><input id="testCount" type="number" min="1" max="100" value="1" title="单次试画最多生成几张"></div>
       </div>
       <div class="between">
@@ -538,6 +546,14 @@
       <div class="dashboard-filter-grid">
         <div><label>默认比例</label><select id="defaultAspect"></select></div>
         <div><label>默认清晰度</label><select id="defaultResolution"><option>自动</option><option>1K</option><option>2K</option><option>4K</option></select></div>
+        <div class="filter-full"><label for="naiSize">NAI 比例</label>
+          <select id="naiSize">
+            <option value="832x1216">竖图 832×1216</option>
+            <option value="1216x832">横图 1216×832</option>
+            <option value="1024x1024">方图 1024×1024</option>
+            <option value="512x512">方图 512×512</option>
+          </select>
+        </div>
         <div class="filter-full"><label>连画失败时</label>
           <select id="batchOnFailure">
             <option value="skip">跳过失败张，继续后面</option>
@@ -548,9 +564,9 @@
         <div class="filter-full"><label>同时画几张上限</label><input id="maxConcurrent" type="number" min="1" max="10" title="同一时间最多几张图一起请求上游；批量 /看看COS 会按这个数并发"></div>
         <div class="filter-full"><label title="全部模型依次请求到结束的最长等待">整次最长等待（秒）</label><input id="globalTimeout" type="number" min="10" max="900"></div>
         <div class="filter-full"><label>参考图最大 MB</label><input id="maxImageSize" type="number" min="1" max="100"></div>
-        <div class="filter-full"><label>图片最大单边（像素）</label><input id="maxImageDimension" type="number" min="256" max="65536"></div>
-        <div class="filter-full"><label>图片总像素上限</label><input id="maxImagePixels" type="number" min="1048576" max="536870912"></div>
-        <div class="filter-full"><label>动画最大帧数</label><input id="maxAnimationFrames" type="number" min="1" max="64"></div>
+        <div class="filter-full"><label>参考图最大单边（像素）</label><input id="maxImageDimension" type="number" min="256" max="65536"></div>
+        <div class="filter-full"><label>参考图总像素上限</label><input id="maxImagePixels" type="number" min="1048576" max="536870912"></div>
+        <div class="filter-full"><label>参考动画最大帧数</label><input id="maxAnimationFrames" type="number" min="1" max="64"></div>
         <div class="filter-full"><label>单条指令最多请求几张</label><input id="maxBatchCount" type="number" min="1" max="100" title="限制单条指令最多请求几张；不同指令之间不共用这个上限"></div>
         <div class="filter-full"><label>最多跳过张数</label><input id="batchSkipMax" type="number" min="0" max="8" title="仅「最多跳过 N 张」时生效"></div>
         <div class="filter-full"><label>每人冷却（秒）</label><input id="rateLimitSeconds" type="number" min="0"></div>

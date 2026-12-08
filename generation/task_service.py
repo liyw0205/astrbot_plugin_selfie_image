@@ -10,10 +10,30 @@ from typing import Any, Dict, Optional
 
 from astrbot.api import logger
 
+from ..core.async_compat import to_thread_complete
 from ..core.providers import ImageReference
 from ..core.utils import event_user_id, new_trace_id, redact_sensitive_data, redact_sensitive_text
 from ..features.access_policy import quota_error_message
 from .generation_results import build_task_terminal_state
+
+
+async def start_command_task_async(plugin: Any, event: Any, **kwargs: Any) -> Any:
+    """Prepare durable task state off-loop; start its coroutine on the bot loop."""
+    prepared = None
+
+    def prepare():
+        nonlocal prepared
+        prepared = plugin.start_command_image_task(event, _start_runtime=False, **kwargs)
+        return prepared
+
+    try:
+        return await to_thread_complete(prepare)
+    finally:
+        if isinstance(prepared, Mapping) and prepared.get("status") == "queued" and not prepared.get("deduplicated"):
+            task_id = str(prepared.get("task_id") or "")
+            plugin._start_runtime_generation(
+                task_id, plugin._run_command_image_task(task_id, event, kwargs["runner"]),
+            )
 
 
 class GenerationTaskService:
@@ -123,7 +143,8 @@ class GenerationTaskService:
             task["quota_released_ts"] = time.time()
             task["updated_ts"] = time.time()
             task["updated_at"] = plugin._web_task_timestamp()
-            plugin._persist_web_tasks_locked()
+            plugin._mark_web_task_snapshot_dirty_locked()
+        plugin._persist_web_tasks_locked()
 
     def cancel_image_task(
         self,
@@ -140,46 +161,50 @@ class GenerationTaskService:
             task = plugin._web_tasks.get(tid)
             if not task:
                 raise ValueError("任务不存在或已清理")
-            reconcile = getattr(plugin, "_reconcile_task_terminal_evidence_locked", None)
-            if callable(reconcile):
-                reconcile(task)
             owner = str(task.get("owner_session") or "")
             if owner and session_key and owner != session_key and not is_admin:
                 raise PermissionError("不能取消其他会话的生图任务")
+            reconcile = getattr(plugin, "_reconcile_task_terminal_evidence_locked", None)
+            changed = bool(reconcile(task, persist=False)) if callable(reconcile) else False
             status = str(task.get("status") or "")
             capabilities = plugin.task_operation_capabilities(task)
             if capabilities["is_terminal"]:
-                return f"这单已经结束了（{status}），不用再取消"
-            if not capabilities["can_cancel"] and task.get("cancel_requested"):
-                return f"已请求取消 {tid}，任务将在安全边界停止"
-            task["cancel_requested"] = True
-            scheduler = getattr(plugin, "_image_scheduler", None)
-            if scheduler is not None:
-                loop = getattr(plugin, "loop", None)
-                if loop is not None and loop.is_running():
-                    def schedule_cancel() -> None:
-                        cancel = loop.create_task(scheduler.cancel_task(tid))
-                        cancel.add_done_callback(plugin._log_scheduler_cancel_error)
-                    loop.call_soon_threadsafe(schedule_cancel)
-            now = time.time()
-            runtime_task = getattr(plugin, "_runtime_generation_tasks", {}).get(tid)
-            if runtime_task is None:
-                task["status"] = "cancelled"
-                task["success"] = False
-                task["error"] = "任务已取消"
-                task["finished_ts"] = now
-                task["finished_at"] = plugin._web_task_timestamp()
-                plugin._log_task_lifecycle_event(
-                    str(task.get("task_id") or tid),
-                    str(task.get("trace_id") or ""),
-                    plugin._task_media_type(task),
-                    status.strip().lower(),
-                    "cancelled",
-                )
-            task["updated_ts"] = now
-            task["updated_at"] = plugin._web_task_timestamp()
+                message = f"这单已经结束了（{status}），不用再取消"
+            elif not capabilities["can_cancel"] and task.get("cancel_requested"):
+                message = f"已请求取消 {tid}，任务将在安全边界停止"
+            else:
+                changed = True
+                task["cancel_requested"] = True
+                scheduler = getattr(plugin, "_image_scheduler", None)
+                if scheduler is not None:
+                    loop = getattr(plugin, "loop", None)
+                    if loop is not None and loop.is_running():
+                        def schedule_cancel() -> None:
+                            cancel = loop.create_task(scheduler.cancel_task(tid))
+                            cancel.add_done_callback(plugin._log_scheduler_cancel_error)
+                        loop.call_soon_threadsafe(schedule_cancel)
+                now = time.time()
+                runtime_task = getattr(plugin, "_runtime_generation_tasks", {}).get(tid)
+                if runtime_task is None:
+                    task["status"] = "cancelled"
+                    task["success"] = False
+                    task["error"] = "任务已取消"
+                    task["finished_ts"] = now
+                    task["finished_at"] = plugin._web_task_timestamp()
+                    plugin._log_task_lifecycle_event(
+                        str(task.get("task_id") or tid),
+                        str(task.get("trace_id") or ""),
+                        plugin._task_media_type(task),
+                        status.strip().lower(),
+                        "cancelled",
+                    )
+                task["updated_ts"] = now
+                task["updated_at"] = plugin._web_task_timestamp()
+                plugin._mark_web_task_snapshot_dirty_locked()
+                message = "已立即取消 " + tid if runtime_task is None else f"已请求取消 {tid}，任务将在安全边界停止"
+        if changed:
             plugin._persist_web_tasks_locked()
-            return "已立即取消 " + tid if runtime_task is None else f"已请求取消 {tid}，任务将在安全边界停止"
+        return message
 
     @staticmethod
     def log_scheduler_cancel_error(future: asyncio.Future) -> None:
@@ -233,7 +258,7 @@ class GenerationTaskService:
             )
             task["updated_ts"] = task["finished_ts"]
             task["updated_at"] = task["finished_at"]
-            plugin._persist_web_tasks_locked()
+            plugin._mark_web_task_snapshot_dirty_locked()
             current_status = str(task.get("status") or "").strip().lower()
             if previous_status != current_status:
                 lifecycle_event = (
@@ -243,6 +268,7 @@ class GenerationTaskService:
                     previous_status,
                     current_status,
                 )
+        plugin._persist_web_tasks_locked()
         if lifecycle_event:
             plugin._log_task_lifecycle_event(*lifecycle_event)
 
@@ -254,6 +280,7 @@ class GenerationTaskService:
         summary: Dict[str, Any],
         runner: Any,
         reference_images: Optional[Iterable[ImageReference]] = None,
+        _start_runtime: bool = True,
     ) -> Dict[str, Any]:
         plugin = self.plugin
         session_key = plugin._session_key(event)
@@ -329,13 +356,15 @@ class GenerationTaskService:
                 "generation_stage_label": "准备图片任务",
             }
             plugin._prune_web_tasks_locked()
-            plugin._persist_web_tasks_locked()
+            plugin._mark_web_task_snapshot_dirty_locked()
+        plugin._persist_web_tasks_locked()
         initial_status = "failed" if quota_error else "queued"
         plugin._log_task_lifecycle_event(task_id, trace_id, media_type, "", initial_status)
         plugin._log_task_notification_event(task_id, trace_id, media_type, "message", "", "pending")
         if quota_error:
             return plugin.get_web_image_task(task_id)
-        plugin._start_runtime_generation(task_id, plugin._run_command_image_task(task_id, event, runner))
+        if _start_runtime:
+            plugin._start_runtime_generation(task_id, plugin._run_command_image_task(task_id, event, runner))
         return plugin.get_web_image_task(task_id)
 
     async def await_command_image_task(self, task: Mapping[str, Any]) -> Dict[str, Any]:
@@ -352,7 +381,7 @@ class GenerationTaskService:
             except Exception as exc:
                 logger.warning(f"[SelfieImage] 等待任务 {task_id} 失败: {exc}")
         try:
-            completed = plugin.get_web_image_task(task_id)
+            completed = await asyncio.to_thread(plugin.get_web_image_task, task_id)
         except Exception as exc:
             return {"success": False, "error": redact_sensitive_text(str(exc))}
         result = completed.get("result")
@@ -372,9 +401,9 @@ class GenerationTaskService:
                 cancelled=True,
                 stage="cancelled",
             )
-            plugin._release_quota_reservation(task_id)
-            plugin._set_task_notification_status(task_id, "not_sent", "任务在开始生成前已取消")
-            plugin._set_web_image_task(
+            await to_thread_complete(plugin._release_quota_reservation, task_id)
+            await to_thread_complete(plugin._set_task_notification_status, task_id, "not_sent", "任务在开始生成前已取消")
+            await to_thread_complete(plugin._set_web_image_task,
                 task_id,
                 status="cancelled",
                 success=False,
@@ -387,15 +416,16 @@ class GenerationTaskService:
             return
         with plugin._web_task_lock:
             task_meta = dict(plugin._web_tasks.get(task_id) or {})
-        plugin._set_web_image_task(
-            task_id,
-            status="running",
-            started_ts=time.time(),
-            started_at=plugin._web_task_timestamp(),
-            generation_stage="preflight",
-            generation_stage_label="准备图片任务",
-        )
         try:
+            await to_thread_complete(
+                plugin._set_web_image_task,
+                task_id,
+                status="running",
+                started_ts=time.time(),
+                started_at=plugin._web_task_timestamp(),
+                generation_stage="preflight",
+                generation_stage_label="准备图片任务",
+            )
             if plugin._task_cancel_requested(task_id):
                 raise RuntimeError("任务已取消")
             result = await runner(task_id)
@@ -416,11 +446,11 @@ class GenerationTaskService:
             cancelled_result = terminal["cancelled_result"]
             notification_status = plugin._task_notification_status(task_id)
             if delivery_unknown:
-                plugin._set_task_notification_status(task_id, "unknown", "消息投递结果未知")
+                await to_thread_complete(plugin._set_task_notification_status, task_id, "unknown", "消息投递结果未知")
             elif cancelled_result:
-                plugin._set_task_notification_status(task_id, "not_sent", "任务已取消，未发送生成结果")
+                await to_thread_complete(plugin._set_task_notification_status, task_id, "not_sent", "任务已取消，未发送生成结果")
             elif notification_status in {"", "pending"}:
-                plugin._set_task_notification_status(task_id, "unknown", "任务完成但未收到消息投递回执")
+                await to_thread_complete(plugin._set_task_notification_status, task_id, "unknown", "任务完成但未收到消息投递回执")
             wait_commits = getattr(plugin, "_wait_for_record_commits", None)
             if callable(wait_commits):
                 await wait_commits(task_id)
@@ -435,7 +465,7 @@ class GenerationTaskService:
                 if terminal_stage == "complete"
                 else "已失败"
             )
-            plugin._set_web_image_task(
+            await to_thread_complete(plugin._set_web_image_task,
                 task_id,
                 status=terminal["terminal_status"],
                 success=success,
@@ -463,13 +493,17 @@ class GenerationTaskService:
                 finished_at=plugin._web_task_timestamp(),
             )
         except asyncio.CancelledError:
+            with plugin._web_task_lock:
+                final_status = str((plugin._web_tasks.get(task_id) or {}).get("status") or "")
+            if final_status in plugin._TASK_TERMINAL_STATUSES:
+                return
             await plugin._ensure_task_failure_record(
                 task_id,
                 error="任务已取消",
                 cancelled=True,
                 stage="cancelled",
             )
-            plugin._set_web_image_task(
+            await to_thread_complete(plugin._set_web_image_task,
                 task_id,
                 status="cancelled",
                 success=False,
@@ -480,7 +514,7 @@ class GenerationTaskService:
                 finished_ts=time.time(),
                 finished_at=plugin._web_task_timestamp(),
             )
-            plugin._set_task_notification_status(task_id, "not_sent", "任务执行被取消")
+            await to_thread_complete(plugin._set_task_notification_status, task_id, "not_sent", "任务执行被取消")
             return
         except Exception as exc:
             error = redact_sensitive_text(str(exc))
@@ -509,7 +543,7 @@ class GenerationTaskService:
                 prompt=str(summary.get("raw_original_prompt") or prompt),
                 request_data=summary,
             )
-            plugin._set_web_image_task(
+            await to_thread_complete(plugin._set_web_image_task,
                 task_id,
                 status="cancelled" if cancelled else "failed",
                 success=False,
@@ -526,4 +560,4 @@ class GenerationTaskService:
                 plugin._friendly_user_error_message(error, "生图没有完成"),
             )
         finally:
-            plugin._release_quota_reservation(task_id)
+            await to_thread_complete(plugin._release_quota_reservation, task_id)

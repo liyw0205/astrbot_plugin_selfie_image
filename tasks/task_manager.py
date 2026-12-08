@@ -14,12 +14,12 @@ import shutil
 import stat
 import threading
 import time
-from contextlib import suppress
+from contextlib import nullcontext, suppress
 from collections.abc import Mapping
 from typing import Any, Dict, Iterable, List, Optional
 from astrbot.api import logger
 
-from ..core.async_compat import mark_task_cancelling
+from ..core.async_compat import mark_task_cancelling, to_thread_complete
 from ..core.utils import (
     collect_record_cache_paths,
     new_trace_id,
@@ -246,6 +246,8 @@ class WebTaskMixin:
             self._web_task_snapshot_version = max(0, int(snapshot.get("snapshot_version") or 0))
         except (TypeError, ValueError):
             self._web_task_snapshot_version = 0
+        self._web_task_snapshot_revision = 0
+        self._web_task_snapshot_persisted_revision = 0
         try:
             self._web_task_snapshot_write_count = max(0, int(snapshot.get("write_count") or 0))
         except (TypeError, ValueError):
@@ -346,6 +348,7 @@ class WebTaskMixin:
                 task["quota_released"] = True
                 task["quota_released_ts"] = time.time()
                 changed_on_start = True
+            task = self._compact_finished_task_media(task)
             tasks[task["task_id"]] = task
         if changed_on_start:
             self._persist_web_tasks_locked(tasks=tasks)
@@ -670,6 +673,35 @@ class WebTaskMixin:
         row["snapshot_compacted_fields"] = fields
         return row
 
+    def _compact_finished_task_media(self, task):
+        if str(task.get("status") or "").lower() not in self._TASK_TERMINAL_STATUSES:
+            return task
+        compactor = getattr(self, "_compact_media_sources", None)
+        if not callable(compactor):
+            return task
+
+        def compact(node, paths):
+            if isinstance(node, dict):
+                own_paths = node.get("generated_image_paths") or node.get("image_paths") or paths
+                changes = {}
+                if isinstance(node.get("generated_image_sources"), list):
+                    sources = compactor({"generated_image_paths": own_paths}, {"generated_image_sources": node["generated_image_sources"]})["generated_image_sources"]
+                    if sources != node["generated_image_sources"]:
+                        changes["generated_image_sources"] = sources
+                for key, value in node.items():
+                    if key == "generated_image_sources":
+                        continue
+                    replacement = compact(value, own_paths)
+                    if replacement is not value:
+                        changes[key] = replacement
+                return {**node, **changes} if changes else node
+            if isinstance(node, list):
+                rows = [compact(value, paths) for value in node]
+                return rows if any(new is not old for new, old in zip(rows, node)) else node
+            return node
+
+        return compact(task, [])
+
     def _prepare_task_snapshot(
         self, tasks: Dict[str, Dict[str, Any]], metadata: Dict[str, Any],
     ) -> Dict[str, Any]:
@@ -750,36 +782,70 @@ class WebTaskMixin:
     def _persist_web_tasks_locked(
         self, *, tasks: Optional[Mapping[str, Dict[str, Any]]] = None,
     ) -> None:
-        lock = getattr(self, "_persistent_state_lock", None)
-        if lock is None:
-            return self._persist_web_tasks_locked_unlocked(tasks=tasks)
-        with lock:
-            return self._persist_web_tasks_locked_unlocked(tasks=tasks)
+        """Synchronously flush, but callers must release the live task lock first."""
+        task_lock = getattr(self, "_web_task_lock", None) or nullcontext()
+        with task_lock:
+            write_lock = getattr(self, "_web_task_snapshot_write_lock", None)
+            if write_lock is None:
+                write_lock = threading.Lock()
+                self._web_task_snapshot_write_lock = write_lock
+        # Serialize forced captures as well as commits so an older terminal
+        # snapshot cannot overtake a newer one. Readers never wait on this lock.
+        with write_lock:
+            with task_lock:
+                timer = getattr(self, "_web_task_snapshot_timer", None)
+                if timer is not None:
+                    timer.cancel()
+                    self._web_task_snapshot_timer = None
+                if getattr(self, "_web_task_snapshot_load_blocked", False):
+                    raise OSError("任务快照读取失败，拒绝覆盖原文件")
+                path = str(getattr(self, "tasks_path", "") or "").strip()
+                if not path:
+                    return
+                revision = self._mark_web_task_snapshot_dirty_locked()
+                snapshot = copy.deepcopy(self._web_tasks if tasks is None else tasks)
+                metadata = self._capture_task_snapshot_metadata("forced")
+            started = time.perf_counter()
+            staged_path = f"{path}.{time.time_ns()}.snapshot.tmp"
+            try:
+                payload, encoded_size = self._encode_task_snapshot(snapshot, metadata)
+                save_json_file_compact(staged_path, payload)
+                storage_lock = getattr(self, "_persistent_state_lock", None) or nullcontext()
+                with storage_lock:
+                    with task_lock:
+                        os.replace(staged_path, path)
+                        self._record_task_snapshot_write(metadata, encoded_size, started, revision)
+                        timer = getattr(self, "_web_task_snapshot_timer", None)
+                        if timer is not None:
+                            timer.cancel()
+                            self._web_task_snapshot_timer = None
+                        if revision < getattr(self, "_web_task_snapshot_revision", 0):
+                            self._schedule_web_task_snapshot_locked(mark_changed=False)
+            except Exception as exc:
+                with task_lock:
+                    self._record_task_snapshot_failure(exc)
+                raise
+            finally:
+                with suppress(OSError):
+                    os.unlink(staged_path)
 
-    def _persist_web_tasks_locked_unlocked(
-        self, *, tasks: Optional[Mapping[str, Dict[str, Any]]] = None,
-    ) -> None:
-        timer = getattr(self, "_web_task_snapshot_timer", None)
-        if timer is not None:
-            timer.cancel()
-            self._web_task_snapshot_timer = None
-        if getattr(self, "_web_task_snapshot_load_blocked", False):
-            raise OSError("任务快照读取失败，拒绝覆盖原文件")
-        path = str(getattr(self, "tasks_path", "") or "").strip()
-        if not path:
-            return
+    def _mark_web_task_snapshot_dirty_locked(self) -> int:
+        revision = int(getattr(self, "_web_task_snapshot_revision", 0) or 0) + 1
+        self._web_task_snapshot_revision = revision
+        return revision
+
+    def _capture_task_snapshot_metadata(self, flush_mode: str) -> Dict[str, Any]:
         next_version = int(getattr(self, "_web_task_snapshot_version", 0) or 0) + 1
         current_write_count = int(getattr(self, "_web_task_snapshot_write_count", 0) or 0)
         current_failure_count = int(getattr(self, "_web_task_snapshot_failure_count", 0) or 0)
         current_bytes_total = int(getattr(self, "_web_task_snapshot_write_bytes_total", 0) or 0)
-        flush_mode = "timer" if getattr(self, "_web_task_snapshot_flush_mode", "") == "timer" else "forced"
         next_timer_flush_count = int(getattr(self, "_web_task_snapshot_timer_flush_count", 0) or 0)
         next_forced_flush_count = int(getattr(self, "_web_task_snapshot_forced_flush_count", 0) or 0)
         if flush_mode == "timer":
             next_timer_flush_count += 1
         else:
             next_forced_flush_count += 1
-        metadata = {
+        return {
             "metadata_version": self.TASK_SNAPSHOT_METADATA_VERSION,
             "snapshot_version": next_version,
             "write_count": current_write_count + 1,
@@ -812,45 +878,47 @@ class WebTaskMixin:
             )[:320],
             "recent_task_failure_at": str(getattr(self, "_web_task_last_failure_at", "") or "")[:64],
         }
-        started = time.perf_counter()
-        try:
-            # ``size_bytes`` and the cumulative byte counter are part of the
-            # JSON envelope itself. Iterate until both values describe the
-            # exact UTF-8 payload that will be atomically replaced.
-            encoded_size = -1
-            payload = None
-            for _ in range(12):
-                metadata["write_bytes_total"] = current_bytes_total + max(0, encoded_size)
-                payload = self._prepare_task_snapshot(
-                    self._persistent_web_tasks_locked(tasks), metadata,
-                )
-                encoded = json.dumps(
-                    payload, ensure_ascii=False, separators=(",", ":")
-                ).encode("utf-8")
-                actual_size = len(encoded)
-                if (
-                    actual_size == encoded_size
-                    and int(payload["snapshot"].get("size_bytes") or 0) == actual_size
-                    and int(metadata.get("write_bytes_total") or 0) == current_bytes_total + actual_size
-                ):
-                    break
-                encoded_size = actual_size
-            if payload is None or encoded_size < 0:
-                raise RuntimeError("任务快照序列化失败")
-            save_json_file_compact(path, payload)
-        except Exception as exc:
-            self._web_task_snapshot_failure_count = int(
-                getattr(self, "_web_task_snapshot_failure_count", 0) or 0
-            ) + 1
-            self._web_task_snapshot_last_failure_reason = redact_sensitive_text(str(exc))[:320]
-            self._web_task_snapshot_last_failure_at = self._web_task_timestamp()
-            raise
+
+    def _encode_task_snapshot(
+        self, tasks: Optional[Mapping[str, Dict[str, Any]]], metadata: Dict[str, Any],
+    ) -> tuple[Dict[str, Any], int]:
+        # The envelope includes its own size and cumulative byte counter.
+        # Normalize once, then remeasure until those decimal widths settle.
+        portable_tasks = self._persistent_web_tasks_locked(tasks)
+        current_bytes_total = metadata["write_bytes_total"]
+        encoded_size = -1
+        for _ in range(12):
+            metadata["write_bytes_total"] = current_bytes_total + max(0, encoded_size)
+            payload = self._prepare_task_snapshot(dict(portable_tasks), metadata)
+            actual_size = len(json.dumps(
+                payload, ensure_ascii=False, separators=(",", ":"),
+            ).encode("utf-8"))
+            if (
+                actual_size == encoded_size
+                and int(payload["snapshot"].get("size_bytes") or 0) == actual_size
+                and metadata["write_bytes_total"] == current_bytes_total + actual_size
+            ):
+                return payload, actual_size
+            encoded_size = actual_size
+        raise RuntimeError("任务快照序列化失败")
+
+    def _record_task_snapshot_failure(self, exc: Exception) -> None:
+        self._web_task_snapshot_failure_count = int(
+            getattr(self, "_web_task_snapshot_failure_count", 0) or 0
+        ) + 1
+        self._web_task_snapshot_last_failure_reason = redact_sensitive_text(str(exc))[:320]
+        self._web_task_snapshot_last_failure_at = self._web_task_timestamp()
+
+    def _record_task_snapshot_write(
+        self, metadata: Dict[str, Any], encoded_size: int, started: float, revision: int,
+    ) -> None:
         duration_ms = round(max(0.0, time.perf_counter() - started) * 1000.0, 3)
-        self._web_task_snapshot_version = next_version
+        self._web_task_snapshot_version = metadata["snapshot_version"]
+        self._web_task_snapshot_persisted_revision = revision
         self._web_task_snapshot_write_count = metadata["write_count"]
         self._web_task_snapshot_write_bytes_total = metadata["write_bytes_total"]
-        self._web_task_snapshot_timer_flush_count = next_timer_flush_count
-        self._web_task_snapshot_forced_flush_count = next_forced_flush_count
+        self._web_task_snapshot_timer_flush_count = metadata["timer_flush_count"]
+        self._web_task_snapshot_forced_flush_count = metadata["forced_flush_count"]
         self._web_task_snapshot_last_write_duration_ms = duration_ms
         self._web_task_snapshot_last_write_at = metadata["last_write_at"]
         self._web_task_snapshot_last_write_bytes = encoded_size
@@ -864,10 +932,12 @@ class WebTaskMixin:
                 metadata["size_bytes"], metadata["max_bytes"],
             )
 
-    def _schedule_web_task_snapshot_locked(self) -> None:
+    def _schedule_web_task_snapshot_locked(self, *, mark_changed: bool = True) -> None:
         """Coalesce live progress writes; lifecycle boundaries flush immediately."""
         if not str(getattr(self, "tasks_path", "") or "").strip():
             return
+        if mark_changed:
+            self._mark_web_task_snapshot_dirty_locked()
         if getattr(self, "_web_task_snapshot_timer", None) is not None:
             self._increment_snapshot_metric_locked("coalesced_update_count")
             return
@@ -875,18 +945,82 @@ class WebTaskMixin:
         version = getattr(self, "_web_task_snapshot_version", 0)
 
         def flush() -> None:
-            with self._web_task_lock:
-                try:
-                    if version != getattr(self, "_web_task_snapshot_version", 0):
+            failed = False
+            snapshot_revision = None
+            staged_path = ""
+            try:
+                with self._web_task_lock:
+                    if (
+                        self._web_task_snapshot_timer is not timer
+                        or version != getattr(self, "_web_task_snapshot_version", 0)
+                    ):
                         return
-                    self._web_task_snapshot_flush_mode = "timer"
-                    self._persist_web_tasks_locked()
-                except Exception as exc:
-                    logger.error("[SelfieImage] 任务进度快照写入失败: %s", exc)
+                    if getattr(self, "_web_task_snapshot_load_blocked", False):
+                        raise OSError("任务快照读取失败，拒绝覆盖原文件")
+                    snapshot_revision = int(
+                        getattr(self, "_web_task_snapshot_revision", 0) or 0
+                    )
+                    # Keep only the copy under the task lock; normalization,
+                    # encoding, and disk I/O run after readers can proceed.
+                    tasks = copy.deepcopy(self._web_tasks)
+                    metadata = self._capture_task_snapshot_metadata("timer")
+                    path = self.tasks_path
+                started = time.perf_counter()
+                payload, encoded_size = self._encode_task_snapshot(tasks, metadata)
+                staged_path = f"{path}.{time.time_ns()}.snapshot.tmp"
+                save_json_file_compact(staged_path, payload)
+                with self._web_task_lock:
+                    write_lock = getattr(self, "_web_task_snapshot_write_lock", None)
+                    if write_lock is None:
+                        write_lock = threading.Lock()
+                        self._web_task_snapshot_write_lock = write_lock
+                if not write_lock.acquire(blocking=False):
+                    return
+                try:
+                    storage_lock = getattr(self, "_persistent_state_lock", None)
+                    if storage_lock is not None and not storage_lock.acquire(blocking=False):
+                        return
+                    try:
+                        with self._web_task_lock:
+                            if (
+                                version != getattr(self, "_web_task_snapshot_version", 0)
+                                or snapshot_revision != getattr(self, "_web_task_snapshot_revision", 0)
+                            ):
+                                self._mark_snapshot_write_skipped_locked()
+                                return
+                            os.replace(staged_path, path)
+                            self._record_task_snapshot_write(
+                                metadata, encoded_size, started, snapshot_revision,
+                            )
+                    finally:
+                        if storage_lock is not None:
+                            storage_lock.release()
                 finally:
-                    self._web_task_snapshot_flush_mode = ""
+                    write_lock.release()
+            except Exception as exc:
+                failed = True
+                with self._web_task_lock:
+                    self._record_task_snapshot_failure(exc)
+                logger.error("[SelfieImage] 任务进度快照写入失败: %s", exc)
+            finally:
+                if staged_path:
+                    with suppress(OSError):
+                        os.unlink(staged_path)
+                with self._web_task_lock:
                     if self._web_task_snapshot_timer is timer:
                         self._web_task_snapshot_timer = None
+                    persisted_revision = int(
+                        getattr(self, "_web_task_snapshot_persisted_revision", 0) or 0
+                    )
+                    current_revision = int(
+                        getattr(self, "_web_task_snapshot_revision", 0) or 0
+                    )
+                    if (
+                        (not failed or (snapshot_revision is not None and current_revision > snapshot_revision))
+                        and self._web_task_snapshot_timer is None
+                        and persisted_revision < current_revision
+                    ):
+                        self._schedule_web_task_snapshot_locked(mark_changed=False)
 
         timer = threading.Timer(self.WEB_TASK_SNAPSHOT_DELAY, flush)
         timer.daemon = True
@@ -967,6 +1101,9 @@ class WebTaskMixin:
         if not isinstance(records, list) or records_lock is None or not callable(record_task):
             return 0
         with records_lock:
+            getter = getattr(self, "_iter_generation_records", None)
+            if callable(getter):
+                records = getter(summary=True)
             existing_ids = {
                 str(row.get("task_id") or "").strip()
                 for row in records
@@ -1293,6 +1430,7 @@ class WebTaskMixin:
     def _set_web_image_task(self, task_id: str, **fields: Any) -> None:
         lifecycle_event = None
         notification_event = None
+        force_flush = False
         terminal_persist_started = (
             time.perf_counter()
             if "status" in fields
@@ -1325,56 +1463,60 @@ class WebTaskMixin:
                     task_count_before_prune = len(self._web_tasks)
                     self._prune_web_tasks_locked()
                     if len(self._web_tasks) != task_count_before_prune:
-                        self._persist_web_tasks_locked()
-                        if terminal_persist_started is not None:
-                            self._record_terminal_persist_wait_locked(
-                                (time.perf_counter() - terminal_persist_started) * 1000.0
-                            )
+                        force_flush = True
+                    else:
+                        self._mark_snapshot_write_skipped_locked()
                         return
-                    self._mark_snapshot_write_skipped_locked()
-                    return
-                task.update(fields)
-                status = str(task.get("status") or "").strip().lower()
-                if previous_status != status:
-                    lifecycle_event = (
-                        str(task.get("task_id") or task_id),
-                        str(task.get("trace_id") or ""),
-                        self._task_media_type(task),
-                        previous_status,
-                        status,
-                    )
-                current_notification_status = str(task.get("user_notification_status") or "").strip().lower()
-                if "user_notification_status" in fields and previous_notification_status != current_notification_status:
-                    notification_event = (
-                        str(task.get("task_id") or task_id),
-                        str(task.get("trace_id") or ""),
-                        self._task_media_type(task),
-                        "message",
-                        previous_notification_status,
-                        current_notification_status,
-                    )
-                if status in {"failed", "delivery_failed", "expired"}:
-                    reason = str(fields.get("error") or task.get("error") or "").strip()
-                    if reason:
-                        sanitized_reason = redact_sensitive_text(reason)[:320]
-                        task["last_failure_reason"] = sanitized_reason
-                        self._web_task_last_failure_reason = sanitized_reason
-                        self._web_task_last_failure_at = self._web_task_timestamp()
-                task["updated_ts"] = now
-                task["updated_at"] = self._web_task_timestamp()
-                self._prune_web_tasks_locked()
-                # Preserve the lifecycle-boundary contract: an explicit
-                # ``status`` field still forces a write when another field
-                # changed, even if the status value itself is unchanged.
-                durable_fields = set(fields) - self._TASK_VOLATILE_FIELDS
-                if "status" in durable_fields or task.get("status") in self._TASK_TERMINAL_STATUSES or getattr(self, "_terminating", False):
-                    self._persist_web_tasks_locked()
-                    if terminal_persist_started is not None:
+                if changed_fields:
+                    task.update(fields)
+                    compacted = self._compact_finished_task_media(task)
+                    if compacted is not task:
+                        task.clear()
+                        task.update(compacted)
+                    status = str(task.get("status") or "").strip().lower()
+                    if previous_status != status:
+                        lifecycle_event = (
+                            str(task.get("task_id") or task_id),
+                            str(task.get("trace_id") or ""),
+                            self._task_media_type(task),
+                            previous_status,
+                            status,
+                        )
+                    current_notification_status = str(task.get("user_notification_status") or "").strip().lower()
+                    if "user_notification_status" in fields and previous_notification_status != current_notification_status:
+                        notification_event = (
+                            str(task.get("task_id") or task_id),
+                            str(task.get("trace_id") or ""),
+                            self._task_media_type(task),
+                            "message",
+                            previous_notification_status,
+                            current_notification_status,
+                        )
+                    if status in {"failed", "delivery_failed", "expired"}:
+                        reason = str(fields.get("error") or task.get("error") or "").strip()
+                        if reason:
+                            sanitized_reason = redact_sensitive_text(reason)[:320]
+                            task["last_failure_reason"] = sanitized_reason
+                            self._web_task_last_failure_reason = sanitized_reason
+                            self._web_task_last_failure_at = self._web_task_timestamp()
+                    task["updated_ts"] = now
+                    task["updated_at"] = self._web_task_timestamp()
+                    self._prune_web_tasks_locked()
+                    # Explicit status updates retain synchronous durability.
+                    durable_fields = set(fields) - self._TASK_VOLATILE_FIELDS
+                    if "status" in durable_fields or task.get("status") in self._TASK_TERMINAL_STATUSES or getattr(self, "_terminating", False):
+                        force_flush = True
+                    elif durable_fields:
+                        self._schedule_web_task_snapshot_locked()
+                if force_flush:
+                    self._mark_web_task_snapshot_dirty_locked()
+            if force_flush:
+                self._persist_web_tasks_locked()
+                if terminal_persist_started is not None:
+                    with self._web_task_lock:
                         self._record_terminal_persist_wait_locked(
                             (time.perf_counter() - terminal_persist_started) * 1000.0
                         )
-                elif durable_fields:
-                    self._schedule_web_task_snapshot_locked()
         finally:
             if terminal_update_tracked:
                 self._update_terminal_update_inflight(-1)
@@ -1431,7 +1573,8 @@ class WebTaskMixin:
             now = time.time()
             task["updated_ts"] = now
             task["updated_at"] = self._web_task_timestamp()
-            self._persist_web_tasks_locked()
+            self._mark_web_task_snapshot_dirty_locked()
+        self._persist_web_tasks_locked()
         if notification_event:
             self._log_task_notification_event(*notification_event)
 
@@ -1451,14 +1594,15 @@ class WebTaskMixin:
             return
         lifecycle_event = None
         notification_event = None
-        # Freeze record evidence until the task snapshot is persisted.
+        # Freeze evidence while deriving state, not during the disk flush.
         with self._records_lock, self._web_task_lock:
             task = self._web_tasks.get(tid)
             if not isinstance(task, dict) or task.get("status") not in {"delivery_failed", "succeeded", "partial_success"}:
                 return
             previous_status = str(task.get("status") or "").strip().lower()
             previous_notification_status = str(task.get("user_notification_status") or "").strip().lower()
-            records = [r for r in self._records if str(r.get("task_id") or "") == tid]
+            getter = getattr(self, "_iter_generation_records", None)
+            records = [r for r in (getter(task_id=tid) if callable(getter) else self._records) if str(r.get("task_id") or "") == tid]
             result = copy.deepcopy(task.get("result") or {})
             image_states = {}
             for record in records:
@@ -1512,7 +1656,7 @@ class WebTaskMixin:
                 "user_notification_reason": previous_error[:320] if failed else "消息投递结果未知" if unknown else "",
                 "updated_ts": time.time(), "updated_at": self._web_task_timestamp(),
             })
-            self._persist_web_tasks_locked()
+            self._mark_web_task_snapshot_dirty_locked()
             current_status = str(task.get("status") or "").strip().lower()
             current_notification_status = str(task.get("user_notification_status") or "").strip().lower()
             task_id_value = str(task.get("task_id") or tid)
@@ -1525,13 +1669,14 @@ class WebTaskMixin:
                     task_id_value, trace_id, media_type, "image_delivery",
                     previous_notification_status, current_notification_status,
                 )
+        self._persist_web_tasks_locked()
         if lifecycle_event:
             self._log_task_lifecycle_event(*lifecycle_event)
         if notification_event:
             self._log_task_notification_event(*notification_event)
 
     def _reconcile_task_terminal_evidence_locked(
-        self, task: Dict[str, Any], *, persist: bool = True,
+        self, task: Dict[str, Any], *, persist: bool = False,
     ) -> bool:
         """Promote a stale active snapshot when its result is already final.
 
@@ -1579,8 +1724,9 @@ class WebTaskMixin:
                 "updated_at": self._web_task_timestamp(),
             }
         )
+        self._mark_web_task_snapshot_dirty_locked()
         if persist:
-            self._persist_web_tasks_locked()
+            self._schedule_web_task_snapshot_locked(mark_changed=False)
         current_status = str(task.get("status") or "").strip().lower()
         if previous_status != current_status:
             self._log_task_lifecycle_event(
@@ -1641,8 +1787,10 @@ class WebTaskMixin:
             task = self._web_tasks.get(str(task_id or "").strip())
             if not task:
                 raise ValueError("任务不存在或已清理")
-            self._reconcile_task_terminal_evidence_locked(task)
+            reconciled = self._reconcile_task_terminal_evidence_locked(task)
             data = copy.deepcopy(task)
+        if reconciled:
+            self._persist_web_tasks_locked()
         data = self._add_web_task_runtime_fields(data)
         return redact_sensitive_data(data)
 
@@ -1775,6 +1923,9 @@ class WebTaskMixin:
         records_lock = getattr(self, "_records_lock", None)
         raw_records: list[Mapping[str, Any]] = []
         if isinstance(records, list):
+            getter = getattr(self, "_iter_generation_records", None)
+            if callable(getter):
+                records = list(getter(task_id=str(task.get("task_id") or ""), record_ids=linked_ids))
             if records_lock is None:
                 snapshot = list(records)
             else:
@@ -2167,8 +2318,6 @@ class WebTaskMixin:
                     reconciled = self._reconcile_task_terminal_evidence_locked(
                         task, persist=False
                     ) or reconciled
-            if reconciled:
-                self._persist_web_tasks_locked()
             raw_tasks = sorted(
                 (item for item in self._web_tasks.values() if isinstance(item, dict)),
                 key=lambda item: float(item.get("created_ts") or 0),
@@ -2240,6 +2389,8 @@ class WebTaskMixin:
                     rows.append(self._task_list_row(row_snapshot))
                 filtered_total += 1
 
+        if reconciled:
+            self._persist_web_tasks_locked()
         image_scheduler = getattr(self, "_image_scheduler", None)
         try:
             image_max = int(getattr(getattr(self, "config", None), "image_max_concurrent_tasks", 5) or 5)
@@ -2305,7 +2456,9 @@ class WebTaskMixin:
                 self._web_tasks.pop(task_id, None)
                 deleted.append(task_id)
             if deleted:
-                self._persist_web_tasks_locked()
+                self._mark_web_task_snapshot_dirty_locked()
+        if deleted:
+            self._persist_web_tasks_locked()
         return {
             "deleted": deleted,
             "missing": missing,
@@ -2538,7 +2691,8 @@ class WebTaskMixin:
                 "generation_stage_label": "准备图片任务",
             }
             self._prune_web_tasks_locked()
-            self._persist_web_tasks_locked()
+            self._mark_web_task_snapshot_dirty_locked()
+        self._persist_web_tasks_locked()
         self._log_task_lifecycle_event(task_id, trace_id, media_type, "", "queued")
         payload_copy["_trace_id"] = trace_id
         self._start_runtime_generation(task_id, self._run_web_image_task(task_id, payload_copy))
@@ -2552,16 +2706,17 @@ class WebTaskMixin:
             "queue_position": 0,
         }
         runtime_fields["generation_started_ts"] = generation_started
-        self._set_web_image_task(
-            task_id,
-            status="running",
-            started_ts=time.time(),
-            started_at=self._web_task_timestamp(),
-            generation_stage="preflight",
-            generation_stage_label="准备图片任务",
-            **runtime_fields,
-        )
         try:
+            await to_thread_complete(
+                self._set_web_image_task,
+                task_id,
+                status="running",
+                started_ts=time.time(),
+                started_at=self._web_task_timestamp(),
+                generation_stage="preflight",
+                generation_stage_label="准备图片任务",
+                **runtime_fields,
+            )
             if self._task_cancel_requested(task_id):
                 raise RuntimeError("任务已取消")
             # Keep the queue ID in-memory only; generation handlers copy it to
@@ -2590,7 +2745,7 @@ class WebTaskMixin:
                         prompt=str(payload.get("prompt") or ""),
                         request_data=payload,
                     )
-                self._set_web_image_task(
+                await to_thread_complete(self._set_web_image_task,
                     task_id,
                     status="cancelled",
                     success=False,
@@ -2605,7 +2760,7 @@ class WebTaskMixin:
             # A completion result wins a racing cancel request; clear the
             # request marker so the terminal snapshot remains self-consistent.
             if self._task_cancel_requested(task_id):
-                self._set_web_image_task(task_id, cancel_requested=False)
+                await to_thread_complete(self._set_web_image_task, task_id, cancel_requested=False)
             wait_commits = getattr(self, "_wait_for_record_commits", None)
             if callable(wait_commits):
                 await wait_commits(task_id)
@@ -2648,7 +2803,7 @@ class WebTaskMixin:
                 if success or delivery_failed
                 else "已失败"
             )
-            self._set_web_image_task(
+            await to_thread_complete(self._set_web_image_task,
                 task_id,
                 status=terminal_status,
                 success=success,
@@ -2678,6 +2833,10 @@ class WebTaskMixin:
                 finished_at=self._web_task_timestamp(),
             )
         except asyncio.CancelledError:
+            with self._web_task_lock:
+                final_status = str((self._web_tasks.get(task_id) or {}).get("status") or "")
+            if final_status in self._TASK_TERMINAL_STATUSES:
+                return
             ensure_failure = getattr(self, "_ensure_task_failure_record", None)
             if callable(ensure_failure):
                 await ensure_failure(
@@ -2690,7 +2849,7 @@ class WebTaskMixin:
                     prompt=str(payload.get("prompt") or ""),
                     request_data=payload,
                 )
-            self._set_web_image_task(
+            await to_thread_complete(self._set_web_image_task,
                 task_id,
                 status="cancelled",
                 success=False,
@@ -2717,7 +2876,7 @@ class WebTaskMixin:
                     prompt=str(payload.get("prompt") or ""),
                     request_data=payload,
                 )
-            self._set_web_image_task(
+            await to_thread_complete(self._set_web_image_task,
                 task_id,
                 status="cancelled" if cancelled else "failed",
                 success=False,

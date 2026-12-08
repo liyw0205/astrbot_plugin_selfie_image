@@ -495,11 +495,10 @@ class ReferenceMediaMixin:
                     wait_record = getattr(self, "_wait_for_image_record", None)
                     if callable(wait_record):
                         await wait_record(file_path)
-                        record = (
-                            self._prompt_record_for_file(file_path)
-                            if remember_failures
-                            else self._redelivery_record_for_file(event, file_path)
-                        )
+                        if remember_failures:
+                            record = await asyncio.to_thread(self._prompt_record_for_file, file_path)
+                        else:
+                            record = await asyncio.to_thread(self._redelivery_record_for_file, event, file_path)
                 except Exception as exc:
                     logger.warning("[SelfieImage] image code lookup failed: %s", redact_sensitive_text(str(exc)))
                 try:

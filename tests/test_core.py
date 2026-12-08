@@ -81,8 +81,7 @@ from astrbot_plugin_selfie_image.core.providers import (
     map_aspect_ratio_to_agnes_size,
     map_aspect_ratio_to_gpt_image_size,
     map_aspect_ratio_to_openai_size,
-    map_aspect_ratio_to_nai_gateway_size,
-    map_aspect_ratio_to_nai_size,
+    nai_size_dimensions,
     normalize_gemini_base_url,
     normalize_image_base_url,
     provider_type_from_channel_payload,
@@ -4343,8 +4342,6 @@ class ProviderAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(map_aspect_ratio_to_openai_size("9:19"), "1024x1792")
         self.assertEqual(map_aspect_ratio_to_gpt_image_size("9:19"), "720x1520")
         self.assertEqual(map_aspect_ratio_to_agnes_size("9:19"), "485x1024")
-        self.assertEqual(map_aspect_ratio_to_nai_size("9:19"), (576, 1216))
-        self.assertEqual(map_aspect_ratio_to_nai_gateway_size("9:19"), "竖图")
 
     def test_agnes_payload_builder_keeps_remote_reference_url(self) -> None:
         adapter = AgnesImageAdapter(make_target(), FakeSession())
@@ -4379,10 +4376,8 @@ class ProviderAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(payload["extra_body"]["response_format"], "url")
 
     def test_novelai_size_and_official_payload(self) -> None:
-        self.assertEqual(map_aspect_ratio_to_nai_size("9:16"), (576, 1024))
-        self.assertEqual(map_aspect_ratio_to_nai_size("16:9"), (1024, 576))
-        self.assertEqual(map_aspect_ratio_to_nai_gateway_size("9:16"), "竖图")
-        self.assertEqual(map_aspect_ratio_to_nai_gateway_size("1:1", "2K"), "2K方图")
+        self.assertEqual(nai_size_dimensions(), (832, 1216))
+        self.assertEqual(nai_size_dimensions("1216x832"), (1216, 832))
         target = make_target("novelai", "nai-diffusion-4-5-full")
         target.base_url = "https://api.novelai.net"
         target.api_key = "tok"
@@ -4391,8 +4386,8 @@ class ProviderAdapterTests(unittest.IsolatedAsyncioTestCase):
         payload = adapter.build_official_payload(ImageGenerateRequest(prompt="1girl, solo", aspect_ratio="9:16"))
         self.assertEqual(payload["model"], "nai-diffusion-4-5-full")
         self.assertEqual(payload["action"], "generate")
-        self.assertEqual(payload["parameters"]["width"], 576)
-        self.assertEqual(payload["parameters"]["height"], 1024)
+        self.assertEqual(payload["parameters"]["width"], 832)
+        self.assertEqual(payload["parameters"]["height"], 1216)
         self.assertIn("v4_prompt", payload["parameters"])
         # gateway mode
         gw = make_target("novelai", "nai-diffusion-4-5-full")
@@ -4400,7 +4395,7 @@ class ProviderAdapterTests(unittest.IsolatedAsyncioTestCase):
         gw.api_key = "tok"
         gw_adapter = NovelAIImageAdapter(gw, FakeSession())
         self.assertEqual(gw_adapter._mode(), "gateway")
-        params = gw_adapter.build_gateway_params(ImageGenerateRequest(prompt="cat", aspect_ratio="1:1"))
+        params = gw_adapter.build_gateway_params(ImageGenerateRequest(prompt="cat", nai_size="1024x1024"))
         self.assertEqual(params["size"], "方图")
         self.assertEqual(params["token"], "tok")
         self.assertEqual(params["tag"], "cat")
@@ -4452,7 +4447,7 @@ class ProviderAdapterTests(unittest.IsolatedAsyncioTestCase):
         target = config.get_enabled_image_targets()[0]
 
         adapter = NovelAIImageAdapter(target, session)
-        result = await adapter.generate(ImageGenerateRequest(prompt="a red cat", aspect_ratio="1:1"))
+        result = await adapter.generate(ImageGenerateRequest(prompt="a red cat", nai_size="1024x1024"))
 
         self.assertEqual(result.images, [PNG_BYTES])
         request = session.requests[0]
@@ -10224,7 +10219,7 @@ class StudioStoreTests(unittest.TestCase):
         self.assertEqual(ACTION_PRESET_ALIAS, "动作预设")
         self.assertEqual(UPPER_PRESET_ALIAS, "上身预设")
         self.assertEqual(LOWER_PRESET_ALIAS, "下身预设")
-        self.assertEqual(len(action_prompt_presets()), 31)
+        self.assertEqual(len(action_prompt_presets()), 36)
         action_titles = {item["title"] for item in action_prompt_presets()}
         self.assertTrue({"章鱼缠绕动作", "章鱼门缝复刻抓拍", "章鱼悬空牵引", "章鱼正面撕衣缠绕", "章鱼侧后方缠绕"}.issubset(action_titles))
         self.assertTrue({"捧脸", "男友视角", "战后力竭", "臣服怯态"}.issubset(action_titles))
@@ -10258,8 +10253,8 @@ class StudioStoreTests(unittest.TestCase):
             self.assertNotIn("大汗淋漓", action_prompts[title])
         self.assertEqual(len(upper_prompt_presets()), 20)
         self.assertEqual(len(lower_prompt_presets()), 13)
-        self.assertEqual(len(special_prompt_presets()), 64)
-        self.assertEqual(len({item["title"] for item in special_prompt_presets()}), 64)
+        self.assertEqual(len(special_prompt_presets()), 69)
+        self.assertEqual(len({item["title"] for item in special_prompt_presets()}), 69)
         self.assertIn("张开嘴并伸出舌尖", action_prompts["暗室祈祷"])
         self.assertIn("仰躺者眼睛的位置", action_prompts["床上应援"])
         self.assertIn("不是从上方俯拍", action_prompts["床上应援"])

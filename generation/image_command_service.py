@@ -13,6 +13,7 @@ from ..prompts.random_image_pool import (
     parse_random_request, random_prompt_metadata, sample_random_image_prompts,
 )
 from .auto_image_router import AutoImageRouter
+from .task_service import start_command_task_async
 
 
 class ImageCommandService:
@@ -57,7 +58,7 @@ class ImageCommandService:
                 run_one=run_one, log_prefix="random image batch",
             )
 
-        plugin.start_command_image_task(
+        await start_command_task_async(plugin,
             event,
             source="command-random-image",
             summary={
@@ -184,7 +185,7 @@ class ImageCommandService:
                 original_prompt=original_prompt,
             )
 
-        plugin.start_command_image_task(
+        await start_command_task_async(plugin,
             event,
             source="command-draw",
             summary={
@@ -264,7 +265,7 @@ class ImageCommandService:
                 original_prompt=original_prompt,
             )
 
-        plugin.start_command_image_task(
+        await start_command_task_async(plugin,
             event,
             source="command-raw-text-to-image",
             summary={
@@ -341,7 +342,7 @@ class ImageCommandService:
                 original_prompt=original_prompt,
             )
 
-        plugin.start_command_image_task(
+        await start_command_task_async(plugin,
             event,
             source="command-raw-image-to-image",
             summary={

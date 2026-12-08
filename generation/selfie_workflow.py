@@ -15,6 +15,7 @@ from ..cos.cos_looks import (
 )
 from ..cos.leg_focus import LegFocusDataError
 from ..core.providers import ImageReference
+from .task_service import start_command_task_async
 from ..core.utils import extract_command_message, extract_image_sources_from_event
 from ..features.access_policy import simple_mode_enabled_for_event
 from ..features.qq_markdown import reply_result
@@ -281,7 +282,7 @@ class SelfieWorkflowService:
                 reference_selection=selection.summary() if selection else None,
             )
 
-        plugin.start_command_image_task(
+        await start_command_task_async(plugin,
             event,
             source=source,
             summary={

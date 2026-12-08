@@ -32,7 +32,10 @@ ROOT_FILES = frozenset({
     "README.md", "CHANGELOG.md", "LICENSE", "LICENSE.md", "LICENSE.txt", "logo.png",
 })
 PAGE_FILES = frozenset({"pages/dashboard/index.html", "pages/dashboard/_page.json"})
-CHANGELOG_ARCHIVES = frozenset({"data/CHANGELOG_1.8.md", "data/CHANGELOG_1.7.md", "data/CHANGELOG_HISTORY.md"})
+CHANGELOG_ARCHIVES = frozenset({
+    "data/CHANGELOG_1.9.md", "data/CHANGELOG_1.8.md",
+    "data/CHANGELOG_1.7.md", "data/CHANGELOG_HISTORY.md",
+})
 DOCUMENTATION_FILES = frozenset({
     "docs/README.md", "docs/COMMANDS.md", "docs/APPEARANCE.md",
     "docs/DASHBOARD.md", "docs/MODELS.md",
@@ -40,6 +43,9 @@ DOCUMENTATION_FILES = frozenset({
 # Deliberately adopted runtime sources may be checked before their first commit.
 # No other untracked file is eligible for a release archive.
 APPROVED_RUNTIME_ADDITIONS = frozenset({
+    "core/media_memory.py",
+    "generation/record_cache.py",
+    *CHANGELOG_ARCHIVES,
     *DOCUMENTATION_FILES,
     *RANDOM_IMAGE_DATA_FILES,
     "prompts/random_image_pool.py",
@@ -85,6 +91,7 @@ APPROVED_RUNTIME_ADDITIONS = frozenset({
 REQUIRED_FILES = frozenset({
     "__init__.py", "main.py", "metadata.yaml", "_conf_schema.json", "requirements.txt",
     "README.md", "CHANGELOG.md", "logo.png",
+    *CHANGELOG_ARCHIVES,
     "webui/index_fallback.py", "core/constants.py", "data/cos/looks/index.json",
     "webui/random_prompt_catalog.py",
     "data/common/selfie_snapshots.json", "data/group/compositions.json",

@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
 from collections.abc import Mapping
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from ..core.providers import ImageReference
+from ..core.async_compat import to_thread_complete
+from ..core.models import normalize_nai_size
+from ..core.providers import ImageReference, nai_size_dimensions
 from ..core.utils import (
     data_url_to_bytes,
     detect_mime_by_bytes,
@@ -40,7 +43,7 @@ class WebTestImageWorkflow:
     async def run(self) -> Dict[str, Any]:
         # Preserve the boundary: malformed request/template options fail before
         # the inspectable preflight record, just as at the public entrypoint.
-        self._prepare_request()
+        await asyncio.to_thread(self._prepare_request)
         try:
             await self._prepare_generation()
             await self._run_shots()
@@ -168,12 +171,18 @@ class WebTestImageWorkflow:
         self.target = plugin._find_web_retry_target(self.payload, media_type="image")
         if not self.target:
             raise RuntimeError("未找到指定生图模型")
+        if getattr(self.target, "provider_type", "") == "novelai":
+            nai_size = normalize_nai_size(self.payload.get("nai_size") or getattr(plugin.config, "image_nai_size", None))
+            width, height = nai_size_dimensions(nai_size)
+            self.aspect, self.resolution = f"{width}:{height}", nai_size
+            self.request_summary.update({"nai_size": nai_size, "aspect_ratio": self.aspect, "resolution": nai_size})
 
         max_bytes = plugin.config.image_max_image_size_mb * 1024 * 1024
         max_dimension, max_pixels, max_frames = image_validation_limits(plugin.config)
         self.extra_refs: List[ImageReference] = []
         for raw in self.raw_images:
-            data, mime = data_url_to_bytes(
+            data, mime = await asyncio.to_thread(
+                data_url_to_bytes,
                 str(raw or ""),
                 max_dimension=max_dimension,
                 max_pixels=max_pixels,
@@ -286,6 +295,7 @@ class WebTestImageWorkflow:
                         "trace_id": self.trace_id,
                         "requested_count": self.requested_count,
                         "raw_reference_image_count": len(self.raw_images),
+                        "nai_size": self.request_summary.get("nai_size"),
                     }.items()
                     if value
                 } or None,
@@ -319,7 +329,7 @@ class WebTestImageWorkflow:
                 self.failed_count += 1
                 self.last_error = str(self.last_result.get("error") or "这次没顺好")
             if self.task_id:
-                plugin._set_web_image_task(
+                await to_thread_complete(plugin._set_web_image_task,
                     self.task_id,
                     requested_count=self.requested_count,
                     completed_count=self.completed_count,

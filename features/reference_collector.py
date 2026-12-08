@@ -9,6 +9,7 @@ persona selfie image, and group-photo object images without mixing roles.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import os
 import re
@@ -762,6 +763,30 @@ async def download_sources_as_references(
         )
         return fetched, local_failure_reasons
 
+    def prepare_reference(data: bytes, mime: str, source: str):
+        source_url = str(source or "").strip()
+        frame_index = reference_animation_frame_index(data, mime) if extract_animation_frame else None
+        if frame_index is not None:
+            try:
+                from PIL import Image
+
+                with Image.open(BytesIO(data)) as image:
+                    image.seek(frame_index)
+                    with image.convert("RGBA") as frame:
+                        output = BytesIO()
+                        frame.save(output, format="PNG")
+                        data = output.getvalue()
+            except Exception:
+                return None, "invalid_or_unreadable"
+            if len(data) > max_bytes:
+                return None, "too_large"
+            mime, source_url = "image/png", ""
+        return (ImageReference(
+            data=data,
+            mime_type=normalize_image_mime(mime or detect_mime_by_bytes(data)),
+            source_url=source_url,
+        ), content_digest(data)), ""
+
     for offset in range(0, len(sources), IMAGE_DOWNLOAD_CONCURRENCY):
         batch = sources[offset:offset + IMAGE_DOWNLOAD_CONCURRENCY]
         results = await gather_cancel_on_error(fetch_one(source) for source in batch)
@@ -777,44 +802,17 @@ async def download_sources_as_references(
             if not data:
                 failed += 1
                 continue
-            source_url = str(source or "").strip()
-            frame_index = reference_animation_frame_index(data, mime) if extract_animation_frame else None
-            if frame_index is not None:
-                try:
-                    from PIL import Image
-
-                    with Image.open(BytesIO(data)) as image:
-                        image.seek(frame_index)
-                        with image.convert("RGBA") as frame:
-                            output = BytesIO()
-                            frame.save(output, format="PNG")
-                            data = output.getvalue()
-                except Exception:
-                    failed += 1
-                    if failure_reasons is not None and "invalid_or_unreadable" not in failure_reasons:
-                        failure_reasons.append("invalid_or_unreadable")
-                    continue
-                if len(data) > max_bytes:
-                    failed += 1
-                    if failure_reasons is not None and "too_large" not in failure_reasons:
-                        failure_reasons.append("too_large")
-                    continue
-                mime = "image/png"
-                # URL-preferring providers must receive the extracted PNG too.
-                source_url = ""
-            digest = content_digest(data)
+            prepared, reason = await asyncio.to_thread(prepare_reference, data, mime, source)
+            if prepared is None:
+                failed += 1
+                if failure_reasons is not None and reason not in failure_reasons:
+                    failure_reasons.append(reason)
+                continue
+            reference, digest = prepared
             if digest in seen:
                 continue
             seen.add(digest)
-            # Keep the original source for local persona files as well as remote
-            # URLs. The cache layer avoids recopying configured identity images.
-            refs.append(
-                ImageReference(
-                    data=data,
-                    mime_type=normalize_image_mime(mime or detect_mime_by_bytes(data)),
-                    source_url=source_url,
-                )
-            )
+            refs.append(reference)
     return refs, failed
 
 

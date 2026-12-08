@@ -1478,6 +1478,16 @@ class PersonaManager(IdentityPoolMixin):
                 "shotbyanotherperson",
             ],
         )
+        # An explicit selfie request outranks incidental "look at you" wording,
+        # but never cancels an explicit third-person or negative-selfie request.
+        if not explicit_mode and ("自拍" in compact or "selfie" in compact):
+            third_camera = includes_any(compact, [
+                "他拍", "别人拍", "别人帮拍", "朋友拍", "第三人称", "摄影师拍",
+                "不是自拍", "非自拍", "不要自拍", "不自拍", "不拿手机", "不要拿手机",
+                "不要手持手机", "不要对镜", "thirdperson", "notselfie", "takenbyanotherperson",
+            ])
+            if not third_camera:
+                is_third_person_photo = False
         camera_kind = ""
         if explicit_mode in {"selfie", "third"}:
             is_third_person_photo = explicit_mode == "third"
@@ -2354,6 +2364,19 @@ class PersonaManager(IdentityPoolMixin):
             identity_lines = []
 
         reference_lines: list[str] = []
+        reference_outfit = (
+            extra_reference_count > 0
+            and extra_overrides_outfit(user_text)
+            and bool(re.search(r"引用|参考|图里|图中|这(?:条|件|身|套)|那(?:条|件|身|套)|reference", user_text, re.I))
+            and not (intent.is_cos_look or intent.is_legs_only or intent.is_group_photo)
+        )
+        if reference_outfit:
+            reference_lines.append(
+                "服装来源：用户指定参考图。只迁移指定衣物的版型、颜色、材质、印花和配饰；"
+                "替换对应衣物，不叠穿，不用今日穿搭覆盖；未指定的衣物保持兼容。"
+                + ("主角身份仍以参考图一为准" if has_reference_image else "主角身份仍以角色名称和人设为准")
+                + "，不迁移服装参考人物的脸、发型或体态。"
+            )
         if intent.is_group_photo and extra_reference_count > 0:
             reference_lines.append(build_group_reference_mapping(
                 extra_reference_count, has_reference_image=has_reference_image,
@@ -2370,6 +2393,8 @@ class PersonaManager(IdentityPoolMixin):
                 reference_lines.append(
                     "额外参考图只补充用户明确要求参考的细节，不覆盖本次已锁定的服装、构图、姿势、神态、妆造或形象类型。"
                     if cos_contract
+                    else "额外参考图的指定衣物按上述服装来源执行，不覆盖本次已锁定的机位、动作、视线或形象类型。"
+                    if reference_outfit
                     else "额外参考图只补充用户明确要求参考的细节，不覆盖本次已锁定的穿搭、机位、动作、视线或形象类型。"
                 )
             else:

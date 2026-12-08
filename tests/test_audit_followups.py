@@ -411,12 +411,13 @@ def test_redelivery_recovers_legacy_delivery_failure_without_redundant_flags(tmp
         task["result"].update(status="delivery_failed", error="original send failed")
         task["result"].pop("delivery_failed")
     else:
-        record = plugin._records[0]
+        record = plugin._generation_record(plugin._records[0]["id"])
         record.pop("delivery_failed")
         record.pop("delivery_error")
         record["response_data"].pop("delivery_failed")
         record["response_data"].pop("delivery_error")
         record["response_data"]["status"] = "delivery_failed"
+        plugin._record_database().upsert_record(record)
     asyncio.run(plugin.retry_failed_images(SentEvent()))
     record = plugin._record_database().load_records()[0]
     assert "original send failed" in json.dumps(record["delivery_history"])

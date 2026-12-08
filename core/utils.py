@@ -23,7 +23,11 @@ from urllib.parse import unquote, urlsplit
 
 import aiohttp
 
-from .constants import GENERATION_TIMING_STAGES
+from .constants import (
+    GENERATION_TIMING_STAGES,
+    MAX_GENERATED_IMAGE_DIMENSION,
+    MAX_GENERATED_IMAGE_PIXELS,
+)
 
 
 IMAGE_EXTENSIONS = {
@@ -189,7 +193,9 @@ def image_validation_limits(config: Any = None, *, generated: bool = False) -> T
         return max(minimum, min(maximum, value))
 
     return (
+        MAX_GENERATED_IMAGE_DIMENSION if generated else
         bounded("image_max_image_dimension", DEFAULT_MAX_IMAGE_DIMENSION, 256, 65_536),
+        MAX_GENERATED_IMAGE_PIXELS if generated else
         bounded("image_max_image_pixels", DEFAULT_MAX_IMAGE_PIXELS, 1_048_576, 512 * 1024 * 1024),
         bounded("image_max_generated_animation_frames", 256, 1, 512) if generated else
         bounded("image_max_animation_frames", DEFAULT_MAX_ANIMATION_FRAMES, 1, 64),
@@ -229,6 +235,8 @@ def image_geometry_error(
                 frames = int(getattr(opened, "n_frames", 1) or 1)
                 if frames > int(max_frames):
                     return "too_many_frames"
+    except Image.DecompressionBombError:
+        return "too_many_pixels"
     except Exception:
         # Keep legacy signature checks for unsupported/mocked image payloads.
         return ""
@@ -646,9 +654,9 @@ def redact_sensitive_text(text: str) -> str:
     if not value:
         return ""
     patterns = [
-        (r"(?i)([a-z][a-z0-9+.-]*://)[^/\s:@]+:[^@\s/]+@", r"\1[REDACTED]@"),
+        (r"(?i)(?<![a-z0-9+.-])([a-z][a-z0-9+.-]*://)[^/\s:@]+:[^@\s/]+@", r"\1[REDACTED]@"),
         (r"(?i)(authorization\s*[:=]\s*bearer\s+)[A-Za-z0-9._\-+/=]{8,}", r"\1[REDACTED]"),
-        (r"(?i)((?:x-api-key|x-goog-api-key|[A-Za-z0-9_-]*(?:api[_-]?key|apikey|token|secret))\s*[:=]\s*)[A-Za-z0-9._\-+/=]{8,}", r"\1[REDACTED]"),
+        (r"(?i)(?<![A-Za-z0-9_-])((?:x-api-key|x-goog-api-key|[A-Za-z0-9_-]*(?:api[_-]?key|apikey|token|secret))\s*[:=]\s*)[A-Za-z0-9._\-+/=]{8,}", r"\1[REDACTED]"),
         (r"(?i)((?:proxy|password)\s*[=:]\s*)[^\s,;]{8,}", r"\1[REDACTED]"),
         (r"(?i)([\"'](?:api[_-]?key|apikey|token|secret|authorization|password|proxy|cookie|set-cookie|x-api-key|x-goog-api-key|[A-Za-z0-9_-]*(?:token|secret|api[_-]?key))[\"']\s*:\s*[\"'])[^\"']{8,}([\"'])", r"\1[REDACTED]\2"),
         (r"sk-[A-Za-z0-9._\-]{8,}", "sk-[REDACTED]"),
@@ -658,6 +666,21 @@ def redact_sensitive_text(text: str) -> str:
     for pattern, replacement in patterns:
         value = re.sub(pattern, replacement, value)
     return value
+
+
+def _redact_base64_media(value: str, *, raw: bool = False) -> Optional[str]:
+    """Preserve valid binary payloads, not arbitrary text in media fields."""
+    header = re.match(
+        r"(?i)(?:base64://|data:(?:image|video|audio)/[a-z0-9.+-]+(?:;[^,;\s]*)*;base64,)",
+        value[:128],
+    )
+    if header is None and not raw:
+        return None
+    start = header.end() if header else 0
+    payload = re.compile(r"[A-Za-z0-9+/_-]+={0,2}").fullmatch(value, start)
+    if payload is None:
+        return None
+    return redact_sensitive_text(value[:start]) + value[start:]
 
 
 def redact_sensitive_data(value: Any) -> Any:
@@ -681,12 +704,21 @@ def redact_sensitive_data(value: Any) -> Any:
         )
 
     if isinstance(value, str):
+        media = _redact_base64_media(value)
+        if media is not None:
+            return media
         return redact_sensitive_text(value)
     if isinstance(value, dict):
         result: Dict[Any, Any] = {}
         for key, item in value.items():
             if is_sensitive_key(key):
                 result[key] = "[REDACTED]" if item else item
+            elif isinstance(item, str) and (
+                key in {"b64_json", "base64"}
+                or (key == "value" and str(value.get("type") or "").lower() == "base64")
+            ):
+                media = _redact_base64_media(item, raw=True)
+                result[key] = media if media is not None else redact_sensitive_text(item)
             else:
                 result[key] = redact_sensitive_data(item)
         return result
@@ -1078,6 +1110,7 @@ def compact_generation_record(record: Dict[str, Any]) -> Dict[str, Any]:
             "raw_reference_image_count",
             "timeout_seconds",
             "size",
+            "nai_size",
             "media_type",
             "output_format",
             "frame_count",
@@ -1700,17 +1733,18 @@ async def fetch_image_source(
                 return fail("unavailable")
         lowered = text.lower()
         if lowered.startswith(("data:image/", "base64://")):
-            return prepare(decode_base64_payload(text))
+            return await asyncio.to_thread(lambda: prepare(decode_base64_payload(text)))
 
-        if os.path.exists(text) and os.path.isfile(text):
+        def read_local() -> Optional[Tuple[bytes, str]]:
+            if not os.path.isfile(text):
+                return fail("unavailable")
             if os.path.getsize(text) > max_bytes:
                 return fail("too_large")
             with open(text, "rb") as file:
-                data = file.read()
-            return prepare(data)
+                return prepare(file.read())
 
         if not lowered.startswith(("http://", "https://")):
-            return fail("unavailable")
+            return await asyncio.to_thread(read_local)
 
         headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
@@ -1739,8 +1773,7 @@ async def fetch_image_source(
                 if total > max_bytes:
                     return fail("too_large")
                 chunks.append(chunk)
-            data = b"".join(chunks)
-            return prepare(data)
+            return await asyncio.to_thread(lambda: prepare(b"".join(chunks)))
     except (asyncio.TimeoutError, aiohttp.ClientError, OSError, binascii.Error, ValueError):
         return fail("unavailable")
 

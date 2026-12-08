@@ -17,13 +17,17 @@ from collections.abc import Mapping
 from contextlib import ExitStack
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
+from ..core.async_compat import to_thread_complete
+
 from .generation_records import (
     _record_timestamp,
     build_generation_metrics,
     build_model_status,
     composition_metadata,
+    enrich_record_for_web,
 )
 from .record_database import RecordDatabase, RecordStorageUnavailableError
+from .record_cache import estimated_size
 from .record_metrics import CacheMetrics, RecordCommitMetrics
 from .prompt_lookup import PromptLookupMixin, image_fingerprint, prompt_selection_snapshot
 from .storage_consistency import inspect_storage_consistency
@@ -52,6 +56,9 @@ from ..core.utils import (
 )
 
 RECORD_KEEP_LIMIT = 1000
+RECORD_SUMMARY_CACHE_LIMIT = 64
+RECORD_SUMMARY_CACHE_BYTES = 512 * 1024
+RECORD_LIST_FIELDS = tuple(summarize_record_for_list({}))
 # A request image is written to the shared cache before its generation record
 # exists, so it is an unreferenced orphan until that record is committed.  The
 # reservation journal keeps those files protected across concurrent cleanups
@@ -159,7 +166,7 @@ class GenerationStoreMixin(PromptLookupMixin):
             self._channel_health_history_lock = lock
         return lock
 
-    def _load_channel_health_history(self) -> List[Dict[str, Any]]:
+    def _load_channel_health_history(self, *, copy_rows: bool = True, cutoff: float = 0) -> List[Dict[str, Any]]:
         path = self._channel_health_history_path()
         if not path:
             return []
@@ -169,13 +176,24 @@ class GenerationStoreMixin(PromptLookupMixin):
         except OSError:
             signature = None
         lock = self._channel_health_history_mutex()
+        def snapshot(rows):
+            result = []
+            for item in rows:
+                if cutoff:
+                    try:
+                        if float(item.get("timestamp") or 0) < cutoff:
+                            continue
+                    except (TypeError, ValueError):
+                        continue
+                result.append(dict(item) if copy_rows else item)
+            return result
         with lock:
             cached_signature = getattr(self, "_channel_health_history_signature", None)
             cached_rows = getattr(self, "_channel_health_history_cache", None)
             if signature is not None and signature == cached_signature and isinstance(cached_rows, list):
-                return [dict(item) for item in cached_rows]
+                return snapshot(cached_rows)
             if signature is None and cached_signature is None and isinstance(cached_rows, list):
-                return [dict(item) for item in cached_rows]
+                return snapshot(cached_rows)
             raw = load_json_file(path)
             rows = raw.get("events") if isinstance(raw, Mapping) else []
             if not isinstance(rows, list):
@@ -183,7 +201,7 @@ class GenerationStoreMixin(PromptLookupMixin):
             normalized = [dict(item) for item in rows if isinstance(item, Mapping)][-CHANNEL_HEALTH_HISTORY_LIMIT:]
             self._channel_health_history_cache = normalized
             self._channel_health_history_signature = signature
-            return [dict(item) for item in normalized]
+            return snapshot(normalized)
 
     def get_channel_health_history(
         self,
@@ -203,7 +221,7 @@ class GenerationStoreMixin(PromptLookupMixin):
         now = time.time()
         cutoff = now - window if window else 0
         rows = []
-        for item in self._load_channel_health_history():
+        for item in self._load_channel_health_history(copy_rows=False, cutoff=cutoff):
             try:
                 timestamp = float(item.get("timestamp") or 0)
             except (TypeError, ValueError):
@@ -248,7 +266,7 @@ class GenerationStoreMixin(PromptLookupMixin):
 
     def get_model_status(self, *, window_seconds: int = 7 * 24 * 60 * 60) -> Dict[str, Any]:
         """Return model-level health from persisted attempt events."""
-        events = self._load_channel_health_history()
+        events = self._load_channel_health_history(copy_rows=False)
         targets = []
         config = getattr(self, "config", None)
         getter = getattr(config, "get_enabled_image_targets", None)
@@ -270,7 +288,7 @@ class GenerationStoreMixin(PromptLookupMixin):
     def inspect_storage_consistency(self) -> Dict[str, Any]:
         """Return a read-only consistency report for records and media."""
         with getattr(self, "_records_lock", threading.RLock()):
-            records = copy.deepcopy(getattr(self, "_records", []) or [])
+            records = list(self._iter_generation_records(summary=True))
             protected = [*self._asset_protected_cache_paths(strict=True), *self._inflight_media_paths()]
         return inspect_storage_consistency(
             records,
@@ -504,7 +522,7 @@ class GenerationStoreMixin(PromptLookupMixin):
         if not cleanup_lock.acquire(False):
             return
         try:
-            snapshot = [copy.deepcopy(item) for item in (records or ()) if isinstance(item, Mapping)]
+            snapshot = [dict(item) for item in (records or ()) if isinstance(item, Mapping)]
         except Exception:
             cleanup_lock.release()
             return
@@ -612,6 +630,18 @@ class GenerationStoreMixin(PromptLookupMixin):
 
     def _prune_orphan_media_sidecars(self, records: Iterable[Mapping[str, Any]]) -> int:
         """Remove media-source sidecars that no retained record can load."""
+        if self._record_database_degraded():
+            return 0
+        root = self._media_sources_root()
+        if not root or not os.path.isdir(root) or not os.listdir(root):
+            return 0
+        with getattr(self, "_records_lock", threading.RLock()):
+            database = self._record_database()
+            if database is not None:
+                records = list(database.iter_records(summary=True))
+            return self._prune_orphan_media_sidecars_unlocked(records)
+
+    def _prune_orphan_media_sidecars_unlocked(self, records: Iterable[Mapping[str, Any]]) -> int:
         root = self._media_sources_root()
         if not root or not os.path.isdir(root):
             return 0
@@ -725,6 +755,12 @@ class GenerationStoreMixin(PromptLookupMixin):
             pass
 
     def _load_records(self) -> List[Dict[str, Any]]:
+        database = self._record_database()
+        if database is not None and database.has_records():
+            database.prune_to_limit(self._record_keep_limit())
+            self._backfill_database_prompt_codes(database)
+            self._prune_orphan_media_sidecars([])
+            return self._bounded_record_summaries(database.iter_records(summary=True))
         data = load_json_file(self.records_path)
         items = data.get("records") if isinstance(data.get("records"), list) else []
         records = [
@@ -733,15 +769,6 @@ class GenerationStoreMixin(PromptLookupMixin):
         ]
         keep_limit = self._record_keep_limit()
         retained, evicted = self._trim_records_keeping_pinned(records, keep_limit)
-        database = self._record_database()
-        if database is not None and database.has_records():
-            loaded = database.load_records(keep_limit)
-            database.prune_to_limit(keep_limit)
-            # Canvas stores are loaded later; their media is protected by the
-            # cache cleanup performed after initialization.
-            self._prune_orphan_media_sidecars(loaded)
-            return self._backfill_prompt_codes(loaded)
-
         if getattr(self, "_record_db_initialization_failed", False):
             readonly_records = RecordDatabase.load_records_readonly(
                 str(getattr(self, "records_db_path", "") or ""), keep_limit
@@ -781,7 +808,47 @@ class GenerationStoreMixin(PromptLookupMixin):
                     collect_unreferenced_record_cache_paths(evicted, compacted),
                 )
         self._prune_orphan_media_sidecars(compacted)
-        return self._backfill_prompt_codes(compacted)
+        compacted = self._backfill_prompt_codes(compacted)
+        return self._bounded_record_summaries(database.iter_records(summary=True)) if database is not None else compacted
+
+    @staticmethod
+    def _bounded_record_summaries(records):
+        result = []
+        size = estimated_size(result)
+        for record in records:
+            row = {**record, "_summary_cache_row": True}
+            row_size = estimated_size(row) + 16
+            if row_size > RECORD_SUMMARY_CACHE_BYTES:
+                continue
+            if len(result) >= RECORD_SUMMARY_CACHE_LIMIT or size + row_size > RECORD_SUMMARY_CACHE_BYTES:
+                break
+            result.append(row)
+            size += row_size
+        return result
+
+    def _iter_generation_records(self, *, summary=False, task_id=None, record_ids=None):
+        database = self._record_database()
+        if database is not None:
+            if database.has_records():
+                yield from database.iter_records(summary=summary, task_id=task_id, record_ids=record_ids)
+            else:
+                yield from (r for r in getattr(self, "_records", []) if not r.get("_summary_cache_row") and (task_id is None or str(r.get("task_id") or "") == str(task_id) or r.get("id") in (record_ids or [])))
+        else:
+            yield from (r for r in getattr(self, "_records", []) if task_id is None or str(r.get("task_id") or "") == str(task_id) or r.get("id") in (record_ids or []))
+
+    def _generation_record(self, record_id):
+        database = self._record_database()
+        if database is not None:
+            record = database.get_record(str(record_id))
+            if record is not None:
+                return record
+            return next((r for r in getattr(self, "_records", []) if not r.get("_summary_cache_row") and str(r.get("id")) == str(record_id)), None)
+        return next((r for r in getattr(self, "_records", []) if str(r.get("id")) == str(record_id)), None)
+
+    def _refresh_record_summary_cache(self):
+        database = self._record_database()
+        if database is not None:
+            self._records = self._bounded_record_summaries(database.iter_records(summary=True))
 
     def _restore_record_sequence(self) -> int:
         """Restore the record counter above every ``seq`` still stored.
@@ -810,6 +877,17 @@ class GenerationStoreMixin(PromptLookupMixin):
 
     def _persist_records(self) -> None:
         self._require_record_store_writable()
+        database = self._record_database()
+        if database is not None:
+            # The cache is only a projection, never a replacement dataset.
+            with self._records_lock:
+                for record in self._records:
+                    if not record.get("_summary_cache_row"):
+                        database.upsert_record(compact_generation_record(redact_generation_record(record)))
+                database.prune_to_limit(self._record_keep_limit())
+                self._refresh_record_summary_cache()
+            self._schedule_media_sources_prune([])
+            return
         keep_limit = self._record_keep_limit()
         with self._records_lock:
             retained, evicted_records = self._trim_records_keeping_pinned(
@@ -821,11 +899,7 @@ class GenerationStoreMixin(PromptLookupMixin):
                 if isinstance(item, dict)
             ]
             retained_records = list(self._records)
-            database = self._record_database()
-            if database is not None:
-                database.replace_records(self._records)
-            else:
-                save_json_file(self.records_path, {"records": self._records})
+            save_json_file(self.records_path, {"records": self._records})
         if evicted_records:
             safe_delete_relative_files(
                 self.generated_dir,
@@ -968,8 +1042,8 @@ class GenerationStoreMixin(PromptLookupMixin):
     ) -> int:
         """Wait for a task's record writes, then persist transport outcome."""
         await self._wait_for_record_commits(task_id)
-        return self._update_generation_records_delivery(
-            task_id,
+        return await to_thread_complete(
+            self._update_generation_records_delivery, task_id,
             delivered=delivered,
             error=error,
             paths=paths,
@@ -1073,19 +1147,21 @@ class GenerationStoreMixin(PromptLookupMixin):
                 stored_record["media_sources_file"] = sidecar
             stored_record = compact_generation_record(redact_generation_record(stored_record))
             keep_limit = self._record_keep_limit()
-            self._records.insert(0, stored_record)
-            kept_records, evicted_records = self._trim_records_keeping_pinned(
-                self._records, keep_limit
-            )
-            self._records = kept_records
-            if evicted_records:
-                stale_cache_paths = collect_unreferenced_record_cache_paths(evicted_records, self._records)
             database = self._record_database()
             if database is not None:
+                if database.record_exists(str(stored_record["id"])):
+                    raise ValueError("generation record id already exists")
                 database.upsert_record(stored_record, sequence=self._record_seq)
-                database.prune_to_limit(keep_limit)
+                evicted_records = database.prune_to_limit(keep_limit, return_records=True)
+                self._refresh_record_summary_cache()
+                retained = list(database.iter_records(summary=True)) if evicted_records else []
             else:
+                self._records.insert(0, stored_record)
+                self._records, evicted_records = self._trim_records_keeping_pinned(self._records, keep_limit)
+                retained = self._records
                 self._persist_records()
+            if evicted_records:
+                stale_cache_paths = self._unreferenced_removed_media(evicted_records, retained)
             self._delete_media_sidecars(evicted_records)
         # The committed record now references this media, so the in-flight
         # reservation is no longer what keeps those files alive.
@@ -1147,9 +1223,12 @@ class GenerationStoreMixin(PromptLookupMixin):
                 now = time.time()
                 task["updated_ts"] = now
                 task["updated_at"] = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now))
-                persist = getattr(self, "_persist_web_tasks_locked", None)
-                if callable(persist):
-                    persist()
+                mark_dirty = getattr(self, "_mark_web_task_snapshot_dirty_locked", None)
+                if callable(mark_dirty):
+                    mark_dirty()
+            persist = getattr(self, "_persist_web_tasks_locked", None)
+            if callable(persist):
+                persist()
         except Exception:
             # A missing/retired task must never make record persistence fail.
             return
@@ -1218,7 +1297,7 @@ class GenerationStoreMixin(PromptLookupMixin):
         with records_lock:
             matches = [
                 record
-                for record in self._records
+                for record in self._iter_generation_records(task_id=tid or None, record_ids=[rid] if rid else None)
                 if isinstance(record, dict)
                 and (not tid or str(record.get("task_id") or "").strip() == tid)
                 and (not rid or str(record.get("id") or "").strip() == rid)
@@ -1336,6 +1415,7 @@ class GenerationStoreMixin(PromptLookupMixin):
             if database is not None:
                 for record in matches:
                     database.upsert_record(record)
+                self._refresh_record_summary_cache()
             else:
                 self._persist_records()
         if delivery_elapsed >= 0:
@@ -1419,7 +1499,7 @@ class GenerationStoreMixin(PromptLookupMixin):
             return 0
         changed_records = []
         with records_lock:
-            for record in records:
+            for record in self._iter_generation_records(task_id=tid):
                 if not isinstance(record, dict) or str(record.get("task_id") or "").strip() != tid:
                     continue
                 image_paths = {
@@ -1439,6 +1519,7 @@ class GenerationStoreMixin(PromptLookupMixin):
             if database is not None:
                 for record in changed_records:
                     database.upsert_record(record)
+                self._refresh_record_summary_cache()
             else:
                 self._persist_records()
         self._log_delivery_receipt_timing(tid, changed_records, elapsed)
@@ -1446,6 +1527,11 @@ class GenerationStoreMixin(PromptLookupMixin):
 
     def get_recent_records(self, *, summary: bool = False) -> List[Dict[str, Any]]:
         with self._records_lock:
+            database = self._record_database()
+            if database is not None:
+                if summary:
+                    return [self._public_record_summary(item) for item in database.iter_records(summary=True)]
+                return [redact_generation_record(self._enrich_record_for_web(item)) for item in database.iter_records()]
             # Avoid deepcopy of fat nested blobs on every list poll.
             retained, _ = self._trim_records_keeping_pinned(self._records, self._record_keep_limit())
             records = [dict(item) for item in retained if isinstance(item, dict)]
@@ -1463,11 +1549,13 @@ class GenerationStoreMixin(PromptLookupMixin):
 
     def get_generation_metrics(self, *, window_seconds: Optional[int] = None) -> Dict[str, Any]:
         """Use durable statistical history independently of record retention."""
-        with self._records_lock:
-            records = [dict(item) for item in self._records if isinstance(item, dict)]
         now = time.time()
         database_getter = getattr(self, "_record_database", None)
         database = database_getter() if callable(database_getter) else None
+        records = []
+        if database is None:
+            with self._records_lock:
+                records = [dict(item) for item in self._records if isinstance(item, dict)]
         history = records
         total = len(records)
         started = min((_record_timestamp(record) for record in records), default=0)
@@ -1489,11 +1577,11 @@ class GenerationStoreMixin(PromptLookupMixin):
             "total_records": total,
             "statistics_scope": "cumulative" if database is not None else "retained",
             "statistics_started_at": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(started)) if started > 0 else "",
-            "retained_records": sum(
+            "retained_records": database.count_records(since=now - max(1, int(window_seconds)) if window_seconds is not None else 0) if database is not None else sum(
                 1 for record in records
                 if window_seconds is None or _record_timestamp(record) >= now - max(1, int(window_seconds))
             ),
-            "total_retained_records": len(records),
+            "total_retained_records": database.count_records() if database is not None else len(records),
         })
         return metrics
 
@@ -1511,7 +1599,9 @@ class GenerationStoreMixin(PromptLookupMixin):
     ) -> Dict[str, Any]:
         target_id = str(record_id or "").strip()
         with self._records_lock:
-            for record in self._records:
+            for record in [self._generation_record(target_id)]:
+                if record is None:
+                    continue
                 if str(record.get("id") or "") == target_id:
                     if field:
                         request_data = record.get("request_data") or {}
@@ -1631,80 +1721,20 @@ class GenerationStoreMixin(PromptLookupMixin):
 
     def _enrich_record_for_web(self, record: Dict[str, Any]) -> Dict[str, Any]:
         """Backfill failure fields for monitor without rewriting disk."""
-        if not isinstance(record, dict):
-            return record
-        # Historical rows may predate the explicit route fields. Infer them
-        # for web consumers without rewriting the stored record.
-        request_data = record.get("request_data") if isinstance(record.get("request_data"), Mapping) else {}
-        channel = str(record.get("channel") or request_data.get("channel") or "").strip()
-        model = str(record.get("model") or request_data.get("model") or "").strip()
-        attempts_for_route = record.get("attempts") if isinstance(record.get("attempts"), list) else []
-        response_for_route = record.get("response_data")
-        if not attempts_for_route and isinstance(response_for_route, Mapping):
-            attempts_for_route = response_for_route.get("attempts") if isinstance(response_for_route.get("attempts"), list) else []
-        for attempt in reversed(attempts_for_route):
-            if not isinstance(attempt, Mapping):
-                continue
-            if attempt.get("success") or not channel or not model:
-                channel = channel or str(attempt.get("channel") or "").strip()
-                model = model or str(attempt.get("model") or "").strip()
-            if channel and model and attempt.get("success"):
-                break
-        if (not channel or not model) and record.get("used_model"):
-            label_channel, separator, label_model = str(record.get("used_model") or "").partition("/")
-            if separator:
-                channel = channel or label_channel.strip()
-                model = model or label_model.strip()
-            else:
-                model = model or str(record.get("used_model") or "").strip()
-        if channel:
-            record["channel"] = channel
-        if model:
-            record["model"] = model
-        if isinstance(request_data, Mapping) and (channel or model):
-            request_copy = dict(request_data)
-            if channel:
-                request_copy.setdefault("channel", channel)
-            if model:
-                request_copy.setdefault("model", model)
-            record["request_data"] = request_copy
-        try:
-            from ..core.error_classify import summarize_generation_failures
-
-            attempts = list(record.get("attempts") or [])
-            response_data = record.get("response_data")
-            if not attempts and isinstance(response_data, Mapping):
-                attempts = list(response_data.get("attempts") or [])
-            if not attempts:
-                return record
-            summary = summarize_generation_failures(
-                attempts,
-                fallback_error=str(record.get("error") or record.get("failure_reason") or ""),
-            )
-            # Always surface intermediate failed attempts (including final-success retries).
-            if not record.get("failure_reasons") and summary.get("failure_reasons"):
-                record["failure_reasons"] = summary["failure_reasons"]
-            if record.get("success") is False:
-                if not str(record.get("failure_reason") or "").strip() and summary.get("failure_reason"):
-                    record["failure_reason"] = summary["failure_reason"]
-                if not str(record.get("used_model") or "").strip() and summary.get("last_failed_model"):
-                    record["used_model"] = summary["last_failed_model"]
-            elif record.get("success") is True:
-                # Final success should not look like a terminal failure in the detail header.
-                record.pop("failure_reason", None)
-        except Exception:
-            pass
-        return record
+        return enrich_record_for_web(record)
 
     def clear_recent_records(self) -> int:
         self._require_record_store_writable()
         with self._records_lock:
-            count = len(self._records)
-            records = copy.deepcopy(self._records)
+            records = list(self._iter_generation_records(summary=True))
+            count = len(records)
+            database = self._record_database()
+            if database is not None:
+                database.clear()
             self._records.clear()
             self._persist_records()
             self._delete_media_sidecars(records)
-        cleared_paths = collect_record_cache_paths(records)
+            cleared_paths = self._unreferenced_removed_media(records, [])
         safe_delete_relative_files(self.generated_dir, cleared_paths)
         self._release_inflight_media(cleared_paths)
         return count
@@ -1717,7 +1747,7 @@ class GenerationStoreMixin(PromptLookupMixin):
             raise ValueError("记录 ID 不能为空")
         patch = dict(payload) if isinstance(payload, Mapping) else {}
         with self._records_lock:
-            target = next((item for item in self._records if str(item.get("id") or "") == target_id), None)
+            target = self._generation_record(target_id)
             if target is None:
                 raise ValueError("记录不存在或已清理")
             database = self._record_database()
@@ -1730,6 +1760,7 @@ class GenerationStoreMixin(PromptLookupMixin):
                     note=patch.get("note") if "note" in patch else patch.get("asset_note") if "asset_note" in patch else None,
                 )
                 target.update(result)
+                self._refresh_record_summary_cache()
             else:
                 if "favorite" in patch or "is_favorite" in patch:
                     target["favorite"] = bool(self._coerce_optional_bool(patch.get("favorite", patch.get("is_favorite"))))
@@ -1774,6 +1805,10 @@ class GenerationStoreMixin(PromptLookupMixin):
             "note": str(record.get("note") or ""),
         }
 
+    def _public_record_summary(self, record):
+        enriched = self._enrich_record_for_web(record)
+        return redact_generation_record({key: enriched.get(key) for key in RECORD_LIST_FIELDS})
+
     def query_asset_records(
         self,
         *,
@@ -1798,10 +1833,10 @@ class GenerationStoreMixin(PromptLookupMixin):
                 keep_limit=self._record_keep_limit(), favorite=favorite, pinned=pinned,
                 tag=tag, source=source, model=model, media_type=media_type, success=success,
                 keyword=keyword, start_time=start_time, end_time=end_time,
-                offset=offset, limit=limit, sort=sort,
+                offset=offset, limit=limit, sort=sort, summary=True,
             )
             return [
-                redact_generation_record(summarize_record_for_list(self._enrich_record_for_web(item)))
+                self._public_record_summary(item)
                 for item in records
             ], meta
         records, _ = self._trim_records_keeping_pinned(
@@ -2015,7 +2050,7 @@ class GenerationStoreMixin(PromptLookupMixin):
         with self._records_lock:
             selected_ids = set(ids)
             for record_id in ids:
-                match = next((item for item in self._records if str(item.get("id") or "") == record_id), None)
+                match = self._generation_record(record_id)
                 if match is None:
                     missing.append(record_id)
                 else:
@@ -2026,10 +2061,11 @@ class GenerationStoreMixin(PromptLookupMixin):
             database = self._record_database()
             if database is not None:
                 database.delete_records([str(item.get("id") or "") for item in selected])
+                self._refresh_record_summary_cache()
             else:
                 self._persist_records()
             self._delete_media_sidecars(selected)
-            stale_paths = collect_unreferenced_record_cache_paths(selected, self._records)
+            stale_paths = self._unreferenced_removed_media(selected, list(self._iter_generation_records(summary=True)))
         safe_delete_relative_files(self.generated_dir, stale_paths)
         self._release_inflight_media(stale_paths)
         return {"deleted": [str(item.get("id") or "") for item in selected], "missing": missing, "deleted_count": len(selected)}
@@ -2496,7 +2532,7 @@ class GenerationStoreMixin(PromptLookupMixin):
         with self._records_lock:
             protected_records = [
                 item
-                for item in self._records
+                for item in self._iter_generation_records(summary=True)
                 if isinstance(item, Mapping) and (item.get("favorite") or item.get("pinned"))
             ]
         protected = collect_record_cache_paths(protected_records)
@@ -2514,6 +2550,10 @@ class GenerationStoreMixin(PromptLookupMixin):
                     raise
                 continue
         return list(dict.fromkeys(str(path).strip() for path in protected if str(path).strip()))
+
+    def _unreferenced_removed_media(self, removed, retained):
+        protected = {self._cache_reference_key(path) for path in [*self._asset_protected_cache_paths(strict=True), *self._inflight_media_paths()]}
+        return [path for path in collect_unreferenced_record_cache_paths(removed, retained) if self._cache_reference_key(path) not in protected]
 
     @staticmethod
     def _record_is_protected(record: Any) -> bool:
@@ -2597,7 +2637,7 @@ class GenerationStoreMixin(PromptLookupMixin):
         file_entries = self._cache_file_entries()
         total_bytes, total_count = self._cache_stats(file_entries)
         with self._records_lock:
-            records = [dict(item) for item in self._records if isinstance(item, Mapping)]
+            records = [dict(item) for item in self._iter_generation_records(summary=True) if isinstance(item, Mapping)]
         referenced_paths = collect_record_cache_paths(records)
         record_timestamps: Dict[str, float] = {}
         # Each record's media shares one group id so the plan evicts the request
@@ -2908,7 +2948,7 @@ class GenerationStoreMixin(PromptLookupMixin):
         safe_trace_id = redact_sensitive_text(str(trace_id or "").strip())[:80]
         lock = self._channel_health_history_mutex()
         with lock:
-            history = self._load_channel_health_history()
+            history = self._load_channel_health_history(copy_rows=False)
             for attempt in attempts:
                 channel = str(attempt.get("channel") or "").strip()
                 if not channel:
@@ -2983,6 +3023,6 @@ class GenerationStoreMixin(PromptLookupMixin):
                         )
                     except OSError:
                         self._channel_health_history_signature = None
-                    self._channel_health_history_cache = [dict(item) for item in history]
+                    self._channel_health_history_cache = history
                 except Exception:
                     pass

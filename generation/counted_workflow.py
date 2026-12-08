@@ -6,6 +6,7 @@ import asyncio
 import time
 from typing import Any, Callable, Dict, List
 
+from ..core.async_compat import to_thread_complete
 from ..features.access_policy import simple_mode_enabled_for_event
 
 
@@ -80,9 +81,9 @@ class CountedGenerationWorkflow:
             await self.plugin._send_task_notification(self.task_id, self.event, message)
         return result
 
-    def _persist_progress(self, index: int = 0) -> None:
+    async def _persist_progress(self, index: int = 0) -> None:
         completed = min(self.total, self.succeeded_shots + self.skipped_shots + self.cancelled_shots)
-        self.plugin._set_web_image_task(
+        await to_thread_complete(self.plugin._set_web_image_task,
             self.task_id,
             requested_count=self.total,
             completed_count=completed,
@@ -100,7 +101,7 @@ class CountedGenerationWorkflow:
                     async with self.send_lock:
                         self.cancelled = True
                         self.cancelled_shots += 1
-                        self._persist_progress(index + 1)
+                        await self._persist_progress(index + 1)
                 return
             self.log_info(
                 f"[SelfieImage] {self.log_prefix} {index + 1}/{self.total} inflight={self.inflight} task={self.task_id}"
@@ -108,7 +109,7 @@ class CountedGenerationWorkflow:
             with plugin._web_task_lock:
                 task_snapshot = dict(plugin._web_tasks.get(self.task_id) or {})
             if "requested_count" in task_snapshot:
-                plugin._set_web_image_task(
+                await to_thread_complete(plugin._set_web_image_task,
                     self.task_id,
                     generation_stage="queue",
                     generation_stage_label="等待图片并发槽位",
@@ -123,7 +124,7 @@ class CountedGenerationWorkflow:
                         async with self.send_lock:
                             self.cancelled = True
                             self.cancelled_shots += 1
-                            self._persist_progress(index + 1)
+                            await self._persist_progress(index + 1)
                         return
                     if self.total > 1 and not await plugin._wait_for_image_batch_cooldown(self.task_id):
                         legacy_slot.release()
@@ -131,7 +132,7 @@ class CountedGenerationWorkflow:
                         async with self.send_lock:
                             self.cancelled = True
                             self.cancelled_shots += 1
-                            self._persist_progress(index + 1)
+                            await self._persist_progress(index + 1)
                         return
                 result = await self.run_one(index)
                 if result.get("all_targets_cooling_down"):
@@ -169,7 +170,7 @@ class CountedGenerationWorkflow:
                 self.cancelled = True
                 self.stop = True
                 self.cancelled_shots += 1
-                self._persist_progress(index + 1)
+                await self._persist_progress(index + 1)
                 return
             if not result.get("success"):
                 await self._handle_failure(index, result)
@@ -187,7 +188,7 @@ class CountedGenerationWorkflow:
         self.last_failure_error = raw_error
         error = plugin._friendly_user_error_message(raw_error, self.fail_label)
         self.skipped_shots += 1
-        self._persist_progress(index + 1)
+        await self._persist_progress(index + 1)
         if self.all_targets_cooling_down or self.all_targets_model_concurrency_limited:
             return
         mode, skip_max = plugin._batch_failure_policy()
@@ -225,7 +226,7 @@ class CountedGenerationWorkflow:
             await self._deliver_files(files)
             self.all_files.extend(files)
             self.succeeded_shots += 1
-        self._persist_progress(index + 1)
+        await self._persist_progress(index + 1)
         if files and self.delivery_failed_shots > failed_before:
             await plugin._send_task_notification(
                 self.task_id,
@@ -279,7 +280,7 @@ class CountedGenerationWorkflow:
             delivery_unknown = False
             self.delivery_failed_shots += len(files) - sent_count
             self.delivery_error = "部分生成结果发送失败，请在记录或失败图片入口重试"
-        plugin._set_task_notification_status(
+        await to_thread_complete(plugin._set_task_notification_status,
             self.task_id,
             "unknown" if delivery_unknown else "sent" if delivered else "failed",
             "消息投递结果未知" if delivery_unknown else self.delivery_error if not delivered else "",
@@ -290,7 +291,7 @@ class CountedGenerationWorkflow:
         if callable(wait_commits):
             await wait_commits(self.task_id)
         if callable(update_delivery) and not delivery_unknown:
-            update_delivery(
+            await to_thread_complete(update_delivery,
                 self.task_id,
                 delivered=delivered,
                 error="图片发送失败" if not delivered else "",
@@ -298,7 +299,7 @@ class CountedGenerationWorkflow:
                 delivery_elapsed_seconds=delivery_elapsed,
             )
         elif delivery_unknown and callable(update_delivery_timing):
-            update_delivery_timing(
+            await to_thread_complete(update_delivery_timing,
                 self.task_id,
                 elapsed_seconds=delivery_elapsed,
                 paths=files,

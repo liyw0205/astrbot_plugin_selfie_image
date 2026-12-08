@@ -41,6 +41,24 @@ def shot_result(index=1, **changes):
     }
 
 
+@pytest.mark.parametrize("size", [None, "1216x832", "1024x1024", "512x512", "4096x4096"])
+def test_nai_web_test_uses_dedicated_size_and_reports_actual_dimensions(plugin, size):
+    plugin.config = AICatConfig.from_dict({"image": {"default_resolution": "4K", "default_aspect_ratio": "16:9"}})
+    plugin._find_web_retry_target.return_value = SimpleNamespace(label="test/nai5", provider_type="novelai")
+    payload = {"prompt": "a cat", "aspect_ratio": "16:9", "resolution": "8K", "prompt_enhance": False}
+    if size is not None:
+        payload["nai_size"] = size
+    result = asyncio.run(plugin.web_test_image(payload))
+    expected = size if size in {"1216x832", "1024x1024", "512x512"} else "832x1216"
+    call = plugin._run_image_generation.call_args.kwargs
+    assert call["resolution"] == expected
+    assert call["aspect_ratio"] == expected.replace("x", ":")
+    assert call["record_context"]["nai_size"] == expected
+    assert result["request_data"]["resolution"] == expected
+    assert result["request_data"]["nai_size"] == expected
+    assert plugin.config.image_default_resolution == "4K"
+
+
 def test_result_aggregates_shots_and_preserves_request_links(plugin):
     plugin._run_image_generation.side_effect = [
         shot_result(),

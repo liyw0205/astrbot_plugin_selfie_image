@@ -1944,7 +1944,7 @@ class PromptPoolJsonTests(unittest.TestCase):
             ImageGenerateRequest,
             _aspect_orientation,
             map_aspect_ratio_to_gpt_image_size,
-            map_aspect_ratio_to_nai_size,
+            nai_size_dimensions,
             map_aspect_ratio_to_openai_size,
         )
 
@@ -1955,7 +1955,7 @@ class PromptPoolJsonTests(unittest.TestCase):
         self.assertEqual(map_aspect_ratio_to_openai_size("自动"), "1024x1792")
         self.assertEqual(map_aspect_ratio_to_gpt_image_size("自动"), "1024x1536")
         self.assertEqual(map_aspect_ratio_to_gpt_image_size("auto"), "1024x1536")
-        self.assertEqual(map_aspect_ratio_to_nai_size("自动"), (832, 1216))
+        self.assertEqual(nai_size_dimensions(), (832, 1216))
 
     def test_daily_outdoor_scene_does_not_leak_into_leg_prompt(self) -> None:
         from astrbot_plugin_selfie_image.cos.leg_focus import build_leg_focus_action

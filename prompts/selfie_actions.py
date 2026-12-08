@@ -909,6 +909,8 @@ def build_third_person_look_action(
     if has_refs:
         base = "参考用户提供的图片氛围、场景或构图，" + base
     extra = re.sub(r"\s+", " ", str(extra_request or "")).strip(" 。")
+    if extra_overrides_outfit(extra):
+        base = base.replace("今日穿搭", "用户指定穿搭")
     if extra:
         base += f" 用户补充要求优先：{extra}。"
     return base + f" 【shot:{shot}】"

@@ -9,6 +9,7 @@ import time
 from collections.abc import Mapping
 from typing import Any, Dict, List, Optional
 
+from ..core.async_compat import to_thread_complete
 from ..core.models import ImageModelTarget
 from ..core.providers import ImageReference
 
@@ -209,7 +210,7 @@ class GenerationRuntimeService:
             task_getter = getattr(plugin, "get_web_image_task", None)
             if callable(task_getter):
                 try:
-                    task_snapshot = task_getter(task_id)
+                    task_snapshot = await asyncio.to_thread(task_getter, task_id)
                 except Exception:
                     task_snapshot = None
                 if isinstance(task_snapshot, Mapping):
@@ -229,7 +230,7 @@ class GenerationRuntimeService:
         if not task_id:
             task_id = f"direct-{id(asyncio.current_task())}"
 
-        plugin._set_generation_stage(
+        await to_thread_complete(plugin._set_generation_stage,
             record_context,
             "queue",
             "等待画布并发槽位" if source == "studio-run" else "等待图片并发槽位",
@@ -239,7 +240,7 @@ class GenerationRuntimeService:
         async def run() -> Dict[str, Any]:
             slot_token = _IMAGE_JOB_ALREADY_SCHEDULED.set(True)
             try:
-                plugin._set_generation_stage(
+                await to_thread_complete(plugin._set_generation_stage,
                     record_context,
                     "generating",
                     "生成画布结果" if source == "studio-run" else "生成图片结果",

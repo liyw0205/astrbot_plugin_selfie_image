@@ -59,6 +59,9 @@ def test_development_requirements_are_standalone_and_ci_installs_both_sets():
 
 def test_git_archive_omits_developer_tools_and_keeps_entire_runtime(tmp_path):
     runtime = checks.release_files()
+    assert "data/CHANGELOG_1.9.md" in checks.CHANGELOG_ARCHIVES
+    assert checks.CHANGELOG_ARCHIVES <= set(runtime)
+    assert checks.CHANGELOG_ARCHIVES <= checks.REQUIRED_FILES
     assert "core/gif_animation.py" in runtime
     assert "core/gif_animation.py" in checks.APPROVED_RUNTIME_ADDITIONS
     development = [

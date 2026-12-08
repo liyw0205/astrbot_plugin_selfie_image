@@ -12,6 +12,24 @@ from weakref import WeakSet
 T = TypeVar("T")
 
 
+async def to_thread_complete(func: Any, /, *args: Any, **kwargs: Any) -> Any:
+    """Offload side effects, finishing started work before propagating cancellation."""
+    work = asyncio.create_task(asyncio.to_thread(func, *args, **kwargs))
+    try:
+        return await asyncio.shield(work)
+    except asyncio.CancelledError:
+        while not work.done():
+            try:
+                await asyncio.shield(work)
+            except asyncio.CancelledError:
+                continue
+            except Exception:
+                break
+        if not work.cancelled():
+            work.exception()
+        raise
+
+
 async def gather_cancel_on_error(awaitables: Iterable[Awaitable[T]]) -> list[T]:
     """Gather one bounded batch and stop its siblings if it fails or is cancelled."""
     tasks = []

@@ -141,7 +141,7 @@ def parse_variation_request(text: str) -> Tuple[str, bool, str]:
         return " "
 
     cleaned = re.sub(r"(?:^|\s)--(?:variation|vary)(?:[=\s]+([^\s]+))?", remove, value, flags=re.IGNORECASE)
-    return re.sub(r"\s+", " ", cleaned).strip(), found, vary
+    return cleaned.strip(), found, vary
 
 
 def build_prompt_variations(

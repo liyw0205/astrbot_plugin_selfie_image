@@ -15,7 +15,8 @@ from urllib.parse import urljoin, urlsplit
 import aiohttp
 
 from .async_compat import gather_cancel_on_error
-from .constants import IMAGE_DOWNLOAD_CONCURRENCY
+from .media_memory import media_to_thread
+from .constants import IMAGE_DOWNLOAD_CONCURRENCY, MAX_GENERATED_IMAGE_BYTES
 from .models import normalize_provider_type
 from .proxy import IMAGE_DOWNLOAD_WAIT_SECONDS, http_proxy_url, image_download_timeout
 from .utils import (
@@ -156,7 +157,7 @@ def b64_to_bytes(value: str) -> bytes:
 
 def extract_openai_images_data(
     data: Any,
-    max_bytes: int = 25 * 1024 * 1024,
+    max_bytes: int = MAX_GENERATED_IMAGE_BYTES,
     stage_timings: Optional[Dict[str, float]] = None,
 ) -> List[bytes]:
     """Extract image bytes from a standard OpenAI Images API response.
@@ -376,7 +377,8 @@ def looks_like_raw_base64_image(text: str) -> bool:
         return False
     if not re.fullmatch(r"[A-Za-z0-9+/_=-]+", compact):
         return False
-    image = decode_base64_payload(compact)
+    # Only sniff the header here; the extraction stage decodes the body once.
+    image = decode_base64_payload(compact[:128])
     return bool(image) and looks_like_binary_image(image)
 
 
@@ -455,7 +457,7 @@ async def fetch_generated_image_url(
     url: str,
     timeout: int,
     referer: str = "https://flow.google/",
-    max_bytes: int = 25 * 1024 * 1024,
+    max_bytes: int = MAX_GENERATED_IMAGE_BYTES,
     proxy: str = "",
     diagnostics: Optional[List[str]] = None,
 ) -> Optional[bytes]:
@@ -885,7 +887,7 @@ async def images_from_response_unknown(
     session: aiohttp.ClientSession,
     data: Any,
     timeout: int,
-    max_bytes: int = 25 * 1024 * 1024,
+    max_bytes: int = MAX_GENERATED_IMAGE_BYTES,
     proxy: str = "",
     base_url: str = "",
     download_diagnostics: Optional[List[str]] = None,
@@ -895,7 +897,7 @@ async def images_from_response_unknown(
     if not isinstance(collected, dict):
         collected = await asyncio.to_thread(collect_images_from_unknown, data)
     decode_started = time.monotonic()
-    images = await asyncio.to_thread(_decode_collected_base64_images, collected, max_bytes)
+    images = await media_to_thread(_decode_collected_base64_images, collected, max_bytes, download_diagnostics)
     if stage_timings is not None and collected.get("b64"):
         stage_timings["image_base64_decode"] = round(
             max(0.0, min(86400.0, time.monotonic() - decode_started)), 3
@@ -950,15 +952,31 @@ async def images_from_response_unknown(
     return images
 
 
-def _decode_collected_base64_images(collected: Dict[str, List[str]], max_bytes: int) -> List[bytes]:
+def _decode_collected_base64_images(
+    collected: Dict[str, List[str]], max_bytes: int, diagnostics: Optional[List[str]] = None,
+) -> List[bytes]:
     images: List[bytes] = []
     seen = set()
-    for item in collected.get("b64") or []:
+
+    def report(reason: str) -> None:
+        if diagnostics is not None and len(diagnostics) < 3:
+            diagnostics.append(reason)
+
+    for index, item in enumerate(collected.get("b64") or [], 1):
+        label = f"Base64 图片 {index}"
         try:
             image = b64_to_bytes(item)
-        except Exception:
+        except Exception as exc:
+            report(f"{label}解码失败（编码长度 {len(item)}，{type(exc).__name__}）")
             continue
-        if len(image) > max_bytes or not looks_like_binary_image(image):
+        if not image:
+            report(f"{label}解码失败（编码长度 {len(item)}）")
+            continue
+        if not looks_like_binary_image(image):
+            report(f"{label}解码后不是图片（{len(image)} bytes）")
+            continue
+        if len(image) > max_bytes:
+            report(f"{label}大小 {len(image)} bytes 超过接收上限 {max_bytes} bytes")
             continue
         key = (len(image), image[:32])
         if image and key not in seen:

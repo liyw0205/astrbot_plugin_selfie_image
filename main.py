@@ -53,7 +53,7 @@ from .core.constants import (
     PLUGIN_NAME,
     PLUGIN_VERSION,
 )
-from .core.async_compat import cancel_task_once
+from .core.async_compat import cancel_task_once, to_thread_complete
 from .features.access_policy import (
     access_status,
     blocked_prompt_word,
@@ -111,7 +111,7 @@ from .generation.web_test_workflow import WebTestImageWorkflow
 from .generation.image_scheduler import ImageJobScheduler
 from .generation.model_status_report import ImageStatusService
 from .generation.help_poster import FULL_SECTIONS, ensure_help_images
-from .generation.task_service import GenerationTaskService
+from .generation.task_service import GenerationTaskService, start_command_task_async
 from .features.framework_persona import resolve_framework_persona
 from .generation.generation_records import metric_window_seconds
 from .generation.generation_store import GenerationStoreMixin, RECORD_KEEP_LIMIT
@@ -562,6 +562,7 @@ class SelfieImagePlugin(
                 item for item in records
                 if str(item.get("id") or "") not in current_ids
             ]
+            self._refresh_record_summary_cache()
             self._record_seq = max(
                 int(getattr(self, "_record_seq", 0) or 0), self._restore_record_sequence(),
             )
@@ -714,22 +715,20 @@ class SelfieImagePlugin(
         with self._web_task_lock:
             unfinished = [tid for tid, task in self._web_tasks.items() if task.get("status") in {"queued", "running"}]
         for task_id in unfinished:
-            self._release_quota_reservation(task_id)
-            self._set_web_image_task(
+            await to_thread_complete(self._release_quota_reservation, task_id)
+            await to_thread_complete(self._set_web_image_task,
                 task_id, status="cancelled", success=False, error="插件卸载，任务已取消",
                 generation_stage="cancelled", generation_stage_label="已取消",
                 finished_ts=time.time(), finished_at=self._web_task_timestamp(),
             )
-        await asyncio.to_thread(self._flush_web_task_snapshots)
+        await to_thread_complete(self._flush_web_task_snapshots)
 
     def _flush_web_task_snapshots(self) -> None:
-        with self._web_task_lock:
-            try:
-                self._persist_web_tasks_locked()
-            except Exception as exc:
-                # A quarantined or otherwise unreadable snapshot must not
-                # prevent the rest of plugin shutdown from completing.
-                logger.error("[SelfieImage] 任务快照最终写入失败: %s", exc)
+        try:
+            self._persist_web_tasks_locked()
+        except Exception as exc:
+            # An unreadable snapshot must not prevent plugin shutdown.
+            logger.error("[SelfieImage] 任务快照最终写入失败: %s", exc)
 
     def _today_key(self) -> str:
         return time.strftime("%Y-%m-%d", time.localtime())
@@ -1254,12 +1253,12 @@ class SelfieImagePlugin(
             reason = redact_sensitive_text(str(exc))[:320]
             setter = getattr(self, "_set_task_notification_status", None)
             if callable(setter):
-                setter(task_id, "failed", reason)
+                await to_thread_complete(setter, task_id, "failed", reason)
             logger.warning(f"[SelfieImage] 任务 {task_id} 通知发送失败: {reason}")
             return False
         setter = getattr(self, "_set_task_notification_status", None)
         if callable(setter):
-            setter(task_id, "sent")
+            await to_thread_complete(setter, task_id, "sent")
         return True
 
     def _build_progress_text(self, kind: str, user_request: str, count: int, ack_message: str = "") -> str:
@@ -1792,10 +1791,10 @@ class SelfieImagePlugin(
     ) -> Tuple[str, str, str]:
         """Route an LLM selfie request through its mode-specific prompt builder."""
         raw_action = str(action or "").strip() or "看着镜头自然自拍"
-        intent = self.persona.analyze_selfie_intent(raw_action)
         request_text = re.sub(
             r"^【LLM 自拍】\s*|^LLM\s*自拍[:：]?\s*", "", raw_action
         ).strip()
+        intent = self.persona.analyze_selfie_intent(request_text)
         leg_rebuild_extra = (
             request_text
             if intent.is_legs_only and "【legs:outfit】" not in raw_action
@@ -1886,7 +1885,7 @@ class SelfieImagePlugin(
                 original_prompt=original_prompt,
             )
 
-        task = self.start_command_image_task(
+        task = await start_command_task_async(self,
             event,
             source="llm-generate-selfie",
             summary={
@@ -2529,6 +2528,8 @@ class SelfieImagePlugin(
             payload["resolution"] = str(
                 request_data.get("resolution") or getattr(self.config, "image_default_resolution", "自动")
             ).strip()
+            if request_data.get("nai_size"):
+                payload["nai_size"] = str(request_data["nai_size"])
             payload["prompt_enhance"] = False
             selection = request_data.get("reference_selection")
             selection_roles = selection.get("roles") if isinstance(selection, Mapping) and isinstance(selection.get("roles"), Mapping) else {}
@@ -2933,7 +2934,7 @@ class SelfieImagePlugin(
         if message:
             sequence = None
             try:
-                task = self.get_web_image_task(message)
+                task = await asyncio.to_thread(self.get_web_image_task, message)
             except Exception:
                 active = self._list_image_tasks_for_session(
                     session_key, include_finished=False, limit=20, media_type=media_type
@@ -2958,7 +2959,7 @@ class SelfieImagePlugin(
                 return
             if task.get("status") in {"queued", "running"}:
                 try:
-                    task = self.get_web_image_task(str(task.get("task_id") or message))
+                    task = await asyncio.to_thread(self.get_web_image_task, str(task.get("task_id") or message))
                 except Exception:
                     pass
             yield reply_result(self, event, self._format_task_detail_text(task, sequence=sequence))
@@ -3015,14 +3016,14 @@ class SelfieImagePlugin(
                 return
         elif media_type:
             try:
-                task = self.get_web_image_task(task_id)
+                task = await asyncio.to_thread(self.get_web_image_task, task_id)
             except Exception:
                 task = None
             if task and self._task_media_type(task) != media_type:
                 yield reply_result(self, event, "这个任务不属于生图任务。")
                 return
         try:
-            text = self.cancel_image_task(task_id, session_key=session_key, is_admin=is_admin)
+            text = await to_thread_complete(self.cancel_image_task, task_id, session_key=session_key, is_admin=is_admin)
             yield reply_result(self, event, text)
         except PermissionError as exc:
             yield reply_result(self, event, str(exc))
@@ -3058,13 +3059,16 @@ class SelfieImagePlugin(
         summary: Dict[str, Any],
         runner,
         reference_images: Optional[Iterable[ImageReference]] = None,
+        _start_runtime: bool = True,
     ) -> Dict[str, Any]:
+        runtime_options = {"_start_runtime": False} if not _start_runtime else {}
         return _generation_task_service_for(self).start_command_image_task(
             event,
             source=source,
             summary=summary,
             runner=runner,
             reference_images=reference_images,
+            **runtime_options,
         )
 
     async def _await_command_image_task(self, task: Mapping[str, Any]) -> Dict[str, Any]:
@@ -3095,7 +3099,7 @@ class SelfieImagePlugin(
         if callable(wait_commits):
             await wait_commits(tid)
         try:
-            task = self.get_web_image_task(tid)
+            task = await asyncio.to_thread(self.get_web_image_task, tid)
         except Exception:
             task = {}
         linked = task.get("record_ids") if isinstance(task, Mapping) else []
@@ -3108,24 +3112,23 @@ class SelfieImagePlugin(
         records_lock = getattr(self, "_records_lock", None)
         linked_records = []
         if isinstance(records, list) and records_lock is not None:
-            try:
+            def read_linked_records():
                 with records_lock:
-                    linked_records = [
-                        row
-                        for row in records
+                    return [
+                        dict(row)
+                        for row in self._iter_generation_records(task_id=tid)
                         if isinstance(row, Mapping)
                         and str(row.get("task_id") or "").strip() == tid
                     ]
-                    if any(
-                        isinstance(row, Mapping)
-                        and (
-                            row.get("success") is False
-                            or str(row.get("status") or "")
-                            in {"failed", "cancelled", "delivery_failed"}
-                        )
-                        for row in linked_records
-                    ):
-                        return
+
+            try:
+                linked_records = await asyncio.to_thread(read_linked_records)
+                if any(
+                    row.get("success") is False
+                    or str(row.get("status") or "") in {"failed", "cancelled", "delivery_failed"}
+                    for row in linked_records
+                ):
+                    return
             except Exception:
                 linked_records = []
         # Earlier batch shots may already be successful while this task later
@@ -4251,7 +4254,7 @@ class SelfieImagePlugin(
                 yield reply_result(self, event, "未找到对应的进行中任务，请检查编号或任务ID。")
                 return
         try:
-            text = self.cancel_image_task(task_id, session_key=session_key, is_admin=is_admin)
+            text = await to_thread_complete(self.cancel_image_task, task_id, session_key=session_key, is_admin=is_admin)
             yield reply_result(self, event, text)
         except PermissionError as exc:
             yield reply_result(self, event, str(exc))
@@ -5276,7 +5279,7 @@ class SelfieImagePlugin(
                 reference_fidelity=str((retry_context or {}).get("reference_fidelity") or ""),
             )
 
-        task = self.start_command_image_task(
+        task = await start_command_task_async(self,
             event,
             source="llm-generate-image",
             summary={

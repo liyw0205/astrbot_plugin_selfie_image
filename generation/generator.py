@@ -34,7 +34,7 @@ from ..core.proxy import (
     parse_channel_proxy,
     target_session_proxy,
 )
-from ..core.providers import ImageGenerateRequest, ImageGenerateResult, create_adapter, resolve_image_resolution
+from ..core.providers import ImageGenerateRequest, ImageGenerateResult, create_adapter, nai_size_dimensions, resolve_image_resolution
 from ..core.utils import redact_channel_attempts, redact_sensitive_text
 
 SUCCESS = "success"
@@ -335,10 +335,15 @@ async def generate_image_with_fallback(
             try:
                 active = _target_with_api_key(target, api_key) if api_key else target
                 active_req = request_factory(target) if request_factory is not None else req
-                active_req = replace(
-                    active_req,
-                    resolution=resolve_image_resolution(active_req.resolution, target.model),
-                )
+                if target.provider_type == "novelai":
+                    width, height = nai_size_dimensions(active_req.nai_size)
+                    active_req = replace(active_req, aspect_ratio=f"{width}:{height}", resolution=f"{width}x{height}")
+                    attempt_info.update({"nai_size": active_req.resolution, "width": width, "height": height})
+                else:
+                    active_req = replace(
+                        active_req,
+                        resolution=resolve_image_resolution(active_req.resolution, target.model),
+                    )
                 attempt_info["resolution"] = active_req.resolution
                 result = await _try_model(active, active_req, budget, session)
             finally:

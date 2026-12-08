@@ -457,7 +457,7 @@ class TestStorage:
         assert events[0]["stage"] == "delivery_receipt"
         assert events[0]["elapsed_seconds"] == 2.5
         assert events[0]["trace_id"] == "gen-12345678"
-        reloaded = self._plugin(str(tmp_path))._load_records()[0]
+        reloaded = self._plugin(str(tmp_path))._generation_record("timed")
         assert reloaded["delivery_success"] is delivered
         assert reloaded["stage_timings"] == {"prompt_audit": 1.5, "delivery_receipt": 2.5}
 
@@ -471,7 +471,7 @@ class TestStorage:
                 "stage_timings": {"output_audit": 1.0},
             })
         plugin._records = plugin._load_records()
-        before = {record["id"]: deepcopy(record) for record in plugin._records}
+        before = {record["id"]: deepcopy(record) for record in plugin._iter_generation_records()}
         messages = []
         monkeypatch.setattr(logger, "info", lambda message: messages.append(message))
         assert plugin._update_generation_records_delivery_timing(
@@ -488,7 +488,7 @@ class TestStorage:
             "elapsed_seconds": 3.75,
             "record_count": 1,
         }]
-        after = {record["id"]: record for record in self._plugin(str(tmp_path))._load_records()}
+        after = {record["id"]: record for record in self._plugin(str(tmp_path))._iter_generation_records()}
         assert after["a"].pop("stage_timings") == {"output_audit": 1.0, "delivery_receipt": 3.75}
         before["a"].pop("stage_timings")
         assert after == before

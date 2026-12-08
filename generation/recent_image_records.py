@@ -34,7 +34,9 @@ SEPARATOR_COLOR = (174, 180, 184)
 def _record_images(plugin: Any, event: Any) -> list[str]:
     snapshots = []
     with plugin._records_lock:
-        for record in plugin._records:
+        getter = getattr(plugin, "_iter_generation_records", None)
+        records = getter() if callable(getter) else plugin._records
+        for record in records:
             if not plugin._prompt_record_allowed(event, record):
                 continue
             if str(record.get("media_type") or "image") != "image":
