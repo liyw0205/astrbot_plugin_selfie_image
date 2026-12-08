@@ -1,0 +1,89 @@
+"""Style/source descriptions and NAI syntax without a live model call."""
+
+import json
+
+import pytest
+
+from astrbot_plugin_selfie_image.generation.reverse_prompt import (
+    MAX_PROMPT_LENGTH,
+    parse_reverse_prompt_response,
+    reverse_prompt_description,
+    reverse_prompt_instruction,
+)
+
+
+def response(**changes):
+    return json.dumps({
+        "style": "动漫", "source_type": "动漫", "work": "葬送的芙莉莲", "character": "芙莉莲",
+        "outfit": "银白双马尾，白色高领披衣与金色滚边，黑色长裤、棕色短靴",
+        "prompt": "1girl, 1.2::white capelet, gold trim::, {silver hair}, [background], black pants",
+        "negative_prompt": "lowres, bad anatomy, text, watermark", **changes,
+    }, ensure_ascii=False)
+
+
+def test_nai_preserves_weighted_groups_and_deduplicates_complete_tags():
+    source = response(prompt="1girl, 1.2::white capelet, gold trim::, {silver hair}, [background], black pants, 1girl")
+    result = parse_reverse_prompt_response(f"```json\n{source}\n```", nai=True)
+    assert result["prompt"] == "1girl, 1.2::white capelet, gold trim::, {silver hair}, [background], black pants"
+    assert result["negative_prompt"] == "lowres, bad anatomy, text, watermark"
+    assert result["outfit"].endswith("棕色短靴")
+
+
+@pytest.mark.parametrize("source_type,work,expected", [
+    ("影视", "示例电影", "影视《示例电影》"),
+    ("动漫", "示例动画", "动漫《示例动画》"),
+    ("游戏", "示例游戏", "游戏《示例游戏》"),
+    ("原创", "", "作品来源：原创"),
+    ("未知", "猜测作品", "无法确认（不等同于原创）"),
+    ("游戏", "", "无法确认（不等同于原创）"),
+    ("unsupported", "猜测作品", "无法确认（不等同于原创）"),
+])
+def test_source_type_requires_a_work_and_unknown_is_not_original(source_type, work, expected):
+    result = parse_reverse_prompt_response(response(source_type=source_type, work=work), nai=True)
+    description = reverse_prompt_description(result)
+    assert expected in description
+    if result["source_type"] == "未知":
+        assert "猜测作品" not in description and "芙莉莲" not in description
+
+
+def test_landscape_has_no_invented_costume_or_character():
+    result = parse_reverse_prompt_response(response(
+        style="landscape", source_type="unknown", work="", character="", outfit="",
+        prompt="scenery, mountain, river, sunset", negative_prompt="",
+    ), nai=True)
+    assert result["style"] == "风景" and result["outfit"] == "不适用"
+    assert result["prompt"] == "scenery, mountain, river, sunset"
+    assert result["negative_prompt"] == ""
+
+
+def test_standard_json_has_descriptions_and_a_copyable_chinese_prompt():
+    result = parse_reverse_prompt_response(response(prompt="银发角色身穿白色高领短披衣，黑色长裤与棕色短靴。"))
+    assert "图片风格：动漫" in result
+    assert "作品来源：动漫《葬送的芙莉莲》" in result
+    assert "角色：芙莉莲" in result and "金色滚边" in result
+    assert result.endswith("提示词：\n银发角色身穿白色高领短披衣，黑色长裤与棕色短靴。")
+    assert "lowres" not in result
+
+
+@pytest.mark.parametrize("text", ["description", "```\n旧模型纯中文描述\n```"])
+def test_standard_legacy_plain_response_remains_compatible(text):
+    assert parse_reverse_prompt_response(text) == text.replace("```\n", "").replace("\n```", "")
+
+
+@pytest.mark.parametrize("text", [
+    "I cannot describe this image.", "{}", "[]", '{"ok":false,"prompt":"1girl"}',
+    response(prompt=""), response(prompt=["1girl"]), response(prompt="少女，白裙"),
+    response(prompt="1girl, (white dress:1.2)"), response(prompt="1girl, <lora:example:1>"),
+    response(negative_prompt=["bad hands"]), response(negative_prompt="模糊"),
+    response(prompt="x" * (MAX_PROMPT_LENGTH + 1)), response(negative_prompt="x" * (MAX_PROMPT_LENGTH + 1)),
+    "x" * (MAX_PROMPT_LENGTH * 4 + 1),
+])
+def test_nai_rejects_invalid_model_output_instead_of_returning_it_as_tags(text):
+    with pytest.raises(ValueError):
+        parse_reverse_prompt_response(text, nai=True)
+
+
+def test_instructions_keep_visible_details_and_distinct_nai_syntax():
+    instruction = reverse_prompt_instruction(nai=True)
+    for term in ("COS 池", "材质", "剪裁", "层次", "袜类", "鞋靴", "配饰", "遮挡", "不把无法识别当作原创", "1.2::tag::", "negative_prompt"):
+        assert term in instruction

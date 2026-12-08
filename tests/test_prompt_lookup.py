@@ -507,6 +507,168 @@ def test_reverse_prompt_without_selected_model_uses_current_chat_llm(plugin):
     plugin._chat_via_framework_provider.assert_not_awaited()
 
 
+def test_reverse_instructions_describe_style_source_and_cos_outfit_structure(plugin):
+    plugin.config = AICatConfig.from_dict({"image": {"reverse_prompt_model": ""}})
+    plugin._call_text_llm = AsyncMock(return_value="description")
+    asyncio.run(SelfieImagePlugin._reverse_image_prompt_with_llm(plugin, Event(), sample_image()))
+    request = plugin._call_text_llm.await_args.args[1]
+    for term in ("风景", "人像", "动漫", "影视", "游戏", "原创", "COS 池", "材质", "剪裁", "鞋靴", "无法确认"):
+        assert term in request
+
+
+def test_nai_reverse_codes_retrieve_both_prompts_without_another_model_call(plugin):
+    data = sample_image()
+    plugin._event_reference_images.return_value = [ImageReference(data=data, mime_type="image/png")]
+    plugin._reverse_nai_image_prompt_with_llm = AsyncMock(return_value={
+        "style": "动漫", "source_type": "动漫", "work": "葬送的芙莉莲", "character": "芙莉莲",
+        "outfit": "白色高领短披衣、金色滚边、黑色长裤与棕色短靴",
+        "prompt": "1girl, frieren, white capelet, gold trim, black pants, brown boots",
+        "negative_prompt": "lowres, bad anatomy, text, watermark",
+    })
+
+    async def run(code=""):
+        return [value async for value in plugin.cmd_view_nai_prompt(Event(), code)]
+
+    results = asyncio.run(run())
+    assert len(results) == 4
+    assert "图片风格：动漫" in results[1]
+    assert "动漫《葬送的芙莉莲》" in results[1] and "角色：芙莉莲" in results[1]
+    assert "金色滚边" in results[1]
+    assert results[2:] == [plugin._reverse_nai_image_prompt_with_llm.return_value[key] for key in ("prompt", "negative_prompt")]
+    code = re.search(r"反推编号：([A-Z0-9]{6})", results[1])[1]
+    assert plugin._records == []
+    del plugin._prompt_reverse_records
+    assert asyncio.run(run(code.lower())) == results[1:]
+    saved = plugin._reverse_prompt_by_code(Event(), code)
+    assert saved["prompt_format"] == "nai"
+    assert saved["negative_prompt"] == results[-1]
+    assert plugin._reverse_nai_image_prompt_with_llm.await_count == 1
+    assert plugin._reverse_nai_image_prompt_with_llm.await_args.args[1] == data
+    plugin._reverse_image_prompt_with_llm.assert_not_awaited()
+
+
+@pytest.mark.parametrize("denied", [False, True])
+def test_nai_reverse_requires_image_and_obeys_permission_before_loading(plugin, denied):
+    plugin._reverse_nai_image_prompt_with_llm = AsyncMock()
+    if denied:
+        plugin._permission_denied_message = lambda _event: "没有权限"
+
+    async def run():
+        return [value async for value in plugin.cmd_view_nai_prompt(Event())]
+
+    result = asyncio.run(run())
+    assert result == (["没有权限"] if denied else ["稍等，我仔细看看这张图。", "请引用或附带一张图片后再使用 /查看nai提示词。"])
+    plugin._reverse_nai_image_prompt_with_llm.assert_not_awaited()
+    if denied:
+        plugin._event_reference_images.assert_not_awaited()
+
+
+@pytest.mark.parametrize("nai", [False, True])
+def test_reverse_code_formats_cannot_be_mixed(plugin, nai):
+    saved = plugin._save_reverse_prompt(
+        Event(), sample_image(), "1girl, white dress" if nai else "人物穿白裙",
+        prompt_format="nai" if nai else "plain",
+    )
+    plugin._reverse_nai_image_prompt_with_llm = AsyncMock()
+
+    async def run():
+        method = plugin.cmd_reverse_image_prompt if nai else plugin.cmd_view_nai_prompt
+        return [value async for value in method(Event(), saved["image_code"])]
+
+    result = asyncio.run(run())
+    assert len(result) == 1 and "要转换格式，请引用或附带原图" in result[0]
+    assert ("/查看nai提示词" if nai else "/查看生图提示词") in result[0]
+    plugin._reverse_nai_image_prompt_with_llm.assert_not_awaited()
+    plugin._reverse_image_prompt_with_llm.assert_not_awaited()
+    plugin._event_reference_images.assert_not_awaited()
+
+
+@pytest.mark.parametrize("source", ["quote", "code"])
+def test_nai_reverse_acknowledges_before_loading_and_does_not_generate(plugin, source):
+    data = sample_image()
+    code = commit(plugin)["image_code"] if source == "code" else ""
+    plugin._prompt_lookup_references = AsyncMock(return_value=[ImageReference(data=data)])
+    plugin._load_cache_image_bytes = Mock(return_value=(data, "image/png"))
+    plugin._reverse_nai_image_prompt_with_llm = AsyncMock(return_value={
+        "style": "人像", "source_type": "未知", "outfit": "白色衬衫，鞋靴被裁切无法确认",
+        "prompt": "1girl, white shirt, portrait, photo", "negative_prompt": "",
+    })
+    plugin._run_image_generation = AsyncMock()
+
+    async def run():
+        command = plugin.cmd_view_nai_prompt(Event(), code)
+        assert await anext(command) == "稍等，我仔细看看这张图。"
+        plugin._prompt_lookup_references.assert_not_awaited()
+        plugin._load_cache_image_bytes.assert_not_called()
+        plugin._reverse_nai_image_prompt_with_llm.assert_not_awaited()
+        return [value async for value in command]
+
+    result = asyncio.run(run())
+    assert len(result) == 2 and result[-1] == "1girl, white shirt, portrait, photo"
+    assert "不等同于原创" in result[0] and "鞋靴被裁切" in result[0] and "负向为空" in result[0]
+    assert (plugin._prompt_lookup_references.await_count == 1) == (source == "quote")
+    plugin._reverse_nai_image_prompt_with_llm.assert_awaited_once()
+    plugin._run_image_generation.assert_not_awaited()
+
+
+@pytest.mark.parametrize("admin", [False, True])
+def test_nai_reverse_saved_results_keep_session_permissions(plugin, admin):
+    owner = Event()
+    saved = plugin._save_reverse_prompt(owner, sample_image(), "1girl", prompt_format="nai")
+    other = Event()
+    other.user_id = "other-user"
+    other.unified_msg_origin = "qq:group:g2"
+    other.group_id = "g2"
+    other.role = "admin" if admin else "member"
+    plugin._reverse_nai_image_prompt_with_llm = AsyncMock()
+
+    async def run():
+        return [value async for value in plugin.cmd_view_nai_prompt(other, saved["image_code"])]
+
+    result = asyncio.run(run())
+    assert ("1girl" in result) == admin
+    if not admin:
+        assert all(saved["image_code"] not in line for line in result)
+    plugin._reverse_nai_image_prompt_with_llm.assert_not_awaited()
+
+
+def test_nai_reverse_uses_selected_vision_model_and_redacts_failures(plugin):
+    data = sample_image()
+    plugin.config = AICatConfig.from_dict({"image": {"reverse_prompt_model": "vision/qwen-vl"}})
+    plugin._chat_via_framework_provider = AsyncMock(return_value=json.dumps({
+        "style": "人像", "source_type": "未知", "prompt": "1girl, white dress, photo", "negative_prompt": "lowres",
+    }))
+    plugin._call_text_llm = AsyncMock()
+    result = asyncio.run(SelfieImagePlugin._reverse_nai_image_prompt_with_llm(plugin, Event(), data))
+    assert result["prompt"] == "1girl, white dress, photo"
+    call = plugin._chat_via_framework_provider.await_args
+    assert call.args[0] == "vision/qwen-vl" and call.kwargs["images"] == [data]
+    assert "negative_prompt" in call.args[1]
+    plugin._call_text_llm.assert_not_awaited()
+
+    plugin._event_reference_images.return_value = [ImageReference(data=data)]
+    plugin._reverse_nai_image_prompt_with_llm = AsyncMock(side_effect=RuntimeError("API key sk-abcdefghijklmnopqrstuv failed"))
+
+    async def run():
+        return [value async for value in plugin.cmd_view_nai_prompt(Event())]
+
+    result = asyncio.run(run())
+    assert len(result) == 2 and "暂时无法反推提示词" in result[-1]
+    assert "sk-abcdefghijklmnopqrstuv" not in result[-1]
+    assert plugin._reverse_prompt_rows() == []
+
+
+def test_uppercase_nai_command_extracts_code_from_message(plugin):
+    saved = plugin._save_reverse_prompt(Event(), sample_image(), "1girl", prompt_format="nai")
+    event = Event()
+    event.message_str = "/查看NAI提示词 " + saved["image_code"].lower()
+
+    async def run():
+        return [value async for value in plugin.cmd_view_nai_prompt(event)]
+
+    assert asyncio.run(run())[-1] == "1girl"
+
+
 @pytest.mark.parametrize("show_generation_info", [False, True])
 @pytest.mark.parametrize("source", ["command-draw", "llm-generate-image", "llm-generate-selfie"])
 def test_send_awaits_current_image_commit_and_records_message_id(plugin, show_generation_info, source):

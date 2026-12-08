@@ -4051,21 +4051,40 @@ class SelfieImagePlugin(
     @filter.command("查看生图提示词")
     async def cmd_reverse_image_prompt(self, event: AstrMessageEvent, code: str = "") -> AsyncGenerator[Any, None]:
         """引用图片由所选识图模型反推（未选择时用当前聊天 LLM），或按编号取回已有结果。"""
+        async for result in self._cmd_reverse_image_prompt(event, code):
+            yield result
+
+    @filter.command("查看nai提示词", alias={"查看NAI提示词"})
+    async def cmd_view_nai_prompt(self, event: AstrMessageEvent, code: str = "") -> AsyncGenerator[Any, None]:
+        """引用图片反推 NAI 英文正向、负向标签，或按编号取回已有结果。"""
+        async for result in self._cmd_reverse_image_prompt(event, code, nai=True):
+            yield result
+
+    async def _cmd_reverse_image_prompt(
+        self, event: AstrMessageEvent, code: str = "", *, nai: bool = False,
+    ) -> AsyncGenerator[Any, None]:
         denied = self._permission_denied_message(event)
         if denied:
             yield reply_result(self, event, denied)
             return
         from .generation.prompt_lookup import CODE_PATTERN
+        from .generation.reverse_prompt import reverse_prompt_replies
 
-        argument = extract_command_message(event, "查看生图提示词", code).strip().upper()
+        command = "查看nai提示词" if nai else "查看生图提示词"
+        argument = extract_command_message(event, (command, "查看NAI提示词") if nai else command, code).strip().upper()
         if argument and not CODE_PATTERN.fullmatch(argument):
-            yield reply_result(self, event, "用法：/查看生图提示词 [六位编号]，或引用/附带图片。")
+            yield reply_result(self, event, f"用法：/{command} [六位编号]，或引用/附带图片。")
             return
         if argument:
             saved = self._reverse_prompt_by_code(event, argument)
             if saved:
-                yield reply_result(self, event, f"反推编号：{saved['image_code']}\nLLM 反推结果，非原始提示词。")
-                yield reply_result(self, event, saved["prompt"], code_block=True)
+                saved_nai = saved.get("prompt_format") == "nai"
+                if saved_nai != nai:
+                    other = "查看nai提示词" if saved_nai else "查看生图提示词"
+                    yield reply_result(self, event, f"此编号是{'NAI 标签' if saved_nai else '中文'}反推结果，请使用 /{other} {argument}。要转换格式，请引用或附带原图后使用 /{command}。")
+                    return
+                for text, code_block in reverse_prompt_replies(saved):
+                    yield reply_result(self, event, text, code_block=code_block)
                 return
 
         yield reply_result(self, event, "稍等，我仔细看看这张图。")
@@ -4075,14 +4094,15 @@ class SelfieImagePlugin(
             loaded = await asyncio.to_thread(self._load_cache_image_bytes, paths[0]) if paths else None
             refs = [ImageReference(data=loaded[0], mime_type=loaded[1])] if loaded else []
         else:
-            refs = await self._prompt_lookup_references(event, "查看生图提示词")
+            refs = await self._prompt_lookup_references(event, command)
         if not refs:
-            yield reply_result(self, event, "编号不存在或图片缓存已清理，请引用或附带图片。" if argument else "请引用或附带一张图片后再使用 /查看生图提示词。")
+            yield reply_result(self, event, "编号不存在或图片缓存已清理，请引用或附带图片。" if argument else f"请引用或附带一张图片后再使用 /{command}。")
             return
 
         ref = refs[0]
         try:
-            prompt = await self._reverse_image_prompt_with_llm(event, ref.data)
+            details = await self._reverse_nai_image_prompt_with_llm(event, ref.data) if nai else None
+            prompt = details["prompt"] if nai else await self._reverse_image_prompt_with_llm(event, ref.data)
         except Exception as exc:
             logger.warning("[SelfieImage] 反推图片提示词失败: %s", redact_sensitive_text(str(exc)))
             yield reply_result(self, event, f"暂时无法反推提示词：{redact_sensitive_text(str(exc))[:200]}")
@@ -4090,9 +4110,12 @@ class SelfieImagePlugin(
         if not prompt:
             yield reply_result(self, event, "当前 LLM 没有返回有效提示词。")
             return
-        saved = await asyncio.to_thread(self._save_reverse_prompt, event, ref.data, prompt)
-        yield reply_result(self, event, f"反推编号：{saved['image_code']}\nLLM 反推结果，非原始提示词。")
-        yield reply_result(self, event, prompt, code_block=True)
+        saved = await asyncio.to_thread(
+            self._save_reverse_prompt, event, ref.data, prompt,
+            prompt_format="nai" if nai else "plain", details=details,
+        )
+        for text, code_block in reverse_prompt_replies(saved):
+            yield reply_result(self, event, text, code_block=code_block)
 
     @filter.command("最近生图记录")
     async def cmd_recent_image_records(self, event: AstrMessageEvent) -> AsyncGenerator[Any, None]:

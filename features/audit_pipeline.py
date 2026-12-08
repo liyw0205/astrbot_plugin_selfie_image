@@ -207,21 +207,28 @@ class AuditMixin:
         """Use the selected framework vision model or current chat LLM."""
         if event is None:
             raise RuntimeError("当前会话不可用，无法调用 LLM 反推提示词。")
-        instruct = (
-            "请根据这张图片反推出一个适合图像生成模型使用的中文提示词。"
-            "只输出提示词正文，不要解释、不要 Markdown、不要猜测图片来源。"
-            "尽量描述主体、构图、视角、姿势、服装、场景、光线、风格和画面比例；"
-            "看不清或无法确定的内容不要编造。"
-        )
+        from ..generation.reverse_prompt import parse_reverse_prompt_response, reverse_prompt_instruction
+
+        instruct = reverse_prompt_instruction()
         configured = str(getattr(self.config, "image_reverse_prompt_model", "") or "").strip()
         result = await self._call_auxiliary_model(
             configured, instruct, event=event, images=[image],
         )
-        cleaned = str(result or "").strip()
-        fenced = re.match(r"^```(?:\w+)?\s*([\s\S]*?)\s*```$", cleaned)
-        if fenced:
-            cleaned = fenced.group(1).strip()
-        return cleaned[:6000]
+        return parse_reverse_prompt_response(result)
+
+    async def _reverse_nai_image_prompt_with_llm(
+        self, event: Optional[AstrMessageEvent], image: bytes,
+    ) -> Dict[str, str]:
+        """Use the same selected vision provider without creating an image task."""
+        if event is None:
+            raise RuntimeError("当前会话不可用，无法调用 LLM 反推提示词。")
+        from ..generation.reverse_prompt import parse_reverse_prompt_response, reverse_prompt_instruction
+
+        configured = str(getattr(self.config, "image_reverse_prompt_model", "") or "").strip()
+        response = await self._call_auxiliary_model(
+            configured, reverse_prompt_instruction(nai=True), event=event, images=[image],
+        )
+        return parse_reverse_prompt_response(response, nai=True)
 
     async def _describe_reference_images_for_generation(
         self,
