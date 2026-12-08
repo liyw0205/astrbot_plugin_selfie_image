@@ -37,9 +37,19 @@ from astrbot_plugin_selfie_image.prompts.command_parser import (
     ("gpt-image-2.6-sunburst-4k", "4K"),
     ("gpt-image-2.6-sunburst-2k", "2K"),
     ("GPT-IMAGE-2.6-SUNBURST-1K", "1K"),
-    ("model_2K_preview", "2K"),
+    ("gpt-image-2.6-sunburst-8k", "8K"),
+    ("  model_2K  ", "2K"),
+    ("model_2K_preview", "1K"),
+    ("gpt-image-2.6-sunburst-4k-preview", "1K"),
+    ("gpt-image-2.6-4k-sunburst", "1K"),
+    ("gpt-image-2.6-sunburst", "1K"),
+    ("gpt-image-2.6-sunburst-hd", "1K"),
+    ("gpt-image-2.6-4k-sunburst-2k", "2K"),
+    ("gpt-image-2.6-4k-sunburst-8k", "8K"),
     ("gpt-image-2", "1K"),
     ("gpt-image-14k", "1K"),
+    ("model-24k", "1K"),
+    ("model-preview4k", "1K"),
     ("model-2kids", "1K"),
     ("model-3k", "1K"),
     ("", "1K"),
@@ -49,7 +59,7 @@ def test_auto_resolution_uses_model_tier_or_1k(value, model, expected):
     assert resolve_image_resolution(value, model) == expected
 
 
-@pytest.mark.parametrize("value", [None, "", "自动", "1K", "2K", "4K"])
+@pytest.mark.parametrize("value", [None, "", "自动", "1K", "2K", "4K", "8K"])
 def test_configuration_and_parser_defaults_keep_manual_choices(value):
     image = {} if value is None else {"default_resolution": value}
     config = AICatConfig.from_dict({"image": image})
@@ -61,11 +71,12 @@ def test_configuration_and_parser_defaults_keep_manual_choices(value):
 
 
 @pytest.mark.parametrize("option", ["--resolution", "--res", "-res", "--quality", "--size"])
-@pytest.mark.parametrize("value", ["1K", "2k", "4K"])
-def test_explicit_command_tier_beats_model_name(option, value):
+@pytest.mark.parametrize("value", ["1K", "2k", "4K", "8k"])
+@pytest.mark.parametrize("model", ["gpt-image-2.6-sunburst-4k", "gpt-image-2.6-sunburst-8k"])
+def test_explicit_command_tier_beats_model_name(option, value, model):
     prompt, _, resolution = parse_prompt_options(f"a portrait {option} {value}")
     assert prompt == "a portrait"
-    assert resolve_image_resolution(resolution, "gpt-image-2.6-sunburst-4k") == value.upper()
+    assert resolve_image_resolution(resolution, model) == value.upper()
 
 
 @pytest.mark.parametrize(
@@ -80,6 +91,8 @@ def test_explicit_command_tier_beats_model_name(option, value):
         ("a portrait 4K -res 2K", "1K", "2K"),
         ("a portrait --res 2K --res 1K 4K", "4K", "1K"),
         ("a portrait size:4096x2048", "1K", "4K"),
+        ("a portrait 8k", "自动", "8K"),
+        ("a portrait 清晰度：8k", "2K", "8K"),
     ],
 )
 def test_resolution_source_precedence(prompt, base, expected):
@@ -97,10 +110,10 @@ def test_resolution_fields_after_chinese_punctuation_and_non_resolution_names():
     )
 
 
-@pytest.mark.parametrize("inline", ["4k", "-res 4K", "分辨率:4K"])
-def test_current_resolution_overrides_quoted_resolution(inline):
+@pytest.mark.parametrize("inline,expected", [("4k", "4K"), ("-res 4K", "4K"), ("分辨率:4K", "4K"), ("8k", "8K")])
+def test_current_resolution_overrides_quoted_resolution(inline, expected):
     prompt = merge_quoted_prompt(inline, "a portrait --res 1K 2K")
-    assert parse_prompt_options(prompt) == ("a portrait", "9:16", "4K")
+    assert parse_prompt_options(prompt) == ("a portrait", "9:16", expected)
 
 
 @pytest.mark.parametrize("field", ["原比例", "比例：原比例", "比例: 原比例", "画面比例：原比例"])
@@ -259,20 +272,21 @@ def test_configured_aspect_reaches_gpt_generation_and_edit(ratio, expected):
 
 @pytest.mark.parametrize("use_factory", [False, True])
 @pytest.mark.parametrize("resolution,expected", [
-    ("自动", ["4K", "2K", "1K"]),
-    ("1K", ["1K", "1K", "1K"]),
-    ("2k", ["2K", "2K", "2K"]),
+    ("自动", ["8K", "4K", "1K", "2K", "1K"]),
+    ("1K", ["1K"] * 5),
+    ("2k", ["2K"] * 5),
 ])
 def test_fallback_resolves_each_actual_model_without_mutating_request(monkeypatch, use_factory, resolution, expected):
     targets = [target_for(model) for model in (
-        "gpt-image-2.6-sunburst-4k", "gpt-image-2.6-sunburst-2k", "gpt-image-2",
+        "gpt-image-2.6-sunburst-8k", "gpt-image-2.6-sunburst-4k",
+        "gpt-image-2.6-sunburst-4k-preview", "gpt-image-2.6-sunburst-2k", "gpt-image-2",
     )]
     request = ImageGenerateRequest(prompt="cat", resolution=resolution)
     calls = []
 
     async def attempt(target, active_request, _budget, _session):
         calls.append((target.model, active_request))
-        if len(calls) < 3:
+        if len(calls) < len(targets):
             return ImageGenerateResult(error="HTTP 503")
         return ImageGenerateResult(images=[b"generated-image"])
 
@@ -285,7 +299,7 @@ def test_fallback_resolves_each_actual_model_without_mutating_request(monkeypatc
     assert [attempt["resolution"] for attempt in result.attempts] == expected
     assert request.resolution == resolution
     assert all(req is not request for _, req in calls)
-    assert len({id(req) for _, req in calls}) == 3
+    assert len({id(req) for _, req in calls}) == len(targets)
 
 
 @pytest.mark.parametrize("provider,model", [
@@ -327,6 +341,12 @@ def test_resolved_request_reaches_supported_provider_payload(monkeypatch, provid
     ("gpt-image-2.6-sunburst-4k", "2K", "2k", ("2048x2048", "2048x3072", "3072x2048")),
     ("gpt-image-2.6-sunburst-4k", "自动", "4k", ("4096x4096", "4096x6144", "6144x4096")),
     ("gpt-image-2.6-sunburst-2k", "auto", "2k", ("2048x2048", "2048x3072", "3072x2048")),
+    ("gpt-image-2.6-sunburst-8k", "自动", "8k", ("8192x8192", "8192x12288", "12288x8192")),
+    ("gpt-image-2", "8k", "8k", ("8192x8192", "8192x12288", "12288x8192")),
+    ("gpt-image-2.6-sunburst-8k", "1K", "1k", ("1024x1024", "1024x1536", "1536x1024")),
+    ("gpt-image-2.6-sunburst", "自动", None, ("1024x1024", "1024x1536", "1536x1024")),
+    ("gpt-image-2.6-sunburst-4k-preview", "自动", None, ("1024x1024", "1024x1536", "1536x1024")),
+    ("gpt-image-2.6-4k-sunburst", "自动", None, ("1024x1024", "1024x1536", "1536x1024")),
 ])
 @pytest.mark.parametrize("aspect,size_index", [("1:1", 0), ("2:3", 1), ("自动", 1), ("3:2", 2)])
 def test_gpt_image_tiers_reach_both_generation_and_edit_requests(
@@ -349,7 +369,8 @@ def test_gpt_image_tiers_reach_both_generation_and_edit_requests(
 
 
 @pytest.mark.parametrize("allow_retry", [False, True])
-def test_high_resolution_generation_retry_never_drops_tier(monkeypatch, allow_retry):
+@pytest.mark.parametrize("tier,size", [("4k", "3456x6144"), ("8k", "6912x12288")])
+def test_high_resolution_generation_retry_never_drops_tier(monkeypatch, allow_retry, tier, size):
     payloads = []
 
     async def post(_adapter, _url, payload, **_kwargs):
@@ -363,12 +384,12 @@ def test_high_resolution_generation_retry_never_drops_tier(monkeypatch, allow_re
 
     monkeypatch.setattr(OpenAIImageAdapter, "post_json_data_or_error", post)
     monkeypatch.setattr(OpenAIImageAdapter, "_result_from_openai_images_data", result)
-    adapter = OpenAIImageAdapter(target_for("gpt-image-2.6-sunburst-4k"), None)
+    adapter = OpenAIImageAdapter(target_for(f"gpt-image-2.6-sunburst-{tier}"), None)
     generated = asyncio.run(adapter.generate(ImageGenerateRequest(
         prompt="portrait", resolution="自动", allow_compat_retry=allow_retry,
     )))
-    assert payloads[0]["size"] == "3456x6144"
-    assert all(payload["resolution"] == "4k" for payload in payloads)
+    assert payloads[0]["size"] == size
+    assert all(payload["resolution"] == tier for payload in payloads)
     assert len(payloads) == (2 if allow_retry else 1)
     if allow_retry:
         assert "size" not in payloads[-1]
@@ -378,7 +399,8 @@ def test_high_resolution_generation_retry_never_drops_tier(monkeypatch, allow_re
         assert generated.error == "HTTP 400: unsupported size"
 
 
-def test_auto_4k_edit_keeps_tier_through_generator_and_compatibility_retries(monkeypatch):
+@pytest.mark.parametrize("tier,size", [("4k", "3456x6144"), ("8k", "6912x12288")])
+def test_auto_high_resolution_edit_keeps_tier_through_generator_and_compatibility_retries(monkeypatch, tier, size):
     fields = []
     monkeypatch.setattr(
         "astrbot_plugin_selfie_image.core.providers.aiohttp.FormData",
@@ -398,7 +420,7 @@ def test_auto_4k_edit_keeps_tier_through_generator_and_compatibility_retries(mon
     monkeypatch.setattr(OpenAIImageAdapter, "_post_edit_form", post_edit)
     monkeypatch.setattr(OpenAIImageAdapter, "_result_from_openai_images_data", result)
     generated = asyncio.run(generator.generate_image_with_fallback(
-        [target_for("gpt-image-2.6-sunburst-4k")],
+        [target_for(f"gpt-image-2.6-sunburst-{tier}")],
         ImageGenerateRequest(
             prompt="portrait", resolution="自动", reference_fidelity="low",
             images=[ImageReference(data=b"reference")],
@@ -406,10 +428,10 @@ def test_auto_4k_edit_keeps_tier_through_generator_and_compatibility_retries(mon
         session=SimpleNamespace(),
     ))
     assert generated.images == [b"generated"]
-    assert generated.attempts[0]["resolution"] == "4K"
+    assert generated.attempts[0]["resolution"] == tier.upper()
     assert len(fields) == 4
-    assert all(form["resolution"] == "4k" for form in fields)
-    assert all(form["size"] == "3456x6144" for form in fields[:-1])
+    assert all(form["resolution"] == tier for form in fields)
+    assert all(form["size"] == size for form in fields[:-1])
     assert "size" not in fields[-1]
     assert "9:16" in fields[-1]["prompt"]
 

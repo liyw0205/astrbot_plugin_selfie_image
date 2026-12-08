@@ -160,6 +160,27 @@ def run_command(plugin, captured, text, *, v5=False, session="session-a"):
     return asyncio.run(run())
 
 
+@pytest.mark.parametrize("v5", [False, True])
+@pytest.mark.parametrize("controls,expected_count", [("", 1), (" -c 3", 3)])
+def test_nai_command_preserves_user_weighted_tags_instead_of_reading_graphics_number_as_count(tmp_path, v5, controls, expected_count):
+    plugin, captured = plugin_for_nai(tmp_path)
+    command = "nai5" if v5 else "nai"
+    prompt = """1girl, solo, ada_wong, resident_evil, short_hair, black hair, brown eyes, red dress, halter dress, v-neck, sleeveless, high slit, butterfly print, choker, thigh holster, mary janes, holding handgun, standing, full body, castle interior, stone wall, torchlight, video game graphics, 3d, 1.2::playstation 2 graphics::
+
+lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, normal quality, jpeg artifacts, signature, watermark, username, blurry"""
+    run_command(plugin, captured, f"/{command} {prompt}{controls}", v5=v5)
+    assert captured["shots"] == captured["summary"]["requested_count"] == expected_count
+    assert plugin._run_image_generation.await_count == expected_count
+    plugin._call_text_llm.assert_not_awaited()
+    for call in plugin._run_image_generation.call_args_list:
+        final_prompt = call.args[0]
+        assert "1.2::playstation 2 graphics::" in final_prompt
+        assert "1.2::playstation 2 graphics::" in call.kwargs["original_prompt"]
+        assert "black hair, brown eyes" in final_prompt
+        assert "username, blurry" in final_prompt
+        assert "-c" not in final_prompt
+
+
 @pytest.mark.parametrize("v5,models,expected", [
     (False, ("gpt-image-2", "nai5", "nai4.5"), ["nai4.5", "nai5"]),
     (False, ("gpt-image-2", "nai5"), ["nai5"]),

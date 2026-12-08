@@ -290,6 +290,19 @@ def test_all_channels_cooling_stops_pending_shots_and_notifies_once(plugin, mode
     assert "成功 0 张，失败 1 张，未执行 99 张" in message
 
 
+def test_channel_capacity_notification_does_not_refer_to_model_limits(plugin):
+    plugin._image_inflight_limit = lambda: 1
+    result = run_batch(plugin, AsyncMock(return_value={
+        "success": False, "error": "busy", "all_targets_model_concurrency_limited": True,
+    }), total=2)
+    assert "所有可用渠道的并发" in result["error"]
+    assert "模型" not in result["error"]
+    plugin._send_task_notification.assert_awaited_once()
+    message = plugin._send_task_notification.await_args.args[2]
+    assert "所有可用渠道的并发" in message
+    assert "模型" not in message
+
+
 @pytest.mark.parametrize("late_cooldown", [False, True])
 def test_cooldown_drains_inflight_results_before_final_notification(plugin, late_cooldown):
     plugin._image_inflight_limit = lambda: 3

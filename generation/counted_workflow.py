@@ -68,7 +68,7 @@ class CountedGenerationWorkflow:
             and not self.plugin._task_cancel_requested(self.task_id)
         ):
             message = (
-                "所有可用模型的并发均已达到上限。"
+                "所有可用渠道的并发均已达到上限。"
                 if self.all_targets_model_concurrency_limited
                 else "所有可用出图渠道均已进入冷却。"
             )
@@ -319,7 +319,7 @@ class CountedGenerationWorkflow:
         elif self.all_targets_cooling_down:
             error = "所有可用出图渠道均已进入冷却，任务提前结束"
         elif self.all_targets_model_concurrency_limited:
-            error = "所有可用模型的并发均已达到上限，任务提前结束"
+            error = "所有可用渠道的并发均已达到上限，任务提前结束"
         elif self.failed_at:
             error = self.last_failure_error or self.fail_label or "生图没有完成"
         elif delivery_failed:

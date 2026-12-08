@@ -96,6 +96,11 @@
       ch.model_download_proxy_ids = out;
       return ch;
     }
+    function normalizeChannelConcurrencyLimit(value) {
+      if (!['number', 'string'].includes(typeof value) || String(value).trim() === '') return 10;
+      const limit = Number(value);
+      return Number.isInteger(limit) ? Math.max(1, Math.min(100, limit)) : 10;
+    }
     function collectModelConcurrencyLimits(ch, enabled) {
       const enabledSet = new Set(enabled || []);
       const out = {};
@@ -222,6 +227,7 @@
         image_to_text_models: collectModelImageToTextModels(ch, enabled),
         prompt_en_models: collectModelPromptEnModels(ch, enabled),
         model_concurrency_limits: collectModelConcurrencyLimits(ch, enabled),
+        concurrency_limit: normalizeChannelConcurrencyLimit(ch.concurrency_limit ?? ch.concurrencyLimit),
         model_download_proxy_ids: collectModelDownloadProxyIds(ch, enabled),
         model_provider_types: collectModelProviderTypes(Object.assign({}, ch, {provider_type: providerType}), enabled),
         models_cache: cache,
@@ -458,6 +464,7 @@
         image_to_text_models: source.image_to_text_models,
         prompt_en_models: source.prompt_en_models,
         model_concurrency_limits: source.model_concurrency_limits,
+        concurrency_limit: $('modalConcurrencyLimit')?.value ?? source.concurrency_limit,
         model_provider_types: source.model_provider_types,
         model_download_proxy_ids: source.model_download_proxy_ids,
         models_cache: source.models_cache || [],
@@ -525,6 +532,7 @@
       $('modalProvider').dataset.prevProvider = defaultProvider;
       $('modalBaseUrl').value = ch.base_url || '';
       $('modalApiKey').value = ch.api_key || '';
+      $('modalConcurrencyLimit').value = ch.concurrency_limit;
       $('modalNaiNegative').value = String((ch.extra || {}).novelai_negative_prompt || '');
       $('modalNaiStrength').value = String((ch.extra || {}).novelai_img2img_strength ?? '');
       fillChannelProxyOptions(ch.proxy_id || '');
@@ -666,7 +674,6 @@
         <div class="grid">
           <label>模型类型${modelProviderSelectHtml(ch, model, index)}</label>
           <label>模型代理${modelDownloadProxySelectHtml(ch, model, index)}</label>
-          ${EDITING_CHANNEL_KIND === 'image' ? `<label>模型并发上限（默认 10）<input class="model-concurrency-limit" type="number" min="1" max="100" step="1" value="${Number((ch.model_concurrency_limits || {})[model] || 10)}" aria-label="模型并发上限" oninput="setModelConcurrencyLimit(${index}, this.value, this)"></label>` : ''}
         </div>`;
       $('modelSettingsModal').classList.add('show');
       $('channelModal').inert = true;
@@ -674,11 +681,6 @@
     }
     function closeModelSettings() {
       const wasOpen = $('modelSettingsModal').classList.contains('show');
-      const limitInput = $('modelSettingsBody').querySelector('.model-concurrency-limit');
-      if (wasOpen && limitInput && !setModelConcurrencyLimit(MODEL_SETTINGS_INDEX, limitInput.value, limitInput)) {
-        limitInput.reportValidity();
-        return;
-      }
       $('modelSettingsModal').classList.remove('show');
       $('modelSettingsBody').replaceChildren();
       if (wasOpen) {
@@ -686,24 +688,6 @@
         $('enabledModels').querySelectorAll('.model-edit')[MODEL_SETTINGS_INDEX]?.focus();
       }
       MODEL_SETTINGS_INDEX = -1;
-    }
-    function setModelConcurrencyLimit(index, value, input) {
-      const limit = Number(value);
-      if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
-        input?.setCustomValidity('请输入 1 到 100 之间的整数');
-        return false;
-      }
-      input?.setCustomValidity('');
-      const ch = currentModalChannel();
-      const model = (ch.enabled_models || [])[index] || '';
-      if (!model) return false;
-      ch.model_concurrency_limits ||= {};
-      if (limit === 10) delete ch.model_concurrency_limits[model];
-      else ch.model_concurrency_limits[model] = limit;
-      compactModelConcurrencyLimits(ch);
-      storeModalChannel(ch);
-      CHANNEL_MODAL_DIRTY = true;
-      return true;
     }
     function setModelImageToText(index, enabled) {
       const ch = currentModalChannel();
@@ -876,6 +860,11 @@
     }
     async function saveChannelModal() {
       if (CHANNEL_MODAL_SAVING || !isChannelModalOpen()) return;
+      const limitInput = $('modalConcurrencyLimit');
+      if (limitInput && !limitInput.checkValidity()) {
+        limitInput.reportValidity();
+        return;
+      }
       const ch = currentModalChannel();
       if (!ch.name) {
         $('modalStatus').textContent = '渠道名不能为空';

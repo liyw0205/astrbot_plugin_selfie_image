@@ -249,6 +249,7 @@ class ImageChannelConfig:
     # the global image prompt translation switch.
     prompt_en_models: List[str] = field(default_factory=list)
     model_provider_types: Dict[str, str] = field(default_factory=dict)
+    # Retained for legacy configuration compatibility; admission is channel-wide.
     model_concurrency_limits: Dict[str, int] = field(default_factory=dict)
     model_download_proxy_ids: Dict[str, str] = field(default_factory=dict)
     models_cache: List[str] = field(default_factory=list)
@@ -258,6 +259,7 @@ class ImageChannelConfig:
     extra: Dict[str, Any] = field(default_factory=dict)
     api_keys: List[str] = field(default_factory=list)
     channel_id: str = ""
+    concurrency_limit: int = 10
 
     def resolved_api_keys(self) -> List[str]:
         keys = usable_api_keys(self.api_keys)
@@ -284,9 +286,7 @@ class ImageChannelConfig:
                 protocol_lock=lock,
             )
             extra = copy.deepcopy(self.extra)
-            extra["model_concurrency_limit"] = int(
-                (self.model_concurrency_limits or {}).get(model, 10) or 10
-            )
+            extra["channel_concurrency_limit"] = normalize_channel_concurrency_limit(self.concurrency_limit)
             if ptype == "novelai" and self.provider_type in {"openai", "openai_chat", "gemini_openai"}:
                 extra["novelai_transport"] = "relay"
             extra["image_to_text_enabled"] = model in self.image_to_text_models
@@ -504,6 +504,7 @@ class AICatConfig:
                 if key == "image_channels":
                     item["image_to_text_models"] = list(ch.image_to_text_models)
                     item["prompt_en_models"] = list(ch.prompt_en_models)
+                    item["concurrency_limit"] = ch.concurrency_limit
                 if ch.proxy_id:
                     item["proxy_id"] = ch.proxy_id
                 # Keep resolved URL only for runtime compatibility; UI uses proxy_id.
@@ -1131,6 +1132,7 @@ def _build_image_channel(raw: Any) -> ImageChannelConfig:
         extra=copy.deepcopy(raw.get("extra") if isinstance(raw.get("extra"), dict) else {}),
         api_keys=api_keys,
         channel_id=str(raw.get("id") or raw.get("channel_id") or raw.get("channelId") or "").strip(),
+        concurrency_limit=normalize_channel_concurrency_limit(raw.get("concurrency_limit", raw.get("concurrencyLimit"))),
     )
 
 
@@ -1518,6 +1520,19 @@ def normalize_generation_alert_settings(value: Any) -> Dict[str, Any]:
         parsed_p95 = float(defaults["generation_p95_seconds_at_least"])
     result["generation_p95_seconds_at_least"] = min(86_400.0, max(0.0, parsed_p95))
     return result
+
+
+def normalize_channel_concurrency_limit(value: Any) -> int:
+    """Normalize channel request capacity, defaulting to ten."""
+    if isinstance(value, bool):
+        return 10
+    try:
+        numeric = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return 10
+    if not math.isfinite(numeric) or not numeric.is_integer():
+        return 10
+    return max(1, min(100, int(numeric)))
 
 
 def normalize_concurrent_count(value: Any) -> int:

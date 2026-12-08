@@ -13,6 +13,7 @@ from aiohttp import web
 from PIL import Image, ImageDraw, ImageSequence
 import pytest
 
+from astrbot_plugin_selfie_image.cos.cos_looks import build_cos_look_action
 from astrbot_plugin_selfie_image.core.models import AICatConfig, ImageModelTarget
 from astrbot_plugin_selfie_image.core.gif_animation import gif_frames_from_prompt, gif_grid
 from astrbot_plugin_selfie_image.core.providers import ImageGenerateRequest, ImageReference, OpenAIImageAdapter
@@ -23,6 +24,16 @@ from astrbot_plugin_selfie_image.generation.image_workflow import run_image_gene
 from astrbot_plugin_selfie_image.main import SelfieImagePlugin
 from astrbot_plugin_selfie_image.prompts.command_parser import extract_command_count, extract_output_format, merge_quoted_prompt, parse_prompt_options
 from astrbot_plugin_selfie_image.prompts.preset import ImagePresetManager
+from astrbot_plugin_selfie_image.prompts.prompt_templates import build_selfie_builtin_prompt
+
+
+BACK_BREEZE_GIF_PROMPT = """生成一位成年 COS 模特的循环 GIF，保持本次人物、衣装和画风。人物背向镜头站立，相机固定在后侧稍偏一边的位置，看到后脑、背肩、衣摆和完整双脚。人物两脚自然分开落地，双臂放松垂下，不回头、不迈步、不旋转骨盆。背景是简洁的走廊或空旷室内，镜头和背景完全静止。
+
+轻风让原有发梢与衣装已有的松散下摆缓缓偏向画面一侧，到达小幅摆动的极点后自然回落，再轻摆到另一侧，最后回到接近起始位置。只移动衣料本来就有的自由边缘；发型主体、腰线、衣装图案和配件固定。没有宽松下摆时，只表现发梢和已有饰带的轻摆，不新加服饰。
+
+人物背部与肩部只保留极轻的呼吸，双腿和脚踝不运动，脚底不滑过地面。衣料摆动保持正常覆盖，不向上掀起，不逐帧缩短或变成不同衣装。整幅画面不能一起平移来模拟风，人物轮廓不生成重影或第二套肢体，首尾衣料位置接近，循环柔和。
+
+16帧gif --format gif --ar 2:3 -res 1K"""
 
 
 def image_bytes(format="GIF", frames=9):
@@ -71,11 +82,28 @@ def test_output_format_recognition_preserves_prompt_text(text, prompt, format):
     assert extract_output_format(text) == (prompt, format)
 
 
+@pytest.mark.parametrize("option,format", [
+    ("--format gif", "gif"), ("--output-format=GIF", "gif"), ("--output_format 'jpg'", "jpeg"),
+])
+@pytest.mark.parametrize("suffix", [
+    "。保持背景静止。", "，保持背景静止。", ", keep background still.", ". Keep background still.",
+    "；保持背景静止。", "; keep background still.", "！保持背景静止。", "! Keep background still.",
+    "？保持背景静止。", "? Keep background still.", "、保持背景静止。", "。", ".", "...", "，", ",",
+])
+def test_output_format_punctuation_boundary_preserves_prompt(option, format, suffix):
+    prompt, actual_format = extract_output_format(f"bounce {option}{suffix}")
+    assert prompt == "bounce " + suffix
+    assert actual_format == format
+
+
 @pytest.mark.parametrize("prompt,original,expected", [
     ("256帧gif --format png", "256帧gif", "png"),
     ("256帧gif --format png", "256帧gif --format webp", "webp"),
     ("256 frame animation", "256帧gif", "gif"),
     ("256帧gif", "预设名", "gif"),
+    ("16帧gif --format gif。 【cam:third】", "16帧gif --format gif", "gif"),
+    ("bounce --format gif。", "bounce --format png，保持背景静止。", "png"),
+    ("bounce --format png，保持背景静止。", "bounce --format gif。", "gif"),
 ])
 def test_explicit_format_wins_over_inferred_format_across_prompt_expansion(prompt, original, expected):
     assert extract_output_format(prompt, original_text=original)[1] == expected
@@ -90,7 +118,10 @@ def test_gif_frames_are_not_batch_counts(prompt, attached):
     assert extract_command_count(prompt + " -c 2", 10, allow_attached=attached, allow_trailing=True) == (prompt, 2)
 
 
-@pytest.mark.parametrize("option", ["--format", "--format=mp4", "--output-format invalid"])
+@pytest.mark.parametrize("option", [
+    "--format", "--format=", "--format。", "--format=，", "--format=mp4", "--output-format invalid",
+    "--format mp4。", "--format gif.png", "--format gif-extra", "--format giffy", "--format gif/png",
+])
 def test_invalid_output_format_is_rejected(option):
     with pytest.raises(ValueError, match="输出格式"):
         extract_output_format("bounce " + option)
@@ -101,6 +132,92 @@ def test_format_only_reply_reuses_quote_and_current_format_wins():
     prompt, aspect, _ = parse_prompt_options(merged)
     assert extract_output_format(prompt) == ("bounce", "gif")
     assert aspect == "1:1"
+
+
+def test_format_only_reply_preserves_quoted_text_next_to_format_punctuation():
+    merged = merge_quoted_prompt("--format gif --ar 1:1", "bounce --format png，保持背景静止。 --ar 9:16")
+    prompt, aspect, _ = parse_prompt_options(merged)
+    assert extract_output_format(prompt) == ("bounce ，保持背景静止。", "gif")
+    assert aspect == "1:1"
+
+
+@pytest.mark.parametrize("entry", ["plain", "cos", "preset", "special_cos"])
+@pytest.mark.parametrize("edit", [False, True])
+def test_back_breeze_gif_prompt_survives_generation_workflow(tmp_path, entry, edit):
+    async def run():
+        original = BACK_BREEZE_GIF_PROMPT
+        message, count = extract_command_count(original, 10, allow_attached=True, allow_trailing=True)
+        prompt, aspect, resolution = parse_prompt_options(message)
+        assert (count, aspect, resolution) == (1, "2:3", "1K")
+        assert "GIF，保持本次人物、衣装和画风。" in prompt
+        if entry == "preset":
+            presets = ImagePresetManager(str(tmp_path / "presets"))
+            presets.add("微风衣摆", original)
+            preset_plugin = object.__new__(SelfieImagePlugin)
+            preset_plugin.config = AICatConfig.from_dict({})
+            preset_plugin.presets = presets
+            original = "微风衣摆"
+            prompt, aspect, resolution, _ = preset_plugin._expand_cos_user_text_with_preset(original)
+            assert (aspect, resolution) == ("2:3", "1K")
+        if entry != "plain":
+            look = {"id": "fixture", "title": "fixture costume", "prompt": "蓝色外套，银色纽扣。"}
+            if entry == "special_cos":
+                look["mode"] = "special"
+            action = build_cos_look_action(prompt, edit, camera="third", picker=lambda **_: look)
+            assert "--format gif。" in action
+            assert extract_output_format(action, original_text=original)[1] == "gif"
+            prompt = build_selfie_builtin_prompt(action, language="zh", has_reference_image=edit)
+
+        gif = image_bytes(frames=16)
+        calls, records = [], []
+
+        async def handler(request):
+            payload = dict(await request.post()) if edit else await request.json()
+            calls.append((request.path, payload))
+            return web.json_response({"data": [{"b64_json": base64.b64encode(gif).decode()}]})
+
+        async with image_server(handler) as base:
+            plugin = SimpleNamespace(
+                config=AICatConfig.from_dict({}),
+                _select_healthy_generation_targets=lambda targets: (targets, []),
+                _source_context=lambda *_args: {}, _record_task=records.append,
+                _set_generation_stage=Mock(), _composition_metadata=lambda *_args: {},
+                _save_reference_images_to_cache=lambda refs: [],
+                _cleanup_image_cache_if_needed=lambda *_args: {},
+                _prompt_en_needed=lambda *_args, **_kwargs: False,
+                _audit_prompt=AsyncMock(return_value=(True, "")),
+                _audit_output_images=AsyncMock(return_value=(True, "")),
+                _save_cache_image=lambda data, prefix, mime: save_image_bytes(data, str(tmp_path), prefix=prefix, mime=mime),
+                _cache_absolute_path=lambda path: path,
+            )
+            result = await run_image_generation_workflow(
+                plugin, prompt, aspect, resolution,
+                [ImageReference(image_bytes("JPEG", 1), "image/jpeg")] if edit else [],
+                original_prompt=original, targets=[target(base)], generate_images=generate_image_with_fallback,
+            )
+        assert result["success"], result.get("error")
+        assert len(calls) == 1
+        endpoint, payload = calls[0]
+        assert endpoint == ("/v1/images/edits" if edit else "/v1/images/generations")
+        assert payload["output_format"] == "gif"
+        assert int(payload["frame_count"]) == 16
+        assert int(payload["frame_duration_ms"]) == 200
+        assert int(payload["n"]) == 1
+        assert payload["size"] == "1024x1536"
+        assert "--format" not in payload["prompt"]
+        assert "GIF，保持本次人物、衣装和画风。" in payload["prompt"]
+        assert "双腿和脚踝不运动，脚底不滑过地面。" in payload["prompt"]
+        assert "首尾衣料位置接近，循环柔和。" in payload["prompt"]
+        assert "exactly 16 frames, 200 milliseconds" in payload["prompt"]
+        for request in (result["request_data"], records[0]["request_data"]):
+            assert request["output_format"] == "gif"
+            assert request["frame_count"] == 16
+            assert request["aspect_ratio"] == "2:3"
+            assert request["resolution"] == "1K"
+        assert len(result["files"]) == records[0]["count"] == 1
+        assert Path(result["files"][0]).read_bytes() == gif
+
+    asyncio.run(run())
 
 
 @pytest.mark.parametrize("edit", [False, True])

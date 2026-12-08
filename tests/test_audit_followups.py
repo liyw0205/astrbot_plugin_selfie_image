@@ -691,6 +691,8 @@ def test_dashboard_channel_normalizer_preserves_id_and_new_channels_have_distinc
     normalizer = page.split("    function normalizeChannel(ch) {", 1)[1].split("    function normalizeChannels", 1)[0]
     factories = page.split("    function newChannel() {", 1)[1].split("    function applyProviderDefaults", 1)[0]
     extra = re.search(r"    function newChannelId\(\) \{[\s\S]*?\n    \}", page)
+    concurrency = re.search(r"    function normalizeChannelConcurrencyLimit\(value\) \{[\s\S]*?\n    \}", page)
+    assert concurrency is not None
     script = """
 const assert = require('node:assert/strict');
 const uniq = x => x;
@@ -705,8 +707,10 @@ const compactModelConcurrencyLimits = x => x;
 const compactModelPromptEnModels = x => x;
 const compactModelProviderTypes = x => x;
 const applyProviderDefaults = x => x;
-""" + (extra.group(0) if extra else "") + "\nfunction normalizeChannel(ch) {" + normalizer + "\nfunction newChannel() {" + factories + """
+""" + (extra.group(0) if extra else "") + concurrency.group(0) + "\nfunction normalizeChannel(ch) {" + normalizer + "\nfunction newChannel() {" + factories + """
 assert.equal(normalizeChannel({id: 'stable', name: 'renamed'}).id, 'stable');
+assert.equal(normalizeChannel({id: 'stable', name: 'renamed'}).concurrency_limit, 10);
+assert.equal(normalizeChannel({concurrency_limit: 3}).concurrency_limit, 3);
 const one = newChannel(), two = newChannel(), three = newChannel();
 assert.ok(one.id && two.id && three.id);
 assert.equal(new Set([one.id, two.id, three.id]).size, 3);

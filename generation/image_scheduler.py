@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextvars
 from collections import deque
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -19,6 +20,8 @@ class _ImageJob:
     run: Callable[[], Awaitable[Any]]
     future: asyncio.Future[Any]
     worker: Optional[asyncio.Task[Any]] = None
+    slot_held: bool = False
+    resume_future: Optional[asyncio.Future[None]] = None
 
 
 class ImageJobScheduler:
@@ -38,6 +41,10 @@ class ImageJobScheduler:
         self._pending: Dict[str, Deque[_ImageJob]] = {}
         self._round_robin: Deque[str] = deque()
         self._running: Dict[str, set[asyncio.Task[Any]]] = {}
+        self._waiting: Dict[asyncio.Task[Any], _ImageJob] = {}
+        self._current_job: contextvars.ContextVar[Optional[_ImageJob]] = contextvars.ContextVar(
+            "image_scheduler_job", default=None,
+        )
         self._active = 0
         self._wake = asyncio.Event()
         self._loop: Optional[asyncio.AbstractEventLoop] = None
@@ -74,21 +81,61 @@ class ImageJobScheduler:
             self._loop = loop
         elif self._loop is not loop:
             raise RuntimeError("image scheduler must run on one event loop")
-        self._ensure_dispatcher()
         future: asyncio.Future[Any] = loop.create_future()
         key = str(task_id or "").strip() or "anonymous"
-        queue = self._pending.setdefault(key, deque())
         job = _ImageJob(task_id=key, run=run, future=future)
-        queue.append(job)
-        if key not in self._round_robin:
-            self._round_robin.append(key)
-        self._wake.set()
+        self._enqueue(job)
         try:
             return await future
         except asyncio.CancelledError:
             cancel_task_once(job.worker)
             self._wake.set()
             raise
+
+    def _enqueue(self, job: _ImageJob) -> None:
+        self._pending.setdefault(job.task_id, deque()).append(job)
+        if job.task_id not in self._round_robin:
+            self._round_robin.append(job.task_id)
+        self._ensure_dispatcher()
+        self._wake.set()
+
+    async def wait_without_slot(
+        self, wait: Callable[[], Awaitable[Any]], *, timeout: float,
+    ) -> Any:
+        """Park a channel waiter, then fairly reacquire its global slot."""
+        job = self._current_job.get()
+        worker = asyncio.current_task()
+        # A child task inherits context but must not release its owner's slot.
+        if job is None or job.worker is not worker or not job.slot_held:
+            return await wait()
+        job.slot_held = False
+        self._active -= 1
+        self._waiting[worker] = job
+        job.resume_future = asyncio.get_running_loop().create_future()
+        self._wake.set()
+
+        async def wait_and_resume() -> Any:
+            result = await wait()
+            if self._closed:
+                raise asyncio.CancelledError()
+            self._waiting.pop(worker, None)
+            self._enqueue(job)
+            await job.resume_future
+            return result
+
+        try:
+            # Channel waiting and global re-admission share the fallback deadline.
+            return await asyncio.wait_for(wait_and_resume(), timeout=max(0.0, timeout))
+        finally:
+            self._waiting.pop(worker, None)
+            queue = self._pending.get(job.task_id)
+            if queue and job in queue:
+                queue.remove(job)
+                if not queue:
+                    self._pending.pop(job.task_id, None)
+                    self._round_robin = deque(key for key in self._round_robin if key != job.task_id)
+            job.resume_future = None
+            self._wake.set()
 
     async def aclose(self) -> None:
         """Reject new work and await cancellation of every live transport."""
@@ -123,11 +170,15 @@ class ImageJobScheduler:
 
     async def snapshot(self) -> Dict[str, int]:
         """Return current resource state for task dashboards and tests."""
+        return self.snapshot_state()
+
+    def snapshot_state(self) -> Dict[str, int]:
+        waiting = tuple(self._waiting.values())
         return {
             "limit": self._limit,
             "active": self._active,
-            "pending": sum(len(queue) for queue in self._pending.values()),
-            "queued_tasks": len(self._round_robin),
+            "pending": sum(len(queue) for queue in tuple(self._pending.values())) + len(waiting),
+            "queued_tasks": len(set(tuple(self._round_robin)) | {job.task_id for job in waiting}),
         }
 
     def _ensure_dispatcher(self) -> None:
@@ -141,6 +192,10 @@ class ImageJobScheduler:
                 if job is None:
                     break
                 self._active += 1
+                job.slot_held = True
+                if job.resume_future is not None:
+                    job.resume_future.set_result(None)
+                    continue
                 running = asyncio.create_task(self._run(job))
                 job.worker = running
                 self._running.setdefault(job.task_id, set()).add(running)
@@ -162,7 +217,7 @@ class ImageJobScheduler:
                 self._round_robin.append(task_id)
             else:
                 self._pending.pop(task_id, None)
-            if job.future.cancelled():
+            if job.future.cancelled() or (job.resume_future is not None and job.resume_future.cancelled()):
                 continue
             return job
         return None
@@ -176,10 +231,13 @@ class ImageJobScheduler:
             running.discard(worker)
             if not running:
                 self._running.pop(job.task_id, None)
-        self._active = max(0, self._active - 1)
+        if job.slot_held:
+            job.slot_held = False
+            self._active = max(0, self._active - 1)
         self._wake.set()
 
     async def _run(self, job: _ImageJob) -> None:
+        token = self._current_job.set(job)
         try:
             result = await job.run()
             if not job.future.done():
@@ -191,3 +249,5 @@ class ImageJobScheduler:
         except Exception as exc:
             if not job.future.done():
                 job.future.set_exception(exc)
+        finally:
+            self._current_job.reset(token)

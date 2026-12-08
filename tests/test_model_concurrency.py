@@ -15,7 +15,7 @@ from astrbot_plugin_selfie_image.generation.runtime_service import GenerationRun
 from astrbot_plugin_selfie_image.main import SelfieImagePlugin
 
 
-def test_model_concurrency_defaults_to_ten_and_normalizes_configured_limits():
+def test_legacy_model_concurrency_is_preserved_but_targets_use_channel_default():
     config = AICatConfig.from_dict({
         "image_channels": [{
             "name": "main",
@@ -25,11 +25,13 @@ def test_model_concurrency_defaults_to_ten_and_normalizes_configured_limits():
         }],
     })
 
-    limits = {target.model: target.extra["model_concurrency_limit"] for target in config.get_enabled_image_targets()}
-    assert limits == {"default": 10, "limited": 3, "clamped": 100}
+    assert config.image_channels[0].model_concurrency_limits == {"limited": 3, "clamped": 100}
+    targets = config.get_enabled_image_targets()
+    assert all(target.extra["channel_concurrency_limit"] == 10 for target in targets)
+    assert all("model_concurrency_limit" not in target.extra for target in targets)
 
 
-def test_channel_slots_are_shared_while_each_model_keeps_its_own_limit():
+def test_channel_slots_are_shared_without_hidden_model_limits():
     config = AICatConfig.from_dict({
         "image_channels": [{
             "name": "main",
@@ -41,19 +43,17 @@ def test_channel_slots_are_shared_while_each_model_keeps_its_own_limit():
     service = GenerationRuntimeService(SimpleNamespace(config=config))
     small, large = config.get_enabled_image_targets()
 
-    assert service.try_acquire_model_slot(small)
-    assert service.try_acquire_model_slot(small)
-    assert not service.try_acquire_model_slot(small)
-    for _ in range(8):
+    for _ in range(5):
+        assert service.try_acquire_model_slot(small)
         assert service.try_acquire_model_slot(large)
+    assert not service.try_acquire_model_slot(small)
     assert not service.try_acquire_model_slot(large)
     assert service.model_concurrency_snapshot() == {"active": 10, "limit": 10}
 
     service.release_model_slot(small)
     assert service.try_acquire_model_slot(small)
-    service.release_model_slot(small)
-    service.release_model_slot(small)
-    for _ in range(8):
+    for _ in range(5):
+        service.release_model_slot(small)
         service.release_model_slot(large)
     assert service.model_concurrency_snapshot() == {"active": 0, "limit": 10}
 
@@ -88,7 +88,7 @@ def test_snapshot_uses_routed_channels_instead_of_all_enabled_models(priority, m
 def test_same_channel_admission_is_atomic_across_models_and_threads():
     config = AICatConfig.from_dict({"image_channels": [{
         "name": "main", "enabled_models": ["one", "two"],
-        "model_concurrency_limits": {"one": 3, "two": 3},
+        "concurrency_limit": 3,
     }]})
     service = GenerationRuntimeService(SimpleNamespace(config=config))
     one, two = config.get_enabled_image_targets()
@@ -107,8 +107,8 @@ def test_unrouted_models_do_not_inflate_limits_but_live_explicit_routes_are_coun
     config = AICatConfig.from_dict({
         "enabled_image_model_priority": ["main/limited"],
         "image_channels": [
-            {"name": "main", "enabled_models": ["limited", "unused"], "model_concurrency_limits": {"limited": 3}},
-            {"name": "explicit", "enabled_models": ["chosen"], "model_concurrency_limits": {"chosen": 2}},
+            {"name": "main", "enabled_models": ["limited", "unused"], "concurrency_limit": 3},
+            {"name": "explicit", "enabled_models": ["chosen"], "concurrency_limit": 2},
         ],
     })
     service = GenerationRuntimeService(SimpleNamespace(config=config))
@@ -126,7 +126,7 @@ def test_hot_limits_and_channel_rename_keep_existing_usage():
     def config(name, limit):
         return AICatConfig.from_dict({"image_channels": [{
             "id": "stable-channel", "name": name, "enabled_models": ["one", "two"],
-            "model_concurrency_limits": {"one": limit, "two": limit},
+            "concurrency_limit": limit,
         }]})
 
     plugin = SimpleNamespace(config=config("main", 3))
@@ -167,6 +167,7 @@ def test_full_model_is_skipped_and_fallback_uses_next_model():
 
         assert result.used_model == "backup/second"
         assert [attempt.get("error_category") for attempt in result.attempts] == ["model_concurrency", None]
+        assert result.attempts[0]["error_user_message"] == "渠道并发已达上限，已跳过"
         assert released == ["second"]
 
     asyncio.run(run())
@@ -202,17 +203,21 @@ def test_model_slot_releases_when_provider_call_is_cancelled():
 
 
 @pytest.mark.parametrize("channel_count", [1, 2])
-def test_ten_image_jobs_obey_channel_limit_three_and_finish_after_waiting(tmp_path, channel_count):
+@pytest.mark.parametrize("legacy_model_limits", [False, True])
+def test_ten_image_jobs_obey_channel_limit_three_and_finish_after_waiting(tmp_path, channel_count, legacy_model_limits):
     async def run():
         plugin = object.__new__(SelfieImagePlugin)
         channels = [{
             "id": "main-id", "name": "main", "enabled_models": ["one", "two"],
-            "model_concurrency_limits": {"one": 3, "two": 3},
+            "concurrency_limit": 3, "api_keys": ["key-one", "key-two"],
         }]
         priority = ["main/one", "main/two"]
         if channel_count == 2:
-            channels.append({"name": "backup", "enabled_models": ["three"], "model_concurrency_limits": {"three": 3}})
+            channels.append({"name": "backup", "enabled_models": ["three"], "concurrency_limit": 3})
             priority.append("backup/three")
+        if legacy_model_limits:
+            for channel in channels:
+                channel["model_concurrency_limits"] = {model: 1 for model in channel["enabled_models"]}
         channels.append({"name": "unused", "enabled_models": ["spare"]})
         plugin.config = AICatConfig.from_dict({
             "image": {"max_concurrent_tasks": 10}, "image_channels": channels,
@@ -273,11 +278,17 @@ def test_ten_image_jobs_obey_channel_limit_three_and_finish_after_waiting(tmp_pa
                         if job.done():
                             job.result()
                     raise
+                async def all_parked():
+                    while plugin._image_scheduler_snapshot()["active"] != 3 * channel_count:
+                        await asyncio.sleep(0)
+
+                await asyncio.wait_for(all_parked(), timeout=5)
                 snapshot = plugin._image_scheduler_snapshot()
-                assert (snapshot["active"], snapshot["limit"]) == (10, 10)
+                assert (snapshot["active"], snapshot["limit"]) == (3 * channel_count, 10)
+                assert snapshot["pending"] == 10 - 3 * channel_count
                 assert (snapshot["channel_active"], snapshot["channel_limit"]) == (3 * channel_count, 3 * channel_count)
                 assert plugin._format_task_list_text([]).splitlines()[-2:] == [
-                    f"渠道并发：{3 * channel_count}/{3 * channel_count}", "生图并发：10/10",
+                    f"渠道并发：{3 * channel_count}/{3 * channel_count}", f"生图并发：{3 * channel_count}/10",
                 ]
                 assert all(value == 3 for value in active.values())
                 assert "unused" not in calls
@@ -324,7 +335,7 @@ def test_slot_released_on_request_preparation_or_provider_exception(failure):
 def test_cancelled_channel_waiter_never_contacts_provider_or_releases_another_slot():
     async def run():
         config = AICatConfig.from_dict({"image_channels": [{
-            "name": "main", "enabled_models": ["one"], "model_concurrency_limits": {"one": 1},
+            "name": "main", "enabled_models": ["one"], "concurrency_limit": 1,
         }]})
         service = GenerationRuntimeService(SimpleNamespace(config=config))
         target, = config.get_enabled_image_targets()

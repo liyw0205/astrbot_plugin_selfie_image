@@ -306,7 +306,9 @@ async function main() {
     const filtersFit=id=>`(()=>{
       const grid=$('${id}').closest('.dashboard-filter-grid');
       if(getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length!==2)return false;
-      return [...grid.querySelectorAll('input, select')].every(control=>{
+      const controls=[...grid.querySelectorAll('input, select')].filter(control=>
+        control.getClientRects().length>0&&getComputedStyle(control).visibility==='visible');
+      return controls.length>0&&controls.every(control=>{
         const field=control.parentElement.getBoundingClientRect(),box=control.getBoundingClientRect();
         const full=control.parentElement.classList.contains('filter-full');
         if(full&&Math.abs(field.width-grid.getBoundingClientRect().width)>1)return false;
@@ -898,6 +900,17 @@ async function main() {
         await check(label+' test '+kind+' updates prompt',`$('testPrompt').value===${JSON.stringify(expectedPrompt)}&&!$('catalogPickerModal').classList.contains('show')`);
       }
       await check(label+' quick test pairs select fields',filtersFit('testChannel'));
+      await check(label+' non-NAI quick test hides NAI dimensions',"$('testNaiSize').getClientRects().length===0&&$('testAspect').getClientRects().length>0&&$('testResolution').getClientRects().length>0");
+      await evaluate("window.smokeTestChannel=CONFIG.image_channels.find(ch=>ch.name===$('testChannel').value);window.smokeProviderTypes=smokeTestChannel.model_provider_types;smokeTestChannel.model_provider_types={...smokeProviderTypes,[$('testModel').value]:'novelai'};syncTestImageSettings();");
+      await check(label+' NAI quick test shows only independent dimensions',"$('testNaiSize').getClientRects().length>0&&$('testAspect').getClientRects().length===0&&$('testResolution').getClientRects().length===0");
+      await check(label+' NAI quick test visible fields fit',filtersFit('testChannel'));
+      await screenshot(label+'-quick-test-nai');
+      await evaluate("smokeTestChannel.model_provider_types=smokeProviderTypes;syncTestImageSettings();");
+      await check(label+' non-NAI quick test visible fields fit after switch',filtersFit('testChannel'));
+      await evaluate("window.smokeCountStyle=$('testCount').style.cssText;$('testCount').style.cssText+=';width:0;padding:0;border-width:0;min-width:0';");
+      await check(label+' collapsed quick test field stays rendered',"$('testCount').getClientRects().length>0&&$('testCount').getBoundingClientRect().width===0");
+      await check(label+' quick test layout rejects collapsed visible fields',`!${filtersFit('testChannel')}`);
+      await evaluate("$('testCount').style.cssText=smokeCountStyle;");
       await check(label+' quick test template fields removed',"!document.querySelector('#test [id^=\"testTemplate\"]')&&!$('testVariationEnabled')");
       await evaluate(`(()=>{const field=document.createElement('div');field.id='smokeSelectField';field.innerHTML='<label for="smokeSelect">选择测试</label><select id="smokeSelect"><option value="a">默认选项</option><optgroup label="其他选项"><option value="b">${modelName}</option><option disabled value="c">不可用选项</option></optgroup><optgroup disabled label="停用分组"><option value="d">停用分组选项</option></optgroup></select>';$('test').append(field);window.selectChanges=0;$('smokeSelect').onchange=()=>selectChanges++;})()`);
       await click('#smokeSelect','center',width<500);
@@ -968,6 +981,7 @@ async function main() {
         await until("$('channelModal').classList.contains('show')");
         assert.equal(await evaluate(`JSON.stringify({isNew:EDITING_CHANNEL_IS_NEW,kind:EDITING_CHANNEL_KIND,modal:$('channelModal').classList.contains('show')})`),
           JSON.stringify({isNew:true,kind,modal:true}), `channel editor did not open as new ${kind} channel`);
+        await check(label+' new channel concurrency defaults to ten',"$('modalConcurrencyLimit').value==='10'");
         await evaluate("document.querySelector('#channelModalCloseButton').click();");
         assert.equal(await evaluate('CONFIG.image_channels.length'),2);
         assert.equal(await evaluate('CONFIG.audit_channels.length'),0);
@@ -979,6 +993,7 @@ async function main() {
       await check(label+' channel modal',modalFits('channelModal'));
       await check(label+' model names',`[...document.querySelectorAll('#enabledModels .name, #cacheModels .name')].every(el=>el.scrollWidth<=el.clientWidth+1)`);
       assert.equal(await evaluate("$('modalChannelName').value"),channelName);
+      await check(label+' legacy channel concurrency defaults to ten',"$('modalConcurrencyLimit').value==='10'");
       assert.equal(await evaluate("$('enabledModels').querySelector('.name').textContent"),modelName);
       await check(label+' enable toggle follows channel name',"$('modalEnabled').closest('label').previousElementSibling===$('modalChannelName')");
       await check(label+' cached models are lazy',"!$('cacheModelsModal').classList.contains('show')&&!$('cacheModels').children.length&&!$('channelModal').querySelector('#cacheModels')");
@@ -1018,6 +1033,7 @@ async function main() {
       await check(label+' Escape closes cache only',"!$('cacheModelsModal').classList.contains('show')&&$('channelModal').classList.contains('show')&&!$('channelModal').inert&&document.activeElement===$('openCacheModels')");
       await click('#enabledModels .model-edit');
       await check(label+' model settings fit',modalFits('modelSettingsModal'));
+      await check(label+' model settings have no concurrency control',"!$('modelSettingsBody').querySelector('.model-concurrency-limit,input[type=number]')&&!$('modelSettingsBody').textContent.includes('并发')");
       await click('#modelSettingsBody .model-image-to-text');
       await click('#modelSettingsBody .model-prompt-en');
       await evaluate("(()=>{const type=$('modelSettingsBody').querySelector('.model-provider');type.value='openai_chat';type.dispatchEvent(new Event('change'));const proxy=$('modelSettingsBody').querySelector('.model-download-proxy');proxy.value='download-proxy';proxy.dispatchEvent(new Event('change'));})()");
@@ -1047,6 +1063,22 @@ async function main() {
       assert.deepEqual(configWrites.at(-1).image_channels[0].prompt_en_models,[]);
       assert.deepEqual(configWrites.at(-1).image_channels[0].model_provider_types,{});
       assert.deepEqual(configWrites.at(-1).image_channels[0].model_download_proxy_ids,{});
+      const validWrites=configWrites.length;
+      for(const invalid of ['0','1.5','101']) {
+        await evaluate(`$('modalConcurrencyLimit').value=${JSON.stringify(invalid)};saveChannelModal();`);
+        assert.equal(configWrites.length,validWrites,'invalid channel concurrency must not save');
+      }
+      for(const limit of ['1','2','3','']) {
+        await evaluate(`$('modalConcurrencyLimit').value=${JSON.stringify(limit)};$('modalConcurrencyLimit').dispatchEvent(new Event('change'));`);
+        await check(label+' channel concurrency edits stay local',"CHANNEL_MODAL_DIRTY");
+        await click('#modalSave');await until("!CHANNEL_MODAL_SAVING");
+        assert.equal(configWrites.at(-1).image_channels[0].concurrency_limit,Number(limit)||10);
+        await evaluate('closeChannelModal();openChannelModal(0);');
+        assert.equal(await evaluate("$('modalConcurrencyLimit').value"),limit||'10');
+      }
+      await evaluate("$('modalConcurrencyLimit').scrollIntoView({block:'center'});");
+      await check(label+' channel concurrency label fits',"(()=>{const el=document.querySelector('label[for=modalConcurrencyLimit]');return el.scrollWidth<=el.clientWidth+1;})()");
+      await screenshot(label+'-channel-concurrency');
       await evaluate(`setStatus('modalStatus',${JSON.stringify(longError)});`);
       await check(label+' channel status',modalFits('channelModal'));
       await check(label+' channel controls',`[...document.querySelectorAll('#channelModal .modal-footer button, #channelModal .between > button')].every(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.width>=28&&r.height>=28;})`);

@@ -10685,7 +10685,7 @@ class StudioStoreTests(unittest.TestCase):
             for raw, expected_count in (
                 ("捧脸 3", 3),
                 ("西施 捧脸 2", 2),
-                ("西施 捧脸 夜景 5", 5),
+                ("西施 捧脸 夜景 -c 5", 5),
             ):
                 extra, count = stub._extract_command_count(raw, allow_attached=True)
                 self.assertEqual(count, expected_count)
@@ -10743,10 +10743,11 @@ class StudioStoreTests(unittest.TestCase):
         cases = (
             ("/看看COS 捧脸 3", 3, "捧脸", "捧脸", "捧脸"),
             ("/看看COS 西施 捧脸 2", 2, "西施 捧脸", "西施 捧脸", "捧脸"),
-            ("/看看COS 西施 捧脸 夜景 5张", 5, "西施 捧脸 夜景", "西施 捧脸 夜景", "捧脸"),
-            ("/看看COS 夜景 捧脸 西施 5", 5, "夜景 捧脸 西施", "夜景 捧脸 西施", "捧脸"),
+            ("/看看COS 西施 捧脸 夜景 -c 5张", 5, "西施 捧脸 夜景", "西施 捧脸 夜景", "捧脸"),
+            ("/看看COS 西施 捧脸 夜景 5张", 1, "西施 捧脸 夜景 5张", "西施 捧脸 夜景 5张", "捧脸"),
+            ("/看看COS 夜景 捧脸 西施 -c 5", 5, "夜景 捧脸 西施", "夜景 捧脸 西施", "捧脸"),
             ("/看看COS 捧脸 5 西施 夜景", 5, "捧脸 西施 夜景", "捧脸 西施 夜景", "捧脸"),
-            ("/看看COS 洛琪希 夜景 男友视角 3", 3, "洛琪希 夜景 男友视角", "洛琪希 夜景 男友视角", "男友视角"),
+            ("/看看COS 洛琪希 夜景 男友视角 -c 3", 3, "洛琪希 夜景 男友视角", "洛琪希 夜景 男友视角", "男友视角"),
             ("/看看COS 3张西施", 3, "西施", "西施", ""),
             ("/看看COS 西施3", 3, "西施", "西施", ""),
             ("/看看COS 西施 夜景三", 1, "西施 夜景三", "西施 夜景三", ""),
@@ -10797,7 +10798,7 @@ class StudioStoreTests(unittest.TestCase):
                         self.assertIn(expected_extra.split()[0], captured["rebuild_extra_request"], message)
                 else:
                     self.assertIn(expected_extra.split()[0], captured["rebuild_extra_request"], message)
-                if message == "/看看COS 洛琪希 夜景 男友视角 3":
+                if message == "/看看COS 洛琪希 夜景 男友视角 -c 3":
                     cos_marker = re.search(r"【cos:([a-z0-9_]+)】", captured["fallback"])
                     self.assertIsNotNone(cos_marker, message)
                     self.assertIn(

@@ -580,6 +580,35 @@ def test_preview_hiding_toggle_roundtrips_without_changing_daily_limit(http):
         assert http.plugin.config.image_channels[0].api_key == "channel-secret"
 
 
+def test_channel_concurrency_config_roundtrip_updates_live_shared_capacity(http):
+    from astrbot_plugin_selfie_image.generation.runtime_service import GenerationRuntimeService
+
+    public = assert_success(http.call("/api/config"))
+    row = public["image_channels"][0]
+    assert row["concurrency_limit"] == 10
+    row["enabled_models"] = ["gpt-image-1", "gpt-image-2"]
+    row["model_concurrency_limits"] = {"gpt-image-1": 1}
+    service = GenerationRuntimeService(http.plugin)
+    original_target = http.plugin.config.get_enabled_image_targets()[0]
+    assert service.try_acquire_model_slot(original_target)
+    for limit in (1, 2, 3, 10):
+        row["concurrency_limit"] = limit
+        saved = assert_success(http.call("/api/config", method="POST", body={"image_channels": [row]}))
+        assert saved["image_channels"][0]["concurrency_limit"] == limit
+        assert http.plugin.config.image_channels[0].api_key == "channel-secret"
+        assert service.model_concurrency_snapshot() == {"active": 1, "limit": limit}
+        # The queued job may still hold a target built before the config edit.
+        for _ in range(limit - 1):
+            assert service.try_acquire_model_slot(original_target)
+        assert not service.try_acquire_model_slot(original_target)
+        for _ in range(limit - 1):
+            service.release_model_slot(original_target)
+        current = assert_success(http.call("/api/config"))
+        assert current["image_channels"][0]["concurrency_limit"] == limit
+    service.release_model_slot(original_target)
+    assert service.model_concurrency_snapshot() == {"active": 0, "limit": 10}
+
+
 @pytest.mark.parametrize("wrapped", [False, True])
 @pytest.mark.parametrize("operation", ["save", "import"])
 def test_config_flat_and_wrapped_masked_roundtrips_keep_identity_and_runtime_secrets(http, wrapped, operation):

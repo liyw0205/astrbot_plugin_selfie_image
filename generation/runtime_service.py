@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from typing import Any, Dict, List, Optional
 
 from ..core.async_compat import to_thread_complete
-from ..core.models import ImageModelTarget
+from ..core.models import ImageModelTarget, normalize_channel_concurrency_limit
 from ..core.providers import ImageReference
 
 
@@ -27,7 +27,7 @@ class GenerationRuntimeService:
         self.plugin = plugin
         self._model_slots_lock = threading.RLock()
         self._model_slots_active: Dict[tuple[str, str], int] = {}
-        self._model_slots_limits: Dict[tuple[str, str], int] = {}
+        self._model_slots_channel_limits: Dict[tuple[str, str], int] = {}
         self._model_slot_waiters: set[asyncio.Future] = set()
 
     @staticmethod
@@ -42,17 +42,13 @@ class GenerationRuntimeService:
         )
 
     @staticmethod
-    def _model_slot_limit(target: ImageModelTarget) -> int:
+    def _channel_slot_limit(target: ImageModelTarget) -> int:
         extra = getattr(target, "extra", {}) or {}
-        try:
-            value = int(extra.get("model_concurrency_limit", 10))
-        except (AttributeError, TypeError, ValueError, OverflowError):
-            value = 10
-        return max(1, min(100, value))
+        return normalize_channel_concurrency_limit(extra.get("channel_concurrency_limit"))
 
-    def _slot_limits(
+    def _channel_slot_limits(
         self, target: Optional[ImageModelTarget] = None,
-    ) -> tuple[Dict[tuple[str, str], int], Dict[str, int]]:
+    ) -> Dict[str, int]:
         """Resolve routing capacity under the slot lock, including live overrides."""
         config = getattr(self.plugin, "config", None)
         getter = getattr(config, "get_image_targets_for_mode", None)
@@ -63,51 +59,46 @@ class GenerationRuntimeService:
         else:
             getter = getattr(config, "get_enabled_image_targets", None)
             targets = getter() if callable(getter) else []
-        model_limits = {
-            self._model_slot_key(item): self._model_slot_limit(item)
+        channel_limits = {
+            self._model_slot_key(item)[0]: self._channel_slot_limit(item)
             for item in targets if all(self._model_slot_key(item))
         }
         # Explicit model/group routes can bypass global priority. Count only
         # their live slots, and honor hot limit updates without resetting usage.
-        extra_limits = dict(self._model_slots_limits)
-        if target is not None:
-            extra_limits[self._model_slot_key(target)] = self._model_slot_limit(target)
+        extra_limits = {
+            key[0]: limit for key, limit in self._model_slots_channel_limits.items()
+        }
+        if target is not None and all(self._model_slot_key(target)):
+            extra_limits[self._model_slot_key(target)[0]] = self._channel_slot_limit(target)
         getter = getattr(config, "get_enabled_image_targets", None)
         if extra_limits and callable(getter):
             for item in getter():
                 key = self._model_slot_key(item)
-                if key in extra_limits:
-                    extra_limits[key] = self._model_slot_limit(item)
-        for key, limit in extra_limits.items():
-            model_limits.setdefault(key, limit)
-        channel_limits: Dict[str, int] = {}
-        for (channel, _model), limit in model_limits.items():
-            channel_limits[channel] = max(channel_limits.get(channel, 0), limit)
-        return model_limits, channel_limits
+                if all(key) and key[0] in extra_limits:
+                    extra_limits[key[0]] = self._channel_slot_limit(item)
+        for channel, limit in extra_limits.items():
+            channel_limits.setdefault(channel, limit)
+        return channel_limits
 
     def _model_slot_available(
-        self, key: tuple[str, str], model_limits: Dict[tuple[str, str], int],
-        channel_limits: Dict[str, int],
+        self, key: tuple[str, str], channel_limits: Dict[str, int],
     ) -> bool:
         channel_active = sum(
             count for (channel, _model), count in self._model_slots_active.items()
             if channel == key[0]
         )
-        return (
-            self._model_slots_active.get(key, 0) < model_limits[key]
-            and channel_active < channel_limits[key[0]]
-        )
+        return channel_active < channel_limits[key[0]]
 
     def try_acquire_model_slot(self, target: ImageModelTarget) -> bool:
         key = self._model_slot_key(target)
         if not all(key):
             return True
         with self._model_slots_lock:
-            model_limits, channel_limits = self._slot_limits(target)
-            if not self._model_slot_available(key, model_limits, channel_limits):
+            channel_limits = self._channel_slot_limits(target)
+            if not self._model_slot_available(key, channel_limits):
                 return False
             self._model_slots_active[key] = self._model_slots_active.get(key, 0) + 1
-            self._model_slots_limits[key] = model_limits[key]
+            self._model_slots_channel_limits[key] = channel_limits[key[0]]
             return True
 
     def release_model_slot(self, target: ImageModelTarget) -> None:
@@ -118,7 +109,7 @@ class GenerationRuntimeService:
             active = self._model_slots_active.get(key, 0)
             if active <= 1:
                 self._model_slots_active.pop(key, None)
-                self._model_slots_limits.pop(key, None)
+                self._model_slots_channel_limits.pop(key, None)
             else:
                 self._model_slots_active[key] = active - 1
             for waiter in self._model_slot_waiters:
@@ -130,6 +121,14 @@ class GenerationRuntimeService:
             waiter.set_result(None)
 
     async def wait_for_model_slot(self, targets: List[ImageModelTarget], timeout: float) -> None:
+        scheduler = getattr(self.plugin, "_image_scheduler", None)
+        park = getattr(scheduler, "wait_without_slot", None)
+        if callable(park):
+            await park(lambda: self._wait_for_model_slot(targets, timeout), timeout=timeout)
+        else:
+            await self._wait_for_model_slot(targets, timeout)
+
+    async def _wait_for_model_slot(self, targets: List[ImageModelTarget], timeout: float) -> None:
         loop = asyncio.get_running_loop()
         deadline = loop.time() + max(0.0, timeout)
         while (remaining := deadline - loop.time()) > 0:
@@ -138,7 +137,7 @@ class GenerationRuntimeService:
                     key = self._model_slot_key(target)
                     if not all(key):
                         return
-                    if self._model_slot_available(key, *self._slot_limits(target)):
+                    if self._model_slot_available(key, self._channel_slot_limits(target)):
                         return
                 waiter = loop.create_future()
                 self._model_slot_waiters.add(waiter)
@@ -154,7 +153,7 @@ class GenerationRuntimeService:
 
     def model_concurrency_snapshot(self) -> Dict[str, int]:
         with self._model_slots_lock:
-            _model_limits, channel_limits = self._slot_limits()
+            channel_limits = self._channel_slot_limits()
             active = sum(self._model_slots_active.values())
         return {"active": active, "limit": sum(channel_limits.values())}
 
@@ -284,6 +283,13 @@ class GenerationRuntimeService:
                 "channel_limit": channel_concurrency["limit"],
             }
         channel_concurrency = self.model_concurrency_snapshot()
+        snapshot = getattr(scheduler, "snapshot_state", None)
+        if callable(snapshot):
+            return {
+                **snapshot(),
+                "channel_active": channel_concurrency["active"],
+                "channel_limit": channel_concurrency["limit"],
+            }
         return {
             "limit": int(getattr(scheduler, "_limit", plugin._image_inflight_limit()) or 1),
             "active": int(getattr(scheduler, "_active", 0) or 0),

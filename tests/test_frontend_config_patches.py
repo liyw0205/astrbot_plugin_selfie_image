@@ -107,14 +107,69 @@ def test_novelai_parameters_only_show_for_novelai_image_channels():
     assert "EDITING_CHANNEL_KIND === 'image' && ch.provider_type === 'novelai' ? '' : 'none'" in channel_source
 
 
-def test_model_editor_exposes_per_model_concurrency_limit():
+def test_model_editor_no_longer_exposes_concurrency_limit():
     root = Path(__file__).resolve().parents[1]
     channel_source = (root / "pages/dashboard/source/channel_editor.js").read_text(encoding="utf-8")
 
     assert "model_concurrency_limits: collectModelConcurrencyLimits(ch, enabled)" in channel_source
-    assert "模型并发上限（默认 10）" in channel_source
-    assert 'type="number" min="1" max="100" step="1"' in channel_source
-    assert "setModelConcurrencyLimit(index, value, input)" in channel_source
+    assert "模型并发上限" not in channel_source
+    assert "model-concurrency-limit" not in channel_source
+    assert "setModelConcurrencyLimit" not in channel_source
+
+
+def test_channel_editor_exposes_channel_wide_concurrency_and_preserves_it_on_save():
+    template = (ROOT / "pages/dashboard/index.source.html").read_text(encoding="utf-8")
+    source = (ROOT / "pages/dashboard/source/channel_editor.js").read_text(encoding="utf-8")
+    bootstrap = (ROOT / "pages/dashboard/source/bootstrap.js").read_text(encoding="utf-8")
+    assert 'id="modalConcurrencyLimit" type="number" min="1" max="100" step="1"' in template
+    assert "渠道并发上限" in template
+    assert "默认 10" in template
+    assert 'value="10"' in template
+    assert "modalConcurrencyLimit" in bootstrap
+    assert "checkValidity()" in source[source.index("async function saveChannelModal"):]
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is unavailable")
+    script = r"""
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const elements = {};
+const context = vm.createContext({
+  PROVIDERS: ['openai'], defaultBaseUrlForProvider: () => 'https://image.test',
+  CONFIG: {image_channels: []}, EDITING_CHANNEL_KIND: 'image', EDITING_CHANNEL_INDEX: 0,
+  EDITING_CHANNEL_IS_NEW: false,
+  $: id => elements[id] ||= {value:'', checked:false},
+  document: {querySelectorAll: () => [{textContent:'one'}, {textContent:'two'}]},
+});
+vm.runInContext(process.argv[2], context);
+context.CONFIG.image_channels = [context.normalizeChannel({
+  id:'stable', name:'main', enabled_models:['one','two'], api_key:'******',
+  concurrency_limit:2, model_concurrency_limits:{one:1},
+})];
+assert.equal(context.CONFIG.image_channels[0].concurrency_limit, 2);
+for (const value of [1, 2, 3, 10, 100]) {
+  Object.assign(context.$('modalChannelName'), {value:'main'});
+  Object.assign(context.$('modalProvider'), {value:'openai'});
+  Object.assign(context.$('modalBaseUrl'), {value:'https://image.test'});
+  Object.assign(context.$('modalApiKey'), {value:'******'});
+  Object.assign(context.$('modalEnabled'), {checked:true});
+  context.$('modalConcurrencyLimit').value = String(value);
+  const saved = context.collectModalChannel();
+  assert.equal(saved.concurrency_limit, value);
+  assert.equal(saved.model_concurrency_limits.one, 1);
+  assert.equal(saved.api_key, '******');
+  assert.equal(context.normalizeChannel(JSON.parse(JSON.stringify(saved))).concurrency_limit, value);
+}
+context.$('modalConcurrencyLimit').value = '';
+assert.equal(context.collectModalChannel().concurrency_limit, 10);
+assert.equal(context.normalizeChannel({enabled_models:['one'], model_concurrency_limits:{one:1}}).concurrency_limit, 10);
+for (const invalid of [null, '', true, false, 'invalid', 1.5, NaN, Infinity, [], {}]) {
+  assert.equal(context.normalizeChannelConcurrencyLimit(invalid), 10);
+}
+assert.equal(context.normalizeChannel({enabled_models:['one'], concurrencyLimit:3}).concurrency_limit, 3);
+"""
+    result = subprocess.run([node, "-", source], input=script, text=True, capture_output=True, timeout=10)
+    assert result.returncode == 0, result.stderr
 
 
 def test_group_fixed_model_is_conditional_and_preview_mode_is_tristate():

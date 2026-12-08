@@ -276,7 +276,13 @@ async def generate_image_with_fallback(
                 attempts=redact_channel_attempts(attempts),
             )
         if not pending:
-            await target_slot_wait([target for _index, target in deferred], remain)
+            try:
+                await target_slot_wait([target for _index, target in deferred], remain)
+            except asyncio.TimeoutError:
+                return ImageGenerateResult(
+                    error=redact_sensitive_text(format_timeout_user_message("global", chain_timeout)),
+                    attempts=redact_channel_attempts(attempts),
+                )
             pending, deferred = deferred, []
             continue
         index, target = pending.pop(0)
@@ -299,7 +305,7 @@ async def generate_image_with_fallback(
                 attempt_info = _target_attempt_base(
                     target, index, key_index=key_index, multi_key=len(api_keys) > 1
                 )
-                reason = "渠道或模型并发已达上限，等待空位" if callable(target_slot_wait) else "渠道或模型并发已达上限，已跳过"
+                reason = "渠道并发已达上限，等待空位" if callable(target_slot_wait) else "渠道并发已达上限，已跳过"
                 attempt_info.update({
                     "elapsed_seconds": 0.0,
                     "success": False,

@@ -324,7 +324,7 @@ def extract_command_count(
     allow_attached: bool = False,
     allow_trailing: bool = False,
 ) -> Tuple[str, int]:
-    """Extract a batch count from flexible command parameter positions."""
+    """Extract explicit counts anywhere, or legacy counts in the prefix."""
     tokens = command_tokens_for_count(text)
     if not tokens:
         return "", 1
@@ -335,11 +335,13 @@ def extract_command_count(
     if count:
         return " ".join(remaining).strip(), normalize_count(count, max_count)
 
-    indices = [0, 1]
-    if allow_trailing or allow_attached:
-        indices.extend(range(2, len(tokens)))
-    for index in dict.fromkeys(indices):
-        if index >= len(tokens):
+    prefix_length = 3 if allow_trailing or allow_attached else 2
+    for index in range(min(prefix_length, len(tokens))):
+        # Comma-separated tags and weight groups mark prompt content, not
+        # command parameters (e.g. "1.2::playstation 2 graphics::").
+        if re.search(r"[,，]|::", tokens[index]):
+            break
+        if index and tokens[index - 1].startswith("-"):
             continue
         if is_prompt_quantity(tokens, index):
             continue
@@ -363,11 +365,13 @@ _PROMPT_RESOLUTION_FIELD_RE = re.compile(
     r"(?<![\w-])(分辨率|清晰度|resolution|quality|size)\s*[:：=]\s*([^\s，,；;。]+)",
     re.IGNORECASE,
 )
-_PROMPT_RESOLUTION_TIER_RE = re.compile(r"(?<![a-z0-9_-])([124]k)(?![a-z0-9_])", re.IGNORECASE)
+_PROMPT_RESOLUTION_TIER_RE = re.compile(r"(?<![a-z0-9_-])([1248]k)(?![a-z0-9_])", re.IGNORECASE)
 _ASPECT_OPTIONS = {"ar", "aspect", "aspect_ratio", "ratio"}
 _RESOLUTION_OPTIONS = {"resolution", "res", "quality", "size"}
+# Preserve prose delimiters, but do not accept an invalid value such as gif.png.
 _OUTPUT_FORMAT_RE = re.compile(
-    r"(?<!\S)--(?:format|output[-_]format)(?:[=\s]+([^\s]+))?(?=\s|$)", re.IGNORECASE,
+    r"(?<!\S)--(?:format|output[-_]format)(?:[=\s]+([^\s，,、；;。!?！？]+?)?)?"
+    r"(?=\s|$|[，,、；;。!?！？]|\.+(?:\s|$))", re.IGNORECASE,
 )
 _GIF_FRAME_HINT_RE = GIF_FRAME_HINT_RE
 _GIF_REQUEST_RE = re.compile(
@@ -425,7 +429,7 @@ def _has_aspect_option(text: str) -> bool:
 def _resolution_option_value(value: str, *, size: bool = False) -> str:
     text = str(value or "").strip().rstrip("。；;，,.")
     upper = text.upper()
-    if upper in {"1K", "2K", "4K"}:
+    if upper in {"1K", "2K", "4K", "8K"}:
         return upper
     if size:
         if "4096" in upper:
@@ -464,7 +468,7 @@ def merge_quoted_prompt(inline: str, quoted: str, *, allow_attached_count: bool 
         return quoted
     if not quoted:
         return inline
-    without_count, _ = extract_command_count(inline, 100, allow_attached=allow_attached_count, allow_trailing=True)
+    without_count, inline_count = extract_command_count(inline, 100, allow_attached=allow_attached_count, allow_trailing=True)
     has_count = without_count != " ".join(command_tokens_for_count(inline))
     without_options, _, _ = parse_prompt_options(without_count)
     try:
@@ -477,6 +481,9 @@ def merge_quoted_prompt(inline: str, quoted: str, *, allow_attached_count: bool 
 
     if has_count:
         quoted, _ = extract_command_count(quoted, 100, allow_attached=allow_attached_count, allow_trailing=True)
+        # The current count moves past the quoted body; make it explicit so
+        # downstream parsing never needs to scan that body for a bare number.
+        inline = f"{without_count} -c {inline_count}".strip()
     overridden = set()
     for match in _PROMPT_OPTION_RE.finditer(inline):
         key = match.group(1).lower().replace("-", "_")
@@ -496,6 +503,8 @@ def merge_quoted_prompt(inline: str, quoted: str, *, allow_attached_count: bool 
         key = match.group(1).lower().replace("-", "_")
         return " " if key in overridden and match.group(2) else match.group(0)
 
+    if overridden.intersection({"format", "output_format"}):
+        quoted = _OUTPUT_FORMAT_RE.sub(" ", quoted)
     quoted = _PROMPT_OPTION_RE.sub(keep_unless_overridden, quoted)
     if overridden.intersection(_ASPECT_OPTIONS):
         quoted = _REFERENCE_ASPECT_FIELD_RE.sub(" ", quoted)
@@ -566,6 +575,10 @@ def resolve_image_preset(
         default_aspect_ratio=default_aspect_ratio,
         default_resolution=default_resolution,
     )
+    input_aspect = aspect if (
+        str(aspect_ratio or "").strip() or aspect == REFERENCE_ASPECT
+        or _has_aspect_option(prompt) or extract_prompt_aspect_ratio(cleaned_prompt)
+    ) else ""
     resolved = presets.resolve(cleaned_prompt)
     preset_name = str(resolved.get("preset_name") or "").strip()
     if preset_name:
@@ -574,21 +587,14 @@ def resolve_image_preset(
         preset_resolution = str(resolved.get("resolution") or "").strip()
         if preset_resolution and resol == default_resolution and not input_resolution:
             resol = preset_resolution
-        cleaned_prompt, body_aspect, resol = parse_prompt_options(
-            cleaned_prompt, aspect, resol,
+        cleaned_prompt, aspect, resol = parse_prompt_options(
+            cleaned_prompt, preset_aspect or aspect, resol,
             default_aspect_ratio=default_aspect_ratio,
             default_resolution=default_resolution,
             preserve_whitespace=True,
         )
         resol = input_resolution or resol
-        if aspect != REFERENCE_ASPECT and not _has_aspect_option(prompt):
-            detected_aspect = (
-                body_aspect if body_aspect == REFERENCE_ASPECT else extract_prompt_aspect_ratio(cleaned_prompt)
-            )
-            if detected_aspect:
-                aspect = detected_aspect
-            elif preset_aspect and aspect == default_aspect_ratio:
-                aspect = preset_aspect
+        aspect = input_aspect or aspect
     return (
         cleaned_prompt,
         aspect,

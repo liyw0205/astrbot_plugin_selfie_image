@@ -342,8 +342,8 @@ def resolve_image_resolution(resolution: str, model: str = "") -> str:
     """Resolve automatic quality against the actual model for this attempt."""
     value = str(resolution or "").strip()
     if value.lower() not in {"", "自动", "auto", "automatic"}:
-        return value.upper() if value.upper() in {"1K", "2K", "4K"} else value
-    match = re.search(r"(?<![a-z0-9])([124])k(?![a-z0-9])", str(model or ""), re.I)
+        return value.upper() if value.upper() in {"1K", "2K", "4K", "8K"} else value
+    match = re.search(r"(?<![a-z0-9])([1248])k\Z", str(model or "").strip(), re.I)
     return f"{match.group(1)}K" if match else "1K"
 
 
@@ -386,7 +386,7 @@ def map_aspect_ratio_to_gpt_image_size(
 ) -> str:
     """Map the requested GPT Image canvas and tier to width x height."""
     orientation = _aspect_orientation(aspect)
-    scale = {"2K": 2, "4K": 4}.get(str(resolution or "").strip().upper(), 1)
+    scale = {"2K": 2, "4K": 4, "8K": 8}.get(str(resolution or "").strip().upper(), 1)
     if orientation == "square":
         width, height = 1024, 1024
     elif orientation == "landscape":
@@ -509,7 +509,7 @@ def _gpt_image_payload_profiles(req: ImageGenerateRequest, model: str) -> List[D
     if req.output_format:
         standard["output_format"] = req.output_format
     standard.update(_gif_payload_options(req))
-    if resolution in {"2K", "4K"} or (
+    if resolution in {"2K", "4K", "8K"} or (
         resolution == "1K" and resolve_image_resolution("自动", model) != "1K"
     ):
         # OpenAI-compatible gateways may expose larger tiers as an extension;
@@ -689,7 +689,7 @@ class OpenAIImageAdapter(BaseImageAdapter):
             size = _gpt_request_size(req, self.target.model or "gpt-image-1", resolution)
             if size:
                 form.add_field("size", size)
-        if resolution in {"2K", "4K"} or (
+        if resolution in {"2K", "4K", "8K"} or (
             resolution == "1K" and resolve_image_resolution("自动", self.target.model) != "1K"
         ):
             form.add_field("resolution", resolution.lower())
