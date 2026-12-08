@@ -90,6 +90,59 @@ def test_instructions_keep_visible_details_and_distinct_nai_syntax():
         assert term in instruction
 
 
+@pytest.mark.parametrize("nai", [False, True])
+def test_reverse_instructions_require_standalone_detailed_prompt_not_just_metadata(nai):
+    instruction = reverse_prompt_instruction(nai=nai)
+    for term in (
+        "prompt 是主要产出", "先组织完整的 prompt", "不能只在 outfit 中写细节",
+        "不能用服装类型或风格名称代替具体描述", "衣装分层", "扣件", "袜鞋", "穿着关系",
+        "躯干朝向", "手脚位置", "支撑或接触关系", "裁切范围", "主体与背景的位置关系",
+        "光照方向", "明暗分布", "主要配色", "不补写被遮挡的肢体",
+        "不为增加篇幅或标签数量编造细节",
+    ):
+        assert term in instruction
+    assert instruction.index("prompt（") < instruction.index("outfit（")
+
+
+def test_standard_reverse_instructions_prefer_reconstruction_over_brief_caption():
+    instruction = reverse_prompt_instruction()
+    assert "不是几句图片简介" in instruction
+    assert "将上述可见细节自然融入中文正文" in instruction
+    assert "不要在正文中重复编号、来源判断或说明字段标题" in instruction
+    assert "negative_prompt" not in instruction
+
+
+def test_nai_reverse_instructions_keep_tags_concise_without_simplifying_detail():
+    instruction = reverse_prompt_instruction(nai=True)
+    assert "单个标签简洁不等于整体细节少" in instruction
+    assert "将 outfit 中已确认的细节逐项转换为英文标签" in instruction
+    assert "不要把中文说明直接拼进标签" in instruction
+
+
+@pytest.mark.parametrize("nai", [False, True])
+def test_detailed_prompt_survives_parsing_and_reply_without_summary_or_truncation(nai):
+    if nai:
+        prompt = ", ".join(f"visible_detail_{index}" for index in range(200))
+        prompt += ", 1.2::white collar, gold trim::, mary janes"
+    else:
+        prompt = "深蓝色长卷发，白色蕾丝发箍，宝石蝴蝶结领结，白色拼接前襟与黑色排扣，袖口金色纹样。" * 70
+        prompt += "白色花边短袜，带横跨带和金属扣的玛丽珍粗跟鞋，侧光照亮鞋面。"
+    assert 1000 < len(prompt) < MAX_PROMPT_LENGTH
+    result = parse_reverse_prompt_response(response(prompt=prompt), nai=nai)
+    assert result["prompt"] == prompt
+    record = {
+        "image_code": "PZ43RE", "prompt_format": "nai" if nai else "plain",
+        "prompt": result["prompt"], "prompt_details": result,
+        "negative_prompt": result.get("negative_prompt", ""),
+    }
+    label, prompts = reverse_prompt_reply_parts(record)
+    assert "反推编号：PZ43RE" in label
+    assert prompt not in label
+    assert prompts[0] == prompt
+    if nai:
+        assert prompts[1] == "lowres, bad anatomy, text, watermark"
+
+
 @pytest.mark.parametrize("negative", ["lowres, bad anatomy, text, watermark", ""])
 def test_nai_reply_keeps_both_copyable_prompts_with_the_numbered_metadata(negative):
     details = parse_reverse_prompt_response(response(negative_prompt=negative), nai=True)

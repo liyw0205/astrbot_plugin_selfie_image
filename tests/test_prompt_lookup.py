@@ -561,7 +561,7 @@ def test_reverse_prompt_without_selected_model_uses_current_chat_llm(plugin):
     assert call.args[0] is event
     assert len(call.args) == 2
     assert "反推出一个适合图像生成模型使用的中文提示词" in call.args[1]
-    assert call.kwargs == {"timeout": 30, "images": [image]}
+    assert call.kwargs == {"timeout": 15, "images": [image]}
     plugin._chat_via_framework_provider.assert_not_awaited()
 
 
@@ -718,6 +718,70 @@ def test_nai_reverse_uses_selected_vision_model_and_redacts_failures(plugin):
     assert len(result) == 2 and "暂时无法反推提示词" in result[-1]
     assert "sk-abcdefghijklmnopqrstuv" not in result[-1]
     assert plugin._reverse_prompt_rows() == []
+
+
+@pytest.mark.parametrize("nai", [False, True])
+@pytest.mark.parametrize("provider_id", ["vision/qwen-vl", ""])
+@pytest.mark.parametrize("second_succeeds", [False, True])
+def test_reverse_prompt_retry_is_silent_until_final_result(plugin, nai, provider_id, second_succeeds):
+    data = sample_image()
+    plugin.config = AICatConfig.from_dict({"image": {"reverse_prompt_model": provider_id}})
+    del plugin._reverse_image_prompt_with_llm
+    plugin._event_reference_images.return_value = [ImageReference(data=data)]
+    plugin._record_auxiliary_health = AsyncMock()
+    plugin._chat_via_framework_provider = AsyncMock()
+    plugin._call_text_llm = AsyncMock()
+    caller = plugin._chat_via_framework_provider if provider_id else plugin._call_text_llm
+    plugin._run_image_generation = AsyncMock()
+    event = Event()
+    messages = []
+
+    async def run():
+        entered_retry = asyncio.Event()
+        release_retry = asyncio.Event()
+
+        async def respond(*_args, **_kwargs):
+            if caller.await_count == 1:
+                raise RuntimeError("intermediate provider failure")
+            entered_retry.set()
+            await release_retry.wait()
+            if not second_succeeds:
+                raise RuntimeError("final provider failure with API key sk-abcdefghijklmnopqrstuv")
+            return json.dumps({"prompt": "1girl, white shirt", "negative_prompt": "lowres"})
+
+        caller.side_effect = respond
+
+        async def collect():
+            method = plugin.cmd_view_nai_prompt if nai else plugin.cmd_reverse_image_prompt
+            async for message in method(event):
+                messages.append(message)
+
+        task = asyncio.create_task(collect())
+        try:
+            await asyncio.wait_for(entered_retry.wait(), timeout=1)
+            assert messages == ["稍等，我仔细看看这张图。"]
+            assert plugin._reverse_prompt_rows() == []
+        finally:
+            release_retry.set()
+            await task
+
+    asyncio.run(run())
+
+    assert caller.await_count == 2
+    assert all(call.kwargs["images"] == [data] for call in caller.await_args_list)
+    assert event.sent == []
+    assert all("intermediate provider failure" not in message for message in messages)
+    assert all(word not in message for message in messages for word in ("重试", "两次", "第1次", "第2次"))
+    if second_succeeds:
+        assert len(messages) == 3 and "反推编号：" in messages[1]
+        expected_prompt = "1girl, white shirt\n\nlowres" if nai else "1girl, white shirt"
+        assert messages[2] == expected_prompt
+        assert len(plugin._reverse_prompt_rows()) == 1
+    else:
+        assert len(messages) == 2 and "暂时无法反推提示词：final provider failure" in messages[-1]
+        assert "sk-abcdefghijklmnopqrstuv" not in messages[-1]
+        assert plugin._reverse_prompt_rows() == []
+    plugin._run_image_generation.assert_not_awaited()
 
 
 def test_uppercase_nai_command_extracts_code_from_message(plugin):
