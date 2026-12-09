@@ -1315,6 +1315,18 @@ class ImageChannelController:
     def __init__(self, plugin: Any) -> None:
         self.plugin = plugin
 
+    async def test_auxiliary(self, payload: Any) -> ImageChannelControllerResult:
+        hook = getattr(self.plugin, "web_test_auxiliary_model", None)
+        if not callable(hook):
+            raise WebContractError("当前版本不支持辅助模型测试", 501)
+        try:
+            data = await hook(payload)
+        except ValueError as exc:
+            raise WebContractError(str(exc), 400) from exc
+        except Exception as exc:
+            raise WebContractError("模型测试失败", 500) from exc
+        return ImageChannelControllerResult(redact_sensitive_data(data))
+
     async def test(self, payload: Any) -> ImageChannelControllerResult:
         hook = getattr(self.plugin, "web_test_image", None)
         if not callable(hook):

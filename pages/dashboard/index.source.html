@@ -134,10 +134,16 @@
         <h2>模型渠道</h2>
         <div class="floating-actions" aria-label="添加渠道">
           <button class="secondary has-label" type="button" data-channel-add="image" onclick="addChannel()" data-tooltip="添加生图渠道" aria-label="添加生图渠道" title="添加生图渠道"><span class="floating-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span><span class="floating-label">图</span></button>
+          <button class="secondary has-label" type="button" data-channel-add="audit" onclick="addChannel('audit')" data-tooltip="添加辅助渠道" aria-label="添加辅助渠道" title="添加辅助渠道"><span class="floating-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span><span class="floating-label">辅</span></button>
         </div>
       </div>
-      <div id="channelPaneImage" class="channel-pane active"><div id="channelList"></div></div>
-      <div class="priority-block" data-priority-kind="image">
+      <div id="channelTabs" class="tabs-inline" role="tablist" aria-label="渠道分类">
+        <button id="channelTabImage" class="secondary active" type="button" role="tab" aria-selected="true" aria-controls="channelPaneImage" data-channel-kind="image">生图渠道</button>
+        <button id="channelTabAudit" class="secondary" type="button" role="tab" aria-selected="false" aria-controls="channelPaneAudit" data-channel-kind="audit" tabindex="-1">辅助渠道</button>
+      </div>
+      <div id="channelPaneImage" class="channel-pane active" role="tabpanel" aria-labelledby="channelTabImage"><div id="channelList"></div></div>
+      <div id="channelPaneAudit" class="channel-pane" role="tabpanel" aria-labelledby="channelTabAudit"><div id="auditChannelList"></div></div>
+      <div id="imagePriorityBlock" class="priority-block" data-priority-kind="image">
         <h3>生图模型优先级</h3>
         <p class="muted">候选范围：有优先级时只用优先级模型，未设置时使用全部启用模型。顺序会依次重试，随机只选一个，固定只用候选模型 1。</p>
         <div class="grid">
@@ -660,7 +666,7 @@
     </section>
 
     <section id="audit" role="tabpanel" aria-labelledby="configurationAudit">
-      <div class="between"><h2>辅助功能</h2><button class="icon-button secondary" id="refreshFrameworkModels" type="button" aria-label="刷新框架模型" title="刷新框架模型">↻</button></div>
+      <div class="between"><h2>辅助功能</h2><button class="icon-button secondary" id="refreshFrameworkModels" type="button" aria-label="刷新模型" title="刷新模型">↻</button></div>
       <div id="frameworkModelsStatus" class="muted" role="status"></div>
       <div id="auditViewTabs" class="tabs-inline" role="tablist" aria-label="辅助功能分类">
         <button id="auditViewTabReview" class="secondary active" type="button" role="tab" aria-selected="true" aria-controls="auditViewReview" data-audit-view="review">审核</button>
@@ -688,7 +694,7 @@
         </div>
       </div>
       <div id="auditViewTranslation" class="selfie-view-panel" role="tabpanel" aria-labelledby="auditViewTabTranslation" hidden>
-        <p class="muted">开启后使用所选框架模型将提示词译成英文；原文仍记入记录，翻译失败时保留原文。</p>
+        <p class="muted">开启后使用所选模型将提示词译成英文；原文仍记入记录，翻译失败时保留原文。</p>
         <div class="grid">
           <label class="checkline"><input id="enableImagePromptEn" type="checkbox"> 生图提示词转英文</label>
           <div><label for="promptEnMode">翻译模式</label>
@@ -752,7 +758,7 @@
           <div><label>Base URL</label><input id="modalBaseUrl" placeholder="https://..."></div>
           <button class="secondary restore-btn" id="modalBaseUrlRestore" type="button" title="恢复为当前类型默认 Base URL" aria-label="恢复默认 Base URL">↺</button>
         </div>
-        <div><label>API Key（可多行，每行一把；鉴权失败或限流会自动换下一把）</label><textarea id="modalApiKey" rows="3" placeholder="sk-xxx&#10;sk-yyy"></textarea></div>
+        <div><label id="modalApiKeyLabel">API Key（可多行，每行一把；鉴权失败或限流会自动换下一把）</label><textarea id="modalApiKey" rows="3" placeholder="sk-xxx&#10;sk-yyy"></textarea></div>
         <div><label>代理</label><select id="modalProxyId"><option value="">直连（不使用代理）</option></select></div>
         <div><label for="modalConcurrencyLimit">渠道并发上限（默认 10）</label><input id="modalConcurrencyLimit" type="number" min="1" max="100" step="1" value="10" placeholder="10" title="同一渠道的所有模型和 API Key 共用此上限；留空使用 10"></div>
       </div>
@@ -1130,6 +1136,7 @@
   <script>
 <!-- dashboard-source: runtime.js -->
 <!-- dashboard-source: channel_editor.js -->
+<!-- dashboard-source: auxiliary_models.js -->
 <!-- dashboard-source: configuration.js -->
 <!-- dashboard-source: monitoring.js -->
 <!-- dashboard-source: records_assets.js -->

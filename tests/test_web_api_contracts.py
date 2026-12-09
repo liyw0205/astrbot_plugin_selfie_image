@@ -2366,6 +2366,41 @@ def test_framework_model_metadata_is_shared_by_both_web_adapters(http):
         assert_failure(http.call("/api/framework-models", headers={}), 401)
 
 
+@pytest.mark.parametrize("mode", ["chat", "vision"])
+def test_auxiliary_model_probe_is_shared_by_both_web_adapters(http, mode):
+    calls = []
+
+    async def probe(payload):
+        calls.append(payload)
+        return {"success": True, "text": "observed", "elapsed_seconds": 1.25}
+
+    http.plugin.web_test_auxiliary_model = probe
+    body = {"model_id": "chat/vision", "mode": mode}
+    assert assert_success(http.call("/api/test-auxiliary-model", method="POST", body=body)) == {
+        "success": True, "text": "observed", "elapsed_seconds": 1.25,
+    }
+    assert calls == [body]
+    if http.adapter == "flask":
+        assert_failure(http.call("/api/test-auxiliary-model", method="POST", body=body, headers={}), 401)
+        assert calls == [body]
+
+
+def test_auxiliary_model_probe_validation_and_failure_are_safe(http):
+    async def invalid(_payload):
+        raise ValueError("请选择要测试的模型")
+
+    http.plugin.web_test_auxiliary_model = invalid
+    assert_failure(http.call("/api/test-auxiliary-model", method="POST", body={}), 400, "请选择要测试的模型")
+
+    async def fail(_payload):
+        raise RuntimeError("private-framework-secret")
+
+    http.plugin.web_test_auxiliary_model = fail
+    result = http.call("/api/test-auxiliary-model", method="POST", body={})
+    assert_failure(result, 500, "模型测试失败")
+    assert "private-framework-secret" not in json.dumps(result.payload)
+
+
 def test_framework_model_list_failure_is_reported_without_provider_details(http):
     def fail():
         raise RuntimeError("private framework configuration")

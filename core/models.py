@@ -6,10 +6,11 @@ import copy
 import json
 import math
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import count
 import threading
 from typing import Any, Dict, Iterable, List, Optional
+from urllib.parse import quote
 
 from .constants import NAI_DEFAULT_SIZE, NAI_SIZES, PROVIDER_TYPES
 from .proxy import LOCAL_IMAGE_WAIT_SECONDS
@@ -29,6 +30,11 @@ MASKED_SECRET_VALUES = frozenset(
         "已隐藏",
     }
 )
+
+
+def auxiliary_model_id(channel_id: str, model: str) -> str:
+    """Keep independent channel selections distinct from framework provider IDs."""
+    return f"auxiliary:{quote(channel_id, safe='')}/{quote(model, safe='')}"
 
 
 def is_masked_secret(value: Any) -> bool:
@@ -767,9 +773,14 @@ class AICatConfig:
             return cached
         targets: List[ImageModelTarget] = []
         for channel in self.audit_channels:
-            targets.extend(
-                channel.targets(self.image_global_timeout, request_timeout=LOCAL_IMAGE_WAIT_SECONDS)
-            )
+            if channel.provider_type not in {"openai", "openai_chat", "gemini_openai", "gemini"}:
+                continue
+            # Auxiliary channels speak text/vision protocols, never image APIs
+            # inferred from a model name such as grok or nai.
+            protocol = "gemini" if channel.provider_type == "gemini" else "openai_chat"
+            targets.extend(replace(target, provider_type=protocol) for target in channel.targets(
+                self.image_global_timeout, request_timeout=60,
+            ))
         result = self._bind_download_proxies(targets)
         return self._store_targets(key, result)
 
@@ -1249,13 +1260,15 @@ def preflight_image_channel(raw: Any, *, kind: str = "image") -> Dict[str, Any]:
     errors: List[Dict[str, str]] = []
     channel = _build_image_channel(raw if isinstance(raw, dict) else {})
     label = channel.name or "未命名渠道"
-    kind_label = "审核渠道" if kind == "audit" else "生图渠道"
+    kind_label = "辅助渠道" if kind == "audit" else "生图渠道"
     auto_disabled = False
 
     if not str(channel.name or "").strip():
         errors.append({"field": "name", "message": f"{kind_label}缺少名称"})
     if channel.provider_type not in PROVIDER_TYPES:
         errors.append({"field": "provider_type", "message": f"{kind_label} {label} 的 provider_type 无效"})
+    elif kind == "audit" and channel.provider_type not in {"openai", "openai_chat", "gemini_openai", "gemini"}:
+        errors.append({"field": "provider_type", "message": f"{kind_label} {label} 仅支持 OpenAI 兼容聊天或 Gemini 原生协议"})
     if not str(channel.base_url or "").strip():
         errors.append({"field": "base_url", "message": f"{kind_label} {label} 缺少 base_url"})
     if not channel.resolved_api_keys():
@@ -1299,17 +1312,18 @@ def sanitize_channels_for_save(raw: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def preflight_config_channels(raw: Dict[str, Any]) -> Dict[str, Any]:
-    """Preflight generation channels; retired auxiliary data is inert."""
+    """Preflight generation and independent auxiliary channels without network IO."""
     data = sanitize_channels_for_save(copy.deepcopy(raw if isinstance(raw, dict) else {}))
     image_results = [preflight_image_channel(item, kind="image") for item in template_list_items(data.get("image_channels"))]
+    audit_results = [preflight_image_channel(item, kind="audit") for item in template_list_items(data.get("audit_channels"))]
     errors: List[Dict[str, str]] = []
-    for result in image_results:
+    for result in (*image_results, *audit_results):
         errors.extend(result.get("errors") or [])
     return {
         "ok": not errors,
         "errors": errors,
         "image_channels": image_results,
-        "audit_channels": [],
+        "audit_channels": audit_results,
         "message": "；".join(item["message"] for item in errors),
         "config": data,
     }

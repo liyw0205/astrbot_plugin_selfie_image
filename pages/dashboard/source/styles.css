@@ -441,6 +441,15 @@
     #selectPickerOptions button.secondary { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 500; text-align: left; white-space: normal; overflow-wrap: anywhere; background: #fff !important; color: var(--text) !important; border-color: var(--line) !important; box-shadow: none !important; }
     #selectPickerOptions button.secondary[aria-pressed="true"] { border-color: #2563eb !important; color: #2563eb !important; }
     .select-picker-options button:disabled { opacity: .45; }
+    .select-picker-model-row { display: grid; grid-template-columns: minmax(0, 1fr) 36px 36px; gap: 6px; align-items: center; }
+    .select-picker-model-row > [data-select-index] { min-width: 0; min-height: 40px; }
+    .select-picker-model-row > [data-select-index] > span:first-child { min-width: 0; }
+    .select-picker-model-row > [data-select-index] > span:last-child { flex: 0 0 14px; text-align: center; }
+    .select-picker-model-test { width: 36px; height: 36px; display: grid; place-items: center; padding: 7px; }
+    .select-picker-model-test svg { width: 18px; height: 18px; }
+    .model-test-toast { max-width: min(480px, calc(100vw - 32px)); max-height: min(300px, 60vh); overflow: auto; border-radius: 6px; }
+    .model-test-toast > span { min-width: 0; white-space: pre-wrap; }
+    #imagePriorityBlock[hidden] { display: none; }
     .select-picker-group { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
     body.authed select:not([multiple]) { appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; padding-right: 32px; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
     .preset-manager-views { margin-top: 0; }

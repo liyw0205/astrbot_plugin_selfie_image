@@ -778,6 +778,17 @@ class SelfieImageDashboardAPI:
             return file_response(result["path"], filename=result["filename"], content_type="application/zip")
         return self._ok(result)
 
+    async def page_test_auxiliary_model(self) -> Any:
+        payload, error = await self._json_object_payload()
+        if error:
+            return error
+        assert payload is not None
+        try:
+            result = await self._image_channel_controller.test_auxiliary(payload)
+        except WebContractError as exc:
+            return self._fail(str(exc), exc.status_code)
+        return self._ok(result.data, **result.extra)
+
     async def page_test_image_channel(self) -> Any:
         payload, error = await self._json_object_payload()
         if error:

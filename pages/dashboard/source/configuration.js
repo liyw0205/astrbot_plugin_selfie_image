@@ -606,7 +606,7 @@
     }
     function proxyUsage(proxyId) {
       const rows = [];
-      for (const [kind, channels] of [['生图', CONFIG.image_channels]]) {
+      for (const [kind, channels] of [['生图', CONFIG.image_channels], ['辅助', CONFIG.audit_channels]]) {
         for (const channel of channels || []) {
           if (!channel) continue;
           const usesChannel = channel.proxy_id === proxyId;
@@ -748,7 +748,7 @@
           const removed = CONFIG.proxies.splice(idx, 1)[0];
           const rid = removed && removed.id;
           if (rid) {
-            for (const list of [CONFIG.image_channels]) {
+            for (const list of [CONFIG.image_channels, CONFIG.audit_channels]) {
               for (const ch of list || []) {
                 if (ch && ch.proxy_id === rid) ch.proxy_id = '';
                 if (ch?.model_download_proxy_ids) for (const [model, id] of Object.entries(ch.model_download_proxy_ids)) {
@@ -762,7 +762,7 @@
           await persistConfig(false, '代理已删除', {
             quiet: true,
             toast: true,
-            patchDomains: ['proxies', 'image_channels'],
+            patchDomains: ['proxies', 'image_channels', 'audit_channels'],
           });
         };
         card.querySelector('[data-act="test"]').onclick = () => testProxyRow(idx, 'connect');
@@ -820,13 +820,14 @@
       }
     }
 
-    function channelListSaveSnapshot() {
+    function channelListSaveSnapshot(kind = 'image') {
       ensureConfig();
       normalizeChannels();
-      for (const ch of CONFIG.image_channels || []) {
+      for (const ch of channelListFor(kind) || []) {
         softDisableChannelIfNoModels(ch);
       }
       const copy = value => JSON.parse(JSON.stringify(value || []));
+      if (kind === 'audit') return {audit_channels: copy(CONFIG.audit_channels)};
       return {
         image_channels: copy(CONFIG.image_channels),
         enabled_image_model_priority: $('priorityList') ? textList('priorityList') : copy(CONFIG.enabled_image_model_priority),
@@ -866,9 +867,9 @@
         return false;
       }
     }
-    async function scheduleChannelListAutoSave() {
+    async function scheduleChannelListAutoSave(kind = 'image') {
       if (isChannelModalOpen()) return false;
-      const snapshot = channelListSaveSnapshot();
+      const snapshot = channelListSaveSnapshot(kind);
       const mutationSeq = ++CONFIG_MUTATION_SEQ;
       return await enqueueConfigWrite(() => persistChannelListSnapshot(snapshot, mutationSeq));
     }

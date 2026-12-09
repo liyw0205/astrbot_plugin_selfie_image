@@ -310,6 +310,11 @@ class ImageChannelRouteContract:
 
 IMAGE_CHANNEL_ROUTE_CONTRACTS = (
     ImageChannelRouteContract(
+        "test_auxiliary_model", "/api/test-auxiliary-model", "test-auxiliary-model",
+        ("POST",), "test_auxiliary_model", "page_test_auxiliary_model",
+        "Selfie Image auxiliary chat and vision probe",
+    ),
+    ImageChannelRouteContract(
         "test_image_channel", "/api/test-image-channel", "test-image-channel", ("POST",),
         "test_image_channel", "page_test_image_channel", "Selfie Image sync channel test",
     ),

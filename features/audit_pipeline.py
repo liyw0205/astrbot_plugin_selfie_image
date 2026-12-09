@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 import hashlib
 from io import BytesIO
 import re
 import time
+from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 try:
@@ -14,7 +16,8 @@ try:
 except ImportError:
     from astrbot.api.event import AstrMessageEvent
 
-from ..core.models import DEFAULT_CONFIG, ImageModelTarget
+from ..core.models import DEFAULT_CONFIG, ImageModelTarget, auxiliary_model_id
+from ..core.auxiliary_provider import auxiliary_error_text, chat_via_auxiliary_target
 from ..core.error_classify import classify_generation_error
 from .access_policy import audit_enabled_for_event
 from ..prompts.prompt_translation import parse_prompt_en_response
@@ -38,11 +41,17 @@ class AuditMixin:
         timeout: int = 30,
         allow_provider_fallback: bool = True,
     ) -> str:
-        """Use a selected framework provider or the current conversation model."""
+        """Use an explicit auxiliary/framework model or the current chat model."""
         provider_id = str(provider_id or "").strip()
         started = time.monotonic()
+        target = None
         try:
-            if provider_id:
+            if provider_id.startswith("auxiliary:"):
+                target = self._find_auxiliary_target(provider_id)
+                if target is None:
+                    raise RuntimeError("所选辅助模型不可用，请检查渠道开关和已启用模型")
+                request = self._audit_chat_via_target(replace(target, timeout=timeout), text, images=images)
+            elif provider_id:
                 request = self._chat_via_framework_provider(provider_id, text, images=images)
             else:
                 kwargs = {"allow_provider_fallback": False} if not allow_provider_fallback else {}
@@ -50,12 +59,14 @@ class AuditMixin:
             try:
                 result = await asyncio.wait_for(request, timeout=timeout)
             except asyncio.TimeoutError as exc:
-                raise RuntimeError(f"框架模型调用超时（{timeout}s）") from exc
+                source = "辅助" if provider_id.startswith("auxiliary:") else "框架"
+                raise RuntimeError(f"{source}模型调用超时（{timeout}s）") from exc
             if not str(result or "").strip():
-                raise RuntimeError("框架模型没有返回有效内容")
+                raise RuntimeError("所选模型没有返回有效内容")
             elapsed = time.monotonic() - started
             attempt = {
-                "channel": provider_id or "astrbot",
+                "channel": target.channel_name if target else provider_id or "astrbot",
+                "model": target.model if target else provider_id,
                 "success": True,
                 "elapsed_seconds": elapsed,
                 "error_category": "",
@@ -68,15 +79,52 @@ class AuditMixin:
             info = classify_generation_error(str(exc))
             await self._record_auxiliary_health(
                 {
-                    "channel": provider_id or "astrbot",
+                    "channel": target.channel_name if target else provider_id or "astrbot",
+                    "model": target.model if target else provider_id,
                     "success": False,
                     "elapsed_seconds": elapsed,
                     "error_category": str(info.get("category") or "unknown"),
-                    "error": str(exc),
+                    "error": auxiliary_error_text(exc, target),
                 },
                 media_type=media_type,
             )
             raise
+
+    def _find_auxiliary_target(self, model_id: str) -> Optional[ImageModelTarget]:
+        return next((target for target in self.config.get_audit_targets()
+                     if auxiliary_model_id(target.channel_id or target.channel_name, target.model) == model_id), None)
+
+    async def _audit_chat_via_target(
+        self, target: ImageModelTarget, text: str, *, images: Optional[List[bytes]] = None,
+    ) -> str:
+        return await chat_via_auxiliary_target(
+            target, text, images, registry=getattr(self, "_image_session_registry", None),
+        )
+
+    async def web_test_auxiliary_model(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        model_id = payload.get("model_id")
+        mode = payload.get("mode")
+        if not isinstance(model_id, str) or not model_id.strip() or len(model_id) > 1024:
+            raise ValueError("请选择要测试的模型")
+        if not isinstance(mode, str) or mode not in {"chat", "vision"}:
+            raise ValueError("测试类型必须是 chat 或 vision")
+        started = time.monotonic()
+        try:
+            images = []
+            if mode == "vision":
+                try:
+                    images = [(Path(__file__).resolve().parents[1] / "logo.png").read_bytes()]
+                except OSError as exc:
+                    raise RuntimeError("测试 Logo 图片不可用") from exc
+            text = await self._call_auxiliary_model(
+                model_id.strip(), "hi" if mode == "chat" else "请简短描述这张图片中可见的主体、颜色和文字，不要猜测，100字以内。",
+                images=images, timeout=60, allow_provider_fallback=False,
+            )
+            return {"success": True, "text": str(text)[:2000], "elapsed_seconds": time.monotonic() - started}
+        except Exception as exc:
+            target = self._find_auxiliary_target(model_id.strip()) if model_id.startswith("auxiliary:") else None
+            return {"success": False, "text": auxiliary_error_text(exc, target)[:600],
+                    "elapsed_seconds": time.monotonic() - started}
 
     async def _record_auxiliary_health(self, attempt: Mapping[str, Any], *, media_type: str) -> None:
         recorder = getattr(self, "_record_channel_health", None)
@@ -206,7 +254,7 @@ class AuditMixin:
         image: bytes,
         *, requirements: str = "",
     ) -> str | Dict[str, str]:
-        """Use the selected framework vision model or current chat LLM."""
+        """Use the selected vision model or current chat LLM."""
         return await self._reverse_prompt_with_llm(event, image, requirements=requirements)
 
     async def _reverse_nai_image_prompt_with_llm(
@@ -248,7 +296,7 @@ class AuditMixin:
         )
         result = parse_reverse_prompt_response(response, nai=nai)
         if not result:
-            raise RuntimeError("框架模型没有返回有效提示词")
+            raise RuntimeError("所选模型没有返回有效提示词")
         return result
 
     async def _describe_reference_images_for_generation(

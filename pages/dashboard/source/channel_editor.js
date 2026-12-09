@@ -243,12 +243,14 @@
     }
     function normalizeChannels() {
       CONFIG.image_channels = (CONFIG.image_channels || []).map(normalizeChannel);
+      CONFIG.audit_channels = (CONFIG.audit_channels || []).map(normalizeChannel);
     }
     function channelListFor(kind) {
-      return CONFIG.image_channels;
+      return kind === 'audit' ? CONFIG.audit_channels : CONFIG.image_channels;
     }
     function setChannelListFor(kind, list) {
-      CONFIG.image_channels = list;
+      if (kind === 'audit') CONFIG.audit_channels = list;
+      else CONFIG.image_channels = list;
     }
     function setChannelEnabledModels(ch, list) {
       ch.enabled_models = uniq(list);
@@ -274,13 +276,16 @@
       );
     }
     function channelFactory(kind = 'image') {
-      return newChannel;
+      return kind === 'audit' ? newAuxiliaryChannel : newChannel;
     }
     function newChannelId() {
       return 'ch_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
     }
     function newChannel() {
       return normalizeChannel({id:newChannelId(), name:'new-channel', provider_type:'openai', base_url:'https://api.openai.com', api_key:'', model:'', enabled_models:[], enabled:false, models_cache:[]});
+    }
+    function newAuxiliaryChannel() {
+      return normalizeChannel({id:newChannelId(), name:'new-auxiliary', provider_type:'openai_chat', base_url:'https://api.openai.com', api_key:'', enabled_models:[], enabled:false, models_cache:[]});
     }
     function applyProviderDefaults(ch, force = false, kind = 'image') {
       ch = ch && typeof ch === 'object' ? ch : {};
@@ -301,10 +306,11 @@
       }
       return ch;
     }
-    function addChannel() {
+    function addChannel(kind = 'image') {
       ensureConfig();
       normalizeChannels();
-      openChannelModal(-1, 'image', { isNew: true });
+      switchChannelView(kind);
+      openChannelModal(-1, kind, { isNew: true });
     }
     function removeChannel(index, kind = 'image') {
       // AstrBot iframe may block native confirmation dialogs; use two-click page button instead.
@@ -329,21 +335,35 @@
       list.splice(index, 1);
       renderAllChannelLists();
       refreshModelSelectors();
-      scheduleChannelListAutoSave();
+      scheduleChannelListAutoSave(kind);
       showToast('渠道已删除', 'ok');
     }
     function duplicateChannel(index, kind = 'image') {
       const list = channelListFor(kind);
-      const factory = newChannel;
+      const factory = channelFactory(kind);
       const copy = JSON.parse(JSON.stringify(list[index] || factory()));
       copy.name = (copy.name || 'channel') + '-copy';
       list.splice(index + 1, 0, normalizeChannel(copy));
       renderAllChannelLists();
       refreshModelSelectors();
-      scheduleChannelListAutoSave();
+      // The server restores masked keys using the source identity, then
+      // assigns the copy a new ID before returning the saved configuration.
+      return scheduleChannelListAutoSave(kind);
     }
     function renderAllChannelLists() {
       renderChannels();
+    }
+    function switchChannelView(kind = 'image') {
+      const auxiliary = kind === 'audit';
+      for (const button of document.querySelectorAll('[data-channel-kind]')) {
+        const active = button.dataset.channelKind === (auxiliary ? 'audit' : 'image');
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-selected', String(active));
+        button.tabIndex = active ? 0 : -1;
+      }
+      $('channelPaneImage').classList.toggle('active', !auxiliary);
+      $('channelPaneAudit').classList.toggle('active', auxiliary);
+      $('imagePriorityBlock').hidden = auxiliary;
     }
     function renderChannelCards(boxId, list, kind, emptyText) {
       const box = $(boxId);
@@ -395,7 +415,7 @@
           card.querySelector('[data-channel-state]').textContent = target.enabled === false ? '已停用' : '使用中';
           card.querySelector('[data-channel-state]').classList.toggle('gray', target.enabled === false);
           refreshModelSelectors();
-          const saved = await scheduleChannelListAutoSave();
+          const saved = await scheduleChannelListAutoSave(kind);
           if (!saved) {
             const rollbackList = channelListFor(kind) || [];
             if (rollbackList[i]) rollbackList[i].enabled = previous;
@@ -413,10 +433,11 @@
     function renderChannels() {
       normalizeChannels();
       renderChannelCards('channelList', CONFIG.image_channels || [], 'image', '还没有生图渠道。');
+      renderChannelCards('auditChannelList', CONFIG.audit_channels || [], 'audit', '还没有辅助渠道。');
     }
     function collectChannels() {
       normalizeChannels();
-      for (const ch of CONFIG.image_channels || []) {
+      for (const ch of [...(CONFIG.image_channels || []), ...(CONFIG.audit_channels || [])]) {
         softDisableChannelIfNoModels(ch);
       }
     }
@@ -494,7 +515,7 @@
       normalizeChannels();
       const isNew = !!options.isNew || index < 0;
       EDITING_CHANNEL_IS_NEW = isNew;
-      EDITING_CHANNEL_KIND = 'image';
+      EDITING_CHANNEL_KIND = kind === 'audit' ? 'audit' : 'image';
       EDITING_CHANNEL_INDEX = isNew ? -1 : index;
       CHANNEL_MODAL_DIRTY = false;
       const factory = channelFactory(EDITING_CHANNEL_KIND);
@@ -512,16 +533,20 @@
       }
       const titles = {
         image: isNew ? '新建生图渠道' : '编辑生图渠道',
+        audit: isNew ? '新建辅助渠道' : '编辑辅助渠道',
       };
       $('channelModalTitle').textContent = titles[EDITING_CHANNEL_KIND] || (isNew ? '新建渠道' : '编辑渠道');
-      const providerChoices = PROVIDERS;
-      const defaultProvider = ch.provider_type || 'openai';
+      const providerChoices = EDITING_CHANNEL_KIND === 'audit' ? ['openai_chat', 'gemini'] : PROVIDERS;
+      const defaultProvider = EDITING_CHANNEL_KIND === 'audit'
+        ? (ch.provider_type === 'gemini' ? 'gemini' : 'openai_chat') : ch.provider_type || 'openai';
       setSelectOptions('modalProvider', providerChoices, defaultProvider);
       const sel = $('modalProvider');
       if (EDITING_CHANNEL_KIND === 'image') {
         Array.from(sel.options || []).forEach(opt => {
           opt.textContent = IMAGE_PROVIDER_LABELS[opt.value] || opt.value;
         });
+      } else {
+        Array.from(sel.options).forEach(opt => { opt.textContent = opt.value === 'gemini' ? 'Gemini 原生' : 'OpenAI 兼容聊天'; });
       }
       // 渠道可设置默认类型，模型旁仍可覆盖为自动或手动类型。
       if ($('modalProviderWrap')) {
@@ -532,7 +557,9 @@
       $('modalProvider').dataset.prevProvider = defaultProvider;
       $('modalBaseUrl').value = ch.base_url || '';
       $('modalApiKey').value = ch.api_key || '';
+      $('modalApiKeyLabel').textContent = EDITING_CHANNEL_KIND === 'audit' ? 'API Key' : 'API Key（可多行，每行一把；鉴权失败或限流会自动换下一把）';
       $('modalConcurrencyLimit').value = ch.concurrency_limit;
+      $('modalConcurrencyLimit').closest('div').hidden = EDITING_CHANNEL_KIND === 'audit';
       $('modalNaiNegative').value = String((ch.extra || {}).novelai_negative_prompt || '');
       $('modalNaiStrength').value = String((ch.extra || {}).novelai_img2img_strength ?? '');
       fillChannelProxyOptions(ch.proxy_id || '');
@@ -541,6 +568,7 @@
       $('manualModel').value = '';
       $('modalStatus').textContent = isNew ? '填写后点「保存渠道」才会加入列表；关闭则不添加。' : '';
       if ($('modalProviderHint')) {
+        $('modalProviderHint').hidden = EDITING_CHANNEL_KIND === 'audit';
         $('modalProviderHint').textContent = EDITING_CHANNEL_KIND === 'image'
           ? '模型代理仅用于结果图下载，请求使用渠道代理。'
           : '渠道默认协议会按模型名自动识别。';
@@ -614,7 +642,7 @@
           <div class="actions">
             <button class="secondary mini" type="button" onclick="moveEnabledModel(${i}, -1)" ${i === 0 ? 'disabled' : ''}>上移</button>
             <button class="secondary mini" type="button" onclick="moveEnabledModel(${i}, 1)" ${i === enabled.length - 1 ? 'disabled' : ''}>下移</button>
-            <button class="secondary mini model-edit" type="button" onclick="openModelSettings(${i})">编辑</button>
+            ${EDITING_CHANNEL_KIND === 'image' ? `<button class="secondary mini model-edit" type="button" onclick="openModelSettings(${i})">编辑</button>` : ''}
             <button class="danger mini" type="button" onclick="removeEnabledModel('${escapeJs(item)}')">移除</button>
           </div>
         </div>`).join('') || '<div class="muted">还没有启用模型。</div>';
@@ -663,7 +691,7 @@
       }
     }
     function openModelSettings(index) {
-      if (!isChannelModalOpen()) return;
+      if (!isChannelModalOpen() || EDITING_CHANNEL_KIND !== 'image') return;
       const ch = currentModalChannel();
       const model = (ch.enabled_models || [])[index];
       if (!model) return;
@@ -896,7 +924,7 @@
       $('modalStatus').textContent = '保存中...';
       const ok = await persistConfig(false, isNew ? '渠道已添加' : '渠道已保存', {
         toast: true,
-        patchDomains: [
+        patchDomains: kind === 'audit' ? ['audit_channels'] : [
           'image_channels',
           'enabled_image_model_priority',
           'image_model_call_mode',
@@ -915,7 +943,7 @@
         EDITING_CHANNEL_IS_NEW = false;
         CHANNEL_DRAFT = null;
         CHANNEL_MODAL_DIRTY = false;
-        $('channelModalTitle').textContent = '编辑生图渠道';
+        $('channelModalTitle').textContent = kind === 'audit' ? '编辑辅助渠道' : '编辑生图渠道';
         $('modalEnabled').checked = ch.enabled !== false;
         renderModalModels();
       } else {
@@ -969,15 +997,7 @@
         if (!el) continue;
         const selected = IS_FILLING || !el.options.length
           ? String(CONFIG.image?.[key] || '') : el.value;
-        const values = [''].concat(FRAMEWORK_MODELS.map(row => row.id));
-        if (selected && !values.includes(selected)) values.push(selected);
-        setSelectOptions(id, values, selected);
-        el.options[0].textContent = '留空（跟随当前聊天模型）';
-        for (const option of el.options) {
-          if (option.value && !FRAMEWORK_MODELS.some(row => row.id === option.value)) {
-            option.textContent = option.value + (FRAMEWORK_MODELS_LOADED ? '（不可用，请重新选择）' : '（已保存）');
-          }
-        }
+        fillAuxiliaryModelSelect(el, selected);
       }
     }
     async function refreshFrameworkModels() {

@@ -912,6 +912,16 @@ class FlaskWebServer:
                 methods=list(route.methods),
             )
 
+        def test_auxiliary_model() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            payload, error_response = json_object_payload()
+            if error_response:
+                return error_response
+            return image_channel_result(lambda: self._run_async(
+                image_channel_controller.test_auxiliary(payload), timeout=70,
+            ))
+
         def test_image_channel() -> Any:
             if not check_auth():
                 return fail("Unauthorized: Token 不正确", 401)
@@ -949,6 +959,7 @@ class FlaskWebServer:
             ))
 
         image_channel_handlers = {
+            "test_auxiliary_model": test_auxiliary_model,
             "test_image_channel": test_image_channel,
             "test_image_channel_task_start": test_image_channel_task_start,
             "test_image_channel_task_status": test_image_channel_task_status,

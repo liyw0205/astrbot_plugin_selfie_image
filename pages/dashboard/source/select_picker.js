@@ -26,7 +26,9 @@
         if (option.hidden || parent?.hidden || (query && !`${option.text} ${parent?.label || ''}`.toLocaleLowerCase().includes(query))) return '';
         const heading = parent && parent !== group ? `<div class="select-picker-group">${escapeHtml(parent.label)}</div>` : '';
         group = parent;
-        return `${heading}<button type="button" class="secondary" data-select-index="${index}" aria-pressed="${option.selected}" ${option.disabled || parent?.disabled ? 'disabled' : ''}><span>${escapeHtml(option.text || '默认')}</span><span aria-hidden="true">${option.selected ? '✓' : ''}</span></button>`;
+        const selection = `<button type="button" class="secondary" data-select-index="${index}" aria-pressed="${option.selected}" ${option.disabled || parent?.disabled ? 'disabled' : ''}><span>${escapeHtml(option.text || '默认')}</span><span aria-hidden="true">${option.selected ? '✓' : ''}</span></button>`;
+        const tests = AUXILIARY_MODEL_SELECT_IDS.has(select.id) ? auxiliaryModelTestButtons(option) : '';
+        return `${heading}${tests ? `<div class="select-picker-model-row">${selection}${tests}</div>` : selection}`;
       }).join('');
       $('selectPickerOptions').innerHTML = rows || '<div class="status">没有匹配的选项</div>';
     }
@@ -62,6 +64,13 @@
     $('selectPickerSearch').oninput = renderSelectPickerOptions;
     $('selectPickerModal').addEventListener('click', event => {
       if (event.target === $('selectPickerModal')) { event.stopImmediatePropagation(); closeSelectPicker(); return; }
+      const test = event.target.closest('[data-model-test]');
+      if (test) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!test.disabled) void testAuxiliaryModel(test.dataset.modelId, test.dataset.modelTest);
+        return;
+      }
       const button = event.target.closest('[data-select-index]');
       const select = SELECT_PICKER;
       if (!button || button.disabled || !select?.isConnected || select.matches(':disabled')) return;

@@ -1016,6 +1016,7 @@ Source prompt:
       CONFIG.image ??= {};
       CONFIG.proxies ??= [];
       CONFIG.image_channels ??= [];
+      CONFIG.audit_channels ??= [];
       CONFIG.enabled_image_model_priority ??= [];
       delete CONFIG.enabled_audit_model_priority;
       delete CONFIG.enabledAuditModelPriority;

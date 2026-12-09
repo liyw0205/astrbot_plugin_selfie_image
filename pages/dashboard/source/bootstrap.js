@@ -235,6 +235,17 @@
     $('modalBaseUrlRestore') && ($('modalBaseUrlRestore').onclick = restoreModalBaseUrlDefault);
     $('modalSave').onclick = saveChannelModal;
     $('manualFillNai').onclick = fillNovelAIModels;
+    for (const button of document.querySelectorAll('[data-channel-kind]')) {
+      button.onclick = () => switchChannelView(button.dataset.channelKind);
+      button.onkeydown = event => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const kind = event.key === 'Home' ? 'image' : event.key === 'End' ? 'audit'
+          : button.dataset.channelKind === 'image' ? 'audit' : 'image';
+        switchChannelView(kind);
+        $(kind === 'audit' ? 'channelTabAudit' : 'channelTabImage').focus();
+      };
+    }
     $('modalProvider').onchange = modalProviderChanged;
     $('modalRefreshModels').onclick = () => refreshChannelModels();
     $('modalEnableAll').onclick = () => { removeAllEnabledModels(); };

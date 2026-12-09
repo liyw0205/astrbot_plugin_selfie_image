@@ -457,6 +457,15 @@
     #selectPickerOptions button.secondary { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 500; text-align: left; white-space: normal; overflow-wrap: anywhere; background: #fff !important; color: var(--text) !important; border-color: var(--line) !important; box-shadow: none !important; }
     #selectPickerOptions button.secondary[aria-pressed="true"] { border-color: #2563eb !important; color: #2563eb !important; }
     .select-picker-options button:disabled { opacity: .45; }
+    .select-picker-model-row { display: grid; grid-template-columns: minmax(0, 1fr) 36px 36px; gap: 6px; align-items: center; }
+    .select-picker-model-row > [data-select-index] { min-width: 0; min-height: 40px; }
+    .select-picker-model-row > [data-select-index] > span:first-child { min-width: 0; }
+    .select-picker-model-row > [data-select-index] > span:last-child { flex: 0 0 14px; text-align: center; }
+    .select-picker-model-test { width: 36px; height: 36px; display: grid; place-items: center; padding: 7px; }
+    .select-picker-model-test svg { width: 18px; height: 18px; }
+    .model-test-toast { max-width: min(480px, calc(100vw - 32px)); max-height: min(300px, 60vh); overflow: auto; border-radius: 6px; }
+    .model-test-toast > span { min-width: 0; white-space: pre-wrap; }
+    #imagePriorityBlock[hidden] { display: none; }
     .select-picker-group { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
     body.authed select:not([multiple]) { appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; padding-right: 32px; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
     .preset-manager-views { margin-top: 0; }
@@ -1459,10 +1468,16 @@
         <h2>模型渠道</h2>
         <div class="floating-actions" aria-label="添加渠道">
           <button class="secondary has-label" type="button" data-channel-add="image" onclick="addChannel()" data-tooltip="添加生图渠道" aria-label="添加生图渠道" title="添加生图渠道"><span class="floating-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span><span class="floating-label">图</span></button>
+          <button class="secondary has-label" type="button" data-channel-add="audit" onclick="addChannel('audit')" data-tooltip="添加辅助渠道" aria-label="添加辅助渠道" title="添加辅助渠道"><span class="floating-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span><span class="floating-label">辅</span></button>
         </div>
       </div>
-      <div id="channelPaneImage" class="channel-pane active"><div id="channelList"></div></div>
-      <div class="priority-block" data-priority-kind="image">
+      <div id="channelTabs" class="tabs-inline" role="tablist" aria-label="渠道分类">
+        <button id="channelTabImage" class="secondary active" type="button" role="tab" aria-selected="true" aria-controls="channelPaneImage" data-channel-kind="image">生图渠道</button>
+        <button id="channelTabAudit" class="secondary" type="button" role="tab" aria-selected="false" aria-controls="channelPaneAudit" data-channel-kind="audit" tabindex="-1">辅助渠道</button>
+      </div>
+      <div id="channelPaneImage" class="channel-pane active" role="tabpanel" aria-labelledby="channelTabImage"><div id="channelList"></div></div>
+      <div id="channelPaneAudit" class="channel-pane" role="tabpanel" aria-labelledby="channelTabAudit"><div id="auditChannelList"></div></div>
+      <div id="imagePriorityBlock" class="priority-block" data-priority-kind="image">
         <h3>生图模型优先级</h3>
         <p class="muted">候选范围：有优先级时只用优先级模型，未设置时使用全部启用模型。顺序会依次重试，随机只选一个，固定只用候选模型 1。</p>
         <div class="grid">
@@ -1985,7 +2000,7 @@
     </section>
 
     <section id="audit" role="tabpanel" aria-labelledby="configurationAudit">
-      <div class="between"><h2>辅助功能</h2><button class="icon-button secondary" id="refreshFrameworkModels" type="button" aria-label="刷新框架模型" title="刷新框架模型">↻</button></div>
+      <div class="between"><h2>辅助功能</h2><button class="icon-button secondary" id="refreshFrameworkModels" type="button" aria-label="刷新模型" title="刷新模型">↻</button></div>
       <div id="frameworkModelsStatus" class="muted" role="status"></div>
       <div id="auditViewTabs" class="tabs-inline" role="tablist" aria-label="辅助功能分类">
         <button id="auditViewTabReview" class="secondary active" type="button" role="tab" aria-selected="true" aria-controls="auditViewReview" data-audit-view="review">审核</button>
@@ -2013,7 +2028,7 @@
         </div>
       </div>
       <div id="auditViewTranslation" class="selfie-view-panel" role="tabpanel" aria-labelledby="auditViewTabTranslation" hidden>
-        <p class="muted">开启后使用所选框架模型将提示词译成英文；原文仍记入记录，翻译失败时保留原文。</p>
+        <p class="muted">开启后使用所选模型将提示词译成英文；原文仍记入记录，翻译失败时保留原文。</p>
         <div class="grid">
           <label class="checkline"><input id="enableImagePromptEn" type="checkbox"> 生图提示词转英文</label>
           <div><label for="promptEnMode">翻译模式</label>
@@ -2077,7 +2092,7 @@
           <div><label>Base URL</label><input id="modalBaseUrl" placeholder="https://..."></div>
           <button class="secondary restore-btn" id="modalBaseUrlRestore" type="button" title="恢复为当前类型默认 Base URL" aria-label="恢复默认 Base URL">↺</button>
         </div>
-        <div><label>API Key（可多行，每行一把；鉴权失败或限流会自动换下一把）</label><textarea id="modalApiKey" rows="3" placeholder="sk-xxx&#10;sk-yyy"></textarea></div>
+        <div><label id="modalApiKeyLabel">API Key（可多行，每行一把；鉴权失败或限流会自动换下一把）</label><textarea id="modalApiKey" rows="3" placeholder="sk-xxx&#10;sk-yyy"></textarea></div>
         <div><label>代理</label><select id="modalProxyId"><option value="">直连（不使用代理）</option></select></div>
         <div><label for="modalConcurrencyLimit">渠道并发上限（默认 10）</label><input id="modalConcurrencyLimit" type="number" min="1" max="100" step="1" value="10" placeholder="10" title="同一渠道的所有模型和 API Key 共用此上限；留空使用 10"></div>
       </div>
@@ -3471,6 +3486,7 @@ Source prompt:
       CONFIG.image ??= {};
       CONFIG.proxies ??= [];
       CONFIG.image_channels ??= [];
+      CONFIG.audit_channels ??= [];
       CONFIG.enabled_image_model_priority ??= [];
       delete CONFIG.enabled_audit_model_priority;
       delete CONFIG.enabledAuditModelPriority;
@@ -3915,12 +3931,14 @@ Source prompt:
     }
     function normalizeChannels() {
       CONFIG.image_channels = (CONFIG.image_channels || []).map(normalizeChannel);
+      CONFIG.audit_channels = (CONFIG.audit_channels || []).map(normalizeChannel);
     }
     function channelListFor(kind) {
-      return CONFIG.image_channels;
+      return kind === 'audit' ? CONFIG.audit_channels : CONFIG.image_channels;
     }
     function setChannelListFor(kind, list) {
-      CONFIG.image_channels = list;
+      if (kind === 'audit') CONFIG.audit_channels = list;
+      else CONFIG.image_channels = list;
     }
     function setChannelEnabledModels(ch, list) {
       ch.enabled_models = uniq(list);
@@ -3946,13 +3964,16 @@ Source prompt:
       );
     }
     function channelFactory(kind = 'image') {
-      return newChannel;
+      return kind === 'audit' ? newAuxiliaryChannel : newChannel;
     }
     function newChannelId() {
       return 'ch_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
     }
     function newChannel() {
       return normalizeChannel({id:newChannelId(), name:'new-channel', provider_type:'openai', base_url:'https://api.openai.com', api_key:'', model:'', enabled_models:[], enabled:false, models_cache:[]});
+    }
+    function newAuxiliaryChannel() {
+      return normalizeChannel({id:newChannelId(), name:'new-auxiliary', provider_type:'openai_chat', base_url:'https://api.openai.com', api_key:'', enabled_models:[], enabled:false, models_cache:[]});
     }
     function applyProviderDefaults(ch, force = false, kind = 'image') {
       ch = ch && typeof ch === 'object' ? ch : {};
@@ -3973,10 +3994,11 @@ Source prompt:
       }
       return ch;
     }
-    function addChannel() {
+    function addChannel(kind = 'image') {
       ensureConfig();
       normalizeChannels();
-      openChannelModal(-1, 'image', { isNew: true });
+      switchChannelView(kind);
+      openChannelModal(-1, kind, { isNew: true });
     }
     function removeChannel(index, kind = 'image') {
       // AstrBot iframe may block native confirmation dialogs; use two-click page button instead.
@@ -4001,21 +4023,35 @@ Source prompt:
       list.splice(index, 1);
       renderAllChannelLists();
       refreshModelSelectors();
-      scheduleChannelListAutoSave();
+      scheduleChannelListAutoSave(kind);
       showToast('渠道已删除', 'ok');
     }
     function duplicateChannel(index, kind = 'image') {
       const list = channelListFor(kind);
-      const factory = newChannel;
+      const factory = channelFactory(kind);
       const copy = JSON.parse(JSON.stringify(list[index] || factory()));
       copy.name = (copy.name || 'channel') + '-copy';
       list.splice(index + 1, 0, normalizeChannel(copy));
       renderAllChannelLists();
       refreshModelSelectors();
-      scheduleChannelListAutoSave();
+      // The server restores masked keys using the source identity, then
+      // assigns the copy a new ID before returning the saved configuration.
+      return scheduleChannelListAutoSave(kind);
     }
     function renderAllChannelLists() {
       renderChannels();
+    }
+    function switchChannelView(kind = 'image') {
+      const auxiliary = kind === 'audit';
+      for (const button of document.querySelectorAll('[data-channel-kind]')) {
+        const active = button.dataset.channelKind === (auxiliary ? 'audit' : 'image');
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-selected', String(active));
+        button.tabIndex = active ? 0 : -1;
+      }
+      $('channelPaneImage').classList.toggle('active', !auxiliary);
+      $('channelPaneAudit').classList.toggle('active', auxiliary);
+      $('imagePriorityBlock').hidden = auxiliary;
     }
     function renderChannelCards(boxId, list, kind, emptyText) {
       const box = $(boxId);
@@ -4067,7 +4103,7 @@ Source prompt:
           card.querySelector('[data-channel-state]').textContent = target.enabled === false ? '已停用' : '使用中';
           card.querySelector('[data-channel-state]').classList.toggle('gray', target.enabled === false);
           refreshModelSelectors();
-          const saved = await scheduleChannelListAutoSave();
+          const saved = await scheduleChannelListAutoSave(kind);
           if (!saved) {
             const rollbackList = channelListFor(kind) || [];
             if (rollbackList[i]) rollbackList[i].enabled = previous;
@@ -4085,10 +4121,11 @@ Source prompt:
     function renderChannels() {
       normalizeChannels();
       renderChannelCards('channelList', CONFIG.image_channels || [], 'image', '还没有生图渠道。');
+      renderChannelCards('auditChannelList', CONFIG.audit_channels || [], 'audit', '还没有辅助渠道。');
     }
     function collectChannels() {
       normalizeChannels();
-      for (const ch of CONFIG.image_channels || []) {
+      for (const ch of [...(CONFIG.image_channels || []), ...(CONFIG.audit_channels || [])]) {
         softDisableChannelIfNoModels(ch);
       }
     }
@@ -4166,7 +4203,7 @@ Source prompt:
       normalizeChannels();
       const isNew = !!options.isNew || index < 0;
       EDITING_CHANNEL_IS_NEW = isNew;
-      EDITING_CHANNEL_KIND = 'image';
+      EDITING_CHANNEL_KIND = kind === 'audit' ? 'audit' : 'image';
       EDITING_CHANNEL_INDEX = isNew ? -1 : index;
       CHANNEL_MODAL_DIRTY = false;
       const factory = channelFactory(EDITING_CHANNEL_KIND);
@@ -4184,16 +4221,20 @@ Source prompt:
       }
       const titles = {
         image: isNew ? '新建生图渠道' : '编辑生图渠道',
+        audit: isNew ? '新建辅助渠道' : '编辑辅助渠道',
       };
       $('channelModalTitle').textContent = titles[EDITING_CHANNEL_KIND] || (isNew ? '新建渠道' : '编辑渠道');
-      const providerChoices = PROVIDERS;
-      const defaultProvider = ch.provider_type || 'openai';
+      const providerChoices = EDITING_CHANNEL_KIND === 'audit' ? ['openai_chat', 'gemini'] : PROVIDERS;
+      const defaultProvider = EDITING_CHANNEL_KIND === 'audit'
+        ? (ch.provider_type === 'gemini' ? 'gemini' : 'openai_chat') : ch.provider_type || 'openai';
       setSelectOptions('modalProvider', providerChoices, defaultProvider);
       const sel = $('modalProvider');
       if (EDITING_CHANNEL_KIND === 'image') {
         Array.from(sel.options || []).forEach(opt => {
           opt.textContent = IMAGE_PROVIDER_LABELS[opt.value] || opt.value;
         });
+      } else {
+        Array.from(sel.options).forEach(opt => { opt.textContent = opt.value === 'gemini' ? 'Gemini 原生' : 'OpenAI 兼容聊天'; });
       }
       // 渠道可设置默认类型，模型旁仍可覆盖为自动或手动类型。
       if ($('modalProviderWrap')) {
@@ -4204,7 +4245,9 @@ Source prompt:
       $('modalProvider').dataset.prevProvider = defaultProvider;
       $('modalBaseUrl').value = ch.base_url || '';
       $('modalApiKey').value = ch.api_key || '';
+      $('modalApiKeyLabel').textContent = EDITING_CHANNEL_KIND === 'audit' ? 'API Key' : 'API Key（可多行，每行一把；鉴权失败或限流会自动换下一把）';
       $('modalConcurrencyLimit').value = ch.concurrency_limit;
+      $('modalConcurrencyLimit').closest('div').hidden = EDITING_CHANNEL_KIND === 'audit';
       $('modalNaiNegative').value = String((ch.extra || {}).novelai_negative_prompt || '');
       $('modalNaiStrength').value = String((ch.extra || {}).novelai_img2img_strength ?? '');
       fillChannelProxyOptions(ch.proxy_id || '');
@@ -4213,6 +4256,7 @@ Source prompt:
       $('manualModel').value = '';
       $('modalStatus').textContent = isNew ? '填写后点「保存渠道」才会加入列表；关闭则不添加。' : '';
       if ($('modalProviderHint')) {
+        $('modalProviderHint').hidden = EDITING_CHANNEL_KIND === 'audit';
         $('modalProviderHint').textContent = EDITING_CHANNEL_KIND === 'image'
           ? '模型代理仅用于结果图下载，请求使用渠道代理。'
           : '渠道默认协议会按模型名自动识别。';
@@ -4286,7 +4330,7 @@ Source prompt:
           <div class="actions">
             <button class="secondary mini" type="button" onclick="moveEnabledModel(${i}, -1)" ${i === 0 ? 'disabled' : ''}>上移</button>
             <button class="secondary mini" type="button" onclick="moveEnabledModel(${i}, 1)" ${i === enabled.length - 1 ? 'disabled' : ''}>下移</button>
-            <button class="secondary mini model-edit" type="button" onclick="openModelSettings(${i})">编辑</button>
+            ${EDITING_CHANNEL_KIND === 'image' ? `<button class="secondary mini model-edit" type="button" onclick="openModelSettings(${i})">编辑</button>` : ''}
             <button class="danger mini" type="button" onclick="removeEnabledModel('${escapeJs(item)}')">移除</button>
           </div>
         </div>`).join('') || '<div class="muted">还没有启用模型。</div>';
@@ -4335,7 +4379,7 @@ Source prompt:
       }
     }
     function openModelSettings(index) {
-      if (!isChannelModalOpen()) return;
+      if (!isChannelModalOpen() || EDITING_CHANNEL_KIND !== 'image') return;
       const ch = currentModalChannel();
       const model = (ch.enabled_models || [])[index];
       if (!model) return;
@@ -4568,7 +4612,7 @@ Source prompt:
       $('modalStatus').textContent = '保存中...';
       const ok = await persistConfig(false, isNew ? '渠道已添加' : '渠道已保存', {
         toast: true,
-        patchDomains: [
+        patchDomains: kind === 'audit' ? ['audit_channels'] : [
           'image_channels',
           'enabled_image_model_priority',
           'image_model_call_mode',
@@ -4587,7 +4631,7 @@ Source prompt:
         EDITING_CHANNEL_IS_NEW = false;
         CHANNEL_DRAFT = null;
         CHANNEL_MODAL_DIRTY = false;
-        $('channelModalTitle').textContent = '编辑生图渠道';
+        $('channelModalTitle').textContent = kind === 'audit' ? '编辑辅助渠道' : '编辑生图渠道';
         $('modalEnabled').checked = ch.enabled !== false;
         renderModalModels();
       } else {
@@ -4641,15 +4685,7 @@ Source prompt:
         if (!el) continue;
         const selected = IS_FILLING || !el.options.length
           ? String(CONFIG.image?.[key] || '') : el.value;
-        const values = [''].concat(FRAMEWORK_MODELS.map(row => row.id));
-        if (selected && !values.includes(selected)) values.push(selected);
-        setSelectOptions(id, values, selected);
-        el.options[0].textContent = '留空（跟随当前聊天模型）';
-        for (const option of el.options) {
-          if (option.value && !FRAMEWORK_MODELS.some(row => row.id === option.value)) {
-            option.textContent = option.value + (FRAMEWORK_MODELS_LOADED ? '（不可用，请重新选择）' : '（已保存）');
-          }
-        }
+        fillAuxiliaryModelSelect(el, selected);
       }
     }
     async function refreshFrameworkModels() {
@@ -4818,6 +4854,113 @@ Source prompt:
     const QQ_GROUP_CHAT_TYPES = [['none', '无', '不额外限制群聊'], ['black', '黑', '禁止此群使用生图'], ['white', '白', '允许此群使用生图']];
     const QQ_GROUP_MODEL_MODES = [['default', '默认', '跟随全局默认调用模式'], ['sequence', '顺序', '按全局模型优先级顺序尝试'], ['random', '随机', '按全局模型优先级随机选择'], ['fixed', '固定', '固定使用指定模型']];
     const QQ_GROUP_PREVIEW_MODES = [['default', '默认', '跟随全局“启用预览隐藏”设置'], ['on', '开启', '此群开启预览隐藏，覆盖全局设置'], ['off', '关闭', '此群关闭预览隐藏，覆盖全局设置']];
+    const AUXILIARY_MODEL_SELECT_IDS = new Set(['promptAuditModel', 'outputAuditModel', 'ocrModel', 'reversePromptModel', 'promptEnModel']);
+    const AUXILIARY_MODEL_TEST_PENDING = new Set();
+    /* Lucide static 0.468.0 MessageSquare and Image, ISC License.
+     * Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022
+     * as part of Feather (MIT). All other copyright (c) for Lucide are held
+     * by Lucide Contributors 2022.
+     * Permission to use, copy, modify, and/or distribute this software for any
+     * purpose with or without fee is hereby granted, provided that the above
+     * copyright notice and this permission notice appear in all copies.
+     * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+     * WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+     * MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+     * ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+     * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+     * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+     * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+     */
+    const AUXILIARY_TEST_ICONS = {
+      chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+      vision: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+    };
+    function auxiliaryModelId(channel, model) {
+      const encode = value => encodeURIComponent(value).replace(/[!'()*]/g, char => '%' + char.charCodeAt(0).toString(16).toUpperCase());
+      return `auxiliary:${encode(channel.id || channel.name)}/${encode(model)}`;
+    }
+    function auxiliaryModelChoices() {
+      const rows = FRAMEWORK_MODELS.map(row => ({id:row.id, label:row.id, source:'框架模型'}));
+      for (const channel of CONFIG.audit_channels || []) {
+        if (channel.enabled === false || !['openai', 'openai_chat', 'gemini_openai', 'gemini'].includes(channel.provider_type)) continue;
+        for (const model of channel.enabled_models?.length ? channel.enabled_models : [channel.model]) {
+          if (model) rows.push({id:auxiliaryModelId(channel, model), label:`${channel.name}/${model}`, source:'辅助渠道'});
+        }
+      }
+      return rows;
+    }
+    function fillAuxiliaryModelSelect(select, selected) {
+      const rows = [{id:'', label:'留空（跟随当前聊天模型）', source:''}, ...auxiliaryModelChoices()];
+      if (selected && !rows.some(row => row.id === selected)) rows.push({id:selected,
+        label:selected + (FRAMEWORK_MODELS_LOADED ? '（不可用，请重新选择）' : '（已保存）'),
+        source:'已保存', unavailable:true});
+      const signature = JSON.stringify(rows);
+      if (select.dataset.modelOptionsSignature !== signature) {
+        select.replaceChildren();
+        let group;
+        for (const row of rows) {
+          if (row.source && group?.label !== row.source) {
+            group = document.createElement('optgroup');
+            group.label = row.source;
+            select.appendChild(group);
+          }
+          const option = document.createElement('option');
+          option.value = row.id;
+          option.textContent = row.label;
+          option.disabled = !!row.unavailable;
+          option.dataset.modelTestable = String(!!row.id && !row.unavailable);
+          (row.source ? group : select).appendChild(option);
+        }
+        select.dataset.modelOptionsSignature = signature;
+      }
+      select.value = selected;
+    }
+    function auxiliaryModelTestButtons(option) {
+      if (!option.value || option.dataset.modelTestable !== 'true') return '';
+      const pending = AUXILIARY_MODEL_TEST_PENDING.has(option.value);
+      return ['chat', 'vision'].map(mode => {
+        const label = mode === 'chat' ? '测试 Chat' : '测试识图（Logo）';
+        return `<button type="button" class="icon-button select-picker-model-test" data-model-test="${mode}" data-model-id="${escapeHtml(option.value)}" title="${label}" aria-label="${label}：${escapeHtml(option.text)}" aria-busy="${pending}" ${pending ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${AUXILIARY_TEST_ICONS[mode]}</svg></button>`;
+      }).join('');
+    }
+    function syncAuxiliaryTestButtons(modelId) {
+      for (const button of document.querySelectorAll('[data-model-test]')) {
+        if (button.dataset.modelId !== modelId) continue;
+        button.disabled = AUXILIARY_MODEL_TEST_PENDING.has(modelId);
+        button.setAttribute('aria-busy', String(button.disabled));
+      }
+    }
+    async function testAuxiliaryModel(modelId, mode) {
+      if (AUXILIARY_MODEL_TEST_PENDING.has(modelId)) return;
+      const row = auxiliaryModelChoices().find(row => row.id === modelId);
+      if (!row) return;
+      AUXILIARY_MODEL_TEST_PENDING.add(modelId);
+      syncAuxiliaryTestButtons(modelId);
+      const started = performance.now();
+      const controller = new AbortController();
+      let timer;
+      try {
+        const res = await Promise.race([
+          api('/api/test-auxiliary-model', {method:'POST', body:JSON.stringify({model_id:modelId, mode}), signal:controller.signal}),
+          new Promise((_, reject) => { timer = setTimeout(() => {
+            controller.abort();
+            reject(new Error('模型测试请求超时'));
+          }, 75000); }),
+        ]);
+        const data = res.data || {};
+        const elapsed = Number.isFinite(Number(data.elapsed_seconds)) ? Math.max(0, Number(data.elapsed_seconds)) : (performance.now() - started) / 1000;
+        const toast = showToast(`${row.label}\n${elapsed.toFixed(2)} s · ${mode === 'chat' ? 'Chat' : '识图'}\n${String(data.text || '模型没有返回内容')}`, data.success ? 'ok' : 'bad', {duration:12000});
+        toast?.element.classList.add('model-test-toast');
+      } catch (error) {
+        const elapsed = (performance.now() - started) / 1000;
+        const toast = showToast(`${row.label}\n${elapsed.toFixed(2)} s\n${error.message || '模型测试失败'}`, 'bad', {duration:12000});
+        toast?.element.classList.add('model-test-toast');
+      } finally {
+        clearTimeout(timer);
+        AUXILIARY_MODEL_TEST_PENDING.delete(modelId);
+        syncAuxiliaryTestButtons(modelId);
+      }
+    }
     function groupConfigValue(index, field) {
       return String(QQ_GROUP_ROWS[index]?.config?.[field] || (field === 'chat_type' ? 'none' : field === 'fixed_model' ? '' : 'default'));
     }
@@ -5426,7 +5569,7 @@ Source prompt:
     }
     function proxyUsage(proxyId) {
       const rows = [];
-      for (const [kind, channels] of [['生图', CONFIG.image_channels]]) {
+      for (const [kind, channels] of [['生图', CONFIG.image_channels], ['辅助', CONFIG.audit_channels]]) {
         for (const channel of channels || []) {
           if (!channel) continue;
           const usesChannel = channel.proxy_id === proxyId;
@@ -5568,7 +5711,7 @@ Source prompt:
           const removed = CONFIG.proxies.splice(idx, 1)[0];
           const rid = removed && removed.id;
           if (rid) {
-            for (const list of [CONFIG.image_channels]) {
+            for (const list of [CONFIG.image_channels, CONFIG.audit_channels]) {
               for (const ch of list || []) {
                 if (ch && ch.proxy_id === rid) ch.proxy_id = '';
                 if (ch?.model_download_proxy_ids) for (const [model, id] of Object.entries(ch.model_download_proxy_ids)) {
@@ -5582,7 +5725,7 @@ Source prompt:
           await persistConfig(false, '代理已删除', {
             quiet: true,
             toast: true,
-            patchDomains: ['proxies', 'image_channels'],
+            patchDomains: ['proxies', 'image_channels', 'audit_channels'],
           });
         };
         card.querySelector('[data-act="test"]').onclick = () => testProxyRow(idx, 'connect');
@@ -5640,13 +5783,14 @@ Source prompt:
       }
     }
 
-    function channelListSaveSnapshot() {
+    function channelListSaveSnapshot(kind = 'image') {
       ensureConfig();
       normalizeChannels();
-      for (const ch of CONFIG.image_channels || []) {
+      for (const ch of channelListFor(kind) || []) {
         softDisableChannelIfNoModels(ch);
       }
       const copy = value => JSON.parse(JSON.stringify(value || []));
+      if (kind === 'audit') return {audit_channels: copy(CONFIG.audit_channels)};
       return {
         image_channels: copy(CONFIG.image_channels),
         enabled_image_model_priority: $('priorityList') ? textList('priorityList') : copy(CONFIG.enabled_image_model_priority),
@@ -5686,9 +5830,9 @@ Source prompt:
         return false;
       }
     }
-    async function scheduleChannelListAutoSave() {
+    async function scheduleChannelListAutoSave(kind = 'image') {
       if (isChannelModalOpen()) return false;
-      const snapshot = channelListSaveSnapshot();
+      const snapshot = channelListSaveSnapshot(kind);
       const mutationSeq = ++CONFIG_MUTATION_SEQ;
       return await enqueueConfigWrite(() => persistChannelListSnapshot(snapshot, mutationSeq));
     }
@@ -13503,7 +13647,9 @@ Source prompt:
         if (option.hidden || parent?.hidden || (query && !`${option.text} ${parent?.label || ''}`.toLocaleLowerCase().includes(query))) return '';
         const heading = parent && parent !== group ? `<div class="select-picker-group">${escapeHtml(parent.label)}</div>` : '';
         group = parent;
-        return `${heading}<button type="button" class="secondary" data-select-index="${index}" aria-pressed="${option.selected}" ${option.disabled || parent?.disabled ? 'disabled' : ''}><span>${escapeHtml(option.text || '默认')}</span><span aria-hidden="true">${option.selected ? '✓' : ''}</span></button>`;
+        const selection = `<button type="button" class="secondary" data-select-index="${index}" aria-pressed="${option.selected}" ${option.disabled || parent?.disabled ? 'disabled' : ''}><span>${escapeHtml(option.text || '默认')}</span><span aria-hidden="true">${option.selected ? '✓' : ''}</span></button>`;
+        const tests = AUXILIARY_MODEL_SELECT_IDS.has(select.id) ? auxiliaryModelTestButtons(option) : '';
+        return `${heading}${tests ? `<div class="select-picker-model-row">${selection}${tests}</div>` : selection}`;
       }).join('');
       $('selectPickerOptions').innerHTML = rows || '<div class="status">没有匹配的选项</div>';
     }
@@ -13539,6 +13685,13 @@ Source prompt:
     $('selectPickerSearch').oninput = renderSelectPickerOptions;
     $('selectPickerModal').addEventListener('click', event => {
       if (event.target === $('selectPickerModal')) { event.stopImmediatePropagation(); closeSelectPicker(); return; }
+      const test = event.target.closest('[data-model-test]');
+      if (test) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!test.disabled) void testAuxiliaryModel(test.dataset.modelId, test.dataset.modelTest);
+        return;
+      }
       const button = event.target.closest('[data-select-index]');
       const select = SELECT_PICKER;
       if (!button || button.disabled || !select?.isConnected || select.matches(':disabled')) return;
@@ -13814,6 +13967,17 @@ Source prompt:
     $('modalBaseUrlRestore') && ($('modalBaseUrlRestore').onclick = restoreModalBaseUrlDefault);
     $('modalSave').onclick = saveChannelModal;
     $('manualFillNai').onclick = fillNovelAIModels;
+    for (const button of document.querySelectorAll('[data-channel-kind]')) {
+      button.onclick = () => switchChannelView(button.dataset.channelKind);
+      button.onkeydown = event => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const kind = event.key === 'Home' ? 'image' : event.key === 'End' ? 'audit'
+          : button.dataset.channelKind === 'image' ? 'audit' : 'image';
+        switchChannelView(kind);
+        $(kind === 'audit' ? 'channelTabAudit' : 'channelTabImage').focus();
+      };
+    }
     $('modalProvider').onchange = modalProviderChanged;
     $('modalRefreshModels').onclick = () => refreshChannelModels();
     $('modalEnableAll').onclick = () => { removeAllEnabledModels(); };

@@ -19,7 +19,7 @@ def test_dashboard_tracks_server_config_baseline_for_domain_patches():
     channel_source = (ROOT / "pages" / "dashboard" / "source" / "channel_editor.js").read_text(encoding="utf-8")
     assert "patchDomains:" in channel_source
     assert "'image_channels'," in channel_source
-    assert "audit_channels" not in channel_source
+    assert "patchDomains: kind === 'audit' ? ['audit_channels']" in channel_source
     assert "patch: monitoringPatch" in (ROOT / "pages" / "dashboard" / "source" / "monitoring.js").read_text(encoding="utf-8")
     assert SOURCE.count("rememberConfigServerSnapshot(res.data)") >= 3
     assert "const requestPayload = {...payload};" in SOURCE
@@ -220,6 +220,26 @@ def test_auxiliary_settings_are_tabbed_and_save_reverse_prompt_model():
     assert "api('/api/framework-models')" in channel_source
     assert "function switchAuditView(view)" in switcher
     assert "[data-audit-view]" in bootstrap
+
+
+def test_auxiliary_probe_actions_are_inside_the_model_picker_and_never_select():
+    picker = (ROOT / "pages/dashboard/source/select_picker.js").read_text(encoding="utf-8")
+    auxiliary = (ROOT / "pages/dashboard/source/auxiliary_models.js").read_text(encoding="utf-8")
+    template = (ROOT / "pages/dashboard/index.source.html").read_text(encoding="utf-8")
+    assert 'id="channelTabAudit"' in template and 'id="auditChannelList"' in template
+    assert "AUXILIARY_MODEL_SELECT_IDS.has(select.id)" in picker
+    assert "auxiliaryModelTestButtons(option)" in picker
+    start = picker.index("      const test = event.target.closest('[data-model-test]');")
+    end = picker.index("      const button = event.target.closest('[data-select-index]');", start)
+    action = picker[start:end]
+    assert "testAuxiliaryModel" in action and "stopImmediatePropagation" in action
+    assert "closeSelectPicker" not in action and "selectedIndex" not in action
+    assert "框架模型" in auxiliary and "辅助渠道" in auxiliary
+    assert "AUXILIARY_MODEL_TEST_PENDING.has(modelId)" in auxiliary
+    assert "select.dataset.modelOptionsSignature !== signature" in auxiliary
+    assert "api('/api/test-auxiliary-model'" in auxiliary
+    assert "elapsed.toFixed(2)" in auxiliary
+    assert "syncAuxiliaryTestButtons(modelId);" in auxiliary
 
 
 def test_prompt_preset_and_nai_transfer_use_json_files_like_cos_pool():

@@ -563,7 +563,8 @@ class ConfigModelTests(unittest.TestCase):
             self.assertIn("留空时使用当前 LLM", doc)
             self.assertIn("辅助功能", doc)
             self.assertTrue("/api/framework-models" in doc)
-            self.assertTrue('id="channelTabAudit"' not in doc)
+            self.assertIn('id="channelTabAudit"', doc)
+            self.assertIn("/api/test-auxiliary-model", doc)
 
     def test_dashboard_keeps_batch_and_concurrency_limits_separate(self) -> None:
         html = (Path(__file__).resolve().parents[1] / "pages/dashboard/index.html").read_text(encoding="utf-8")
@@ -7604,7 +7605,7 @@ class DashboardEmbedContractTests(unittest.TestCase):
         self.assertIn("isChannelModalOpen", self.html)
         self.assertIn("EDITING_CHANNEL_IS_NEW", self.html)
         self.assertIn("CHANNEL_DRAFT", self.html)
-        self.assertIn("openChannelModal(-1, 'image', { isNew: true })", self.html)
+        self.assertIn("openChannelModal(-1, kind, { isNew: true })", self.html)
         self.assertIn("scheduleFormAutoSave", self.html)
         self.assertIn("scheduleChannelListAutoSave", self.html)
         self.assertIn("PENDING_DELETE", self.html)

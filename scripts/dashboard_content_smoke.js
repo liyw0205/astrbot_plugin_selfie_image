@@ -19,7 +19,14 @@ const longError = 'UPSTREAM_TIMEOUT_WITH_TRACE_'.repeat(12);
 const config = {image_channels: [
   {id:'channel-main', name:channelName, provider_type:'openai', enabled:true, base_url:'https://example.test', enabled_models:[modelName], models_cache:[modelName,'cached-model']},
   {name:'生图备用渠道名称'.repeat(16), provider_type:'openai', enabled:false, enabled_models:[], models_cache:[]},
-], audit_channels:[], proxies:[{id:'download-proxy',name:'Result proxy',protocol:'http',host:'proxy.test',port:8080,enabled:true}]};
+], audit_channels:[{id:'aux-one',name:'Auxiliary One',provider_type:'openai_chat',enabled:true,base_url:'https://auxiliary.test/v1',api_key:'******',enabled_models:['auxiliary-vision-'.repeat(8)]}], proxies:[{id:'download-proxy',name:'Result proxy',protocol:'http',host:'proxy.test',port:8080,enabled:true}]};
+function mergeFixtureConfig(base, patch) {
+  const result=structuredClone(base);
+  for(const [key,value] of Object.entries(patch)) result[key]=value&&typeof value==='object'&&!Array.isArray(value)
+    ? mergeFixtureConfig(result[key]&&typeof result[key]==='object'&&!Array.isArray(result[key])?result[key]:{},value)
+    : structuredClone(value);
+  return result;
+}
 const task = {
   task_id:'web-content-fixture', status:'succeeded', generation_success:true,
   delivery_success:null, delivery_unknown:true, source:'web-test', used_model:channelName+'/'+modelName,
@@ -79,6 +86,8 @@ async function main() {
   const nodeWrites=[];
   let fixtureCanvas=null;
   const testWrites=[];
+  const auxiliaryProbes=[];
+  let failAuxiliaryProbe=false;
   const groupWrites=[];
   let groupPermission={},groupConfig={},groupRevision=30;
   let failConfigWrite=false;
@@ -115,6 +124,15 @@ async function main() {
         {id:'chat/deepseek-v4.1-flash-1017',model:'deepseek-v4.1-flash-1017'},
         {id:'WorkBuddy/hy4flash-free',model:'hy4flash-free'},
       ]}));return;
+    }
+    if(url.pathname==='/api/test-auxiliary-model'&&request.method==='POST') {
+      const chunks=[];for await(const chunk of request)chunks.push(chunk);
+      const payload=JSON.parse(Buffer.concat(chunks));auxiliaryProbes.push(payload);
+      await new Promise(resolve=>setTimeout(resolve,900));
+      response.setHeader('Content-Type','application/json');response.end(JSON.stringify({success:true,data:{
+        success:!failAuxiliaryProbe,elapsed_seconds:0.9,
+        text:failAuxiliaryProbe?'fixture upstream failed':payload.mode==='vision'?'Logo: visible subject and colors':'hi <img src=x onerror=alert(1)>',
+      }}));return;
     }
     if(url.pathname==='/api/health') {
       response.setHeader('Content-Type','application/json');
@@ -251,8 +269,15 @@ async function main() {
           response.writeHead(500,{'Content-Type':'application/json'}).end(JSON.stringify({success:false,message:'fixture save failure'}));return;
         }
         configWrites.push(patch);
-        if(markdownFocus)persistedConfig={...persistedConfig,...patch};
-        response.setHeader('Content-Type','application/json');response.end(JSON.stringify({success:true,data:markdownFocus?persistedConfig:patch}));return;
+        persistedConfig=mergeFixtureConfig(persistedConfig,patch);
+        for(const rows of [persistedConfig.image_channels,persistedConfig.audit_channels]) {
+          const seen=new Set();
+          for(const row of rows||[]) {
+            if(row.id&&seen.has(row.id))row.id='fixture-copy-'+configWrites.length+'-'+seen.size;
+            if(row.id)seen.add(row.id);
+          }
+        }
+        response.setHeader('Content-Type','application/json');response.end(JSON.stringify({success:true,data:persistedConfig}));return;
       } catch {
         response.writeHead(400).end();return;
       }
@@ -348,7 +373,7 @@ async function main() {
     for(const embedded of [false,true])for(const [width,height] of [[1280,900],[390,844],[320,568]]) {
       const label=`${embedded?'embedded':'standalone'}-${width}`;contextId=undefined;
       naiArtists.clear();naiRevision=1;failNaiWrite=false;
-      if(markdownFocus)persistedConfig={};
+      persistedConfig={};
       await cdp.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
       await cdp.send('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/${embedded?'host':'fixture'}`});
       await new Promise(resolve=>setTimeout(resolve,350));await until("typeof navigateToTab==='function'");
@@ -456,7 +481,10 @@ async function main() {
       await cdp.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:width-2,y:2,button:'left',clickCount:1});
       await check(label+' clicking outside closes configuration overlay',"$('configurationNav').hidden");
       await evaluate("navigateToTab('channels');");
-      await check(label+' auxiliary channels are removed',"!$('channelTabAudit')&&!$('auditChannelList')&&!document.querySelector('[data-channel-add=\"audit\"]')");
+      await check(label+' auxiliary channels are restored',"!!($('channelTabAudit')&&$('auditChannelList')&&document.querySelector('[data-channel-add=\"audit\"]'))");
+      await click('#channelTabAudit');
+      await check(label+' auxiliary channel tab hides image priority',"$('channelPaneAudit').classList.contains('active')&&!$('channelPaneImage').classList.contains('active')&&$('imagePriorityBlock').hidden");
+      await click('#channelTabImage');
       await check(label+' auxiliary priority is removed',"!$('auditPriorityList')&&!document.querySelector('[data-priority-kind=\"audit\"]')");
       await evaluate("navigateToTab('selfie');");
       for(const view of ['Appearance','Schedule','Wardrobe']) {
@@ -499,9 +527,11 @@ async function main() {
       await evaluate("switchSelfieView('wardrobe');");
       await check(label+' schedule timer stops outside schedule view',"SELFIE_DAILY_TIMER===null");
       await evaluate("switchSelfieView('appearance');");
+      persistedConfig.audit_channels=structuredClone(config.audit_channels);
+      await evaluate(`CONFIG.audit_channels=${JSON.stringify(config.audit_channels)};refreshModelSelectors();`);
       await evaluate("navigateToTab('audit');");
-      await until("FRAMEWORK_MODELS_LOADED&&$('ocrModel').options.length===3");
-      await check(label+' auxiliary pickers offer framework models and current model',"['promptAuditModel','outputAuditModel','ocrModel','reversePromptModel','promptEnModel'].every(id=>$(id).options.length===3&&$(id).options[0].value===''&&$(id).options[1].value==='chat/deepseek-v4.1-flash-1017')");
+      await until("FRAMEWORK_MODELS_LOADED&&$('ocrModel').options.length===4");
+      await check(label+' auxiliary pickers offer both model sources and current model',"['promptAuditModel','outputAuditModel','ocrModel','reversePromptModel','promptEnModel'].every(id=>$(id).options.length===4&&$(id).options[0].value===''&&$(id).options[1].value==='chat/deepseek-v4.1-flash-1017'&&$(id).options[3].value.startsWith('auxiliary:'))");
       await evaluate("$('ocrModel').value='WorkBuddy/hy4flash-free';refreshFrameworkModels();");
       await until("!FRAMEWORK_MODELS_REQUEST");
       await check(label+' refreshing framework models keeps unsaved selection',"$('ocrModel').value==='WorkBuddy/hy4flash-free'");
@@ -516,6 +546,53 @@ async function main() {
       await screenshot(label+'-framework-audit');
       await evaluate("switchAuditView('recognition');");
       await screenshot(label+'-framework-recognition');
+      await click('#reversePromptModel');
+      await check(label+' each concrete model has two picker tests',"$('selectPickerOptions').querySelectorAll('[data-model-test]').length===6&&$('selectPickerOptions').querySelectorAll('.select-picker-group').length===2");
+      const probeBefore=auxiliaryProbes.length;
+      await evaluate("window.probeSelectionBefore=$('reversePromptModel').value;window.probeButton=$('selectPickerOptions').querySelector('[data-model-test=chat]');window.probeRow=probeButton.parentElement;");
+      await click('#selectPickerOptions [data-model-test="chat"]');
+      await check(label+' model probe stays in picker and has stable pending row',"$('selectPickerModal').classList.contains('show')&&$('reversePromptModel').value===probeSelectionBefore&&probeButton.isConnected&&probeRow===probeButton.parentElement&&probeButton.disabled&&probeRow.querySelector('[data-model-test=vision]').disabled");
+      await evaluate("void testAuxiliaryModel(probeButton.dataset.modelId,'chat');refreshFrameworkModelSelectors();");
+      await check(label+' unchanged model refresh does not rebuild pending controls',"probeButton.isConnected&&probeButton.disabled");
+      await until("!AUXILIARY_MODEL_TEST_PENDING.size");
+      assert.equal(auxiliaryProbes.length,probeBefore+1);
+      assert.deepEqual(auxiliaryProbes.at(-1),{model_id:'chat/deepseek-v4.1-flash-1017',mode:'chat'});
+      await check(label+' probe toast includes elapsed and safely rendered result',"$('toastWrap').textContent.includes('0.90 s')&&$('toastWrap').textContent.includes('hi <img')&&!$('toastWrap').querySelector('img')&&!probeButton.disabled");
+      await click('#selectPickerOptions [data-model-test="vision"]');
+      await until("!AUXILIARY_MODEL_TEST_PENDING.size");
+      assert.deepEqual(auxiliaryProbes.at(-1),{model_id:'chat/deepseek-v4.1-flash-1017',mode:'vision'});
+      await check(label+' framework vision result appears without selection change',"$('toastWrap').textContent.includes('Logo: visible')&&$('reversePromptModel').value===probeSelectionBefore");
+      await evaluate("window.auxProbe=$('selectPickerOptions').querySelector('[data-model-test=chat][data-model-id^=\"auxiliary:\"]');");
+      await click('#selectPickerOptions [data-model-test="chat"][data-model-id^="auxiliary:"]');
+      await until("!AUXILIARY_MODEL_TEST_PENDING.size");
+      assert.equal(auxiliaryProbes.at(-1).model_id,'auxiliary:aux-one/'+encodeURIComponent('auxiliary-vision-'.repeat(8)));
+      failAuxiliaryProbe=true;
+      await click('#selectPickerOptions [data-model-test="vision"][data-model-id^="auxiliary:"]');
+      await until("!AUXILIARY_MODEL_TEST_PENDING.size");
+      failAuxiliaryProbe=false;
+      await check(label+' failed auxiliary probe reports error and restores controls',"$('toastWrap').textContent.includes('fixture upstream failed')&&!auxProbe.disabled&&$('selectPickerModal').classList.contains('show')");
+      await evaluate("$('toastWrap').replaceChildren();");
+      await check(label+' model picker text and icons fit',"[...$('selectPickerOptions').querySelectorAll('.select-picker-model-row')].every(row=>row.scrollWidth<=row.clientWidth+1&&[...row.querySelectorAll('button')].every(button=>button.getBoundingClientRect().right<=row.getBoundingClientRect().right+1))");
+      await screenshot(label+'-auxiliary-model-picker');
+      await click('#selectPickerClose');
+      await evaluate("navigateToTab('channels');");
+      await click('[data-channel-add="audit"]');
+      await check(label+' auxiliary editor has only chat protocols and no image controls',"EDITING_CHANNEL_KIND==='audit'&&$('modalProvider').options.length===2&&$('modalProvider').value==='openai_chat'&&$('modalConcurrencyLimit').closest('div').hidden&&!$('enabledModels').querySelector('.model-edit')");
+      await evaluate("$('modalChannelName').value='Probe auxiliary';$('modalApiKey').value='fixture-key';$('modalBaseUrl').value='https://auxiliary.test/v1';$('manualModel').value='chat-helper';");
+      await click('#manualAdd');
+      await click('#modalSave');
+      await until("!CHANNEL_MODAL_SAVING&&CONFIG.audit_channels.length===2");
+      assert.deepEqual(Object.keys(configWrites.at(-1)),['audit_channels']);
+      await check(label+' auxiliary channel saves enabled chat model',"CONFIG.audit_channels[1].enabled_models[0]==='chat-helper'&&CONFIG.audit_channels[1].enabled!==false&&$('channelModalTitle').textContent==='编辑辅助渠道'");
+      await click('#channelModalCloseButton');
+      await evaluate("(async()=>{window.auxOriginalId=CONFIG.audit_channels[1].id;await duplicateChannel(1,'audit');})()");
+      await check(label+' auxiliary copies have a new stable id',"CONFIG.audit_channels.length===3&&CONFIG.audit_channels[2].id!==auxOriginalId");
+      await evaluate("removeChannel(2,'audit');removeChannel(2,'audit');");
+      await until("CONFIG.audit_channels.length===2");
+      await evaluate("removeChannel(1,'audit');removeChannel(1,'audit');");
+      await until("CONFIG.audit_channels.length===1");
+      await evaluate("PERSIST_TAIL");
+      await evaluate("switchChannelView('image');navigateToTab('audit');");
       await evaluate("switchAuditView('review');");
       await evaluate("navigateToTab('presets');");
       await evaluate("clearPickerCache('nai');");
@@ -917,6 +994,7 @@ async function main() {
       assert.equal(configWrites.length,writesBeforeSave+1);
       assert.deepEqual(Object.keys(configWrites.at(-1)),['monitoring']);
       assert.equal(configWrites.at(-1).monitoring.generation_alerts.record_success_rate_below,0.75);
+      persistedConfig=structuredClone(config);
       await evaluate(`CONFIG=${JSON.stringify(config)};renderAllChannelLists();navigateToTab('channels');`);
       await check(label+' channel switches sit to the right outside status pills',"[...$('channelList').querySelectorAll('.card')].every(card=>{const input=card.querySelector('.channel-state-toggle input[role=\"switch\"]'),label=card.querySelector('[data-channel-state]');return input&&label&&!input.closest('.pill')&&input.getBoundingClientRect().left>=label.getBoundingClientRect().right;})&&!$('channelList').textContent.includes('协议随模型')&&!$('channelList').querySelector('.checkline')");
       await evaluate("window.channelSwitch=$('channelList').querySelector('.channel-state-toggle input');window.channelSwitch.checked=false;window.channelSwitch.onchange({target:window.channelSwitch});");
@@ -928,6 +1006,7 @@ async function main() {
       await evaluate("window.channelSwitch.checked=false;window.channelSwitch.onchange({target:window.channelSwitch});");
       failConfigWrite=false;
       await check(label+' failed channel toggle restores checked status',"CONFIG.image_channels[0].enabled===true&&$('channelList').querySelector('.channel-state-toggle input').checked&&$('channelList').querySelector('[data-channel-state]').textContent==='使用中'");
+      persistedConfig=structuredClone(config);
       await evaluate(`CONFIG=${JSON.stringify(config)};renderAllChannelLists();refreshModelSelectors();`);
       await evaluate('window.scrollTo(0,0);');
       await screenshot(label+'-channels');
@@ -1018,7 +1097,7 @@ async function main() {
       }
       for(const key of ['template_values','template_randomize','variation_enabled','variation_fields'])assert(!(key in testWrites.at(-1)),'quick test must not add '+key);
       await evaluate("navigateToTab('channels');");
-      await check(label+' only image channel add action remains',"getComputedStyle(document.querySelector('[data-channel-add=\"image\"]')).display!=='none'&&!document.querySelector('[data-channel-add=\"audit\"]')");
+      await check(label+' image and auxiliary channel add actions are visible',"['image','audit'].every(kind=>{const button=document.querySelector('[data-channel-add=\"'+kind+'\"]');return button&&button.getBoundingClientRect().width>0&&button.getBoundingClientRect().height>0;})");
       await check(label+' channel titles',`[...document.querySelectorAll('.channel-row b')].every(el=>{const range=document.createRange();range.selectNodeContents(el);const box=el.parentElement.getBoundingClientRect();return [...range.getClientRects()].every(r=>r.left>=box.left-1&&r.right<=box.right+1);})`);
       await check(label+' add actions',`[...document.querySelectorAll('[data-channel-add]')].every(button=>{const b=button.getBoundingClientRect();return [...document.querySelectorAll('.channel-row b')].every(el=>{const range=document.createRange();range.selectNodeContents(el);return [...range.getClientRects()].every(r=>r.right<=b.left||r.left>=b.right||r.bottom<=b.top||r.top>=b.bottom);});})`);
       for(const kind of ['image']) {
@@ -1029,7 +1108,7 @@ async function main() {
         await check(label+' new channel concurrency defaults to ten',"$('modalConcurrencyLimit').value==='10'");
         await evaluate("document.querySelector('#channelModalCloseButton').click();");
         assert.equal(await evaluate('CONFIG.image_channels.length'),2);
-        assert.equal(await evaluate('CONFIG.audit_channels.length'),0);
+        assert.equal(await evaluate('CONFIG.audit_channels.length'),1);
       }
       await evaluate("document.querySelector('#channelList [data-act=\"edit\"]').click();");
       await until("$('channelModal').classList.contains('show')");

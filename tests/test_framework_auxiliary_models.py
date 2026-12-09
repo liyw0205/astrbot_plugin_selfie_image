@@ -44,12 +44,12 @@ def test_model_list_only_exposes_enabled_provider_metadata():
     assert host.list_framework_models_for_web() == [{"id": "chat/vision", "model": "vision-model"}]
 
 
-def test_retired_auxiliary_channels_do_not_block_configuration_preflight():
+def test_restored_auxiliary_channels_are_included_in_configuration_preflight():
     report = preflight_config_channels({"audit_channels": [{
         "name": "legacy", "enabled_models": ["old-model"], "base_url": "invalid",
     }]})
-    assert report["ok"] is True
-    assert report["audit_channels"] == []
+    assert report["ok"] is False
+    assert len(report["audit_channels"]) == 1
     assert report["config"]["audit_channels"][0]["name"] == "legacy"
 
 
