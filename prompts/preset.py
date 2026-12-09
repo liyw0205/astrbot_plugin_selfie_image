@@ -6,7 +6,7 @@ import hashlib
 import os
 import random
 import threading
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Dict, List, Optional, Tuple
 
 from astrbot.api import logger
@@ -138,6 +138,19 @@ class ImagePresetManager:
     def _builtin_seed() -> Dict[str, Dict[str, str]]:
         return _default_seed()
 
+    def _preset_from_payload(self, payload: Dict[str, object]) -> ImagePreset:
+        return ImagePreset(
+            prompt=str(payload.get("prompt") or "").strip(),
+            aspect_ratio=str(payload.get("aspect_ratio") or payload.get("aspectRatio") or "").strip(),
+            resolution=str(payload.get("resolution") or "").strip(),
+            description=str(payload.get("description") or "").strip(),
+            extra_prompt=str(payload.get("extra_prompt") or payload.get("extraPrompt") or "").strip(),
+        )
+
+    @staticmethod
+    def _preset_payload(preset: ImagePreset) -> Dict[str, object]:
+        return asdict(preset)
+
     def __init__(self, data_dir: str):
         self.file_path = os.path.join(data_dir, self.PRESET_FILENAME)
         self._lock_path = f"{self.file_path}.lock"
@@ -222,13 +235,7 @@ class ImagePresetManager:
             prompt = str(value.get("prompt") or "").strip()
             if not prompt:
                 continue
-            presets[key] = ImagePreset(
-                prompt=prompt,
-                aspect_ratio=str(value.get("aspect_ratio") or "").strip(),
-                resolution=str(value.get("resolution") or "").strip(),
-                description=str(value.get("description") or "").strip(),
-                extra_prompt=str(value.get("extra_prompt") or value.get("extraPrompt") or "").strip(),
-            )
+            presets[key] = self._preset_from_payload(value)
 
         # Seed missing built-in defaults and upgrade only exact legacy defaults.
         seed = self._load_builtin_seed()
@@ -247,10 +254,10 @@ class ImagePresetManager:
             if key in self._deleted_builtin_names:
                 continue
             if existing is None:
-                presets[key] = ImagePreset(
-                    prompt=prompt,
-                    description=str((value or {}).get("description") or key).strip(),
-                )
+                presets[key] = self._preset_from_payload({
+                    "prompt": prompt,
+                    "description": str((value or {}).get("description") or key).strip(),
+                })
                 dirty = True
             elif existing.prompt == LEGACY_BUILTIN_PROMPT_REPLACEMENTS.get(key) or (
                 key == "废图修复" and existing.prompt != prompt
@@ -323,13 +330,7 @@ class ImagePresetManager:
         if self._storage_fingerprint is not None and self._storage_revision != disk_revision:
             raise PersistentStoreConflictError(self._storage_revision, disk_revision, "预设")
         payload = {
-            name: {
-                "prompt": preset.prompt,
-                "aspect_ratio": preset.aspect_ratio,
-                "resolution": preset.resolution,
-                "description": preset.description,
-                "extra_prompt": preset.extra_prompt,
-            }
+            name: self._preset_payload(preset)
             for name, preset in self.presets.items()
         }
         if self._deleted_builtin_names:
@@ -369,11 +370,12 @@ class ImagePresetManager:
         """Whether a seeded preset was explicitly removed by the user."""
         return str(name or "").strip() in self._deleted_builtin_names
 
-    def list_public(self) -> List[Dict[str, str]]:
-        rows: List[Dict[str, str]] = []
+    def list_public(self) -> List[Dict[str, object]]:
+        rows: List[Dict[str, object]] = []
         for name, preset in self.list():
             rows.append(
                 {
+                    **self._preset_payload(preset),
                     "name": name,
                     "title": name,
                     "prompt": preset.prompt,
@@ -437,13 +439,14 @@ class ImagePresetManager:
                 raise
         return True, f"已删除预设 {name}"
 
-    def list_management(self) -> List[Dict[str, str]]:
+    def list_management(self) -> List[Dict[str, object]]:
         """Return editable presets, including fields hidden by the picker."""
         builtin_names = set(self._load_builtin_seed())
-        rows: List[Dict[str, str]] = []
+        rows: List[Dict[str, object]] = []
         for name, preset in self.list():
             rows.append(
                 {
+                    **self._preset_payload(preset),
                     "name": name,
                     "title": name,
                     "prompt": preset.prompt,
@@ -507,13 +510,7 @@ class ImagePresetManager:
             (
                 name,
                 original_name,
-                ImagePreset(
-                    prompt=prompt,
-                    aspect_ratio=str(payload.get("aspect_ratio") or payload.get("aspectRatio") or "").strip(),
-                    resolution=str(payload.get("resolution") or "").strip(),
-                    description=str(payload.get("description") or "").strip(),
-                    extra_prompt=str(payload.get("extra_prompt") or payload.get("extraPrompt") or "").strip(),
-                ),
+                self._preset_from_payload(payload),
             ),
             "",
         )
@@ -608,16 +605,10 @@ class ImagePresetManager:
 
                 obj = json.loads(raw_value)
                 if isinstance(obj, dict):
-                    return ImagePreset(
-                        prompt=str(obj.get("prompt") or "").strip(),
-                        aspect_ratio=str(obj.get("aspect_ratio") or "").strip(),
-                        resolution=str(obj.get("resolution") or "").strip(),
-                        description=str(obj.get("description") or "").strip(),
-                        extra_prompt=str(obj.get("extra_prompt") or obj.get("extraPrompt") or "").strip(),
-                    )
+                    return self._preset_from_payload(obj)
             except Exception:
                 pass
-        return ImagePreset(prompt=raw_value)
+        return self._preset_from_payload({"prompt": raw_value})
 
     def _normalize_text(self, text: str) -> str:
         return str(text or "").strip().replace("\t", " ").replace("\n", " ").replace("\r", " ").replace("  ", " ")

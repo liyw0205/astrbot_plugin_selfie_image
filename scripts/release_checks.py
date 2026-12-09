@@ -377,7 +377,9 @@ def validate_json_contract(name: str, data: Any) -> None:
         _fields(data, name, {"combos"})
         _rows(data.get("combos"), f"{name}.combos", ("id", "title"))
     elif name == "data/nai/artist_presets.json":
-        for field in ("default_artist", "quality_prompt", "translation_template"):
+        if not isinstance(data.get("default_artist", ""), str):
+            raise ReleaseCheckError(f"{name}.default_artist: must be a string")
+        for field in ("quality_prompt", "translation_template"):
             _text(data.get(field), f"{name}.{field}")
         _rows(data.get("presets"), f"{name}.presets", ("name", "prompt"))
     elif name == "data/nai/reference.json":

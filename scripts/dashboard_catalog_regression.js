@@ -65,5 +65,35 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, '../pages/dashboard/source/
   context.api = async () => ({data:{items:[],total:0}});
   await vm.runInContext("loadCatalogPickerPage('testCosPanel', 'cos', 1, true)", context);
   assert.equal(context.PICKER_PANEL_STATES.get('testCosPanel').error, '');
+  Object.assign(context, {
+    PRESET_KIND:'nai', PRESET_MANAGE_ROWS:[{name:'A',prompt:'artist:a',enabled:false},{name:'B',prompt:'artist:b',enabled:true}],
+    PRESET_MANAGER_QUERIES:{}, PRESET_MANAGER_TOTALS:{nai:2}, PRESET_MANAGER_PAGES:{nai:1}, PRESET_MANAGER_REVISIONS:{nai:7},
+    showToast:() => {},
+  });
+  vm.runInContext('renderManagedPromptPresets()', context);
+  assert.match(element('presetManagerList').innerHTML, /data-nai-artist-toggle="0"[^>]*aria-pressed="false"[^>]*>启用/);
+  assert.match(element('presetManagerList').innerHTML, /data-nai-artist-toggle="1"[^>]*aria-pressed="true"[^>]*>取消启用/);
+  const exported=vm.runInContext('promptPresetFilePayload()', context);
+  assert.equal(exported.presets[0].enabled, false);
+  assert.equal(exported.presets[1].enabled, true);
+  assert(!('enabled' in vm.runInContext("promptPresetFilePayload(PRESET_MANAGE_ROWS,'image')", context).presets[0]));
+  let toggleWrites=0, invalidations=0;
+  context.api=async (_path,options) => {
+    toggleWrites++;
+    const body=JSON.parse(options.body);
+    assert.deepEqual(body,{kind:'nai',name:'A',enabled:true,revision:7});
+    await new Promise(resolve => setTimeout(resolve,10));
+    return {data:{revision:8}};
+  };
+  context.loadManagedPromptPresets=async () => {};
+  context.clearPickerCache=kind => { assert.equal(kind,'nai'); invalidations++; };
+  await vm.runInContext('Promise.all([toggleNaiArtistPreset(PRESET_MANAGE_ROWS[0]),toggleNaiArtistPreset(PRESET_MANAGE_ROWS[0])])', context);
+  assert.equal(toggleWrites,1,'duplicate clicks must not race the revision');
+  assert.equal(invalidations,1);
+  assert.equal(context.PRESET_MANAGER_REVISIONS.nai,8);
+  context.api=async () => { throw new Error('stale revision'); };
+  await vm.runInContext('toggleNaiArtistPreset(PRESET_MANAGE_ROWS[0])', context);
+  assert.equal(invalidations,2,'failed toggles must discard stale pages');
+  assert(!element('presetManagerList').innerHTML.includes('disabled'),'failed toggles must unlock controls');
   console.log('catalog regression: removed workspace, cache reuse, timeout and retry passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });

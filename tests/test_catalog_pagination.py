@@ -1,10 +1,65 @@
 import asyncio
 import types
+from unittest.mock import patch
 
 import astrbot_plugin_selfie_image.webui.dashboard_api as dashboard_api
 from astrbot_plugin_selfie_image.webui.dashboard_api import SelfieImageDashboardAPI
 from astrbot_plugin_selfie_image.webui.prompt_controller import PromptCatalogController
 from astrbot_plugin_selfie_image.webui.services import flatten_cos_pool_rows, paginate_catalog_rows
+from astrbot_plugin_selfie_image.features.creative_features import CreativeFeaturesMixin
+from astrbot_plugin_selfie_image.cos.cos_pool import CosPoolStore
+import astrbot_plugin_selfie_image.cos.cos_looks as cos_looks
+
+
+def test_cos_paged_catalog_skips_full_compatibility_and_keeps_legacy_contract():
+    controller = PromptCatalogController(CreativeFeaturesMixin())
+    with patch("astrbot_plugin_selfie_image.cos.cos_looks.cos_look_compatibility", side_effect=AssertionError("full matrix")):
+        page = controller.list_cos_pools({"limit": "30", "offset": "0"}).data
+        assert len(page["items"]) == 30
+        assert page["total"] > 1000
+        assert page["series_options"]
+        assert all(set(row["compatibility"]) == {"variation_enabled", "mode"} for row in page["items"])
+        assert all(row["prompt"] and row["source"] == "builtin" for row in page["items"])
+    full = controller.list_cos_pools({}).data
+    assert "scene_pose_compatibility" in full["builtin"][0]["compatibility"]
+    assert full["revision"] == page["revision"]
+
+
+def test_cos_fast_series_resolution_matches_legacy_aliases(monkeypatch):
+    items = [
+        {"id": f"alias-{index}", "title": "outfit", "prompt": "outfit", "cos_type": alias}
+        for index, alias in enumerate([
+            alias for series, aliases in cos_looks.COS_LOOK_SERIES_ALIASES.items()
+            for alias in (series, *aliases)
+        ] + ["未知分类"])
+    ]
+    monkeypatch.setattr(cos_looks, "COS_LOOK_SETS", items)
+    result = cos_looks.list_cos_look_sets(include_compatibility=False)
+    assert [row["series"] for row in result] == [cos_looks._cos_item_series(item) for item in items]
+    assert [row["cos_type"] for row in result] == [item["cos_type"] for item in items]
+
+
+def test_cos_fast_catalog_refreshes_favorites_custom_rows_and_revision(tmp_path):
+    plugin = CreativeFeaturesMixin()
+    plugin.cos_pool = CosPoolStore(str(tmp_path))
+    builtin_id = cos_looks.COS_LOOK_SETS[0]["id"]
+    plugin.cos_pool.set_favorite(builtin_id, True)
+    plugin.cos_pool.save_custom({"id": "custom-paged", "title": "custom outfit", "prompt": "unique prompt", "cos_type": "Custom Series"})
+    controller = PromptCatalogController(plugin)
+    page = controller.list_cos_pools({"limit": "30"}).data
+    assert page["items"][0]["id"] == builtin_id
+    assert page["items"][0]["favorite"] is True
+    assert page["items"][1]["id"] == "custom-paged"
+    assert "Custom Series" in page["series_options"]
+    selected = controller.list_cos_pools({"limit": "1", "series": "Custom Series", "search": "unique"}).data
+    assert selected["total"] == 1
+    assert selected["items"][0]["prompt"] == "unique prompt"
+    plugin.cos_pool.set_favorite(builtin_id, False)
+    updated = controller.list_cos_pools({"limit": "30"}).data
+    assert updated["items"][0]["id"] == "custom-paged"
+    assert updated["revision"] > page["revision"]
+    plugin.cos_pool.delete_custom("custom-paged")
+    assert controller.list_cos_pools({"limit": "1", "series": "Custom Series"}).data["total"] == 0
 
 
 def test_catalog_page_filters_before_slicing_and_caps_payload_size():

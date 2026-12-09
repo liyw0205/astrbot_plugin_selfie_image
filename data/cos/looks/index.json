@@ -245,6 +245,46 @@
       "cos_type": "物语系列",
       "file": "物语系列.json",
       "count": 6
+    },
+    {
+      "cos_type": "千恋万花",
+      "file": "千恋万花.json",
+      "count": 4
+    },
+    {
+      "cos_type": "魔女的夜宴",
+      "file": "魔女的夜宴.json",
+      "count": 4
+    },
+    {
+      "cos_type": "星光咖啡馆与死神之蝶",
+      "file": "星光咖啡馆与死神之蝶.json",
+      "count": 4
+    },
+    {
+      "cos_type": "RIDDLE JOKER",
+      "file": "RIDDLE JOKER.json",
+      "count": 4
+    },
+    {
+      "cos_type": "苍之彼方的四重奏",
+      "file": "苍之彼方的四重奏.json",
+      "count": 4
+    },
+    {
+      "cos_type": "ATRI",
+      "file": "ATRI.json",
+      "count": 2
+    },
+    {
+      "cos_type": "Summer Pockets",
+      "file": "Summer Pockets.json",
+      "count": 4
+    },
+    {
+      "cos_type": "WHITE ALBUM2",
+      "file": "WHITE ALBUM2.json",
+      "count": 2
     }
   ],
   "order": [
@@ -1250,6 +1290,34 @@
     "qipao_design_20261205_17",
     "qipao_design_20261205_18",
     "qipao_design_20261205_19",
-    "qipao_design_20261205_20"
+    "qipao_design_20261205_20",
+    "senren_yoshino_miko",
+    "senren_mako_ninja",
+    "senren_murasame_violet_wafuku",
+    "senren_lena_blue_casual",
+    "sanoba_nene_witch",
+    "sanoba_meguru_pink_vest",
+    "sanoba_tsumugi_dark_suit",
+    "sanoba_touko_white_school_knit",
+    "stella_kanna_reaper",
+    "stella_natsume_long_maid",
+    "stella_nozomi_yellow_cafe",
+    "stella_mei_sailor_school",
+    "riddle_ayase_red_cape",
+    "riddle_nanami_agent_dress",
+    "riddle_mayu_labcoat",
+    "riddle_hazuki_school_uniform",
+    "aokana_asuka_summer_uniform",
+    "aokana_misaki_summer_uniform",
+    "aokana_mashiro_dark_sailor",
+    "aokana_rika_takafuji_uniform",
+    "atri_atri_white_sailor_coat",
+    "atri_minamo_school_uniform",
+    "summer_shiroha_sailor_uniform",
+    "summer_ao_sailor_uniform",
+    "summer_kamome_navy_cape_dress",
+    "summer_tsumugi_yellow_vest_uniform",
+    "wa2_setsuna_school_uniform",
+    "wa2_kazusa_school_uniform"
   ]
 }

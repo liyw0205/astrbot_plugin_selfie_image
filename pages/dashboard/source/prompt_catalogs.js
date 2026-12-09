@@ -1,6 +1,7 @@
     const SPECIAL_PRESET_GROUP_LABELS = {action:'动作预设', upper:'上身预设', lower:'下身预设'};
     const SPECIAL_PRESET_GROUP_ORDER = {action:0, upper:1, lower:2};
     let CATALOG_PICKER = null;
+    let NAI_ARTIST_TOGGLE_PENDING = false;
     const CATALOG_REQUEST_TIMEOUT_MS = 15000;
     async function catalogApi(path, signal = null) {
       const controller = new AbortController();
@@ -577,15 +578,39 @@
         const group = promptPresetGroup(item);
         const heading = group && group !== lastGroup ? `<div class="preset-group-heading">${escapeHtml(promptPresetGroupLabel(item))}</div>` : '';
         lastGroup = group;
+        const toggle = kind === 'nai' ? `<button class="${item.enabled === true ? '' : 'secondary '}mini" type="button" data-nai-artist-toggle="${idx}" aria-pressed="${item.enabled === true}" aria-label="${item.enabled === true ? '取消启用' : '启用'} ${name}" ${NAI_ARTIST_TOGGLE_PENDING ? 'disabled' : ''}>${item.enabled === true ? '取消启用' : '启用'}</button>` : '';
         return `${heading}<article class="preset-manager-row">
           <div><div class="preset-manager-name">${name}</div><div class="preset-manager-meta">${meta}</div>${desc ? `<div class="muted" style="margin-top:6px">${desc}</div>` : ''}</div>
           <div class="preset-manager-prompt">${prompt}</div>
-          <div class="preset-manager-actions"><button class="secondary mini" type="button" data-preset-edit="${idx}">编辑</button><button class="danger mini" type="button" data-preset-delete="${idx}">删除</button></div>
+          <div class="preset-manager-actions">${toggle}<button class="secondary mini" type="button" data-preset-edit="${idx}">编辑</button><button class="danger mini" type="button" data-preset-delete="${idx}">删除</button></div>
         </article>`;
       }).join('');
       wrap.querySelectorAll('[data-preset-edit]').forEach(btn => btn.onclick = () => openPresetEditor(PRESET_MANAGE_ROWS[Number(btn.dataset.presetEdit)]));
       wrap.querySelectorAll('[data-preset-delete]').forEach(btn => btn.onclick = () => deleteManagedPromptPreset(PRESET_MANAGE_ROWS[Number(btn.dataset.presetDelete)]));
+      wrap.querySelectorAll('[data-nai-artist-toggle]').forEach(btn => btn.onclick = () => toggleNaiArtistPreset(PRESET_MANAGE_ROWS[Number(btn.dataset.naiArtistToggle)]));
       renderPresetManagerPager(kind);
+    }
+    async function toggleNaiArtistPreset(row) {
+      if (!row?.name || NAI_ARTIST_TOGGLE_PENDING) return;
+      NAI_ARTIST_TOGGLE_PENDING = true;
+      renderManagedPromptPresets();
+      try {
+        const res = await api('/api/prompt-presets/manage/save', {method:'POST', body:JSON.stringify({
+          kind:'nai', name:row.name, enabled:row.enabled !== true,
+          revision:Number(PRESET_MANAGER_REVISIONS.nai || 0) || undefined,
+        })});
+        PRESET_MANAGER_REVISIONS.nai = Number(res.data?.revision || PRESET_MANAGER_REVISIONS.nai || 0);
+        clearPickerCache('nai');
+        if (PRESET_KIND === 'nai') await loadManagedPromptPresets('nai');
+        showToast(row.enabled === true ? '画师串已取消启用' : '画师串已启用', 'ok');
+      } catch (e) {
+        clearPickerCache('nai');
+        if (PRESET_KIND === 'nai') await loadManagedPromptPresets('nai');
+        showToast(e.message || '画师串状态保存失败', 'bad');
+      } finally {
+        NAI_ARTIST_TOGGLE_PENDING = false;
+        if (PRESET_KIND === 'nai') renderManagedPromptPresets();
+      }
     }
     function renderPresetManagerPager(kind) {
       const id = kind === 'cos' ? 'presetCosManagerPager' : kind === 'random' ? 'presetRandomManagerPager' : 'presetManagerPager';
@@ -731,7 +756,8 @@
         kind,
         presets: rows.map(item => ({
           name: item.name || item.title || '', prompt: item.prompt || '', description: item.description || '',
-          aspect_ratio: item.aspect_ratio || '', resolution: item.resolution || '', extra_prompt: item.extra_prompt || ''
+          aspect_ratio: item.aspect_ratio || '', resolution: item.resolution || '', extra_prompt: item.extra_prompt || '',
+          ...(kind === 'nai' ? {enabled:item.enabled === true} : {})
         }))
       };
     }

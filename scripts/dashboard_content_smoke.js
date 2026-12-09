@@ -73,6 +73,8 @@ async function main() {
   const assetCalls=[];
   const mediaCalls=[];
   const catalogCalls=[];
+  const naiArtists=new Map();
+  let naiRevision=1,failNaiWrite=false;
   const identityCalls=[];
   const nodeWrites=[];
   let fixtureCanvas=null;
@@ -155,15 +157,30 @@ async function main() {
         {path:'gallery-landscape.png',record_id:'gallery-landscape',prompt:'16:9 横图'},
       ]}}));return;
     }
+    if(url.pathname==='/api/prompt-presets/manage/save'&&request.method==='POST') {
+      const chunks=[];for await(const chunk of request)chunks.push(chunk);
+      const payload=JSON.parse(Buffer.concat(chunks));
+      assert.equal(payload.kind,'nai');
+      assert.equal(typeof payload.enabled,'boolean');
+      response.setHeader('Content-Type','application/json');
+      if(failNaiWrite||payload.revision!==naiRevision) {
+        failNaiWrite=false;
+        response.writeHead(409);response.end(JSON.stringify({success:false,error:'fixture revision conflict'}));return;
+      }
+      naiArtists.set(payload.name,payload.enabled);naiRevision++;
+      response.end(JSON.stringify({success:true,data:{revision:naiRevision}}));return;
+    }
     if(['/api/prompt-presets','/api/prompt-presets/manage','/api/cos-pools'].includes(url.pathname)) {
       catalogCalls.push(url.pathname+url.search);
       const cos=url.pathname==='/api/cos-pools',query=(url.searchParams.get('search')||'').toLowerCase();
+      const nai=url.searchParams.get('kind')==='nai';
       const filter=url.searchParams.get('preset_filter'),series=url.searchParams.get('series');
       const rows=Array.from({length:74},(_,index)=>({id:`fixture-${index}`,name:`Preset ${String(index).padStart(2,'0')}${index%4===0?' 长名称预设分类和按钮排列验证':''}`,title:`COS ${String(index).padStart(2,'0')}`,prompt:`${cos?'COS':'Preset'} prompt ${index}`,preset_group:index%3===0?'action':'',cos_type:index%2===0?'Series A':'Series B'}))
-        .filter(item=>(!query||`${item.name} ${item.title} ${item.prompt}`.toLowerCase().includes(query))&&(!filter||item.preset_group===filter)&&(!series||item.cos_type===series));
+        .filter(item=>(!query||`${item.name} ${item.title} ${item.prompt}`.toLowerCase().includes(query))&&(!filter||item.preset_group===filter)&&(!series||item.cos_type===series))
+        .map(item=>nai?{...item,enabled:naiArtists.get(item.name)===true}:item);
       const offset=Number(url.searchParams.get('offset')||0),limit=Number(url.searchParams.get('limit')||30);
       await new Promise(resolve=>setTimeout(resolve,60));
-      response.setHeader('Content-Type','application/json');response.end(JSON.stringify({success:true,data:{items:rows.slice(offset,offset+limit),total:rows.length,revision:1,series_options:['Series A','Series B']}}));return;
+      response.setHeader('Content-Type','application/json');response.end(JSON.stringify({success:true,data:{items:rows.slice(offset,offset+limit),total:rows.length,revision:nai?naiRevision:1,series_options:['Series A','Series B']}}));return;
     }
     if(url.pathname==='/api/selfie-identity-thumbnails'||url.pathname==='/api/selfie-reference') {
       identityCalls.push(url.pathname+url.search);
@@ -330,6 +347,7 @@ async function main() {
     })()`;
     for(const embedded of [false,true])for(const [width,height] of [[1280,900],[390,844],[320,568]]) {
       const label=`${embedded?'embedded':'standalone'}-${width}`;contextId=undefined;
+      naiArtists.clear();naiRevision=1;failNaiWrite=false;
       if(markdownFocus)persistedConfig={};
       await cdp.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
       await cdp.send('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/${embedded?'host':'fixture'}`});
@@ -500,10 +518,32 @@ async function main() {
       await screenshot(label+'-framework-recognition');
       await evaluate("switchAuditView('review');");
       await evaluate("navigateToTab('presets');");
+      await evaluate("clearPickerCache('nai');");
       for(const kind of ['Image','Cos','Nai']) {
         await click('#presetKind'+kind);
         await check(label+' preset tabs show one blue selection '+kind,tabsMatch('#presets > .tabs-inline'));
       }
+      await until("PRESET_KIND==='nai'&&$('presetManagerList').querySelectorAll('[data-nai-artist-toggle]').length===30");
+      await check(label+' NAI artists start disabled',"[...$('presetManagerList').querySelectorAll('[data-nai-artist-toggle]')].every(button=>button.textContent==='启用'&&button.getAttribute('aria-pressed')==='false')");
+      for(const index of [0,1]) {
+        await click(`[data-nai-artist-toggle="${index}"]`);
+        await until(`!NAI_ARTIST_TOGGLE_PENDING&&$('presetManagerList').querySelector('[data-nai-artist-toggle="${index}"]').getAttribute('aria-pressed')==='true'`);
+      }
+      await check(label+' multiple NAI artists can be enabled',"PRESET_MANAGE_ROWS.filter(row=>row.enabled).length===2&&[...$('presetManagerList').querySelectorAll('[aria-pressed=\"true\"]')].every(button=>button.textContent==='取消启用')");
+      await check(label+' NAI buttons and text fit',"document.documentElement.scrollWidth<=innerWidth+1&&[...$('presetManagerList').querySelectorAll('.preset-manager-actions button')].every(button=>button.scrollWidth<=button.clientWidth+1&&button.getBoundingClientRect().right<=innerWidth+1)");
+      await screenshot(label+'-nai-artist-toggles');
+      await evaluate("switchPresetKind('cos');");
+      await evaluate("switchPresetKind('nai');");
+      await until("PRESET_KIND==='nai'&&PRESET_MANAGE_ROWS.filter(row=>row.enabled).length===2");
+      failNaiWrite=true;
+      await click('[data-nai-artist-toggle="2"]');
+      await until("!NAI_ARTIST_TOGGLE_PENDING&&$('presetManagerList').querySelector('[data-nai-artist-toggle=\"2\"]')&&!$('presetManagerList').querySelector('[data-nai-artist-toggle=\"2\"]').disabled");
+      await check(label+' failed NAI toggle retains saved state',"PRESET_MANAGE_ROWS.filter(row=>row.enabled).length===2&&$('presetManagerList').querySelector('[data-nai-artist-toggle=\"2\"]').getAttribute('aria-pressed')==='false'");
+      for(const index of [0,1]) {
+        await click(`[data-nai-artist-toggle="${index}"]`);
+        await until(`!NAI_ARTIST_TOGGLE_PENDING&&$('presetManagerList').querySelector('[data-nai-artist-toggle="${index}"]').getAttribute('aria-pressed')==='false'`);
+      }
+      await check(label+' all NAI artists may be disabled',"PRESET_MANAGE_ROWS.every(row=>!row.enabled)");
       await evaluate("switchPresetKind('image');");
       await evaluate("navigateToTab('image');");
       await evaluate('window.scrollTo(0,0);');

@@ -2736,7 +2736,7 @@ PROMPT_CATALOG_HOOKS = (
     "list_prompt_presets_for_web", "list_managed_prompt_presets_for_web",
     "get_prompt_preset_status_for_web", "save_prompt_preset_from_web",
     "delete_prompt_preset_from_web", "import_prompt_presets_from_web",
-    "list_cos_look_sets_for_web", "list_cos_pools_for_web",
+    "list_cos_look_sets_for_web", "list_cos_pools_for_web", "list_cos_catalog_for_web",
     "set_cos_favorite_for_web", "save_custom_cos_for_web",
     "delete_custom_cos_for_web", "export_cos_pool_for_web",
     "import_cos_pool_for_web", "render_creative_prompt", "build_creative_variations",
@@ -2793,6 +2793,7 @@ def test_prompt_catalog_flask_auth_precedes_validation_and_hooks(standalone, mon
     ("/api/prompt-presets/manage", "get_prompt_preset_status_for_web"),
     ("/api/cos-look-sets", "list_cos_look_sets_for_web"),
     ("/api/cos-pools", "list_cos_pools_for_web"),
+    ("/api/cos-pools?limit=30", "list_cos_catalog_for_web"),
     ("/api/cos-pools/export", "export_cos_pool_for_web"),
 ])
 def test_prompt_catalog_read_hook_failures_are_server_errors_and_redacted(http, monkeypatch, route, hook):
@@ -2938,7 +2939,8 @@ def test_cos_pools_paginated_rows_are_deduplicated_and_stably_sorted(http, monke
         ],
     }
     seen = []
-    monkeypatch.setattr(http.plugin, "list_cos_pools_for_web", lambda: seen.append(True) or source, raising=False)
+    monkeypatch.setattr(http.plugin, "list_cos_catalog_for_web", lambda: seen.append(True) or source, raising=False)
+    monkeypatch.setattr(http.plugin, "list_cos_pools_for_web", lambda: source, raising=False)
     data = assert_success(http.call("/api/cos-pools?limit=20&offset=0"))
     assert seen == [True]
     assert [row["id"] for row in data["items"]] == ["c-1", "c-2", "shared", "c-3", "b-1", "b-2"]

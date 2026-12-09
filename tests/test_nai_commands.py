@@ -317,7 +317,8 @@ def test_reference_edits_replace_old_attributes_and_batch_resolves_once(tmp_path
         final = shot.args[0]
         assert "blue dress, standing, pink hair, pink bangs" in final
         assert not any(old in final for old in ("red dress", "sitting", "black hair", "artist:old"))
-        assert final.count("best quality") == final.count("artist:ciloranko") == 1
+        assert final.count("best quality") == 1
+        assert "artist:" not in final
         assert shot.args[3] == []
 
 
@@ -349,22 +350,45 @@ def test_chinese_translation_failure_keeps_original_and_artist_weights(tmp_path,
     assert "{artist:menthako}" in plugin._run_image_generation.call_args.args[0]
 
 
-def test_session_artist_switch_is_isolated_persistent_and_resettable(tmp_path):
+def test_legacy_session_artist_cannot_override_disabled_global_artists(tmp_path):
     plugin, captured = plugin_for_nai(tmp_path)
+    plugin._nai_session_artist(Event("/nai portrait"), "海报构图")
     message = run_command(plugin, captured, "/nai [海报构图]")
-    assert "设为" in message[0]
+    assert "海报构图" in message[0]
     assert "runner" not in captured
     plugin, captured = plugin_for_nai(tmp_path)
     run_command(plugin, captured, "/nai portrait")
-    assert captured["summary"]["nai_artist"] == "海报构图"
+    assert captured["summary"]["nai_artist"] == ""
+    assert "artist:" not in plugin._run_image_generation.call_args.args[0]
     captured.clear()
     run_command(plugin, captured, "/nai portrait", session="another-session")
-    assert captured["summary"]["nai_artist"] == "柔和色彩"
+    assert captured["summary"]["nai_artist"] == ""
     captured.clear()
     run_command(plugin, captured, "/nai 恢复默认")
     assert "runner" not in captured
     run_command(plugin, captured, "/nai portrait")
-    assert captured["summary"]["nai_artist"] == "柔和色彩"
+    assert captured["summary"]["nai_artist"] == ""
+
+
+@pytest.mark.parametrize("v5", [False, True])
+def test_command_combines_all_enabled_artists_and_allows_none_or_explicit_override(tmp_path, v5):
+    plugin, captured = plugin_for_nai(tmp_path)
+    command = "nai5" if v5 else "nai"
+    for name, prompt in (("A", "1.2::artist:a, artist:b::"), ("B", "{artist:c}")):
+        plugin.save_prompt_preset_from_web({"kind": "nai", "name": name, "prompt": prompt, "enabled": True})
+    run_command(plugin, captured, f"/{command} portrait", v5=v5)
+    final = plugin._run_image_generation.call_args.args[0]
+    assert final.startswith("1.2::artist:a, artist:b::, {artist:c}, ")
+    assert final.count("best quality") == 1
+    assert captured["summary"]["nai_artist"] == "A、B"
+    run_command(plugin, captured, f"/{command} [海报构图] portrait", v5=v5)
+    assert "artist:menthako" in plugin._run_image_generation.call_args.args[0]
+    assert "artist:a" not in plugin._run_image_generation.call_args.args[0]
+    for name in ("A", "B"):
+        plugin.save_prompt_preset_from_web({"kind": "nai", "name": name, "enabled": False})
+    run_command(plugin, captured, f"/{command} portrait", v5=v5)
+    assert "artist:" not in plugin._run_image_generation.call_args.args[0]
+    assert captured["summary"]["nai_artist"] == ""
 
 
 def test_quota_denial_prevents_reference_collection_and_task_creation(tmp_path):
@@ -412,7 +436,13 @@ def test_artist_api_crud_pagination_search_and_image_isolation(tmp_path, monkeyp
     assert page["total"] == 65 and len(page["items"]) == 30 and page["offset"] == 30
     assert all(item["name"].startswith("batch-") for item in page["items"])
     request("save", {"kind": "nai", "name": "api blend", "prompt": "1.2::artist:a, artist:b::"})
-    assert request(query={"kind": "nai", "search": "api blend", "limit": 30})["items"][0]["prompt"] == "1.2::artist:a, artist:b::"
+    artist = request(query={"kind": "nai", "search": "api blend", "limit": 30})["items"][0]
+    assert artist["prompt"] == "1.2::artist:a, artist:b::"
+    assert artist["enabled"] is False
+    request("save", {"kind": "nai", "name": "api blend", "enabled": True})
+    assert request(query={"kind": "nai", "search": "api blend", "limit": 30})["items"][0] == {**artist, "enabled": True}
+    request("save", {"kind": "nai", "name": "api blend", "enabled": False})
+    assert request(query={"kind": "nai", "search": "api blend", "limit": 30})["items"][0] == artist
     request("delete", {"kind": "nai", "name": "api blend"})
     assert request(query={"kind": "nai", "search": "api blend", "limit": 30})["total"] == 0
     assert {item["name"] for item in plugin.list_managed_prompt_presets_for_web()} == image_names

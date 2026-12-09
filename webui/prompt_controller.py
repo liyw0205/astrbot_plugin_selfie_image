@@ -197,17 +197,18 @@ class PromptCatalogController:
 
     def list_cos_pools(self, params: Any) -> PromptCatalogControllerResult:
         query = self._params(params)
+        paged = catalog_pagination_requested(query)
+        if paged:
+            limit = parse_bounded_int(query, "limit", CATALOG_PAGE_SIZE, 1, MAX_CATALOG_PAGE_SIZE)
+            offset = parse_bounded_int(query, "offset", 0, 0, 1_000_000)
         try:
-            data = self.plugin.list_cos_pools_for_web()
+            getter = getattr(self.plugin, "list_cos_catalog_for_web", None) if paged else None
+            data = getter() if callable(getter) else self.plugin.list_cos_pools_for_web()
         except Exception as exc:
             raise WebContractError(str(exc), 500) from exc
-        if not catalog_pagination_requested(query):
+        if not paged:
             return PromptCatalogControllerResult(data)
 
-        limit = parse_bounded_int(
-            query, "limit", CATALOG_PAGE_SIZE, 1, MAX_CATALOG_PAGE_SIZE
-        )
-        offset = parse_bounded_int(query, "offset", 0, 0, 1_000_000)
         try:
             rows = flatten_cos_pool_rows(data)
             series_options = sorted(

@@ -24,6 +24,7 @@ from ..features.access_policy import audit_enabled_for_event
 from ..prompts.command_parser import REFERENCE_ASPECT, extract_gif_options, extract_output_format
 from ..core.gif_animation import GIF_FRAME_DURATION_MS
 from ..prompts.group_prompt_pool import group_outfit_record_context
+from ..nai.prompts import compose_nai_prompt
 from ..core.utils import (
     detect_mime_by_bytes,
     image_geometry_error,
@@ -859,6 +860,14 @@ async def run_image_generation_workflow(
         }
 
     base_aspect_ratio, base_resolution = aspect_ratio, resolution
+    nai_artist_prompt = ""
+    artist_manager = getattr(self, "nai_artist_presets", None)
+    if artist_manager is not None and source not in {"command-nai", "command-nai5"} and any(
+        getattr(target, "provider_type", "") == "novelai" for target in selected_targets
+    ):
+        artist_manager.load()
+        artist_names, nai_artist_prompt = artist_manager.enabled_artists()
+        request_data["nai_artist"] = "、".join(artist_names)
 
     def request_for_target(target: ImageModelTarget) -> ImageGenerateRequest:
         use_text_description = bool(
@@ -872,6 +881,8 @@ async def run_image_generation_workflow(
             target_prompt = model_prompt_overrides[target.label]
         if is_leg_focus_request:
             target_prompt = clean_leg_focus_prompt(target_prompt, original_prompt)
+        if nai_artist_prompt and getattr(target, "provider_type", "") == "novelai":
+            target_prompt = compose_nai_prompt(target_prompt, nai_artist_prompt, "")
         return ImageGenerateRequest(
             prompt=target_prompt,
             output_format=output_format,

@@ -328,7 +328,7 @@ class StudioMixin:
         rows.sort(key=preset_row_display_sort_key)
         return rows
 
-    def list_managed_prompt_presets_for_web(self, kind: str = "image") -> List[Dict[str, str]]:
+    def list_managed_prompt_presets_for_web(self, kind: str = "image") -> List[Dict[str, Any]]:
         """Return the persisted preset set used by the preset management page."""
         manager = self.nai_artist_presets if kind == "nai" else self.presets
         manager.load()

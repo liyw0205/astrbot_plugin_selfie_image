@@ -334,14 +334,21 @@ class CreativeFeaturesMixin:
             seed=seed or data.get("variation_seed") or data.get("template_seed"),
         )
 
+    def list_cos_catalog_for_web(self) -> Dict[str, Any]:
+        """Picker pages need costume text, not the full staging matrices."""
+        return self._list_cos_pools_for_web(include_compatibility=False)
+
     def list_cos_pools_for_web(self) -> Dict[str, Any]:
+        return self._list_cos_pools_for_web(include_compatibility=True)
+
+    def _list_cos_pools_for_web(self, *, include_compatibility: bool) -> Dict[str, Any]:
         from ..cos.cos_looks import list_cos_look_sets
 
         pool = getattr(self, "cos_pool", None)
         if pool is not None and callable(getattr(pool, "load", None)):
             pool.load()
         favorites = set(pool.list_favorites()) if pool is not None else set()
-        builtins = list_cos_look_sets()
+        builtins = list_cos_look_sets(include_compatibility=include_compatibility)
         builtin_ids = {str(item.get("id") or "").strip() for item in builtins if str(item.get("id") or "").strip()}
         for item in builtins:
             item["source"] = "builtin"

@@ -3,13 +3,19 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, Tuple
+from dataclasses import dataclass
+from typing import Dict, Optional, Tuple
 
 from ..core.prompt_data import read_nonempty_list, read_versioned_json
-from ..prompts.preset import ImagePresetManager
+from ..prompts.preset import ImagePreset, ImagePresetManager
 
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "nai" / "artist_presets.json"
+
+
+@dataclass
+class NaiArtistPreset(ImagePreset):
+    enabled: bool = False
 
 
 class NaiArtistPresetManager(ImagePresetManager):
@@ -18,6 +24,37 @@ class NaiArtistPresetManager(ImagePresetManager):
     def __init__(self, data_dir: str):
         self.settings = read_versioned_json(DATA_PATH, "NAI 画师串")
         super().__init__(data_dir)
+
+    def _preset_from_payload(self, payload: Dict[str, object]) -> NaiArtistPreset:
+        preset = super()._preset_from_payload(payload)
+        return NaiArtistPreset(**self._preset_payload(preset), enabled=payload.get("enabled") is True)
+
+    def _prepare_management_payload(
+        self, payload: Dict[str, object],
+    ) -> Tuple[Optional[Tuple[str, str, ImagePreset]], str]:
+        if not isinstance(payload, dict):
+            return super()._prepare_management_payload(payload)
+        if "enabled" in payload and not isinstance(payload["enabled"], bool):
+            return None, "画师串启用状态必须是布尔值"
+        payload = dict(payload)
+        name = str(payload.get("original_name") or payload.get("originalName") or payload.get("name") or "").strip()
+        existing = self.presets.get(name)
+        if "prompt" not in payload and "enabled" in payload:
+            if existing is None:
+                return None, f"画师串不存在: {name}"
+            # Toggle only the flag while retaining all editable fields.
+            payload = {**self._preset_payload(existing), **payload}
+        elif "enabled" not in payload:
+            payload["enabled"] = bool(existing and existing.enabled)
+        return super()._prepare_management_payload(payload)
+
+    def enabled_artists(self) -> Tuple[list[str], str]:
+        enabled = [
+            (name, self._join_prompt([preset.prompt, preset.extra_prompt]))
+            for name, preset in sorted(self.list(), key=lambda item: item[0].casefold())
+            if preset.enabled
+        ]
+        return [name for name, _ in enabled], ", ".join(prompt for _, prompt in enabled)
 
     @staticmethod
     def _builtin_seed() -> Dict[str, Dict[str, str]]:

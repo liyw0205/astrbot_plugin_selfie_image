@@ -16,6 +16,7 @@ from astrbot_plugin_selfie_image.core.providers import ImageGenerateRequest, Ima
 from astrbot_plugin_selfie_image.core.utils import compact_generation_record
 from astrbot_plugin_selfie_image.generation import generator, image_workflow
 from astrbot_plugin_selfie_image.main import SelfieImagePlugin
+from astrbot_plugin_selfie_image.nai.artist_presets import NaiArtistPresetManager
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -101,7 +102,8 @@ def test_mixed_fallback_keeps_nai_size_separate_from_other_models(monkeypatch, s
 @pytest.mark.parametrize("source", ["command", "command-cos", "web-test", "studio"])
 @pytest.mark.parametrize("mixed", [False, True])
 @pytest.mark.parametrize("selected_nai", [False, True])
-def test_shared_workflow_applies_saved_nai_size_and_reports_used_model(source, mixed, selected_nai):
+@pytest.mark.parametrize("artist_enabled", [False, True])
+def test_shared_workflow_applies_saved_nai_size_and_reports_used_model(tmp_path, source, mixed, selected_nai, artist_enabled):
     config = AICatConfig.from_dict({"image": {"nai_size": "1216x832", "default_resolution": "4K"}, "image_channels": [{
         "name": "test", "provider_type": "openai", "api_key": "test", "enabled_models": ["gpt-image-2", "nai5"],
     }]})
@@ -118,14 +120,19 @@ def test_shared_workflow_applies_saved_nai_size_and_reports_used_model(source, m
         _audit_prompt=AsyncMock(return_value=(True, "")), _audit_output_images=AsyncMock(return_value=(True, "")),
         _save_cache_image=lambda *_args: "output.png", _cache_absolute_path=lambda path: path,
     )
+    plugin.nai_artist_presets = NaiArtistPresetManager(str(tmp_path))
+    plugin.nai_artist_presets.save_management({"name": "A", "prompt": "1.2::artist:a::", "enabled": artist_enabled})
+    plugin.nai_artist_presets.save_management({"name": "B", "prompt": "{artist:b}", "enabled": artist_enabled})
 
     async def generate(candidate_targets, _request, _session, **kwargs):
         for target in candidate_targets:
             prepared = kwargs["request_factory"](target)
             if target.provider_type == "novelai":
                 assert (prepared.aspect_ratio, prepared.resolution, prepared.nai_size) == ("1216:832", "1216x832", "1216x832")
+                assert prepared.prompt == ("1.2::artist:a::, {artist:b}, a cat" if artist_enabled else "a cat")
             else:
                 assert (prepared.aspect_ratio, prepared.resolution) == ("21:9", "4K")
+                assert prepared.prompt == "a cat"
         return ImageGenerateResult(images=[b"\x89PNG\r\n\x1a\n" + b"0" * 128], used_model=selected.label)
 
     result = asyncio.run(image_workflow.run_image_generation_workflow(

@@ -2008,6 +2008,34 @@ _COS_LOOK_NAME_ALIASES = {
     "naruto_kurenai_private_wrap_dress": ("Kurenai",),
     "naruto_anko_private_mesh_bodysuit": ("红豆", "Anko"),
     "naruto_samui_private_gray_vest_set": ("萨姆伊", "Samui"),
+    "senren_yoshino_miko": ("芳乃", "朝武芳乃", "Yoshino Tomotake"),
+    "senren_mako_ninja": ("茉子", "常陸茉子", "Mako Hitachi"),
+    "senren_murasame_violet_wafuku": ("叢雨", "ムラサメ", "Murasame"),
+    "senren_lena_blue_casual": ("レナ・リヒテナウアー", "Lena Liechtenauer"),
+    "sanoba_nene_witch": ("宁宁", "綾地寧々", "Nene Ayachi"),
+    "sanoba_meguru_pink_vest": ("因幡めぐる", "Meguru Inaba"),
+    "sanoba_tsumugi_dark_suit": ("椎葉紬", "Tsumugi Shiiba"),
+    "sanoba_touko_white_school_knit": ("戸隠憧子", "Touko Togakushi"),
+    "stella_kanna_reaper": ("栞那", "Kanna Akizuki"),
+    "stella_natsume_long_maid": ("夏目", "四季ナツメ", "Natsume Shiki"),
+    "stella_nozomi_yellow_cafe": ("Nozomi Sumizome",),
+    "stella_mei_sailor_school": ("火打谷愛衣", "Mei Hiuchidani"),
+    "riddle_ayase_red_cape": ("三司あやせ", "Ayase Mitsukasa"),
+    "riddle_nanami_agent_dress": ("Nanami Arihara",),
+    "riddle_mayu_labcoat": ("式部茉優", "Mayu Shikibe"),
+    "riddle_hazuki_school_uniform": ("Hazuki Nijouin",),
+    "aokana_asuka_summer_uniform": ("倉科明日香", "Asuka Kurashina"),
+    "aokana_misaki_summer_uniform": ("鳶沢みさき", "Misaki Tobisawa"),
+    "aokana_mashiro_dark_sailor": ("Mashiro Arisaka",),
+    "aokana_rika_takafuji_uniform": ("市ノ瀬莉佳", "Rika Ichinose"),
+    "atri_atri_white_sailor_coat": ("アトリ",),
+    "atri_minamo_school_uniform": ("水菜萌", "Minamo Kamishiro"),
+    "summer_shiroha_sailor_uniform": ("鳴瀬しろは", "Shiroha Naruse"),
+    "summer_ao_sailor_uniform": ("空門蒼", "Ao Sorakado"),
+    "summer_kamome_navy_cape_dress": ("久島鴎", "Kamome Kushima"),
+    "summer_tsumugi_yellow_vest_uniform": ("紬ヴェンダース", "Tsumugi Wenders"),
+    "wa2_setsuna_school_uniform": ("小木曽雪菜", "Setsuna Ogiso"),
+    "wa2_kazusa_school_uniform": ("冬馬かずさ", "Kazusa Touma"),
     "sports_tennis_polo_pleated": ("运动服", "网球运动服"),
     "sports_track_cropped_zip": ("运动服", "田径运动服"),
     "sports_volleyball_jersey_shorts": ("运动服", "排球运动服"),
@@ -2050,6 +2078,19 @@ COS_LOOK_TYPE_ALIASES: Dict[str, tuple[str, ...]] = {
     "鸣潮": ("鸣潮", "wuthering", "wutheringwaves", "wuwa"),
     "孤独摇滚": ("孤独摇滚", "Bocchi the Rock", "bocchi", "ぼっち・ざ・ろっく！"),
     "火影忍者": ("火影忍者", "火影", "火影忍者疾风传", "Naruto", "Naruto Shippuden"),
+    "千恋万花": ("千恋万花", "千恋＊万花", "千恋*万花", "Senren Banka"),
+    "魔女的夜宴": ("魔女的夜宴", "サノバウィッチ", "Sabbat of the Witch", "Sanoba Witch"),
+    "星光咖啡馆与死神之蝶": (
+        "星光咖啡馆与死神之蝶", "喫茶ステラと死神の蝶", "Cafe Stella",
+        "Cafe Stella and the Reaper's Butterflies", "Café Stella and the Reaper's Butterflies",
+    ),
+    "RIDDLE JOKER": ("RIDDLE JOKER", "リドルジョーカー", "RiddleJoker", "RJ"),
+    "苍之彼方的四重奏": ("苍之彼方的四重奏", "蒼の彼方のフォーリズム", "Aokana", "あおかな"),
+    "ATRI": ("ATRI", "ATRI -My Dear Moments-", "ATRI My Dear Moments"),
+    "Summer Pockets": (
+        "Summer Pockets", "サマーポケッツ", "夏日口袋", "Summer Pockets REFLECTION BLUE",
+    ),
+    "WHITE ALBUM2": ("WHITE ALBUM2", "WHITE ALBUM 2", "白色相簿2", "白色相簿 2", "WA2"),
 }
 COS_LOOK_SERIES_ALIASES = COS_LOOK_TYPE_ALIASES
 COS_LOOK_SERIES_MARKERS = ("系列", "作品", "游戏")
@@ -2077,11 +2118,13 @@ def _compact_cos_match(value: str, separators: str) -> str:
     return re.sub(separators, "", normalized)
 
 
-def _cos_item_series(item: Mapping[str, Any]) -> str:
+def _cos_item_series(item: Mapping[str, Any], *, alias_index: Optional[Mapping[str, str]] = None) -> str:
     explicit = str(item.get("cos_type") or item.get("series") or "").strip()
     if explicit:
         separators = r"[\s·/／、，,：:（）()\[\]【】;；。.!！？?]+"
         compact_explicit = _compact_cos_match(explicit, separators)
+        if alias_index is not None:
+            return alias_index.get(compact_explicit, explicit)
         for series, aliases in COS_LOOK_SERIES_ALIASES.items():
             known = {
                 _compact_cos_match(alias, separators)
@@ -2144,6 +2187,8 @@ _COS_LOOK_SERIES_ORDER = (
     "原神", "绝区零", "鸣潮", "王者荣耀", "永劫无间",
     "斗罗大陆", "斗破苍穹", "缘之空", "叛逆的鲁鲁修", "崩坏：星穹铁道", "埃罗芒阿老师",
     "Fate", "三国杀", "Hololive", "永雏塔菲", "孤独摇滚",
+    "千恋万花", "魔女的夜宴", "星光咖啡馆与死神之蝶", "RIDDLE JOKER",
+    "苍之彼方的四重奏", "ATRI", "Summer Pockets", "WHITE ALBUM2",
     "古风", "和风", "巫女", "围裙", "礼服", "修女", "旗袍", "运动装", "通用COS", "原创COS",
 )
 _COS_LOOK_SERIES_RANK = {
@@ -2217,6 +2262,13 @@ def _cos_item_series_aliases(item: Mapping[str, Any], separators: str) -> set[st
     }
 
 
+def _cos_series_alias_in_query(alias: str, raw_query: str, compact_query: str) -> bool:
+    if re.fullmatch(r"[a-z0-9]{2,4}", alias):
+        # Short Latin aliases are tokens, not substrings of Banka or WA2000.
+        return re.search(rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])", raw_query) is not None
+    return bool(alias and alias in compact_query)
+
+
 def cos_query_has_series_constraint(text: str) -> bool:
     """Return whether a query explicitly narrows the COS pool by series."""
     raw_query = re.sub(r"\s+", " ", str(text or "")).strip().lower()
@@ -2230,7 +2282,7 @@ def cos_query_has_series_constraint(text: str) -> bool:
         for alias in values
         if _compact_cos_match(alias, separators)
     }
-    return any(alias and alias in compact for alias in aliases) or any(
+    return any(_cos_series_alias_in_query(alias, raw_query, compact) for alias in aliases) or any(
         marker in raw_query for marker in COS_LOOK_SERIES_MARKERS
     )
 
@@ -2317,6 +2369,15 @@ def _cos_look_match_index() -> Dict[str, Any]:
         "series_alias_to_key": series_alias_to_key,
         "category_term_set": category_term_set,
         "known_terms": tuple(sorted(term_items, key=lambda term: (-len(term), term))),
+        "name_phrase_aliases": tuple(sorted(
+            {
+                (re.sub(r"\s+", " ", alias.strip().lower()), compact(alias))
+                for aliases in _COS_LOOK_NAME_ALIASES.values()
+                for alias in aliases
+                if re.search(separators, alias)
+            },
+            key=lambda pair: (-len(pair[0]), pair[0]),
+        )),
     }
     return _COS_LOOK_MATCH_INDEX
 
@@ -2372,6 +2433,10 @@ def match_cos_look_sets(text: str) -> List[Dict[str, str]]:
     if exact:
         return exact
 
+    exact_series = series_alias_to_key.get(compact_query)
+    if exact_series:
+        return [dict(item) for item in all_items if item_series[str(item["id"])] == exact_series]
+
     # A query that contains a character and a specific outfit fragment (for
     # example ``宵宫·烟花祭典``) should resolve to that title instead of
     # degrading to the character-only pool when the catalog title adds a
@@ -2408,7 +2473,10 @@ def match_cos_look_sets(text: str) -> List[Dict[str, str]]:
     selected_name_terms: List[str] = []
     selected_category_terms: List[str] = []
     selected_series_terms: List[str] = []
-    known_series_in_query = any(alias and alias in compact_query for alias in series_alias_to_key)
+    known_series_in_query = any(
+        _cos_series_alias_in_query(alias, raw_query, compact_query)
+        for alias in series_alias_to_key
+    )
     # An explicit but unknown series marker must not degrade into a character
     # or category-only match (for example ``未知作品 西施``).
     for token in re.split(separators, raw_query):
@@ -2428,7 +2496,7 @@ def match_cos_look_sets(text: str) -> List[Dict[str, str]]:
     # Detect aliases across whitespace (for example ``Honor of Kings``) and
     # when a series token is adjacent to a count or preset label.
     for alias, series in sorted(series_alias_to_key.items(), key=lambda pair: -len(pair[0])):
-        if alias and alias in compact_query:
+        if _cos_series_alias_in_query(alias, raw_query, compact_query):
             selected_series_terms.append(series)
     # Consume multiword series aliases before matching words such as "Rock"
     # against names of unrelated outfits.
@@ -2438,6 +2506,11 @@ def match_cos_look_sets(text: str) -> List[Dict[str, str]]:
             normalized_alias = re.sub(r"\s+", " ", alias.strip().lower())
             if " " in normalized_alias:
                 token_query = token_query.replace(normalized_alias, " ")
+    # Consume complete multiword names before unrelated short terms can match.
+    for alias, term in index["name_phrase_aliases"]:
+        if alias in token_query:
+            selected_name_terms.append(term)
+            token_query = token_query.replace(alias, " ")
     for token in re.split(separators, token_query):
         segments = segment_token(token)
         if not segments:
@@ -2596,24 +2669,38 @@ def format_cos_look_list(page: int = 1, page_size: int = 20) -> str:
     return "\n".join(lines)
 
 
-def list_cos_look_sets() -> List[Dict[str, Any]]:
+def list_cos_look_sets(*, include_compatibility: bool = True) -> List[Dict[str, Any]]:
     """Return validated copies for dashboard and quick-test pickers."""
-    return [
-        {
-            "id": str(item.get("id") or "").strip(),
-            "title": str(item.get("title") or "").strip(),
-            "prompt": str(item.get("prompt") or "").strip(),
-            "cos_type": str(item.get("cos_type") or _cos_item_series(item)).strip(),
-            "series": _cos_item_series(item),
-            "series_aliases": list(COS_LOOK_SERIES_ALIASES.get(_cos_item_series(item), ())),
-            "mode": "special" if is_special_cos_look(item) else "random",
-            "compatibility": cos_look_compatibility(str(item.get("id") or "")),
-        }
-        for item in COS_LOOK_SETS
-        if str(item.get("id") or "").strip()
-        and str(item.get("title") or "").strip()
-        and str(item.get("prompt") or "").strip()
-    ]
+    # Normalize series aliases once per snapshot, not twice per outfit.
+    alias_index: Dict[str, str] = {}
+    for series, aliases in COS_LOOK_SERIES_ALIASES.items():
+        for alias in (series, *aliases):
+            normalized = _compact_cos_match(alias, _COS_MATCH_SEPARATORS)
+            if normalized:
+                alias_index.setdefault(normalized, series)
+    rows = []
+    for item in COS_LOOK_SETS:
+        look_id = str(item.get("id") or "").strip()
+        title = str(item.get("title") or "").strip()
+        prompt = str(item.get("prompt") or "").strip()
+        if not look_id or not title or not prompt:
+            continue
+        series = _cos_item_series(item, alias_index=alias_index)
+        special = is_special_cos_look(item)
+        mode = "special" if special else "random"
+        rows.append({
+            "id": look_id,
+            "title": title,
+            "prompt": prompt,
+            "cos_type": str(item.get("cos_type") or series).strip(),
+            "series": series,
+            "series_aliases": list(COS_LOOK_SERIES_ALIASES.get(series, ())),
+            "mode": mode,
+            "compatibility": cos_look_compatibility(look_id) if include_compatibility else {
+                "variation_enabled": not special, "mode": mode,
+            },
+        })
+    return rows
 
 
 COS_SELFIE_REQUEST_TERMS = tuple(COS_JSON_CAMERA_REQUEST_TERMS["selfie"])
