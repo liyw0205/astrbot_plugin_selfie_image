@@ -296,6 +296,8 @@ class WebTestImageWorkflow:
                         "requested_count": self.requested_count,
                         "raw_reference_image_count": len(self.raw_images),
                         "nai_size": self.request_summary.get("nai_size"),
+                        "nai_character_prompts": self.payload.get("nai_character_prompts"),
+                        "negative_prompt": self.payload.get("negative_prompt"),
                     }.items()
                     if value
                 } or None,

@@ -1111,6 +1111,9 @@ def compact_generation_record(record: Dict[str, Any]) -> Dict[str, Any]:
             "timeout_seconds",
             "size",
             "nai_size",
+            "negative_prompt",
+            "random_nai_prompt_id",
+            "random_nai_model",
             "media_type",
             "output_format",
             "frame_count",
@@ -1149,6 +1152,11 @@ def compact_generation_record(record: Dict[str, Any]) -> Dict[str, Any]:
                 if isinstance(value, str) and key == "audit_prompt":
                     value = _truncate_text(value, 6000)
                 slim_rd[key] = value
+        nai_characters = rd.get("nai_character_prompts")
+        if isinstance(nai_characters, list):
+            slim_rd["nai_character_prompts"] = [{key: str(character.get(key) or "")
+                for key in ("label", "prompt", "negative")}
+                for character in nai_characters if isinstance(character, Mapping)]
         image_to_text = rd.get("image_to_text")
         if isinstance(image_to_text, dict):
             # Only retain the small status fields used by the detail view;
@@ -1949,7 +1957,7 @@ def extract_command_mention_ids(event: Any, command: Any = REFERENCE_IMAGE_COMMA
 
 def is_image_generation_command(event: Any) -> bool:
     """Recognize explicit image commands, excluding quoted/forwarded bodies."""
-    commands = (*REFERENCE_IMAGE_COMMANDS, "随机生图", "随机提示词")
+    commands = (*REFERENCE_IMAGE_COMMANDS, "随机生图", "随机提示词", "随机nai提示词", "随机nai5提示词", "随机nai生图", "随机nai5生图")
     return any(_command_text_match(text, commands) for text in _current_message_texts(event))
 
 

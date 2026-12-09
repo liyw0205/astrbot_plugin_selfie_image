@@ -36,6 +36,39 @@ PENDING_COMPLETION = frozenset("""
     p425fa205d7e8 p4914d3a3daa5 p8bdb312f9718 pabe8d36aa76b p1bfa2408dc4d
     p63c3ca6be677 pc6a06315a0aa p1cb3bb38343c p357813ac44cb p6298fb8411ff
 """.split())
+PROMOTIONAL_REMOVALS = frozenset("""
+    p01ee5f1cf6f0 p0554eacecaf1 p0e8565bd9f89 p1290fd56e91e p15d06515e763
+    p162b71ee4fff p1672ded2de1a p2ff6c2bb7dda p3232a5374872 p363420fa7d06
+    p36ed3b6d2222 p37cc81694ddb p38f671ae56a3 p41dcc0acbe95 p4577912f7792
+    p4a4f77bfede3 p4bec13bc7f81 p4facae2f0ae8 p54fc3aa3e7e2 p5f4dc7fe1b94
+    p6002b3b4f9b8 p66e89d1974fe p68ba6b5e4079 p6eef3550243c p6f61370ac55f
+    p7054a7a8bbd6 p766104f88902 p7af09c6577ef p80e7cb325f25 p8279365c40af
+    p8b1d75063355 p9127e1386716 p93e547c07bef p94ae36c0825e p94ed6fed312e
+    pa2f2a19431f4 pa35dc6446c70 pa4adee8c2c2f pa98cc764b993 pb019f6caeaa1
+    pb371f76006d4 pb44fc7c6a3ee pb4b118a257b4 pc2418f1ec28b pc24a7a32a884
+    pc4519ced281e pc5ec7cd2fb2a pc91fc0e767aa pcd128fc8a378 pd44670eb65ea
+    pd5aacf2ea29e pd6e56248035b pd97a790dab1d pd9a0f83ce4cd pe03063cb7c58
+    pe136ceec15f1 pe37338f1edf3 pe86484be4228 peaee22707fe9 ped5bd276abf7
+    pededbacef823 pef22a13d0dbe pf0ffd1e70d40 pf152ebb2e227 pfa39fb96b4b9
+    pfad003ace5e4 pff6f85ba64ee
+""".split())
+ADDITIONAL_REMOVALS = frozenset("""
+    qqsrc_13510 qqsrc_13783 qqsrc_13790 qqsrc_13836 qqsrc_13893 qqsrc_13968
+    qqsrc_14044 qqsrc_14576 qqsrc_15078 qqsrc_15086 qqsrc_15194 qqsrc_15243
+    qqsrc_15505 qqsrc_15519 qqsrc_15774 qqsrc_15872 qqsrc_15978 qqsrc_16085
+    qqsrc_16090 qqsrc_16264 qqsrc_16477 qqsrc_17008 qqsrc_18318 qqsrc_18852
+    qqsrc_18953 qqsrc_19493 qqsrc_20127 qqsrc_20228 qqsrc_20325 qqsrc_20679
+    qqsrc_20968 qqsrc_20981 qqsrc_20982 qqsrc_21422 qqsrc_21425 qqsrc_21426
+    qqsrc_21433 qqsrc_22334 qqsrc_22375 qqsrc_22424 qqsrc_22449 qqsrc_22451
+    qqsrc_22941 qqsrc_23078 qqsrc_23348 qqsrc_24170 qqsrc_24507 qqsrc_24508
+    qqsrc_24987 qqsrc_24989 qqsrc_24990 qqsrc_25905 qqsrc_26580 qqsrc_27171
+    qqsrc_27378 qqsrc_27985 qqsrc_28162 qqsrc_28164 qqsrc_28363 qqsrc_28365
+    qqsrc_28919 qqsrc_28950 qqsrc_29016 qqsrc_29112 qqsrc_29113 qqsrc_29195
+    qqsrc_32507 qqsrc_32522 qqsrc_32799 qqsrc_33106 qqsrc_33180 qqsrc_33195
+    qqsrc_33252 qqsrc_33285 qqsrc_33358 qqsrc_34098 qqsrc_34174 qqsrc_34181
+    qqsrc_34193 qqsrc_34208 qqsrc_34237 qqsrc_34260 qqsrc_34381 qqsrc_34385
+    qqsrc_34416 qqsrc_35081 qqsrc_35091
+""".split())
 APPROVED_MOVES = {
     "p01d505aa6fae": "3d", "p945a058e0018": "3d", "p1b7b2aa324ca": "historical",
     "p38fc7ae76b2d": "poster", "p73730cb8d00a": "photography",
@@ -44,16 +77,16 @@ APPROVED_MOVES = {
     "p20c34338fabf": "photography", "pbf90e350f1b5": "product",
 }
 CURATED_COUNTS = {
-    "photography": 407, "character": 582, "scene": 104, "historical": 34,
-    "illustration": 154, "anime": 149, "3d": 118, "poster": 212,
-    "infographic": 78, "product": 124, "brand": 77, "architecture": 37,
-    "ui": 177, "document": 95, "other": 88,
+    "photography": 406, "character": 582, "scene": 104, "historical": 34,
+    "illustration": 154, "anime": 149, "3d": 118, "poster": 194,
+    "infographic": 78, "product": 94, "brand": 77, "architecture": 37,
+    "ui": 159, "document": 95, "other": 88,
 }
 ADDITIONAL_COUNTS = {
-    "photography": 284, "character": 195, "scene": 0, "historical": 50,
-    "illustration": 268, "anime": 309, "3d": 16, "poster": 319,
-    "infographic": 120, "product": 238, "brand": 14, "architecture": 46,
-    "ui": 47, "document": 34, "other": 60,
+    "photography": 280, "character": 194, "scene": 0, "historical": 50,
+    "illustration": 268, "anime": 309, "3d": 15, "poster": 304,
+    "infographic": 120, "product": 179, "brand": 14, "architecture": 43,
+    "ui": 43, "document": 34, "other": 60,
 }
 COMBINED_COUNTS = {category: count + ADDITIONAL_COUNTS[category] for category, count in CURATED_COUNTS.items()}
 
@@ -72,10 +105,12 @@ def test_bundled_snapshot_is_complete_unique_and_normalized():
     assert len(categories) == 15
     assert index["source"] == PINNED_SOURCE
     assert len(APPROVED_REMOVALS) == 34 and len(PENDING_COMPLETION) == 15
-    assert set(rules["excluded_ids"]) == APPROVED_REMOVALS | PENDING_COMPLETION
-    assert len(rules["excluded_ids"]) == 49
-    assert len(items) == len({item.id for item in items}) == index["total"] == 2485 - 49 + 2000
+    assert len(PROMOTIONAL_REMOVALS) == 67 and len(ADDITIONAL_REMOVALS) == 87
+    assert set(rules["excluded_ids"]) == APPROVED_REMOVALS | PENDING_COMPLETION | PROMOTIONAL_REMOVALS
+    assert len(rules["excluded_ids"]) == 116
+    assert len(items) == len({item.id for item in items}) == index["total"] == 2485 - 116 + 1913
     assert not {item.id for item in items} & set(rules["excluded_ids"])
+    assert not {item.id for item in items} & ADDITIONAL_REMOVALS
     assert Counter(item.category for item in items) == COMBINED_COUNTS
     assert {category.id: category.count for category in categories} == COMBINED_COUNTS
     for category in categories:
@@ -93,32 +128,44 @@ def test_bundled_snapshot_is_complete_unique_and_normalized():
     assert example.author == "@azed_ai"
     assert example.title_en == "Real Object & Hand-Drawn Doodle Creative Ad"
 
-    # Baselines from the SHA-verified original snapshot, with only A/B/C applied.
+    # Verified effective snapshots after curation, without rewriting retained rows.
     rows = [asdict(item) for item in sorted(items, key=lambda item: item.id) if not item.id.startswith("qqsrc_")]
-    assert len(rows) == 2436
+    assert len(rows) == 2369
     assert Counter(row["category"] for row in rows) == CURATED_COUNTS
     bodies = [{key: row[key] for key in ("id", "author", "prompt")} for row in rows]
-    assert fingerprint(bodies) == "e85ed6a7b94766a14e16f3f8a52bca14a23b069e33cafbcb9521846a55d85c03"
-    assert fingerprint(rows) == "f56586265d305905e708f21212a689669c1a20831933243eca1febb2aa0fa959"
+    assert fingerprint(bodies) == "35f963bb54307649f7eec546396535f731133bc24ccdd8fc2cdab4aeed9cd070"
+    assert fingerprint(rows) == "d9a7773824ab979ca19b571376fdafc153f991d6d13ced9c7f2802b0eecb3ecf"
 
     additional = [asdict(item) for item in items if item.id.startswith("qqsrc_")]
-    assert len(additional) == 2000
+    assert len(additional) == 1913
     assert Counter({category: count for category, count in ADDITIONAL_COUNTS.items() if count}) == Counter(
         row["category"] for row in additional)
     assert all(row["author"] == row["title_en"] == "" for row in additional)
-    assert fingerprint(sorted(additional, key=lambda row: row["id"])) == "3380d8c6cd19b3ba39b6d3f56dd1c97bf7190bb1d0b3ad5183a108faf6da5884"
+    assert fingerprint(sorted(additional, key=lambda row: row["id"])) == "500cf898fc6f3234885ccec8009efb442499b2a7b4fb9a133b1796dcea1aca89"
     assert index["additional_sources"] == [{
         "name": "水仙提示词花园", "url": "https://prompt.qqsrc.com/", "collected_date": "2026-12-06",
-        "asset_version": "73", "id_prefix": "qqsrc_", "count": 2000,
-        "sha256": "3380d8c6cd19b3ba39b6d3f56dd1c97bf7190bb1d0b3ad5183a108faf6da5884",
+        "asset_version": "73", "id_prefix": "qqsrc_", "count": 1913,
+        "sha256": "500cf898fc6f3234885ccec8009efb442499b2a7b4fb9a133b1796dcea1aca89",
     }]
-    assert len({importer.prompt_key(item.prompt) for item in items}) == 4436
+    assert len({importer.prompt_key(item.prompt) for item in items}) == 4282
+
+
+@pytest.mark.parametrize("item_id", [
+    "qqsrc_32950", "p36406b07de44", "pd9267b834d27", "qqsrc_35262", "qqsrc_34189",
+    "qqsrc_24663", "qqsrc_33224", "qqsrc_26710", "qqsrc_28697", "qqsrc_15444",
+    "qqsrc_33385", "qqsrc_33270", "p852504e7dbbc", "p4aeaa7a3030d", "pdff073da8ff1",
+    "p44de5e04c530", "p5110b40296a0", "qqsrc_35132", "qqsrc_32976",
+])
+def test_cos_and_nonpromotion_boundary_items_are_not_removed_by_keywords(item_id):
+    assert item_id in {item.id for item in pool.load_random_image_prompts()}
+    assert item_id not in PROMOTIONAL_REMOVALS | ADDITIONAL_REMOVALS
 
 
 def test_curation_moves_keep_ids_bodies_authors_and_apply_both_titles():
     rules = importer.load_curation(
         pool.DATA_PATH,
-        {item.id for item in pool.load_random_image_prompts()} | APPROVED_REMOVALS | PENDING_COMPLETION,
+        {item.id for item in pool.load_random_image_prompts()}
+        | APPROVED_REMOVALS | PENDING_COMPLETION | PROMOTIONAL_REMOVALS,
         {category.id for category in pool.random_image_categories()},
     )
     assert rules["category_overrides"] == APPROVED_MOVES
@@ -435,7 +482,7 @@ def test_help_and_documentation_cover_all_categories():
     assert "/随机生图" in quick and "/随机提示词" in quick
     for path in (ROOT / "README.md", ROOT / "docs/COMMANDS.md", pool.DATA_PATH / "README.md"):
         text = path.read_text(encoding="utf-8")
-        assert "4436" in text and "2436" in text and "2000" in text
+        assert "4282" in text and "2369" in text and "1913" in text
         assert "水仙" in text
     assert "水仙" in quick and "水仙" in full
 

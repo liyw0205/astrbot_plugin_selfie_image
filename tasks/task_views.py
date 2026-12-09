@@ -35,6 +35,8 @@ COMMAND_LABELS = {
     "command-raw-text-to-image": "/文生图",
     "command-raw-image-to-image": "/图生图",
     "command-random-image": "/随机生图",
+    "command-random-nai": "/随机nai生图",
+    "command-random-nai5": "/随机nai5生图",
     "command-selfie": "/自拍",
     "command-look-cos": "/看看COS",
     "command-look-legs": "/看看腿",

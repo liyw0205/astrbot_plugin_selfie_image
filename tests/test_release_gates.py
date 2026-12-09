@@ -64,6 +64,9 @@ def test_git_archive_omits_developer_tools_and_keeps_entire_runtime(tmp_path):
     assert checks.CHANGELOG_ARCHIVES <= checks.REQUIRED_FILES
     assert "core/gif_animation.py" in runtime
     assert "core/gif_animation.py" in checks.APPROVED_RUNTIME_ADDITIONS
+    assert checks.RANDOM_NAI_DATA_FILES <= set(runtime)
+    assert checks.RANDOM_NAI_DATA_FILES <= checks.REQUIRED_FILES
+    assert "nai/random_prompts.py" in runtime
     development = [
         "scripts/verify_release.py", "tests/test_release_gates.py", "requirements-dev.txt",
         ".github/workflows/ci.yml", ".gitignore", "doc/DASHBOARD_DEVELOPMENT.md",
@@ -163,6 +166,7 @@ def test_versions_reject_missing_mismatched_or_ambiguous_current_version(tmp_pat
     ("data/common/selfie_snapshots.json", {"version": 1, "items": []}),
     ("data/group/compositions.json", {"version": 1, "items": [{"id": "x", "title": "x"}]}),
     ("data/nai/reference.json", {"version": 1, "control_tags": ["safe"]}),
+    ("data/nai/random_nai5_1.json", {"version": 1, "model": "nai5", "count": 1, "items": []}),
     ("data/studio/builtin_prompts.json", {"version": 1, "items": [{"id": "x", "title": "x", "prompt": "x", "templates": "all"}]}),
     ("data/legs/views.json", {"version": True, "views": []}),
     ("pages/dashboard/_page.json", {"title": {"zh-CN": "x"}, "description": {"zh-CN": "x", "en-US": "x"}}),

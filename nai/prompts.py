@@ -26,6 +26,15 @@ def select_nai_targets(targets: Iterable[ImageModelTarget], *, v5_only: bool = F
     return v4 + v5
 
 
+def select_random_nai_targets(targets: Iterable[ImageModelTarget], model: str) -> List[ImageModelTarget]:
+    if model == "nai5":
+        return select_nai_targets(targets, v5_only=True)
+    return [target for target in targets if target.provider_type == "novelai" and re.search(
+        r"(?:^|-)(?:nai-?4-5|v4-5|diffusion-4-5)(?:-|$)",
+        re.sub(r"[^a-z0-9]+", "-", target.model.lower()).strip("-"),
+    )]
+
+
 def extract_artist_request(text: str, manager: NaiArtistPresetManager) -> Tuple[str, str]:
     """Read an explicit --artist/[name] selector or an exact leading preset."""
     raw = str(text or "").strip()

@@ -15,8 +15,8 @@ from typing import Any, Iterable
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_NAME = "astrbot_plugin_selfie_image"
 MAX_FILE_BYTES = 2 * 1024 * 1024
-# The 4,436-prompt library makes the validated runtime tree about 13.5 MiB.
-MAX_UNCOMPRESSED_BYTES = 16 * 1024 * 1024
+# Generic and NAI prompt libraries make the validated runtime tree about 18 MiB.
+MAX_UNCOMPRESSED_BYTES = 20 * 1024 * 1024
 MAX_ARCHIVE_BYTES = 6 * 1024 * 1024
 MODULE_DIRS = frozenset({"core", "cos", "features", "generation", "nai", "prompts", "studio", "tasks", "webui"})
 DATA_DIRS = frozenset({"common", "cos", "group", "legs", "nai", "persona", "schedule", "studio", "random_image"})
@@ -27,6 +27,8 @@ RANDOM_IMAGE_DATA_FILES = frozenset({
         "3d", "poster", "infographic", "product", "brand", "architecture", "ui", "document", "other",
     )),
 })
+RANDOM_NAI_DATA_FILES = frozenset(f"data/nai/random_{model}_{part}.json"
+    for model in ("nai45", "nai5") for part in (1, 2))
 ROOT_FILES = frozenset({
     "__init__.py", "main.py", "metadata.yaml", "_conf_schema.json", "requirements.txt",
     "README.md", "CHANGELOG.md", "LICENSE", "LICENSE.md", "LICENSE.txt", "logo.png",
@@ -48,6 +50,8 @@ APPROVED_RUNTIME_ADDITIONS = frozenset({
     *CHANGELOG_ARCHIVES,
     *DOCUMENTATION_FILES,
     *RANDOM_IMAGE_DATA_FILES,
+    *RANDOM_NAI_DATA_FILES,
+    "nai/random_prompts.py",
     "prompts/random_image_pool.py",
     "generation/recent_image_records.py",
     "generation/record_metrics.py",
@@ -103,6 +107,7 @@ REQUIRED_FILES = frozenset({
     "data/legs/hosiery_styles.json", "data/legs/leg_accessories.json",
     "data/legs/random_leg_details.json", "data/legs/combo_presets.json",
     "data/nai/artist_presets.json", "data/nai/reference.json", "data/schedule/prompt_pools.json",
+    "nai/random_prompts.py", *RANDOM_NAI_DATA_FILES,
     "data/studio/builtin_prompts.json",
     "features/identity_pool.py", "data/persona/builtin_personas.json",
     "prompts/random_image_pool.py", *RANDOM_IMAGE_DATA_FILES,
@@ -376,6 +381,20 @@ def validate_json_contract(name: str, data: Any) -> None:
     elif name == "data/legs/combo_presets.json":
         _fields(data, name, {"combos"})
         _rows(data.get("combos"), f"{name}.combos", ("id", "title"))
+    elif name in RANDOM_NAI_DATA_FILES:
+        expected_model = "nai4.5" if "random_nai45_" in name else "nai5"
+        rows = _rows(data.get("items"), f"{name}.items", ("id", "title", "positive"))
+        if data.get("model") != expected_model or type(data.get("count")) is not int or data["count"] != len(rows):
+            raise ReleaseCheckError(f"{name}: model/count mismatch")
+        for row in rows:
+            if not isinstance(row.get("negative"), str):
+                raise ReleaseCheckError(f"{name}: negative must be a string")
+            for character in _list(row.get("character_prompts"), name, nonempty=False):
+                if not isinstance(character, dict) or any(not isinstance(character.get(key), str) for key in ("label", "prompt", "negative")):
+                    raise ReleaseCheckError(f"{name}: invalid character prompt")
+            source = _object(row.get("source"), f"{name}.source")
+            if any(not isinstance(source.get(key), str) for key in ("author", "collection", "entry_id")):
+                raise ReleaseCheckError(f"{name}: invalid prompt source")
     elif name == "data/nai/artist_presets.json":
         if not isinstance(data.get("default_artist", ""), str):
             raise ReleaseCheckError(f"{name}.default_artist: must be a string")

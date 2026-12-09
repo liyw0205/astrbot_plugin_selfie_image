@@ -707,6 +707,13 @@ async def run_image_generation_workflow(
         }
     if isinstance(record_context, Mapping) and isinstance(record_context.get("nai_reference"), Mapping):
         request_data["nai_reference"] = dict(record_context["nai_reference"])
+    nai_characters = []
+    if isinstance(record_context, Mapping) and isinstance(record_context.get("nai_character_prompts"), list):
+        nai_characters = [{key: str(character.get(key) or "") for key in ("label", "prompt", "negative")}
+            for character in record_context["nai_character_prompts"] if isinstance(character, Mapping)]
+        request_data["nai_character_prompts"] = nai_characters
+        audit_prompt_text = "\n".join([audit_prompt_text, *(c["prompt"] for c in nai_characters if c["prompt"])])
+        request_data["audit_prompt"] = audit_prompt_text
     if reference_fidelity:
         request_data["reference_fidelity"] = reference_fidelity
     add_selection_metadata(request_data)
@@ -734,6 +741,8 @@ async def run_image_generation_workflow(
             "strength",
             "reference_fidelity",
             "negative_prompt",
+            "random_nai_prompt_id",
+            "random_nai_model",
             "group_scene_id",
             "group_outfit_theme",
             "group_outfit_source",
@@ -825,6 +834,7 @@ async def run_image_generation_workflow(
         aspect_ratio=aspect_ratio,
         resolution=resolution,
         nai_size=nai_size,
+        nai_character_prompts=nai_characters,
         images=refs,
         allow_compat_retry=allow_compat_retry,
         reference_fidelity=reference_fidelity,
@@ -879,6 +889,7 @@ async def run_image_generation_workflow(
             aspect_ratio=nai_aspect if getattr(target, "provider_type", "") == "novelai" else base_aspect_ratio,
             resolution=nai_size if getattr(target, "provider_type", "") == "novelai" else base_resolution,
             nai_size=nai_size,
+            nai_character_prompts=nai_characters if getattr(target, "provider_type", "") == "novelai" else [],
             images=[] if use_text_description else refs,
             allow_compat_retry=allow_compat_retry,
             reference_fidelity=reference_fidelity if not use_text_description else "",

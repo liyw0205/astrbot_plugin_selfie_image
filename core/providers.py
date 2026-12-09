@@ -75,6 +75,7 @@ class ImageGenerateRequest:
     output_format: str = ""
     frame_count: int = 0
     nai_size: str = NAI_DEFAULT_SIZE
+    nai_character_prompts: List[Dict[str, str]] = field(default_factory=list)
 
 
 @dataclass
@@ -1068,6 +1069,15 @@ def nai_size_dimensions(size: str = NAI_DEFAULT_SIZE) -> tuple[int, int]:
     return int(width), int(height)
 
 
+def _nai_character_caption(request: ImageGenerateRequest, negative: bool = False) -> Dict[str, Any]:
+    key = "negative" if negative else "prompt"
+    return {
+        "base_caption": "",
+        "char_captions": [{"char_caption": str(character.get(key) or ""),
+            "centers": [{"x": 0.5, "y": 0.5}]} for character in request.nai_character_prompts],
+    }
+
+
 def novelai_model_family(model: str) -> str:
     """Resolve loose relay model names to the supported NAI model family."""
     compact = re.sub(r"[^a-z0-9]+", "-", str(model or "").strip().lower()).strip("-")
@@ -1211,6 +1221,13 @@ class NovelAIImageAdapter(BaseImageAdapter):
         # Preserve the family decision in diagnostics without adding an
         # unknown provider field to the upstream payload.
         logger.debug("[SelfieImage/NAI] relay model=%s family=%s", model, family)
+        if req.nai_character_prompts:
+            positive_caption = _nai_character_caption(req)
+            positive_caption["base_caption"] = prompt
+            negative_caption = _nai_character_caption(req, negative=True)
+            negative_caption["base_caption"] = user_payload["negative_prompt"]
+            user_payload["v4_prompt"] = {"caption": positive_caption, "use_coords": False, "use_order": True}
+            user_payload["v4_negative_prompt"] = {"caption": negative_caption, "legacy_uc": False}
         if req.images:
             user_payload["strength"] = _nai_img2img_strength(self.target, req)
             user_payload["noise"] = 0
@@ -1241,8 +1258,10 @@ class NovelAIImageAdapter(BaseImageAdapter):
         width, height = nai_size_dimensions(req.nai_size)
         return {
             "model": self.target.model or self.default_model,
-            "prompt": str(req.prompt or "").strip(),
-            "negative_prompt": _nai_negative_prompt(self.target, req),
+            "prompt": "\n".join([str(req.prompt or "").strip(),
+                *(str(c.get("prompt") or "") for c in req.nai_character_prompts)]).strip(),
+            "negative_prompt": ", ".join(part for part in [_nai_negative_prompt(self.target, req),
+                *(str(c.get("negative") or "") for c in req.nai_character_prompts)] if part),
             "size": f"{width}x{height}",
             "n": 1,
             "response_format": "b64_json",
@@ -1295,6 +1314,13 @@ class NovelAIImageAdapter(BaseImageAdapter):
                 "legacy_uc": False,
             },
         }
+        if req.nai_character_prompts:
+            positive_caption = _nai_character_caption(req)
+            positive_caption["base_caption"] = prompt
+            negative_caption = _nai_character_caption(req, negative=True)
+            negative_caption["base_caption"] = negative
+            parameters["v4_prompt"]["caption"] = positive_caption
+            parameters["v4_negative_prompt"]["caption"] = negative_caption
         action = "generate"
         if req.images:
             # img2img: first reference as base image (ppnai style bare base64)
@@ -1314,7 +1340,8 @@ class NovelAIImageAdapter(BaseImageAdapter):
         width, height = nai_size_dimensions(req.nai_size)
         params = {
             "token": str(self.target.api_key or "").strip(),
-            "tag": str(req.prompt or "").strip(),
+            "tag": "\n".join([str(req.prompt or "").strip(),
+                *(str(c.get("prompt") or "") for c in req.nai_character_prompts)]).strip(),
             "model": self.target.model or self.default_model,
             "size": "横图" if width > height else "竖图" if width < height else "方图",
             "width": str(width),
@@ -1325,7 +1352,8 @@ class NovelAIImageAdapter(BaseImageAdapter):
             "sampler": "k_dpmpp_2m_sde",
             "noise_schedule": "karras",
             "nocache": "1",
-            "negative": _nai_negative_prompt(self.target, req),
+            "negative": ", ".join(part for part in [_nai_negative_prompt(self.target, req),
+                *(str(c.get("negative") or "") for c in req.nai_character_prompts)] if part),
         }
         return {k: v for k, v in params.items() if v is not None and str(v) != ""}
 

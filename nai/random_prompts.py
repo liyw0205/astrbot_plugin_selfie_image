@@ -1,0 +1,115 @@
+"""Version-specific bundled NAI recipes, loaded lazily with no network requests."""
+
+from __future__ import annotations
+
+import random
+import re
+import unicodedata
+from collections.abc import Mapping
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+
+from ..core.prompt_data import PromptDataError, read_nonempty_list, read_versioned_json
+from ..prompts.command_parser import extract_command_count
+
+
+DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "nai"
+MODEL_FILES = {"nai4.5": ("random_nai45_1.json", "random_nai45_2.json"), "nai5": ("random_nai5_1.json", "random_nai5_2.json")}
+MODEL_LABELS = {"nai4.5": "NAI 4.5", "nai5": "NAI 5"}
+
+
+@dataclass(frozen=True)
+class NaiCharacterPrompt:
+    label: str
+    prompt: str
+    negative: str
+
+
+@dataclass(frozen=True)
+class RandomNaiPrompt:
+    id: str
+    model: str
+    title: str
+    positive: str
+    negative: str
+    character_prompts: tuple[NaiCharacterPrompt, ...]
+    author: str
+    collection: str
+    source_entry_id: str
+
+    def character_data(self) -> list[dict[str, str]]:
+        return [{"label": c.label, "prompt": c.prompt, "negative": c.negative} for c in self.character_prompts]
+
+
+def prompt_key(item: RandomNaiPrompt) -> tuple[str, tuple[str, ...]]:
+    def normalized(text: str) -> str:
+        return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", text).lower()).strip()
+
+    return normalized(item.positive), tuple(normalized(c.prompt) for c in item.character_prompts)
+
+
+@lru_cache(maxsize=2)
+def load_random_nai_prompts(model: str) -> tuple[RandomNaiPrompt, ...]:
+    if model not in MODEL_FILES:
+        raise ValueError("不支持的随机 NAI 提示词版本")
+    label = MODEL_LABELS[model] + " 随机提示词"
+    rows = []
+    for file in MODEL_FILES[model]:
+        payload = read_versioned_json(DATA_PATH / file, label)
+        part = read_nonempty_list(payload, "items", label)
+        if payload.get("model") != model or type(payload.get("count")) is not int or payload["count"] != len(part):
+            raise PromptDataError(f"{label}版本或数量不一致")
+        rows.extend(part)
+    if len(rows) > 2000:
+        raise PromptDataError(f"{label}版本或数量不一致")
+    items = []
+    ids: set[str] = set()
+    keys = set()
+    for row in rows:
+        if (not isinstance(row, Mapping)
+                or any(not isinstance(row.get(key), str) for key in ("id", "title", "positive", "negative"))
+                or any(not row[key].strip() for key in ("id", "title", "positive"))
+                or row["id"] in ids or not isinstance(row.get("character_prompts"), list)
+                or not isinstance(row.get("source"), Mapping)):
+            raise PromptDataError(f"{label}字段错误或编号重复")
+        characters = []
+        for character in row["character_prompts"]:
+            if not isinstance(character, Mapping) or any(not isinstance(character.get(key), str) for key in ("label", "prompt", "negative")):
+                raise PromptDataError(f"{label}角色分区格式错误")
+            characters.append(NaiCharacterPrompt(character["label"], character["prompt"], character["negative"]))
+        source = row["source"]
+        if any(not isinstance(source.get(key), str) for key in ("author", "collection", "entry_id")):
+            raise PromptDataError(f"{label}来源格式错误")
+        item = RandomNaiPrompt(row["id"], model, row["title"], row["positive"], row["negative"],
+            tuple(characters), source["author"], source["collection"], source["entry_id"])
+        key = prompt_key(item)
+        if key in keys:
+            raise PromptDataError(f"{label}提示词重复")
+        keys.add(key)
+        ids.add(item.id)
+        items.append(item)
+    return tuple(items)
+
+
+def parse_random_nai_count(message: str, maximum: int, command: str) -> int:
+    remaining, count = extract_command_count(str(message).strip().lstrip(":：").strip(), maximum,
+        allow_attached=True, allow_trailing=True)
+    if remaining.strip():
+        raise ValueError(f"用法：/{command} [数量]，或 /{command} -c 数量。")
+    return count
+
+
+def sample_random_nai_prompts(model: str, count: int) -> tuple[RandomNaiPrompt, ...]:
+    items = load_random_nai_prompts(model)
+    if count < 1 or count > len(items):
+        raise ValueError(f"该版本仅有 {len(items)} 条提示词，请减少数量。")
+    return tuple(random.sample(items, count))
+
+
+def format_random_nai_prompt(item: RandomNaiPrompt) -> str:
+    lines = ["正向提示词：", item.positive, "", "负向提示词：", item.negative or "来源未提供。"]
+    for index, character in enumerate(item.character_prompts, 1):
+        lines.extend(["", f"角色 {index}（{character.label or '无标签'}）正向：", character.prompt or "来源未提供。",
+            "", f"角色 {index} 负向：", character.negative or "来源未提供。"])
+    return "\n".join(lines)

@@ -18,7 +18,7 @@
         "photo"
       ],
       "file": "photography.json",
-      "count": 691
+      "count": 686
     },
     {
       "id": "character",
@@ -31,7 +31,7 @@
         "portrait"
       ],
       "file": "character.json",
-      "count": 777
+      "count": 776
     },
     {
       "id": "scene",
@@ -93,7 +93,7 @@
         "3d toy"
       ],
       "file": "3d.json",
-      "count": 134
+      "count": 133
     },
     {
       "id": "poster",
@@ -105,7 +105,7 @@
         "poster"
       ],
       "file": "poster.json",
-      "count": 531
+      "count": 498
     },
     {
       "id": "infographic",
@@ -130,7 +130,7 @@
         "product"
       ],
       "file": "product.json",
-      "count": 362
+      "count": 273
     },
     {
       "id": "brand",
@@ -155,7 +155,7 @@
         "architecture"
       ],
       "file": "architecture.json",
-      "count": 83
+      "count": 80
     },
     {
       "id": "ui",
@@ -168,7 +168,7 @@
         "ui ux"
       ],
       "file": "ui.json",
-      "count": 224
+      "count": 202
     },
     {
       "id": "document",
@@ -194,7 +194,7 @@
       "count": 148
     }
   ],
-  "total": 4436,
+  "total": 4282,
   "additional_sources": [
     {
       "name": "水仙提示词花园",
@@ -202,8 +202,8 @@
       "collected_date": "2026-12-06",
       "asset_version": "73",
       "id_prefix": "qqsrc_",
-      "count": 2000,
-      "sha256": "3380d8c6cd19b3ba39b6d3f56dd1c97bf7190bb1d0b3ad5183a108faf6da5884"
+      "count": 1913,
+      "sha256": "500cf898fc6f3234885ccec8009efb442499b2a7b4fb9a133b1796dcea1aca89"
     }
   ]
 }

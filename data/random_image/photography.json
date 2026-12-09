@@ -752,13 +752,6 @@
       "title": "产品营销 - Overhead Pepperoni Pizza Photo"
     },
     {
-      "author": "安伈XinAn",
-      "prompt": "创建一个写实的房间推广图像，用于向潜在租客展示我的房间。房间布局主题如下：左侧有一扇大落地窗，采光和照明效果极佳。窗边放着一个猫窝，上面躺着一只 {argument name=\"pet\" default=\"橘猫\"}。卧室内部有一张大书桌，桌上摆放着电脑、键盘、鼠标和手机等日常用品。一名年轻的中国男性正坐在人体工学椅上操作电脑。书桌右侧是一张单人床。整体空间关系需遵循草图布局。光影和纹理应呈现出手机拍摄的卧室照片效果。硬性要求：草图中所画的所有物品必须出现，包括窗外的太阳。需避免的问题：不要包含任何与现实日常生活相悖的元素或现象。其他比例和房间细节可由你自行决定，以确保呈现出自然、写实且不突兀的效果。",
-      "title_en": "",
-      "id": "p4bec13bc7f81",
-      "title": "电商主图 - 基于草图生成的写实风格房间推广渲染图"
-    },
-    {
       "author": "TINMOON_LABEL",
       "prompt": "创作一张写实风格的摄影棚美妆肖像，主角为一位 {argument name=\"subject\" default=\"美丽的年轻东亚女性\"}，拥有 {argument name=\"eye shape\" default=\"细长的单眼皮\"}，直视镜头，面带平静、温柔的闭口微笑。她留着自然的深棕色短波波头，额前有轻盈的空气刘海，耳边和颈后的发梢略显蓬松，有着温暖的棕色眼眸，皮肤光滑自然且带有细腻的真实质感，妆容清新简约，眉形轮廓柔和，双唇呈现自然的粉嫩光泽。构图采用 2:3 纵向比例，取景范围从上胸部到头顶上方，双肩微侧，露出颈部和锁骨，身穿 {argument name=\"top color and style\" default=\"深青色罗纹无袖方领背心\"}。采用柔和的专业摄影棚布光，左前方为主光，右侧有柔和的轮廓光，营造出自然的眼神光和细腻的皮肤光泽。背景为纯净的暖浅灰米色摄影棚背景，具有浅景深效果。呈现高分辨率 DSLR 质感，使用 85mm 肖像镜头，面部比例真实，具有干净的商业头像美感，无文字，无水印，无配饰，无过度修图。",
       "title_en": "",
@@ -3329,20 +3322,6 @@
     },
     {
       "author": "",
-      "prompt": "目标：为一款名为 {argument name=\"product name\" default=\"Banas™\"} 的创意 AI 画布产品制作一张大胆的日系广告海报，采用红、白、黑高能量视觉语言。\n\n画布：横向 3:2 宣传图，明亮的纯红色背景，戏剧性的对角线构图，高对比度商业海报设计。\n\n布局：左侧放置巨大的白色日文标题，采用粗体压缩无衬线字体，书写「アイデアを爆発させろ。」，文字堆叠且超大。下方放置一个小型黑色垂直功能面板，共 5 行，每行包含一个简单的白色图标和日文标签：1) 图像图标「AI画像生成」，2) 铅笔图标「デザインツール」，3) 灯泡图标「アイデアボード」，4) 人物图标「共有・コラボ」，5) 云图标「クラウド保存」。在面板下方，添加白色日文文案「デザインの常識を変える、新しいキャンバスツール」以及带有三条纹样式的 {argument name=\"product name\" default=\"Banas™\"} 标志；下方包含小型 Windows 和 Apple 图标。\n\n中心主体：一位黑白剪影风格的年轻男性创作者，身穿黑色街头夹克，卷曲深色头发，面部被柔和的矩形模糊处理，一只手戏剧性地伸向镜头，呈现极端的透视感，另一只手拿着银色笔记本电脑/平板电脑。人物应与排版和 UI 重叠，营造深度和动感。\n\n顶部中心：添加一个锯齿状白色星形徽章，内含红色日文文字「AIで、想像を超えるクリエイティブを。」。\n\n右侧：在人物身后放置一个倾斜的大型白色浏览器/应用画布模型，展示设计界面，包含点阵画布、顶部缩放控件、分享按钮、左侧工具栏以及 4 个可见的内容/设计区域：1) 一个写有“BUILD THE FUTURE”的红色海报缩略图，2) 一张黑白汽车图像缩略图，3) 一个小型拼贴/草图缩略图，4) 一个包含字体、色板和布局按钮的设置面板。为保持真实感，部分界面细节需略微模糊。\n\n右上角：添加一个黑色倾斜横幅，上方写有小型日文「クリエイティブAIキャンバス」，下方为大型白红相间的 {argument name=\"product name\" default=\"Banas™\"} 字标。\n\n右侧文本栏：在白色倾斜块上使用粗体黑色日文文案：「テキストから画像生成／アイデア出し／デザイン作成」，接着是「すべてこの1つで」，以及一个巨大的红色强调词「完結。」。下方放置一个白色倾斜标签，写着「AIで生成」。添加一个黑色圆形徽章，内含红白文字「30,000+ クリエイターが使っている」。\n\n底部中心：添加一个略微倾斜的窄条白色标签，写有黑色文字“AI × IDEATION × DESIGN”，下方第二条标签写着「すべてを、ひとつのキャンバスで。」。\n\n视觉风格：日系初创公司发布广告，动态杂志排版，锐利的拼贴剪影，粗体无衬线排版，以红色为主调，搭配白色文字和黑色点缀，光泽感 UI 模型，细微阴影，透视变形，清晰的印刷级边缘。\n\n约束：保留 5 行功能行和 4 个 UI 内容/设计区域的精确数量。不要添加额外的人物、额外的徽章或不相关的标志。保持整体构图拥挤、充满活力且具有广告感。",
-      "title_en": "",
-      "id": "qqsrc_24507",
-      "title": "男性海报产品未来街头"
-    },
-    {
-      "author": "",
-      "prompt": "目标：为一款名为 {argument name=\"product name\" default=\"Banas\"} 的 AI 创意画布工具制作一张极具视觉冲击力的日系赛博朋克风格宣传海报，采用醒目的黄黑配色街头杂志排版，并以极具戏剧性的时尚摄影作为视觉中心。\n\n画布：16:9 横向海报，明亮的荧光黄背景配以黑色墨迹纹理，采用对角线透视，带有粗糙的半色调划痕、倾斜的面板、粗黑边框以及密集的宣传排版。整体视觉效果应类似于下一代 AI 设计应用的日本网页横幅或交通广告。\n\n主体：一名年轻男性创作者，以极低角度拍摄，占据海报左侧和中心位置。他身穿超大号亮面钴蓝色防风夹克，留着凌乱的黑发，一只手伸向镜头，带有动态模糊和浅景深效果。他的脸部被刻意用柔和的方形模糊/马赛克遮挡。灯光硬朗且具有编辑感，与黄色背景形成强烈对比。\n\n布局：在右上中心位置放置一个巨大的倾斜黑色 Logo 字标，内容为 {argument name=\"product name\" default=\"Banas\"}，并带有小型商标符号。在其上方，添加一条狭窄的黑色标题栏，配以充满活力的日文营销文案。在 Logo 周围，使用多个倾斜的黄黑文本框。在最右侧，添加一个高大的垂直框架标题面板。底部添加一个黑色导航栏，包含产品功能图标和标签。\n\n文本内容：最大的日文标题应为 {argument name=\"main Japanese headline\" default=\"AIで、想像を超えろ。レイヤーも、ポーズも、すべて自由自在。\"}。主要 Logo 区域应包含辅助短语 {argument name=\"supporting Japanese tagline\" default=\"次世代AIキャンバスツール\"}。添加一个醒目的中心标注，文字为 {argument name=\"big benefit text\" default=\"無限大。\"}。在右侧添加一个圆形行动呼吁徽章，文字为 {argument name=\"call to action\" default=\"今すぐ無料で始める!\"}。所有可见文案均采用粗体日文展示排版，混合横向和纵向书写。\n\n需包含的离散可见元素：1 个经过模糊处理的人类模特；1 个巨大的产品 Logo；1 个位于右下中心附近的笔记本电脑/平板电脑类应用预览屏幕；1 个位于右下角的智能手机应用模型；1 个圆形行动呼吁徽章；1 个位于最右侧的高大垂直标题面板；2 个位于左侧的大型数字统计块，一个显示 70%，一个显示 50万人；6 个位于左侧的堆叠功能标签；4 个位于右侧的小型矩形功能徽章；5 个底部导航项，带有简单的白色图标：闪光/AI 生成、图层、网格/模板、云端上传以及搜索/体验按钮。\n\n应用模型：较大的倾斜屏幕应显示深色 UI，标注产品名称，并展示一张超现实的生成图像，画面中一名身穿黄色衣服的人正仰望明亮蓝天中漂浮的岛屿和植被。智能手机模型应显示带有缩略图行和创建按钮的深色移动端界面。\n\n视觉风格：超大胆的日系商业平面设计，霓虹黄背景上的黑色排版，倾斜透视，充满活力的构图，戏剧性的镜头畸变，光泽感时尚摄影与 UI 模型混合，高对比度，清晰的印刷广告质感，拒绝简洁极简主义，拒绝白色背景，拒绝水印。",
-      "title_en": "",
-      "id": "qqsrc_24508",
-      "title": "男性赛博海报赛博朋克街头"
-    },
-    {
-      "author": "",
       "prompt": "超火的 Gen Z 夏季照片拼贴，以整洁的 3×3 网格布局呈现，背景为充满活力的 {argument name=\"background color\" default=\"电光蓝\"} 工作室背景。一位留着深色短发的时尚年轻女性，戴着超大号黑色太阳镜和白色无线耳机，身穿舒适的 {argument name=\"outfit\" default=\"超大号白色拉链卫衣\"}、黑色骑行短裤、浅蓝色中筒袜和厚底淡蓝色运动鞋。\n\n每一帧都捕捉了不同的俏皮姿势和抓拍瞬间：半空中跳跃、以夸张的广角视角将运动鞋直接踢向镜头、开心地伸展双臂、前倾拍摄自拍风格照片、自然大笑、坐着时超大号鞋子占据前景、以及充满活力的舞蹈动作。其中一帧展示了她将耳机递向镜头。另一帧则被放置在贴于背景上的白色宝丽来风格相框内。\n\n手绘涂鸦元素将照片连接起来，包括白色箭头、曲线、动态线条、星星、爱心、笑脸、花朵、闪光点，以及手写笔记，如“Hi~”、“Summer Mood”、“Good Vibes”和“Stay Happy”。明亮的日间摄影棚灯光、愉悦的表情、动态的肢体语言、俏皮的透视畸变、流行的 Pinterest 美学、Instagram 照片集风格、青年文化、夏季活力、简洁构图、极具传播力的社交媒体内容、鲜艳的色彩、清晰的焦点、专业摄影、超高细节、生活方式时尚大片、病毒式视觉叙事。\n\n风格关键词：\nGen Z 美学、Pinterest 风格、Instagram 照片集、剪贴簿拼贴、涂鸦艺术叠加、俏皮生活方式摄影、鲜艳蓝色背景、广角镜头、抓拍活力、潮流社交媒体营销、青春快乐、超火构图。",
       "title_en": "",
       "id": "qqsrc_24603",
@@ -3795,13 +3774,6 @@
       "title_en": "",
       "id": "qqsrc_29152",
       "title": "建筑极简胶片冷调优雅"
-    },
-    {
-      "author": "",
-      "prompt": "为 Girl Skateboards 打造一款超高端的五面板对角线广告项目，保留斜置五条的编辑结构和真实的街头滑板动作逻辑，将整体视觉效果彻底重构为更响亮、更具图形感、更具旗舰青年品牌特色的广告。背景系统须采用夸张的霓虹色块、喷绘地面、超大城市图形符号和更强烈的街头艺术设计语言，同时滑板和滑手仍是核心视觉焦点。最终画面应呈现出世界级青年运动时尚大片感：超写实、叛逆、时尚、锐利，且品牌特色鲜明。核心概念：将 Girl Skateboards 呈现为一个融合了滑板、色彩、态度、设计与城市地表的完整青年文化宇宙。保持对角线五面板动态结构，将环境转化为风格化的街头图形世界：霓虹色域、图形化彩绘混凝土、喷漆纹理、大型抽象符号、方向箭头、硬核几何色彩和高端杂志设计质感。滑板为核心主体，环境则应像为滑板文化定制的品牌化城市乐园。五面板对角线结构：采用高垂直海报布局，由五个从上而下堆叠的大斜面板组成。每个面板保持相同的倾斜角度，使海报具有前冲动感。五个条带像一段连续的青年能量和滑板文化展示台。面板 1：爆发力的品牌开场英雄动作；面板 2：图形化城市区域中的快速技术动作；面板 3：夸张绘图环境中的动感与速度面板；面板 4：带有滑板压力和街头强度的近距离冲击视角；面板 5：生活方式与产品结合的收尾，滑板依然占据视觉主导。这种结构需传达出整个品牌广告在城市中疾驰的即视感。动作方向：展示不同年轻滑手在相关空间内完成的真实硬核街头滑板动作。采用身体语言利落、具备真实技术和强烈个人风格的健康西方年轻运动员。包括：爆发性的 ollie 或翻板、硬核刻滑或侧滑、阶梯或台阶相关动作、低角度落地冲击力，以及最后一个展示态度和板面存在的面板。动作需真实、技术流且有力，避免平庸或摆拍。滑板必须清晰可见且重要。滑板真实感：滑板需还原真实街头规格：真实的轮子、准确的桥（trucks）、真实的板面弧度、逼真的砂纸纹理、适时的板底图案展示、真实的划痕和缘边磨损，以及高端板类摄影的真实感。通过板类文化、图形态度和真实的滑板公信力来体现 Girl Skateboards 的品牌身份。环境重构方向：保持街头滑板逻辑，将视觉推向更夸张的旗舰青年广告环境。运用：巨大的霓虹色块、喷绘沥青、超大涂鸦符号、大胆的几何图形、彩绘车道线、图形箭头、酸性配色面、荧光橙或热粉色混凝土区、霓虹蓝阴影面、流漆纹理、海报撕裂碎块以及植入城市空间的强图形系统。环境应显高端且经过策划，而非杂乱的城市垃圾。背景应增强滑手和滑板的视觉冲击力。视觉与相机逻辑：运用极具冲击力的视角。摄影风格应遵循广角或微鱼眼的运动杂志逻辑：前景巨大的滑板、深度延伸的城市线条、低角度跳跃、压缩的对角线建筑、冲向镜头的滑手。每个面板要有独立冲击力，同时受统一品牌色彩和图形世界约束。图形处理：强化设计系统：大型街头符号、地面图形、喷绘渐变、手绘标记点缀、分层海报缘边、滑手与背景的图形冲撞、细微的手写涂鸦。海报应具有提升到奢侈商业设计高度的滑板杂志文化感。设计需大胆、年轻且受控高端。排版：采用受手写涂鸦影响且布局控制力强的英文风高端滑板活动排版。主标题：‐GIRL SKATEBOARDS‐；副标：‐COLOR HITS HARD‐；辅助文案：‐Five slashes of motion. One street attitude.‐ 排版应稀疏、锐利、都市化且高端，自然融入布局。包含极简官方风 Logo 及精细层级。避免臃肿文案。灯光：精致的户外城市光，具有明亮清晰的色调和抛光商业感。皮肤、衣物、轮子、桥、板面及彩绘纹理都要显得敏锐、昂贵、高光利落。阴影透气且细节丰富。整体清爽、图形化，不沉闷。色彩方向：更大胆的旗舰青年色调：电橙、热粉、酸黄、霓虹珊瑚、鲜艳青、深邃蓝、青柠绿点缀、喷绘白、凛光黑砂纸、阳光感的城市灰。色彩响亮且具图形感，高端有序。氛围：叛逆、年轻、爆发力、时尚、技术感、都市、高端、无畏、图形化、时髦、全球品牌感。渲染风格：超高端 Girl Skateboards 活动项目，五面板对角线编辑布局，真实街头滑板动作，霓虹色块、喷绘地面，强城市图形系统，手写涂鸦风格排版，超写实运动摄影，8k，世界级商业影像品质。负面提示词：工业滑板单调，滑板可见度差，虚假滑板硬件，巧妙身体动作，杂乱涂鸦，浑浊色彩，幼稚街头艺术，燃火摆拍，塑料感皮肤，低分辨率，凌乱排版，通用青年海报，随机背景杂乱。",
-      "title_en": "",
-      "id": "qqsrc_29195",
-      "title": "女孩品牌写实霓虹街头"
     },
     {
       "author": "",
@@ -4586,13 +4558,6 @@
       "title_en": "",
       "id": "qqsrc_33163",
       "title": "电影感女性"
-    },
-    {
-      "author": "",
-      "prompt": "H&M \"STYLE FOR EVERY VERSION\" Ultra-Premium Fashion SMM Promotional Poster, Vertical 4:5, Instagram Hero Campaign, Global Fashion Advertising, Commercial Fashion Graphic Design, Youth Culture Marketing, Agency-Level Art Direction, Behance Front Page Quality, 8K UHD, Hyper-Realistic, Fashion × Graphic Design Fusion, social-first advertising, energetic commercial design, identity-driven storytelling, H&M sells possibility rather than clothing, one collection expressing multiple personalities, campaign built around individuality, self-expression, confidence, versatility and personal style.\r\n\r\nThe entire composition feels like multiple social media posts colliding together into one high-impact visual system, dynamic layered collage aesthetic, modern youth-culture advertising, oversized typography integrated into photography, overlapping design elements, disruptive layouts, editorial cutouts, digital-native graphic design language, movement and energy throughout the frame, inspired by Spotify Wrapped, Nike youth campaigns, Pinterest trend reports, magazine covers and modern social media design systems.\r\n\r\nFour distinct H&M personalities occupy different zones of the composition. Look 01: Streetwear girl wearing oversized denim jacket, baggy cargo pants, white sneakers, confident stance, urban energy, trend-driven styling. Look 02: Minimalist woman wearing monochrome tailoring, clean silhouette, effortless sophistication, modern confidence, understated styling. Look 03: Creative male wearing layered overshirt, relaxed trousers, street-inspired fashion, artistic energy, contemporary styling. Look 04: Weekend casual look featuring graphic tee, denim, lightweight jacket, relaxed attitude, approachable confidence. All characters represent different versions of the same generation, demonstrating multiple identities within one H&M collection.\r\n\r\nMassive oversized condensed typography dominates nearly 70% of the composition. The words STYLE FOR EVERY VERSION occupy the majority of the frame. Typography interacts directly with subjects, some letters overlapping people, some disappearing behind clothing, some extending beyond the frame boundaries, large-scale disruptive layout, energetic visual hierarchy, graphic design functioning as a primary storytelling device rather than decoration.\r\n\r\nBold H&M red dominates the visual environment, large white graphic blocks, layered fashion graphics, subtle paper textures, torn-paper collage effects, editorial cutout treatments, modern digital design language, dynamic depth created through overlapping visual layers, contemporary social media aesthetic.\r\n\r\nTop left official H&M logo. Massive central typography: STYLE FOR EVERY VERSION. Campaign headline: YOUR STYLE. YOUR RULES. Supporting copy: The latest collection for every side of you. Promotional CTA block: SHOP NOW → Explore New Arrivals. Feature strip: WOMENSWEAR • MENSWEAR • ACCESSORIES • NEW ARRIVALS. Bottom right: UP TO 40% OFF. Bottom center: www.hcoVertical edge text: H&M SUMMER 2026.\r\n\r\nIntegrated promotional elements include NEW ARRIVALS, SUMMER DROP 2026, UP TO 40% OFF, ONLINE EXCLUSIVE, LIMITED STOCK, FREE SHIPPING, MEMBERS GET EARLY ACCESS, TRENDING NOW. Editorial labels and social proof elements distributed throughout composition including Trending Now, Most Loved, Editor's Picks, Best Sellers, New This Week, Styled By Thousands. Premium hierarchy, modern retail psychology, commercial fashion marketing intelligence.\r\n\r\nColor palette built around H&M red, white, black, denim blue, cream and selective seasonal color accents. High contrast visual system, bold brand recognition, youthful energy, modern commercial fashion aesthetic, immediate social-media impact.\r\n\r\nBright commercial fashion lighting, clean highlights, rich fabric detail, realistic material textures, natural skin rendering, youthful optimistic atmosphere, authentic expressions, candid movement, premium campaign photography.",
-      "title_en": "",
-      "id": "qqsrc_33180",
-      "title": "3D女性"
     },
     {
       "author": "",

@@ -94,13 +94,6 @@
       "title": "图像模板 - 社交媒体海报"
     },
     {
-      "author": "Loriel.AI",
-      "prompt": "创作一张戛纳级别的旗舰广告海报，品牌为原创叠层薯片 CRAVELOOP，主打产品为“烟熏红椒味叠层薯片”。通过强有力的 Orbit 循环构图和精炼的 Transit 减法设计，打造一场大胆且具备全球化水准的高端零食营销活动。核心构图：使用垂直海报布局，背景为深邃的森林绿，带有细腻纹理、柔和的空间深度和电影级聚光灯效果。保持布局简洁有力，分为三个核心区域：1. 中心处巨大的薯片过山车环路；2. 右侧放置一个巨大的直立 CRAVELOOP 罐装产品作为官方视觉锚点；3. 左下角精简的配料展示台。整体画面必须具有戏剧性、诱人感且高度可控。Orbit 结构：设计构图使视线形成清晰的闭环：标题 -> 薯片过山车 -> 产品罐 -> 左下角配料台 -> 回升至过山车。利用薯片的上升曲线、打开的罐盖、散落的薯片方向以及左下角配料标签的角度来强化这种视觉循环。过山车必须是海报的情感引擎，而产品罐则保持最清晰的商业主角地位。视觉逻辑：在中心处，完全由排列整齐的叠层薯片构建出优雅的过山车轨道，包括一个强有力的上升弧线和一个完整的圆环。薯片必须看起来超写实、层次均匀、调味细腻、色泽金黄、边缘酥脆，且符合物理真实感。轨道上有一辆微小的红色过山车作为微妙的叙事点缀，但它应保持次要地位，避免让海报看起来像玩具场景。产品主角：在右侧放置一个超大的直立 CRAVELOOP 罐，盖子半开，露出里面整齐的薯片。包装应呈现高端、真实、可上架且具备全球发布水准的质感，采用红橙色、奶油色和金色的克制配色。罐体必须光影锐利、清晰可辨，并具备足够的视觉稳定性来平衡过山车的动感。包装文字：使用原始包装文案，例如：CRAVELOOP SMOKY PAPRIKA STACKED CRISPS。精炼的辅助文案：“REAL POTATO CUT”（原切土豆）、“BOLD SPICE FINISH”（浓郁香料余韵）。保持包装正面层级简洁高端，无杂乱的宣传语。排版系统：在左上角放置一个简洁的原创营销标题，采用醒目的大字号：“CRUNCH IN MOTION”（动感酥脆）。结合温暖的金色强调与简洁的白色辅助文字，保持强烈的层级感和高级的间距。标题应比零售广告更短、更简洁，使海报更具国际化和旗舰感。Transit 减法：将左下角的配料区域精简至最核心的风味元素：- 原切土豆 - 红椒调料 - 少量辅助点缀（如辣椒圈）。仅使用 2-3 个微小的艺术化配料标签，采用优雅的微型字体。移除多余的道具、碗具和不必要的标注。配料台应支持叙事，而不应与主产品和过山车争夺视觉焦点。底部条带：如果使用页脚，请保持极度克制。用一行小字体的精炼短句替换所有喧闹的促销横幅：“Stacked for the long crave.”（叠层美味，久久回味）。不要使用销售语言、零售杂乱信息或具有攻击性的 CTA 按钮感。灯光与氛围：使用高端商业灯光，薯片上有温暖的高光，罐体上有雕塑感的反光，微妙的调料闪光，底部平台上有受控的阴影，并具备足够的深度分离，使圆环、罐体和配料底座具有立体感。场景应具有电影质感且干净利落。色彩方向：深森林绿、近黑色的阴影色调、金黄的薯片色、红橙色的红椒色、克制的奶油色字体以及温暖的棕色配料点缀。保持色调丰富且严谨。红橙色的罐体应作为品牌的核心灯塔。视觉风格：超写实商业食品摄影，旗舰级 FMCG 营销品质，真实的薯片纹理，优雅的调料细节，高端包装真实感，干净的艺术指导，强烈的层级感，无杂乱元素。最终画面必须呈现全球零食品牌发布视觉的效果，而非超市传单。情绪：大胆、沉浸、诱人、图形化、高端、国际化品牌感、高冲击力、简洁的戏剧感。负面提示词：廉价超市传单、杂乱的配料台、过多的道具、低细节薯片、扭曲的过山车、不可读的罐体设计、过多的宣传文字、卡通零食风格、浑浊的背景、弱光、平淡的构图、塑料感薯片、嘈杂的页脚横幅、低端促销美学",
-      "title_en": "",
-      "id": "p1672ded2de1a",
-      "title": "产品营销 - 高端叠层薯片广告海报"
-    },
-    {
       "author": "Sairah",
       "prompt": "使用上传的参考照片作为主要视觉素材，将其转化为高端“真实生活瞬间 + 插画记忆项目”编辑风格海报。\n创建垂直 3:4 构图，水平分为两个相等的部分。\n上半部分 — 逼真照片：\n保留参考图像中的原始主体、面部、身份、发型、服装、姿势、身体比例、物体和环境。保持场景高度逼真，具有自然的皮肤纹理、真实的灯光、柔和的电影感景深、微妙的暖色调以及优雅的生活方式/编辑摄影美学。不要不必要地改变人物的身份或服装。\n下半部分 — 手绘记忆拼贴：\n将上方照片中的重要视觉元素转化为迷人的手绘时尚/生活方式剪贴簿插图。用精致的彩色铅笔和水彩素描重新创作主体，以及关键物体、服装、配饰、花朵、食物/饮料、家具、建筑、书籍、艺术品或场景中其他可识别的细节。\n将这些插图元素有机地排列在温暖的象牙白/米白色纹理纸张背景上。使用精致的铅笔轮廓、微妙的水彩渲染、不完美的手绘笔触、柔和的粉彩点缀、浅粉色/蓝色/绿色素描标记、小心形、涂鸦和不显眼的装饰元素。保持插图优雅、极简、怀旧且手工制作的感觉，而不是卡通化。\n在插图部分的顶部附近添加一个小手写草书标题，反映原始照片的情绪，例如“little moments”、“slow morning”、“a little memory”或其他符合语境的短语。在底部附近添加非常小的手写装饰文字。\n插图部分应感觉像个人视觉日记 / 时尚杂志剪贴簿 / 记忆日志，同时仍将每个插图元素与原始照片清晰连接。\n风格：精致编辑剪贴簿、彩色铅笔插图、精致水彩、复古纸张纹理、舒适的生活方式美学、柔和粉彩调色板、细微的不完美、优雅的构图、高端 Pinterest/编辑设计、怀旧和艺术感。\n构图：干净的间距、平衡的负空间、无杂乱、逼真照片与插图记忆部分之间的无缝过渡、逼真上半部分 + 手绘下半部分、高细节、自然比例。\n重要提示：保持原始照片的可识别性，并保留主体的身份和主要视觉细节。不要引入无关物体。避免过多的文字、标志、边框、贴纸或卡通风格的渲染。\n简短版本\n将上传的照片转化为 3:4 高端“真实照片 + 插画记忆剪贴簿”海报。保持顶部 50% 为原始照片的高度逼真版本，保留主体的身份、姿势、服装、环境、灯光和重要细节。将",
       "title_en": "",
@@ -199,13 +192,6 @@
       "title": "社交媒体帖子 - 温馨旅行剪贴簿海报"
     },
     {
-      "author": "J.D. Kiker",
-      "prompt": "想象一张 Google Flow 的广告海报。画面中是一位 20 多岁的混血女性（黑白混血）。她面带微笑，身穿一件胸前印有 Google Flow 字样的定制 T 恤。她身材娇小，曲线微丰，容貌出众。",
-      "title_en": "",
-      "id": "p2ff6c2bb7dda",
-      "title": "产品营销 - Google Flow 广告海报：Nano Banana Pro 对比 Grok"
-    },
-    {
       "author": "Maki@Sunwood AI Labs.",
       "prompt": "目标：创作一张可爱的 LINE 风格动画贴纸精灵图，主角为一个单一的吉祥物角色，{argument name=\"character name\" default=\"橙色水母吉祥物\"}，外观为一只柔软的桃橙色水母，伞盖左上方戴着一朵奶油色的小贝壳花。角色采用光泽水彩阴影，带有红润的脸颊、圆圆的黑眼睛、微小且富有表情的嘴巴、波浪状的触须，以及清晰的深红褐色轮廓线。\n画布：正方形 1:1 图像，约 1254×1254 像素，排列为整洁的 4×4 贴纸合集，背景为类似透明效果的浅灰白相间棋盘格。贴纸之间保持均匀间距，确保每个贴纸完整可见，无裁剪。\n布局：使用精确的 16 个独立贴纸框，排列为 4 列 × 4 行的网格。每个框内包含一个水母姿势，以及一个带有深红褐色轮廓和粗体圆润日语文字的白色对话气泡。气泡位于每个角色上方，带有指向水母的小尾巴。在适当位置使用橙色动作标记、气泡和小型强调线。\n贴纸数量与标签：第 1 行包含 4 个早安问候贴纸，标签为「おはよう!」：1) 正面开心的水母挥动一条触须，2) 闭着月牙眼微笑并举起一条长触须挥动，3) 正面开心的挥手并带有小动作弧线，4) 背面/侧面挥手，脸部略微转开。第 2 行包含 4 个感谢贴纸，标签为「ありがとう!」：5) 害羞鞠躬的水母，闭着眼睛，触须收拢，6) 正面深鞠躬，闭着眼睛，7) 小幅鞠躬姿势，身体下沉并带有侧向动作标记，8) 侧身鞠躬，触须向右拖曳。第 3 行包含 4 个惊讶贴纸，标签为「びっくり!」：9) 正面睁大眼睛的震惊表情，小圆嘴，带有橙色感叹号，10) 类似的正面震惊姿势，带有两个强调标记，11) 较小的水母向上惊吓跳起，下方带有垂直速度线，12) 背面/侧面惊吓跳起，带有气泡和垂直动作线。第 4 行包含 4 个疲惫贴纸，标签为「おつかれさま」：13) 困倦打哈欠的水母，用触须揉眼睛或放在嘴边，14) 较大的打哈欠姿势，闭着眼睛，触须下垂，15) 疲惫的正面姿势，半睁着眼，微皱眉头，头部旁边有气泡，16) 困倦的侧卧或漂浮姿势，闭着眼睛，张嘴打哈欠。\n视觉风格：可爱的日式贴纸插画，柔和的水彩质感，温暖的珊瑚橙色身体，淡奶油色褶边，半透明触须，细腻的高光和腮红，圆润的形状，适合聊天贴纸的精致数字艺术。在所有 16 个框架中保持角色设计的一致性。\n文字内容：请精确保留显示的日语文字：{argument name=\"morning text\" default=\"おはよう!\"}、{argument name=\"thank you text\" default=\"ありがとう!\"}、{argument name=\"surprise text\" default=\"びっくり!\"} 以及 {argument name=\"tired text\" default=\"おつかれさま\"}。字体应为粗体、手绘风格、圆润、深褐色，并居中放置在每个气泡内。\n约束条件：精确 16 个贴纸，精确 4 列 4 行，无额外角色，无水印，无英文字符，单个贴纸周围无边框，保持棋盘格背景在整个画布上可见，以呈现透明效果。",
       "title_en": "",
@@ -227,13 +213,6 @@
       "title": "YouTube 缩略图 - Cyber Blue Qwen 技术测评海报"
     },
     {
-      "author": "Zayan",
-      "prompt": "Authentic 1960s American advertising poster for {argument name=\"brand\" default=\"BREW\"}, vintage mid-century commercial illustration, {argument name=\"subject\" default=\"[PERSON DESCRIPTION]\"} holding a frosty glass bottle of {argument name=\"brand\" default=\"BREW\"}, bright optimistic lifestyle scene, nostalgic Americana atmosphere, bold {argument name=\"primary color\" default=\"[COLOR 1]\"} and {argument name=\"secondary color\" default=\"[COLOR 2]\"} color palette, elegant retro typography, the text “{argument name=\"brand\" default=\"[BREW]\"}” prominently integrated into the poster design, authentic screen print texture, subtle paper grain, hand-painted illustration style, vintage Madison Avenue advertising aesthetic, clean composition, highly detailed, warm cinematic lighting, premium poster design, authentic 1960s print imperfections, painterly realism, soft brushwork, vertical composition 4:5",
-      "title_en": "",
-      "id": "p363420fa7d06",
-      "title": "产品营销 - 1960s American Advertising Poster"
-    },
-    {
       "author": "freestylefly",
       "prompt": "根据【XXX主题】自动生成一张收藏版史诗叙事海报：巨大优雅的人物侧脸剪影作为外轮廓，剪影内部自动生长出最契合该主题的完整世界观、标志性场景、角色关系、象征符号、关键建筑、生物、道具与氛围。整体不是普通拼贴，而是高级的剪影轮廓填充式叙事合成，带有双重曝光式联想，但更偏电影海报与梦幻水彩插画融合风格；柔和空气透视，轻雾化过渡，纸张颗粒，边缘飞白与刷痕，大面积留白，版式克制高级，安静、宏大、神圣、怀旧、诗意、传说感强。风格、色彩、场景、材质全部根据主题自动适配，所有元素必须强绑定主题，一眼识别，不要杂乱，不要硬拼贴，不要模板化背景，不要廉价奇幻素材。画面中需自然加入专属签名“WHY”，作为海报设计的一部分，位置低调但清晰，可放在左下角、右下角或标题附近，风格需与整体版式统一，像收藏版海报的作者落款或设计签章；签名字体精致、克制、高级，不可过大，不可破坏主体构图，不可显得突兀廉价。",
       "title_en": "主题海报版式设计",
@@ -246,13 +225,6 @@
       "title_en": "",
       "id": "p37f9e230417b",
       "title": "产品营销 - 耳机产品海报提示词"
-    },
-    {
-      "author": "Mr.pinecone",
-      "prompt": "高端写实甜品/饮品海报，以杨枝甘露为主题。透明玻璃碗放置在浅暖色调石质台面的中央。碗内芒果泥、椰奶、西米和柚子果肉层次分明，表面带有柔和的高光。柚子粒和芒果丁如同精心摆放的珠宝。周围点缀少量新鲜芒果片、一把勺子以及湿润的水珠。灯光模拟午后热带自然光——明亮而克制。呈现真实的果肉质感、逼真的玻璃器皿和写实的甜品层次。高端甜品广告风格，竖版高清。\n海报需包含高级的中英文排版。文字必须清晰易读，避免冗余文案。内容如下：\n品牌名称：{argument name=\"brand name\" default=\"果语甜品\"}\n产品名称：{argument name=\"product name\" default=\"杨枝甘露\"}\n英文副标题：MANGO POMELO SAGO\n标语：{argument name=\"slogan\" default=\"将热带阳光装进碗里\"}\n短标签：浓郁芒果 / 清甜冰爽\n排版要求：产品名称作为主视觉标题，英文副标题字号较小，品牌名称置于顶部，标语位于中下方留白处。布局应简洁、精致，呈现出真实甜品品牌广告的质感。",
-      "title_en": "",
-      "id": "p38f671ae56a3",
-      "title": "产品营销 - 高端杨枝甘露甜品海报"
     },
     {
       "author": "freestylefly",
@@ -570,13 +542,6 @@
       "title": "海报设计"
     },
     {
-      "author": "Loriel.AI",
-      "prompt": "制作一张超高端垂直智能手机广告海报，采用精致的风格化 3D 动画风格，围绕明亮户外幻想花园中旗舰级直播色彩忠实度的理念展开。画面必须充满愉悦感、电影感、精致感，并具有国际化的高级质感，如同虚构高端智能手机品牌的世界级发布海报。保持智能手机作为绝对的商业主角，而一只壮丽的孔雀则作为丰富色彩还原和直播清晰度的生动证明。核心构图：使用高大的垂直海报布局。在左下方到左中前景，放置一台安装在紧凑金属三脚架上的高端智能手机，位置稍靠近观众，使其成为最清晰的主角物体。手机背面必须面向观众，屏幕必须面向孔雀，清晰地表明手机正在拍摄或直播这只鸟。后置摄像头系统必须完全可见，并感觉像是一个关键卖点。在画面右中心，放置一只优雅的风格化孔雀，自豪地站立，尾巴完全展开成巨大的辐射状扇形。孔雀必须高度可辨、优雅且视觉壮观，但在层级上仍次于手机。展开的尾巴应填满中心和右上区域的大部分，成为生动直播色彩细节的完美视觉体现。轨道增强型产品主导地位：在透视上将智能手机略微前移，锐化其轮廓，使三脚架感觉居中、稳定且经过精心布置。观众应先看到设备，然后是后置摄像头模块，最后是孔雀。保持下方构图简洁，使手机、三脚架和孔雀形成一个强大的商业三角。摄像头模块必须捕捉到精致的高级高光，使直播能力立即具有说服力。氛围增强：将整体氛围推向更简洁、更冷色调、更具国际旗舰科技感的格调。将花园调色板从过于温暖的卡通阳光转向清新的天空蓝、蓝绿色叶子、珍珠银高光和更清晰的大气深度。保持画面明亮诱人，但减少过多的金色暖色，使最终效果更具高级感、更全球化、更具技术前瞻性。风格和视觉语言：超细节风格化 3D 动画，旗舰商业 CG 广告，高端角色驱动的科技营销活动，精致的户外产品海报，电影深度，优雅愉悦的奢华感，世界级广告水准。孔雀设计与解剖：设计一只完全原创的风格化孔雀，具有优雅的解剖结构、细长的脖子、富有表现力的面部、自豪挺拔的姿态、精致的冠羽和渲染极其精细的完全展开的尾巴。羽毛必须感觉丰富、分层且在高级动画风格中显得真实，具有精心结构的羽眼，呈现虹彩色钴蓝、祖母绿、绿松石色和微妙的青铜色点缀。鸟儿必须自然地站在草地上，具有连贯的腿部解剖、正确的爪子位置和优雅的身体平衡。如果需要，可以添加微妙的装饰性项圈，但必须保持优雅克制。产品设计：设计一款完全原创的高端智能手机，具有精致的珍珠白至冷银色背板，圆润光滑的边角，纤细的机身，优雅的后置摄像头模块，以及微妙的高级表面光泽。由于设备正在直播孔雀，后置摄像头系统必须特别清晰、精美且令人向往。手机必须看起来现代、昂贵且达到旗舰级别。在左上角添加完全原创的虚构品牌和型号标识，例如“AURALIS Nova V1 Pro”，不与任何真实品牌雷同。文字布局与广告排版：保留真实智能手机发布海报的逻辑。在左上角区域，放置简洁的原创英文型号行，随后是堆叠布局的大号粗体中文标题，例如：“原彩高还原 / 所见即所得”，下方是较小的中文辅助行，描述虚构的直播和色彩成像优势。在底部，添加原创的发布日期和时间行，以及一小块精细打印的免责声明文字。所有措辞必须完全原创、简洁、高端且排版精美。光照：使用来自左上方的柔和高级日光，带有精致的电影光晕，在手机边缘、后置摄像头模块、三脚架、孔雀脖子和羽扇上创造温柔的高光。从花园环境中添加微妙的环境填充光，使孔雀羽毛在没有强烈对比的情况下保持丰富的可读性。保持手机清晰且具高级感，带有洁净的银白色反射。光照必须感觉通风、乐观、精致且具备旗舰水准。环境与空间：场景设置在明亮优雅的花园或类似野生动物公园的草坪上，带有柔和的棕榈剪影、远处的绿意、温暖的石头和在电影背景虚化中呈现的温柔花卉点缀。保持环境开放、透气且不凌乱，具有清晰的左上文字区和稳定的下方信息区。设置必须支持孔雀的色彩丰富性，同时不与手机竞争。材质渲染：智能手机必须感觉具有金属感、光滑且工艺精湛，具有抛光的后置镜头玻璃、柔软的珍珠色反射和高级工业设计。三脚架必须感觉轻便但稳定，具有金属管和真实的关节。孔雀羽毛必须感觉分层、丝滑、虹彩且高度详细，具有可信的纹理过渡和柔和的自然光泽。草地、石头和树叶必须感觉具有触感且高端，没有廉价的塑料感。色彩系统：围绕干净的天空蓝、清新的花园绿、孔雀钴蓝、祖母绿、绿松石色、克制的青铜点缀、珍珠白设备色调和柔和的阳光中性色构建图像。保持色调生动但受控，比典型的温馨家庭动画海报更冷、更清晰。情感基调应感觉明亮、优雅、活泼且技术自信。图像质量与物理约束：极致细节，清晰的产品轮廓，可读的文字层级，连贯的风格化鸟类解剖，无畸形的爪子，无破损的羽毛逻辑，无扭曲的三脚架，无泥泞的阴影，无黑色斑块，无杂乱的背景，无弱化的产品层级。最终结果必须感觉像世界级的动画智能手机营销海报：以产品为导向、色彩丰富、支持直播且完全具备商业部署能力。负面提示：真实品牌名称，复制的广告文本，复制的中文标题，水印，签名，破碎的解剖结构，畸形的鸟脸，错误的爪子解剖，羽毛变形，塑料感羽毛，廉价的 CG 感，低细节智能手机，扭曲的三脚架，杂乱的背景，泥泞的光照，黑色斑块，无法阅读的排版，低分辨率，混乱的构图",
-      "title_en": "",
-      "id": "p7054a7a8bbd6",
-      "title": "产品营销 - Smartphone Livestream Peacock Poster"
-    },
-    {
       "author": "蛋黄堡",
       "prompt": "创建一个 4:5 竖版高端露营帐篷宣传海报，核心构图为“夜间发光坐标”。采用略微高角度的远景镜头，将逼真的双人圆顶帐篷置于画面下方中央。帐篷由深松绿色防水面料制成，前门半开，露出内部柔和的暖黄色灯光；杆件、拉绳、地钉和接缝位置准确——避免让帐篷看起来像概念建筑。\n场景并非写实的森林，而是一个平坦的午夜蓝露营坐标平面。地面上印有六条纤细、克制的乳白色经纬弧线，在帐篷周围形成不完整的星图坐标；每条线在地钉锚点处自然升起，变成一段真实的发光绳索，随后落回地面继续延伸。四个锚点对应北风、雨水、低温和坡度，由四个极小的几何标记表示，不含复杂参数。\n帐篷后方矗立着一个巨大的半透明深蓝色圆盘，类似低垂的夜月，但表面呈哑光织物质感，而非发光的天体。标题“RIDGE”沿圆盘底边呈弧形排列，部分字母被帐篷顶部轻微遮挡。左上角有小字“TWO PERSON SHELTER”，右下角为“NIGHT COORDINATES”。\n光照由帐篷内部的暖光、低位置的冷月光以及微弱的绳索辉光组成。色彩控制在午夜蓝、松绿、暖黄和乳白之间。背景为完全不透明的矩形，覆盖整个画布，无透明角落，无 Alpha 通道，无边框羽化。不使用真实星空照片、篝火、汽车、人物、童话般的雾气、品牌标志或水印。",
       "title_en": "",
@@ -757,13 +722,6 @@
       "title_en": "主题海报版式设计",
       "id": "p8b0290ec8d57",
       "title": "海报设计"
-    },
-    {
-      "author": "@dotey",
-      "prompt": "Vintage propaganda poster style, with prominent Chinese text, and a red-yellow radial pattern background. In the center of the image is a beautiful young woman, drawn in an exquisite retro style, smiling, elegant and approachable. The theme is a GPT latest AI image service promotional ad, emphasizing 'Amazing price 9.9/image', 'Suitable for various scenarios, image blending, partial repaint', '3 revisions per submission', 'AI direct output, no modifications needed'. The bottom prominently reads 'If interested, click \"I want it\" at the bottom right', with a finger clicking a button gesture drawn at the bottom right, and the OpenAI logo displayed at the bottom left.",
-      "title_en": "Retro Propaganda Poster",
-      "id": "p8b1d75063355",
-      "title": "复古宣传海报"
     },
     {
       "author": "Aijaz",
@@ -955,13 +913,6 @@
       "title": "游戏素材 - 中国古风奇幻游戏海报"
     },
     {
-      "author": "freestylefly",
-      "prompt": "[中文] 设计一套杜蕾斯和茶颜悦色联名的宣传物料 [English] Design a set of promotional materials for a Durex and Chayan Yuese co-branding campaign.",
-      "title_en": "杜蕾斯茶颜悦色联名海报设计",
-      "id": "pa35dc6446c70",
-      "title": "海报设计"
-    },
-    {
       "author": "Larus Canus",
       "prompt": "Goal: Create a dense editorial cultural-exhibition poster about {argument name=\"exhibition title\" default=\"Dunhuang Rhythms\"}, combining Dunhuang mural fragments, music-and-dance archive typography, and layered museum ephemera.\nCanvas: Tall vertical poster, approximately 2:3 ratio, aged warm beige rice-paper background with visible grain, stains, torn edges, faded ink, and pasted-collage seams. Overall mood is scholarly, archaeological, and highly designed, with intentional clutter but a strong grid.\nLayout: Use an asymmetric high-density collage. On the far left, place four enormous stacked black Chinese calligraphy characters reading 「壁上乐舞」, occupying nearly the full height, distressed and ink-textured. Beside the large characters, add a narrow vertical Chinese subtitle reading 「敦煌壁画中的乐舞与文明」. At the top center-left, add a small bilingual series label: 「丝路映像 系列展」 with “Silk Road Imaging Series” underneath. At the top right, place the main English title in elegant serif capitals: “DUNHUANG RHYTHMS”, with the smaller subtitle “Fragments of Murals and Music” below.\nMain imagery: Use exactly 6 visible mural/image fragments, all in faded Dunhuang cave-painting colors of turquoise, cinnabar red, ochre, black, and parchment beige: 1) a large upper-right flying apsara musician fragment with flowing ribbons crossing diagonally; 2) a lower-left torn fragment showing three mural musicians or dancers; 3) a mid-right small rectangular fragment of a standing dancer; 4) a mid-lower ornate floral scroll pattern fragment; 5) a large bottom-right close-up of a female bodhisattva or apsara face with jewelry and flowing ribbons; 6) a right-edge partial vertical mural strip cropped off the page. Make the fragments look like scanned ancient wall paintings with cracks, missing plaster, chipped edges, and uneven opacity.\nInformation blocks: Add many thin vertical Chinese text columns like museum notes and archival captions around the collage, especially along the far left margin, middle columns, and lower center. Include exactly 4 primary info panels: 1) a right-side date and venue panel with “2026 09.05 SAT / 2027 01.16 SUN”, Chinese venue text, and “Hexi Culture Center Shanghai”; 2) a lower-left educational panel listing “Instruments” and “Dance Poses” with a small line drawing of an instrument; 3) a bottom-left organizer/credits panel with Host, Co-operation, and Visual Design lines; 4) a lower-right cave caption panel reading “Cave 285, South Wall Music and Dance Scene (detail)” with Chinese above it.\nTypography and style: Mix oversized rough black Chinese brush type, refined Western serif uppercase, small Chinese Song/Ming-style vertical text, and tiny English museum captions. Use black, dark brown, muted red stamp ink, and occasional faded grid marks. Add small red seal stamps, thin archival diagrams, faint measurement lines, and marginal annotations. The design should feel like a contemporary museum poster, editorial magazine spread, and historical archive board fused together.\nConstraints: Preserve a clear exhibition-poster hierarchy despite the dense collage. Do not make it modern glossy; keep everything matte, aged, weathered, and printed on textured paper. Use no photorealistic people outside the mural fragments, no 3D effects, no bright neon colors, and no empty clean white background. The most prominent readable texts should be 「壁上乐舞」, {argument name=\"Chinese subtitle\" default=\"敦煌壁画中的乐舞与文明\"}, “DUNHUANG RHYTHMS”, and the date range {argument name=\"exhibition dates\" default=\"2026 09.05 / 2027 01.16\"}.",
       "title_en": "",
@@ -983,25 +934,11 @@
       "title": "YouTube 缩略图 - 音乐科技类 YouTube 缩略图"
     },
     {
-      "author": "Melis",
-      "prompt": "I will send you a photo of a woman and a perfume bottle. Please don’t change the woman’s face or the perfume bottle, but you can change her outfit. Using these visuals, I’d like you to create a perfume advertisement poster for a fragrance called “Miilesus.”",
-      "title_en": "",
-      "id": "pb019f6caeaa1",
-      "title": "Advertisement poster"
-    },
-    {
       "author": "freestylefly",
       "prompt": "生成一张海报图片，图片人物是一个19岁的中国少女，黑色直长发，很开心的在夜宵摊上喝啤酒吃小龙虾。海报上用芥末黄色艺术字写着，趁年轻，激爽才够味！",
       "title_en": "主题海报版式设计",
       "id": "pb0dfccdb95fd",
       "title": "海报设计"
-    },
-    {
-      "author": "Loriel.AI",
-      "prompt": "创作一张戛纳级别的旗舰甜点饮品广告海报，品牌为原创高端咖啡品牌 CREMA BLOOM，主打产品为 MOCHA CLOUD SHAKE。画面需采用强烈的 Orbit 视觉逻辑，并呈现出更高级的全球发布主视觉（Key Visual）质感：左侧为一个干净的品牌外带杯，杯顶配有奶油，并带有醒目的堆叠式标题；右侧为一个超现实的放大版食材奇观，咖啡液、奶油和柔软的三明治饼干壳在空中爆炸并交织在一起。最终作品必须呈现出超写实、雕塑感、极简且国际化的高端质感，以饮品作为商业核心，以食材爆炸作为诱人卖点。核心构图：使用宽幅横向海报，背景为干净的薄荷绿或水蓝色，底部带有微妙的桌面平面。布局需在视觉上分为两个区域：左侧包含品牌杯和大型标题，右侧则是宏大的悬浮食材爆炸。保持构图平衡、空间感强且高度易读，呈现出高端广告牌风格的简洁感。Orbit 视觉逻辑：将海报设计为一个闭环的高端视觉流。视线应从左侧外带杯的奶油顶部开始，向上并向内穿过标题块，进入右侧中心的奶油螺旋，跟随咖啡液溅出的光泽弧线环绕食材爆发，然后通过构图下方的视觉重量向左弯曲，回到杯身和品牌区域。每一条主要的曲线和高光都必须支持这种循环感。构图应感觉动态但可控。核心产品逻辑：真正的商业核心是这款高端外带咖啡甜点奶昔。在左侧桌面上放置一个品牌纸杯，杯盖开口处露出奶油顶或类似软冰淇淋的尖顶。杯子必须感觉物理真实、高端且具有全球市场吸引力，具备清晰的图形品牌标识、真实的纸张纹理、微妙的冰镇或冷凝感以及优雅的色块。杯子必须清晰地支撑整个广告活动。食材奇观：在右侧，创建一个巨大的悬浮风味组合，两个巨大的可可棕色三明治饼干或咖啡马卡龙壳似乎分离开来，奶油和光泽的咖啡溅射在它们之间喷涌而出。中心溅射必须呈现出浓郁的摩卡液体围绕着白色奶油漩涡向上碰撞的感觉，水滴和弧线以动态但可控的方式向外飞溅。这一奇观应暗示饮品的核心美味就存在于这个悬浮的风味世界中。风味与材质写实度：以极高的写实度渲染咖啡溅射：半透明的棕色液体、光泽反射、真实的粘度、水滴变化以及平滑的动态张力。奶油必须感觉浓郁、轻盈且高端，具有清晰的螺旋纹理和柔和的高光。饼干壳应具有轻微的纹理感，柔软而有结构，带有可可粉和微妙的烘焙表面细节。每个元素都必须看起来可食用、高端且超写实。排版与品牌：不要使用任何真实的品牌名称或复制的源文本。使用原创的纯英文排版，因为这是一种海外风格的饮品广告。在左侧，产品杯的旁边或上方，放置一个醒目的堆叠式标题块：BEST INSIDE THE MOCHA。使用深可可色、富有表现力的手工字体或高端俏皮的粗体字。保持字体大、图形化且高度易读。在杯子上使用品牌名称：CREMA BLOOM。在右下角，仅放置一个非常小、低调的签名式品牌标记或字母组合，缩小到足以作为一种安静的身份暗示，而不是视觉元素。无需额外的正文内容。光影：使用明亮的高端摄影棚灯光，配合柔和的正面照明和受控的高光，使奶油发光，咖啡溅射闪耀。杯子必须感觉光线清晰且易于辨认，而食材奇观应具有立体感的高光和清晰的边缘分离。薄荷色背景应保持平滑、清新且整洁。色彩方向：使用严格控制的高端调色板，包括冷薄荷蓝、咖啡棕、奶油白、柔和米色和微妙的暖焦糖高光。清新背景与浓郁摩卡食材之间的对比必须营造出海报的商业活力。氛围：俏皮、Orbit 驱动、令人沉醉、高端、清新、雕塑感、极简、全球化质感、商业上令人无法抗拒、世界级奖项水准。渲染风格：超写实旗舰咖啡饮品广告海报，Orbit 驱动的摩卡奶昔主视觉，左侧外带杯核心，右侧咖啡溅射与奶油食材爆炸，薄荷绿背景，醒目的堆叠式排版，低调的签名 Logo，世界级商业食品与饮品摄影，8k。负面提示词：真实品牌名称、复制的源文本、杂乱的布局、产品焦点薄弱、Logo 过大、廉价的溅射效果、浑浊的咖啡色调、低细节杯子、塑料感的奶油、混乱的构图、过多的文字、低分辨率饮品渲染",
-      "title_en": "",
-      "id": "pb371f76006d4",
-      "title": "电商主图 - 高端饮品广告海报"
     },
     {
       "author": "open-design",
@@ -1023,13 +960,6 @@
       "title_en": "",
       "id": "pb48a6ab4b18b",
       "title": "景德镇青花瓷解析图"
-    },
-    {
-      "author": "蛋黄堡",
-      "prompt": "创建一张现代运动鞋宣传海报，以 [鞋款类型] 搭配 [鞋款外观] 作为主要前景视觉元素。采用暖白、石墨黑和燃烧橙组成的固定视觉系统。使用逼真的商业产品摄影风格，清晰展现织物、泡沫、橡胶细节及统一的光照效果。鞋子完整且占据画面约一半空间；场景服务于鞋子的功能展示。\n根据 [鞋款类型] 执行相应的场景设定：\n公路跑鞋：清晨城市高架跑道，低角度四分之三视角，鞋尖指向右上方；地面线条向远处汇聚，结合适度的运动模糊以表现推进感。\n越野鞋：岩层、森林斜坡和冷灰色天空，广角贴近地面的侧前视角；深齿鞋底跨越碎石，扬起少许尘土，燃烧橙色的路径沿坡道向上延伸。\n城市训练鞋：暖白色混凝土训练空间，天窗和侧光照明，低角度仰拍，鞋尖指向左上方；鞋底周围有短橙色折叠线条，以表现转向动作和稳定支撑。\n将大型 [英文动作词汇] 融入所选环境：公路模型成为具有透视厚度的跑道组件；越野模型嵌入切割的岩层中；训练模型沿墙壁、柱子和地板折叠。字体使用暖白色正面和燃烧橙色切面，具备真实的遮挡、厚度和阴影效果，同时保持可识别性。\n在顶部放置 [产品名称] 和 \"CONCEPT FOOTWEAR\"；在底部放置 [标语] 和 [结构标签]。小字部分应简洁清晰，使用现代无衬线字体，确保产品、空间标题和辅助信息之间的层级关系。\n每次仅输出一张独立的海报。避免使用真实品牌标志、人物、虚构的性能数据、无关文字、鞋子变形、塑料质感以及过度装饰。",
-      "title_en": "",
-      "id": "pb4b118a257b4",
-      "title": "产品营销 - GPT-2 运动鞋广告海报提示词"
     },
     {
       "author": "Maercih",
@@ -1109,13 +1039,6 @@
       "title": "海报设计"
     },
     {
-      "author": "𝐌",
-      "prompt": "标题：\n高级草莓果酱产品商业项目\n格式：\n• 单页高级项目\n• 3:4 纵向比例\n• 奢华早餐食品宣传活动\n• 8 个以产品为中心的电影级场景\n• 产品始终是视觉焦点\n• 高端广告展示\n页眉：\n• 优雅的衬线字体\n• 信息卡片：\n  - 时长：20 秒\n  - 风格：美食早餐广告\n  - 产品：{argument name=\"product name\" default=\"草莓果酱\"}\n  - 音频：柔和的食品 ASMR\n• “为何这种风格有效”部分\n• {argument name=\"color aesthetic\" default=\"草莓红、奶油色和柔粉色\"} 美学\n• 极简的水果灵感装饰细节\n项目：\n1. 高级果酱罐被新鲜草莓环绕\n2. 罐盖开启的极度微距镜头\n3. 勺子缓慢浸入浓稠的草莓果酱中\n4. 慢动作中果酱从勺子上拉丝的特写\n5. 新鲜草莓块掉入果酱中\n6. 果酱在温热的吐司上顺滑涂抹\n7. 展示草莓籽和丰富质感的极度微距镜头\n8. 最终展示罐装产品、吐司、草莓和果酱飞溅的定格画面\n每个面板：\n• 场景编号\n• 时长标签\n• 摄像机方向\n• 视觉效果\n• 动作\n• 产品细节\n摄像机：\n极度微距、慢动作涂抹、俯视食品构图、平滑的摄像机推入、浅景深、高级产品包装镜头。\n风格：\n超写实食品摄影、光泽感水果质感、逼真的果酱稠度、新鲜草莓、温暖的自然光、高级玻璃包装、奢华早餐广告、8K。",
-      "title_en": "",
-      "id": "pc24a7a32a884",
-      "title": "漫画 / 故事板 - 高级草莓果酱项目"
-    },
-    {
       "author": "小小东",
       "prompt": "Create a vertical futuristic product-launch poster with a quiet sci-fi aesthetic, generous negative space, curved light, and mist. Canvas: tall 9:16 portrait poster, approximately smartphone wallpaper proportions. Background: deep midnight navy at the top fading into pale icy blue-white fog at the bottom, with soft grain, cinematic haze, and a serene premium technology mood. Main visual: a vast misty landscape of low rolling hills and reflective ground, with one tiny solitary human figure standing at the bottom center, casting a long dark shadow toward the viewer. From the figure, a luminous white-blue road or light trail rises upward in a graceful S-curve, becoming brighter near the horizon, then sweeping around a huge translucent blue planet on the right side. The planet occupies the upper-right half of the image, cropped by the right edge, with a glowing rim and subtle atmospheric texture. Add one thin orbit-like light ring circling the planet, aligned with the S-shaped trail. Typography: use ultra-thin condensed sans-serif uppercase lettering with wide letter spacing, elegant editorial spacing, pale white-blue color. Text elements: exactly 4 text blocks. Block 1 at upper left, small: “BEYOND” on one line and “EXPECTATION” below it, with wide tracking. Block 2 below it, very large stacked headline: {argument name=\"headline text\" default=\"FUTURE\\nUNFOLDS\\nTODAY\"}. Block 3 under the headline, small spaced event text: {argument name=\"event subtitle\" default=\"2025 新品发布会\"}. Block 4 at upper right inside a thin incomplete rectangular frame: date {argument name=\"date\" default=\"05.20\\n2025\"}, a short divider line, then location {argument name=\"location\" default=\"SHENZHEN\\nCHINA\"}. Add two minimal decorative divider lines: one short horizontal line between the small upper-left text and headline, and one short line inside the date frame. Composition: keep the left typography aligned to a clean vertical grid, the right date frame small and airy, and the central landscape mostly empty. Color palette: navy, blue-black, mist white, pale cyan glow. Style: high-end Chinese tech conference poster, futuristic minimalism, ethereal atmosphere, premium launch event design, soft volumetric lighting, no clutter, no logos, no extra text, sharp readable typography.",
       "title_en": "",
@@ -1128,13 +1051,6 @@
       "title_en": "Fashion Magazine Cover Style",
       "id": "pc3c49b2eab57",
       "title": "时尚杂志封面风格"
-    },
-    {
-      "author": "Article",
-      "prompt": "为 [商品名称] 生成一张电商商品详情页",
-      "title_en": "",
-      "id": "pc4519ced281e",
-      "title": "电商商品详情页"
     },
     {
       "author": "Dr Bloodline | AI",
@@ -1156,13 +1072,6 @@
       "title_en": "",
       "id": "pc8a129678e3e",
       "title": "手写中文医药处方"
-    },
-    {
-      "author": "ÀBDŪLLÂH",
-      "prompt": "标题：\n高端草莓芝士蛋糕冰淇淋产品广告项目\n格式：\n• 单页高端项目\n• 3:4 竖屏比例\n• 电影级冷冻甜点广告宣传片\n• 8 个完全不同的产品聚焦场景\n• 产品始终作为核心视觉主体\n• 高端广告代理商演示风格\n页眉：\n• 粗体编辑排版\n• 信息卡片：\n* 时长：{argument name=\"duration\" default=\"10 秒\"}\n* 风格：电影级甜点广告\n* 产品：{argument name=\"product\" default=\"草莓芝士蛋糕冰淇淋\"}\n* 音频：勺子刮擦声 + 奶油甜点 ASMR\n  • “为何这种风格有效”部分\n  • {argument name=\"color palette\" default=\"柔粉色、草莓红、奶油色和香草色\"} 美学\n  • 极简草莓与甜点主题装饰细节\n项目内容：\n1. 高端草莓芝士蛋糕冰淇淋桶戏剧性地矗立在冰镇大理石台面上，产品包装正面清晰可见\n2. 打开冰淇淋桶，特写镜头展示盖子被掀开，露出下方奶油质感的冰淇淋\n3. 冰淇淋勺压入表面，展现出丰富的草莓芝士蛋糕层次和逼真的奶油质感\n4. 草莓果肉和芝士蛋糕碎屑嵌入冰淇淋中的极致微距镜头\n5. 新鲜草莓酱缓慢流过完美成型的冰淇淋球，形成光泽感十足的红色丝带\n6. 冰淇淋球被盛入玻璃甜点杯中，细小的芝士蛋糕碎屑自然散落周围\n7. 勺子切开奶油冰淇淋球的特写，露出内部的草莓馅料和柔软的芝士蛋糕块\n8. 最终产品定格镜头，原装冰淇淋桶放置在优雅的甜点杯旁，新鲜草莓、碎屑和草莓酱围绕在产品周围\n每个面板：\n• 场景编号\n• 时长标签\n• 运镜方向\n• 视觉画面\n• 动作描述\n• 产品细节\n摄像机：\n极致微距美食摄影、平滑的挖勺动作、慢动作草莓酱浇淋、细腻的质感特写、受控的推拉镜头、浅景深、优雅的俯拍构图、电影级最终包装定格。\n风格：\n超写实高端冷冻甜点广告、浓郁的奶油冰淇淋质感、逼真的草莓果肉、细腻的芝士蛋糕碎屑、光泽感草莓酱、真实的冷凝水珠、清晰的包装细节、柔和的电影级灯光、奢华的美食造型、专业甜点广告、8K 分辨率。",
-      "title_en": "",
-      "id": "pc91fc0e767aa",
-      "title": "漫画 / 故事板 - 草莓芝士蛋糕冰淇淋项目"
     },
     {
       "author": "freestylefly",
@@ -1240,13 +1149,6 @@
       "title_en": "",
       "id": "pd8e425a91632",
       "title": "信息图 / 教育视觉图 - Editorial Typography Poster Design"
-    },
-    {
-      "author": "Dr Bloodline | AI",
-      "prompt": "一款为 {argument name=\"brand\" default=\"Nike\"} 设计的高级时装超现实主义广告海报。场景设定在极简主义的单色冷灰色摄影棚中，地面带有半反射效果。一只巨大的白色 Nike 运动鞋呈对角线放置，悬浮于地面上方。一名身穿 {argument name=\"outfit\" default=\"全白运动科技风服饰\"} 的男模特在拉伸过程中背靠着悬浮的运动鞋，一条腿伸展，脚穿标准款 Nike 运动鞋。背景中，巨大的粗体“NIKE”无衬线压缩字体被运动鞋和模特部分遮挡。底部中央标语：“{argument name=\"tagline\" default=\"为运动而生。成就每一个版本的你。\"}” 柔和的定向照明，细腻的阴影，呈现高端运动服饰的编辑美学。宽高比：3:4",
-      "title_en": "",
-      "id": "pd9a0f83ce4cd",
-      "title": "产品营销 - 超现实主义 Nike 运动服饰海报"
     },
     {
       "author": "蛋黄堡",
@@ -1382,27 +1284,6 @@
       "title": "产品营销 - 猫山王榴莲商业海报"
     },
     {
-      "author": "",
-      "prompt": "为“澄光维稳精华”创建一张高端护肤品电商主视觉海报。风格应当干净、轻奢，并且明显带有科学护肤气质。中央放置一只半透明磨砂玻璃精华瓶，瓶内是金色液体，并带有细微水珠反光。背景使用米白到暖灰的渐变，并加入液体流动元素和微观分子结构装饰。\n海报必须包含以下精确中文文案：\n\"澄光\"\n\"维稳精华\"\n\"修护屏障\"\n\"舒缓泛红\"\n\"细腻透亮\"\n\"第 2 代升级配方\"\n\"核心成分\"\n\"神经酰胺\"\n\"泛醇 B5\"\n\"积雪草提取物\"\n\"微囊脂质体\"\n\"适合人群\"\n\"敏感肌\"\n\"熬夜肌\"\n\"换季不稳定肌\"\n\"限时到手价 229 元\"\n\"买 1 送 3\"\n\"赠洁面 15ml\"\n\"赠精华 5ml\"\n\"赠面霜 10g\"\n小字：\n\"实际效果因人而异，请坚持使用\"\n重点突出产品卖点、价格层级、赠品清单模块、产品命名和简短功能短语。成品应显得高级，不要廉价，也不要过于像直播电商风。",
-      "title_en": "",
-      "id": "pededbacef823",
-      "title": "高端护肤品海报"
-    },
-    {
-      "author": "",
-      "prompt": "设计一张 3:4 竖版海报，用于宣传中国新式茶饮新品。采用新中式视觉风格，整体感觉轻奢、克制。配色使用深绿色、米白色和金色，带有宣纸纹理、留白、山水点缀和现代版式设计。\n主体：\n一杯视觉上很吸引人的冷泡茶，包含茶叶、柑橘、冰块，以及少量金箔细节。\n海报必须准确展示以下精确中文文案：\n\"山川茶事\"\n\"山柚观音\"\n\"冷泡系列\"\n\"新品上市\"\n\"一口清醒，半城入夏\"\n\"限定尝鲜价\"\n\"中杯 16 元\"\n\"大杯 19 元\"\n\"门店活动\"\n\"第二杯半价\"\n\"加 3 元升级轻乳版\"\n\"每日前 100 名赠限定杯套\"\n\"推荐风味\"\n\"观音茶底 / 西柚果香 / 轻乳云顶 / 冰感回甘\"\n\"活动时间 4月20日 至 5月10日\"\n\"扫码点单\"\n\"SHANCHUAN TEA\"\n小字：\n\"图片仅供参考，请以门店实际售卖为准\"\n在保证整体高级感的同时，保持清晰的促销层级，不要做得廉价或过于电商化。尤其注意小字、数字、价格、信息模块以及中文排版美感。",
-      "title_en": "",
-      "id": "pf0ffd1e70d40",
-      "title": "中国新式茶饮上新海报"
-    },
-    {
-      "author": "Playyy AI",
-      "prompt": "为虚构品牌创作一张高端护肤品海报。画面主体为放置在光亮奶油色表面上的玻璃精华瓶，配以金色光影、水珠、柔和倒影、植物投影、优雅的排版，营造出高端美妆广告的质感。为虚构饮料品牌创作一张清爽的汽水海报。画面主体为带有冰块、气泡、凝露和柑橘切片的彩色罐装饮料，配以飞溅效果、醒目的排版、鲜艳的色彩以及清爽的商业产品布光。为虚构的 AI 设备创作一张未来感十足的产品发布海报。画面主体为悬浮在中心、外观简约流畅的设备，配以发光效果、玻璃倒影、细腻的动态模糊、现代感排版，呈现出简洁的高端科技产品宣传风格。",
-      "title_en": "",
-      "id": "pf152ebb2e227",
-      "title": "电商主图 - 奢华护肤品宣传海报"
-    },
-    {
       "author": "Gadgetify",
       "prompt": "2x2 grid, 16:9, do this for 4 underrated street foods : { \"Aesthetic\": \"Miniature Food Diorama, Cultural Typography\", \"Subject\": \"{argument name=\"food item\" default=\"[FOOD/DISH]\"}\", \"AI_Semantic_Inference\": { \"The_Base\": \"Crumpled, culturally accurate street-food wrapping paper. Printed with AI_INFER(vintage typography, logos, and prices from {argument name=\"culture\" default=\"[CULTURE/COUNTRY]\"}).\", \"The_Food\": \"A giant, incredibly appetizing piece of {argument name=\"food item\" default=\"[FOOD/DISH]\"} resting on the wrapper.\", \"The_Interactions\": \"AI_INFER(Tiny figures interacting with the garnishes. E.g., hoisting giant sesame seeds, painting on sauce with brooms, or grilling tiny meats on a miniature BBQ).\" }, \"Lighting\": \"Cozy, warm street-lamp or golden-hour sunlight. Glowing steam.\" }",
       "title_en": "",
@@ -1459,13 +1340,6 @@
       "title": "产品营销 - GPT-Image-2 甜点海报提示词"
     },
     {
-      "author": "蛋黄堡",
-      "prompt": "[品牌]: {argument name=\"brand_en\" default=\"HOLLOW\"}\n[产品]: {argument name=\"product_en\" default=\"Short-shouldered transparent square bottle with amber whisky, black cap\"}\n[标题]: {argument name=\"title_en\" default=\"EMBER\"}\n[类别]: {argument name=\"category_en\" default=\"WHISKY\"}\n[侧面材质]: {argument name=\"side_materials_en\" default=\"Dark oak cross-section / Thick-walled amber glass\"}\n[场景与镜头]: {argument name=\"scene_camera_en\" default=\"Wine cellar oak countertop, low-angle three-quarter view, warm side backlighting\"}\n[光学事件]: {argument name=\"optical_event_en\" default=\"The liquid locally tints the title amber and slightly magnifies it; restrained caustics appear on the surface\"}\n[主色调]: {argument name=\"main_color_en\" default=\"Amber Brown\"}\n创建一张 4:5 竖版酒类广告海报，每次输出一张独立的成品。\n固定视觉语言：写实商业静物摄影，暖象牙色留白，巨大高对比度衬线标题，克制的编辑式排版。利用酒瓶和透明介质折射文字，结合侧面材质形成的明亮通道；避免霓虹灯、发光轮廓、通用电商卡片或金色奢华装饰。\n根据 [场景与镜头] 布置 [产品]。让 [侧面材质] 以特写形式进入画面并进行部分裁剪，形成不对称的垂直负空间；开口可以随着镜头缓慢扩张/收缩，不要将其做成镜像门框。酒瓶占据屏幕高度的一半到三分之二，在负空间中完全可识别，并被一侧材质轻微遮挡；上部必须有呼吸感。侧面材质必须来自这种酒类的存储、包装或饮用语境；不要添加无关的洞穴、花田或统一复制的摄影背景。\n将大标题 [标题] 跨层放置在中间偏上区域，让一小段笔画穿过酒瓶或透明介质后方，经历局部放大、位移或颜色过滤（参见 [光学事件]）。未穿过介质的文本部分保持正常清晰；扭曲仅限于半透明区域，不要将整个标题扭曲成波浪状。使用 [主色调] 作为唯一的强色，暖象牙色和炭黑色作为辅助色；液体透明度、玻璃厚度、接触阴影、冷凝水和投影必须可信；不要将光学效果绘制成激光束。\n将 [品牌] 以小号稀疏无衬线字体置于顶部；将 [类别] 和 \"Drink Responsibly\" 作为两行小字置于底部。瓶身标签仅使用品牌和类别，保持干净的信息密度。整张图片中只允许出现上述文字；不要自动添加标语、年份、酒精含量、奖项、产地、价格或未提供的产品声明。场景中没有人，不要表达过度饮酒。\n保留细腻自然的材质纹理和精确的玻璃高光；避免厚重的 CGI、悬浮产品、多余的瓶子、随机字母、眩光堆叠、拼贴和水印。场景、镜头、瓶型和光学事件随变量变化，但暖象牙色留白、衬线主标题和局部折射的视觉语言保持一致。",
-      "title_en": "",
-      "id": "pfad003ace5e4",
-      "title": "产品营销 - GPT Image 2 酒类海报设计提示词"
-    },
-    {
       "author": "@akokoi1",
       "prompt": "生成一张 1980 年代风格的宣传海报。使用精确标语“热烈庆祝GPT-Image-2全量开放”。海报中包含 Sam Altman、Dario Amodei 和 Elon Musk，并且给 Dario Amodei 戴上一条红领巾。",
       "title_en": "",
@@ -1485,13 +1359,6 @@
       "title_en": "Xiaohongshu Cover",
       "id": "pfdc0dfea21ba",
       "title": "小红书封面"
-    },
-    {
-      "author": "",
-      "prompt": "{\n  \"type\": \"日式饮料广告海报\",\n  \"subject\": {\n    \"description\": \"年轻亚洲女性，侧面视角，{argument name=\\\"subject vibe\\\" default=\\\"闭眼，向上看，感受清爽\\\"}\",\n    \"appearance\": \"湿发，湿润的皮肤，透明白色上衣\",\n    \"environment\": \"漂浮的水滴，明亮的蓝天，阳光明媚的灯光\"\n  },\n  \"product\": {\n    \"type\": \"铝制饮料罐\",\n    \"placement\": \"右下角\",\n    \"design\": \"白黄渐变色，带有冷凝水珠\",\n    \"branding\": \"{argument name=\\\"product name\\\" default=\\\"YUZU SPARK\\\"} 使用大号衬线字体，下方标注 'ユズスパーク'\",\n    \"illustration\": \"黄色 {argument name=\\\"flavor fruit\\\" default=\\\"柚子\\\"} 果实及绿叶\",\n    \"props\": \"罐后放置 2 个完整的黄色柚子及绿叶\"\n  },\n  \"layout\": {\n    \"top_left\": \"带有星爆图标和 'KIRARA' 的标志\",\n    \"main_copy_left\": \"大号竖排黑色文字：{argument name=\\\"main headline\\\" default=\\\"ゆず香る、新しいわたし。\\\"}\",\n    \"sub_copy_left\": \"黄色胶囊形状内的竖排黑色文字：'がんばる日々に、やさしいごほうびを。'\",\n    \"script_text\": \"黄色草书文字：'Refresh!'\",\n    \"right_copy\": \"带有下划线的白色手写文字：'私を、ほどくひとしゅわ。'\",\n    \"badges\": [\n      { \"position\": \"左下角\", \"style\": \"黄色圆圈\", \"text\": \"{argument name=\\\"badge text\\\" default=\\\"国産ゆず果汁3%\\\"}\" },\n      { \"position\": \"中右侧\", \"style\": \"黄色圆圈\", \"text\": \"NEW\" }\n    ],\n    \"bottom_text\": \"小号黑色文字：'すっきり、軽やか。やさしい甘さのご褒美時間。'\",\n    \"footer\": \"纯黄色横条，包含产品名称、标语 'やさしさ弾ける、ゆずの微炭酸。' 以及方框文字 '数量限定発売中'\"\n  }\n}",
-      "title_en": "",
-      "id": "qqsrc_13510",
-      "title": "女性海报产品冷调"
     },
     {
       "author": "",
@@ -1562,13 +1429,6 @@
       "title_en": "",
       "id": "qqsrc_14472",
       "title": "猫动漫海报山海洋忧郁"
-    },
-    {
-      "author": "",
-      "prompt": "{\"type\":\"汽车宣传海报\",\"brand\":\"Audi\",\"model\":\"{argument name=\\\"car model\\\" default=\\\"S4\\\"}\",\"trim_text\":\"S4 QUATTRO\",\"orientation\":\"垂直肖像海报\",\"style\":\"高端现代 4S 店广告，时尚金属质感，简洁排版，影棚灯光产品展示\",\"color_palette\":{\"primary_background\":\"深灰至浅灰渐变\",\"accent\":\"银色、炭灰色、黑色、白色、细微红色徽标细节\"},\"main_subject\":{\"vehicle\":\"{argument name=\\\"vehicle name\\\" default=\\\"Audi S4\\\"}\",\"body_style\":\"运动轿车\",\"color\":\"{argument name=\\\"car color\\\" default=\\\"金属银灰色\\\"}\",\"view\":\"正面视角\",\"placement\":\"海报中下部居中大图\",\"details\":[\"带有 Audi 车标的黑色六边形格栅\",\"小型红色 S4 格栅徽标\",\"明亮的 LED 前大灯\",\"极具攻击性的下进气口\",\"低趴运动姿态\",\"引擎盖和挡风玻璃上清晰的影棚反射\"]},\"background\":{\"design\":\"极简奢华影棚背景，车后带有柔和聚光灯效果\",\"overlay_text\":\"超大半透明 S4 字母，垂直贯穿背景中心大部分区域\",\"graphic_elements\":[\"右侧倾斜的半透明几何面板\",\"微妙的对角线光带\",\"车底淡淡的地面反射\"]},\"layout\":{\"sections\":[{\"title\":\"左上角品牌标识\",\"position\":\"左上角\",\"count\":2,\"labels\":[\"S4\",\"QUATTRO\"]},{\"title\":\"右侧图片面板\",\"position\":\"右侧垂直堆叠\",\"count\":3,\"labels\":[\"后侧 45 度外观视图\",\"驾驶舱及仪表盘内饰视图\",\"前大灯特写\"]},{\"title\":\"功能图标行\",\"position\":\"底部中左侧\",\"count\":5,\"labels\":[\"3.0L TFSI V6 发动机\",\"QUATTRO 全时四驱\",\"运动调校性能\",\"高端内饰\",\"先进科技\"]}],\"centerpiece\":\"大型正面车辆主图\",\"bottom_right_logo\":\"Audi 车标\"},\"text\":{\"headline\":\"AUDI {argument name=\\\"headline model text\\\" default=\\\"S4\\\"}\",\"tagline\":\"{argument name=\\\"tagline\\\" default=\\\"运动。精准。每一天。\\\"}\",\"body\":\"Audi S4 在性能与精致感之间实现了完美平衡。搭载 3.0L TFSI V6 涡轮增压发动机与 quattro 全时四驱系统，提供令人振奋的加速体验、自信的操控感以及日常实用性。凭借其运动化设计、高端内饰和先进科技，S4 专为那些对每一英里都有更高要求的驾驶者而打造。\"},\"typography\":{\"headline\":\"粗体无衬线字体，大号，白色\",\"supporting_text\":\"大写现代无衬线字体，字间距宽\",\"body_copy\":\"小号简洁无衬线字体，白色/浅灰色\"},\"rendering\":\"照片级真实商业汽车摄影，高细节，光泽感但克制的反射，高端宣传册品质\"}",
-      "title_en": "",
-      "id": "qqsrc_14576",
-      "title": "人像海报品牌"
     },
     {
       "author": "",
@@ -1653,20 +1513,6 @@
       "title_en": "",
       "id": "qqsrc_14981",
       "title": "人像封面字体优雅"
-    },
-    {
-      "author": "",
-      "prompt": "{\"type\":\"豪华汽车广告海报\",\"subject\":{\"vehicle\":\"{argument name=\\\"car model\\\" default=\\\"Porsche 911 GT3\\\"}\",\"color\":\"{argument name=\\\"car color\\\" default=\\\"哑光黑\\\"}\",\"view\":\"左侧前 45 度视角\",\"features\":[\"大型固定式尾翼\",\"黑色多辐轮毂\",\"黄色刹车卡钳\",\"低矮空气动力学前唇\",\"流线型 LED 大灯\"]},\"style\":{\"mood\":\"极致高端、深沉、精准、专注于性能\",\"lighting\":\"电影级低调照明，车身表面带有柔和反光\",\"environment\":\"夜晚的野兽派混凝土建筑，配有高耸的整体墙面和微妙的地面反射\",\"palette\":[\"哑光黑\",\"炭灰色\",\"钢灰色\",\"深午夜蓝\",\"柔和银色字体\"]},\"composition\":{\"format\":\"宽幅横向海报\",\"main_image_area\":\"车辆占据左侧及中心上方区域\",\"right_sidebar\":\"垂直海军蓝渐变规格面板\",\"bottom_band\":\"全宽高端信息条，包含图标、品牌标识、二维码和联系卡\"},\"text\":{\"headline\":\"{argument name=\\\"headline text\\\" default=\\\"911 GT3\\\"}\",\"tagline\":\"纯粹。精准。无畏。\",\"specs\":[\"503 马力\",\"0-60 英里/小时加速：3.2 秒\",\"最高时速：198 英里/小时\",\"4.0L 水平对置 6 缸发动机\"],\"brand_block\":{\"logo_text\":\"PRESTIGE\",\"subtext\":\"MOTOR GROUP\",\"tagline\":\"卓越动感\"},\"dealer_copy\":[\"为驾驶者而生。\",\"不妥协的工程设计。\"],\"interior_cta\":[\"360° 内饰全景\",\"扫码探索\"],\"advisor\":{\"name\":\"{argument name=\\\"advisor name\\\" default=\\\"ALEXANDER JAMES\\\"}\",\"title\":\"客户顾问\",\"phone\":\"{argument name=\\\"phone number\\\" default=\\\"(310) 555-0186\\\"}\",\"email\":\"concierge@prestigemotorgroup.com\",\"header\":\"您的专属汽车礼宾服务\"}},\"layout\":{\"sections\":[{\"title\":\"主车区域\",\"position\":\"左上至中心\",\"count\":1,\"labels\":[\"前 45 度跑车渲染图\"]},{\"title\":\"规格面板\",\"position\":\"右上\",\"count\":4,\"labels\":[\"503 马力\",\"0-60 英里/小时加速：3.2 秒\",\"最高时速：198 英里/小时\",\"4.0L 水平对置 6 缸发动机\"]},{\"title\":\"细节\",\"position\":\"左下\",\"count\":3,\"labels\":[\"碳纤维饰板\",\"陶瓷刹车系统\",\"高级音响系统\"]},{\"title\":\"品牌中心板块\",\"position\":\"底部中心\",\"count\":3,\"labels\":[\"PRESTIGE\",\"MOTOR GROUP\",\"卓越动感\"]},{\"title\":\"360° 内饰 QR 区域\",\"position\":\"底部中右\",\"count\":2,\"labels\":[\"360° 内饰全景\",\"扫码探索\"]},{\"title\":\"顾问联系卡\",\"position\":\"右下\",\"count\":5,\"labels\":[\"您的专属汽车礼宾服务\",\"ALEXANDER JAMES\",\"客户顾问\",\"(310) 555-0186\",\"concierge@prestigemotorgroup.com\"]}],\"dividers\":\"分隔面板和内容板块的细金属线条\"},\"graphic_elements\":{\"icons\":[\"碳纤维纹理方形图标\",\"刹车盘图标\",\"扬声器图标\"],\"qr_code\":1,\"portrait\":1},\"rendering\":\"照片级高保真商业汽车 CGI，细节极其锐利，优雅的豪华手册美学，完美的排版，简洁的商业布局\"}",
-      "title_en": "",
-      "id": "qqsrc_15078",
-      "title": "车海报3D夜景优雅"
-    },
-    {
-      "author": "",
-      "prompt": "{\"type\":\"分屏电商广告海报\",\"style\":\"高端照片级真实感零售营销图形，高对比度，精致的商业照明，简洁醒目的排版，现代直接响应式广告设计\",\"canvas\":{\"aspect_ratio\":\"4:3\",\"background\":\"黑色外边框，圆角海报设计\"},\"layout\":{\"orientation\":\"垂直分屏\",\"sections\":[{\"title\":\"左侧产品广告\",\"position\":\"左半部分\",\"count\":1,\"product\":\"双肩包\",\"headline_lines_count\":2,\"cta_count\":1,\"footer_count\":1},{\"title\":\"右侧产品广告\",\"position\":\"右半部分\",\"count\":1,\"product\":\"智能手表\",\"headline_lines_count\":2,\"cta_count\":1,\"footer_count\":1}],\"divider\":\"居中硬分割线\"},\"text\":{\"left\":{\"eyebrow\":\"{argument name=\\\"left eyebrow text\\\" default=\\\"都市\\\"}\",\"headline\":\"{argument name=\\\"left headline text\\\" default=\\\"蓄势待发\\\"}\",\"features\":\"真皮材质 • 15 英寸笔记本电脑隔层 • 防水\",\"button\":\"立即购买\",\"footer\":\"免运费 • 库存有限\"},\"right\":{\"headline\":\"{argument name=\\\"right headline text\\\" default=\\\"追踪每一次心跳\\\"}\",\"features\":\"心率监测 • GPS • 14 天超长续航\",\"button\":\"立即购买\",\"footer\":\"免运费 • 库存有限\"}},\"left_panel\":{\"scene\":\"质朴的室内环境，温暖的自然光从侧面射入\",\"background_details_count\":3,\"background_details\":[\"斑驳的墙面或木质室内表面\",\"可以看到窗外柔和绿植的窗户\",\"带有质感的地面\"],\"product\":{\"type\":\"{argument name=\\\"left product\\\" default=\\\"棕色真皮双肩包\\\"}\",\"position\":\"左下中心位置，直立放置于地面\",\"material\":\"质感丰富的抛光皮革\",\"color\":\"深棕色\",\"details_count\":5,\"details\":[\"顶部提手\",\"双拉链顶部开口\",\"大型前置拉链袋\",\"左侧可见侧袋\",\"结构化的长方形轮廓\"]},\"supporting_props_count\":2,\"supporting_props\":[\"一副深色太阳镜\",\"放置在双肩包旁的一本小棕色笔记本\"],\"lighting\":\"来自左上方的温暖电影感阳光，营造出柔和的高光和大地色阴影\",\"button_style\":\"白色长方形按钮，位于左面板下方中间位置，配有黑色大写文字\"},\"right_panel\":{\"scene\":\"深色摄影棚产品拍摄，带有冷色调的情绪化聚光灯\",\"background\":\"深海军蓝至黑色的渐变\",\"product\":{\"type\":\"圆形黑色智能手表\",\"position\":\"右半部分垂直和水平居中\",\"details_count\":5,\"details\":[\"圆形黑色表盘\",\"屏幕中心显示发光的白紫色心形图标\",\"深色金属表壳\",\"右侧边缘可见两个侧边按钮\",\"精细金属网状表带\"]},\"surface\":\"光滑的摄影棚地面，手表下方有柔和的圆形阴影\",\"lighting\":\"来自上方和后侧方的冷色调聚光灯，营造出轮廓光和戏剧性的阴影\",\"button_style\":\"白色长方形按钮，位于右面板下方中间位置，配有黑色大写文字\"},\"typography\":{\"font\":\"粗体压缩无衬线大写字体\",\"color\":\"白色\",\"alignment\":\"在每个面板内居中\",\"feature_line_style\":\"较小的全大写副标题，带有项目符号分隔符\"}}",
-      "title_en": "",
-      "id": "qqsrc_15086",
-      "title": "分屏产品广告海报"
     },
     {
       "author": "",
@@ -1772,13 +1618,6 @@
       "title_en": "",
       "id": "qqsrc_15772",
       "title": "女性动漫油画雪城市优雅"
-    },
-    {
-      "author": "",
-      "prompt": "{\"type\":\"分屏电商广告海报\",\"style\":\"简洁现代产品广告，极简主义摄影风格，社交媒体方形格式\",\"language\":\"西班牙语\",\"format\":\"1:1 垂直分屏构图\",\"background\":{\"left\":\"柔和的灰色单色室内背景，配有透明窗帘和柔和的桌面\",\"right\":\"明亮温暖的中性室内背景，自然光柔和，背景有模糊的植物，浅色桌面\"},\"layout\":{\"sections\":[{\"title\":\"使用前\",\"position\":\"左上\",\"count\":3,\"labels\":[\"找不到想要的东西\",\"杂乱无章\",\"包包不便携\"]},{\"title\":\"使用后\",\"position\":\"右上\",\"count\":3,\"labels\":[\"井井有条，触手可及\",\"功能性设计\",\"舒适、实用，随时出发\"]}],\"center_divider\":\"中间垂直分割\",\"inset_count\":1},\"branding\":{},\"left_panel\":{\"headline\":\"使用前\",\"headline_color\":\"黑色\",\"subheadline\":\"混乱与无序\",\"image\":\"从上方俯视桌面上打开的深灰色皮包，内部杂乱，缠绕的白色耳机、手机、化妆品管、眼镜盒和各种小物件混在一起，呈现去饱和的灰度色调\",\"icon_list_style\":\"三个红色圆形图标，旁边带有白色 X 标记，对应每个痛点\",\"mood\":\"杂乱、不便、无序\"},\"right_panel\":{\"headline\":\"使用后\",\"headline_color\":\"{argument name=\\\"accent color\\\" default=\\\"orange\\\"}\",\"subheadline\":\"一切各就各位，随时准备就绪\",\"image\":\"结构化的托特包，颜色为 {argument name=\\\"bag color\\\" default=\\\"芥末黄\\\"}，配有黑色手柄、黑色饰边和黑色抽绳式前部细节，在精致的摄影棚生活方式场景中直立拍摄，外观整洁且高端\",\"bag_details\":\"包包正面有垂直的黑色文字，一侧写着 'think'，另一侧写着 'different'\",\"icon_list_style\":\"三个绿色圆形图标，旁边带有白色勾选标记，对应每个优点\",\"mood\":\"有序、时尚、实用\"},\"inset\":{\"position\":\"底部中心，覆盖两个面板\",\"shape\":\"圆形剪裁\",\"image\":\"从上方俯视整理后的黄色托特包内部，展示了整齐的隔层，钱包、口红、钥匙、小瓶子和配饰被井然有序地分开\"},\"text\":{\"left_bullets\":[{\"icon\":\"红色 X\",\"title\":\"找不到想要的东西\",\"subtitle\":\"找不到你需要的\"},{\"icon\":\"红色 X\",\"title\":\"杂乱无章\",\"subtitle\":\"缺乏组织\"},{\"icon\":\"红色 X\",\"title\":\"包包不便携\",\"subtitle\":\"且不实用\"}],\"right_bullets\":[{\"icon\":\"绿色勾选\",\"title\":\"井井有条\",\"subtitle\":\"触手可及\"},{\"icon\":\"绿色勾选\",\"title\":\"功能性设计\",\"subtitle\":\"兼具时尚感\"},{\"icon\":\"绿色勾选\",\"title\":\"舒适、实用\",\"subtitle\":\"随时为你准备\"}]},\"product\":{\"category\":\"女士收纳托特包\",\"target_use\":\"产品优势对比电商广告\",\"materials\":\"光滑皮革或人造皮革外层，结构化包身，柔和哑光质感\",\"lighting\":\"柔和的漫反射自然摄影棚光线，产品对比度较高，阴影细腻\",\"quality\":\"高端商业摄影，细节清晰，纹理真实\"}}",
-      "title_en": "",
-      "id": "qqsrc_15774",
-      "title": "手提包使用前后对比广告"
     },
     {
       "author": "",
@@ -2094,13 +1933,6 @@
       "title_en": "",
       "id": "qqsrc_18794",
       "title": "中文概念海报生成器"
-    },
-    {
-      "author": "",
-      "prompt": "{\"type\":\"高端汽车发布海报\",\"format\":\"9:16 垂直广告海报\",\"brand\":\"{argument name=\\\"brand name\\\" default=\\\"BMW\\\"}\",\"vehicle\":{\"model\":\"{argument name=\\\"vehicle model\\\" default=\\\"BMW iM3\\\"}\",\"year\":\"{argument name=\\\"model year\\\" default=\\\"2027\\\"}\",\"body\":\"现代电动性能轿车，四门，极具侵略性的 M 系列风格前脸\",\"color\":\"{argument name=\\\"car color\\\" default=\\\"亮金属黄色\\\"}\",\"details\":\"黑色车顶和窗框，雕塑感引擎盖，锐利的 LED 大灯，带有小型 M 徽标的黑色双肾格栅，运动型下进气口，隐藏式门把手，大型黑色多辐空气动力学轮毂配银色点缀，低趴姿态，欧式前车牌显示 M-MM 029E\"},\"composition\":{\"background\":\"干净的浅灰色摄影棚背景，带有柔和的垂直渐变\",\"top_text\":{\"count\":2,\"items\":[\"顶部居中显示大型粗体 BMW 标题\",\"下方显示宽间距的 B M W - i M 3 - 2 0 2 7 字样\"]},\"typography_background\":{\"count\":3,\"items\":[\"左侧超大浅灰色垂直 BMW 字母\",\"中央车后超大浅灰色 iM3 字母\",\"右侧垂直堆叠的超大浅灰色 2027 数字\"],\"style\":\"巨大的半透明几何无衬线字体作为图形背景\"},\"main_render\":\"2027 BMW iM3 黄色车型四分之三前侧视角，停在画面中心偏左位置，照片级摄影棚灯光，亮面车漆，逼真的反射效果\",\"floor\":\"高光反射白色地面，倒映出车身，前景有深色弧形轮胎刹车痕，后轮处有轻微烟雾飘散，暗示电动性能发布\",\"lower_information_block\":{\"headline\":\"{argument name=\\\"headline text\\\" default=\\\"2027 BMW iM3\\\"}\",\"paragraph\":\"呈现电动性能与未来设计的巅峰之作。2027 BMW iM3 以精准的操控、瞬时的电力输出和尖端的创新，重新定义了 M 系列的驾驶动态。体验毫不妥协的未来电动出行。\",\"stats_count\":4,\"stats\":[{\"label\":\"功率 (预估)\",\"value\":\"750 马力\"},{\"label\":\"0-100 公里/小时\",\"value\":\"2.9 秒\"},{\"label\":\"最高时速\",\"value\":\"290 公里/小时\"},{\"label\":\"续航 (预估)\",\"value\":\"520 公里\"}],\"dividers\":\"四个数据列之间有细长的垂直灰色分隔线\"}},\"style\":\"流畅的照片级汽车产品渲染，融合极简主义编辑手册设计，清晰的黑色无衬线字体，高端电动汽车性能品牌感，浅色单色背景衬托高对比度黄色车身，极致纯净的商业质感\"}",
-      "title_en": "",
-      "id": "qqsrc_18852",
-      "title": "车海报品牌未来"
     },
     {
       "author": "",
@@ -2496,13 +2328,6 @@
     },
     {
       "author": "",
-      "prompt": "目标：为 {argument name=\"product name\" default=\"iPhone 17 Pro Max\"} 创作一张高端 Apple 风格的智能手机广告海报，强调速度、专业级相机性能以及橙色超高端配色。\n\n画布：竖版海报，4:5 比例，高分辨率商业产品广告构图。使用带有细腻纹理的暖橙色至金色渐变背景，并辅以戏剧性的摄影棚灯光。\n\n布局：顶部和中部背景填充巨大的深色半透明标题，分为两行：{argument name=\"headline text\" default=\"ULTRA POWER\"}。左上角放置一个小巧的白色 Apple 标志，右上角放置一行白色小字 {argument name=\"recommendation text\" default=\"Tech Vision Recommends\"}。左侧放置一个带圆角轮廓的胶囊标签，显示产品名称。在海报周围添加细小的白色十字准星装饰。\n\n主体：右侧放置一位时尚男模特，胸部以上半身像，身穿棕褐色羽绒背心，内搭深铁锈红色罗纹高领毛衣。他的脸部被一个实心棕色方块遮挡。他的手从左下角前景伸向镜头，非常靠近观察者，手持一部光亮的橙色 iPhone 类设备，营造出强烈的透视感和深度。手机背面可见，中心有 Apple 标志，金属橙色机身，圆角设计，凸起的方形相机模组包含 3 个大号黑色镜头、1 个小号白色闪光灯和 1 个小号黑色传感器。\n\n文字内容：在模特躯干右侧添加一段白色功能介绍：“Built for speed.\\nPro camera power.\\nA19 Pro performance.\\nReady for what’s next.” 在底部创建 4 张半透明圆角功能卡片，带有细白色边框和简洁的白色线条图标。卡片 1：芯片图标，“A19 Pro Chip”，“Faster than ever”。卡片 2：相机图标，“48MP Fusion”，“Pro-grade camera”。卡片 3：摄像机图标，“4K Cinematic”，“Dolby Vision video”。卡片 4：电池图标，“All-Day Battery”，“Power that lasts”。\n\n视觉风格：超写实产品摄影与简洁科技海报平面设计相结合，鲜明的 Apple 发布会美学，光泽反射，暖色高光，浅景深，清晰的排版，高对比度，高端广告质感。\n\n约束：色调以橙色、琥珀色、铁锈色、棕褐色和白色为主。底部必须包含 4 张功能卡片，手机相机区域必须包含列出的 5 个组件。不要添加额外的标志、卡片、水印或无关文字。",
-      "title_en": "",
-      "id": "qqsrc_22941",
-      "title": "海报产品"
-    },
-    {
-      "author": "",
       "prompt": "目标：为 {argument name=\"city name\" default=\"New York\"} 创建一张色彩丰富的手绘复古旅行海报拼贴画，风格如同插画剪贴簿页面，充满贴纸、胶带笔记、票据、地标、美食和街道细节。\n\n画布：垂直 3:4 海报，背景为陈旧的米色纸张，带有磨损边缘、轻微污渍、胶带碎片、墨水轮廓、水彩渲染和密集的旅行日志构图。\n\n主要布局：在顶部中央，用巨大的粗体毛笔字书写标题 “{argument name=\"city name\" default=\"New York\"}”，颜色为红橙色，带有白色高光和深色阴影，占据上方三分之一区域。在标题下方，添加醒目的黑色汉字“纽约”，并配有红色下划线。标题后方绘制蓝天、蓬松的云朵、几只小黑鸟以及右上角的一轮简单的黄色太阳。\n\n城市中心场景：在中间展示充满活力的曼哈顿天际线，包括帝国大厦、克莱斯勒大厦和世界贸易中心一号大楼等标志性摩天大楼。在中心位置横跨布鲁克林大桥。左侧前景放置一座绿色的自由女神像及其底座。在下方中间，展示一个街道透视视角，有微小的行人、一辆正面朝前的黄色纽约出租车，以及从左下角轨道驶出的地铁列车，列车上标有“7”号线和目的地“New York”。在右侧添加交通信号灯、装饰性路灯、绿色的“WALL ST”路牌以及黑白相间的“ONE WAY”标志。右侧边缘添加带有消防梯的红砖公寓楼。\n\n剪贴簿笔记和贴纸：在城市场景周围包含 12 个独立的纸质元素：1) 左上角黄色便签，写着 “CITY TRIP / EXPLORE / DISCOVER / TRAVEL” 并配有一个红心；2) 左侧圆形印章，写着 “NEW YORK / NYC / NEW YORK”；3) 左侧撕裂的清单，写着 “MANHATTAN / BROOKLYN / QUEENS / THE BRONX / STATEN ISLAND” 并配有一个红心和小花；4) 左下角地图碎片，带有红色纽约定位针和 “Central Park” 字样；5) 紫色便签，写着 “ADVENTURE WAITS” 并配有一颗星星；6) 左下角地铁票，写着 “SUBWAY RIDE” 并带有路线圆圈 “A C E”；7) 青色圆形贴纸，写着 “CITY OF DREAMS”；8) 中下方欢迎卡片，写着 “WELCOME TO New York / EXPLORE HISTORY, ENJOY THE JOURNEY!” 并配有爱心和蓝色涂鸦；9) 右上角粉色票据，写着 “ADMIT ONE” 和序列号；10) 右上角奶油色贴纸，写着 “I ♥ NY”；11) 右侧蓝色便签，写着 “DREAM PLAN GO!” 并配有一个箭头；12) 右下角米色便签，写着 “TRAVEL MORE WORRY LESS” 并配有一颗爱心。\n\n美食细节：在右下角前景，精确绘制 4 种标志性美食：一杯冒着热气的纸杯，标有 “NYC COFFEE” 和一颗爱心；一个涂有奶油芝士的芝麻贝果，标有 “NY BAGEL”；一个装有意大利辣香肠披萨片的纸盘；以及一块标有 “Cheesecake” 的草莓芝士蛋糕。在美食附近添加一张黄色小便签，写着 “GOOD FOOD GOOD MOOD” 并配有一个笑脸。\n\n视觉风格：奇幻的城市旅行素描，饱和的水彩和彩色铅笔纹理，黑色墨水排线，不完美的手写字体，分层拼贴，俏皮的旅游地图美学，怀旧的明信片氛围，细节丰富且整体协调。\n\n约束条件：保留所有可读文本为手绘字体，避免照片级真实感，无空白背景，无现代极简风格，无水印或 Logo。使用 {argument name=\"accent color\" default=\"red-orange\"} 作为主标题和爱心图案的颜色，并使整体氛围呈现 {argument name=\"poster mood\" default=\"cheerful adventurous\"}。",
       "title_en": "",
       "id": "qqsrc_23214",
@@ -2573,13 +2398,6 @@
     },
     {
       "author": "",
-      "prompt": "目标：为 {argument name=\"brand name\" default=\"GORDENINDUSTRY\"} 创作一张竖版街头潮牌发布海报，采用大胆的编辑风格拼贴，融合产品样机、手写橙色注释，以及黑、白、灰与鲜艳橙色的高对比度品牌配色。\n\n画布：2:3 竖版海报，米白色纸张背景，带有细腻的颗粒感和淡淡的纹理。构图居中，留白充裕，呈现现代时尚画册的审美。\n\n排版：顶部放置一行巨大的黑色压缩大写标题“GORDENINDUSTRY”，几乎横跨整个宽度。标题上方添加一条细长的粗糙黑色水平涂鸦线。品牌文字使用高大厚重的无衬线字体。在海报中下部使用橙色手写字体书写标语 {argument name=\"slogan\" default=\"Gorden Yeah!\"}。\n\n布局与独立元素：包含 7 个主要的拼贴对象：左侧一件折叠的黑色卫衣，带有小号橙色“GORDENINDUSTRY”文字；中心一位灰度剪影模特，身穿黑色连帽衫和宽松长裤，面部模糊或简化处理；右上角一张折叠蓝色牛仔裤的拍立得风格照片；下方中心一个白色帆布托特包，印有黑色“GORDENINDUSTRY”文字；左下方一个半透明塑料服装袋，内装一件折叠的浅色卫衣和一个小吊牌；右侧一个深灰色产品盒，带有标有“FW / 26”的橙色腰封和一个小条形码贴纸；右下方一个高大的亮橙色购物袋，配有细橙色提手。\n\n图形标记与文字细节：在中心物体后方添加一个不规则的鲜艳橙色油漆斑点形状。添加 2 个印章/标签图形：一个圆角矩形标签，写有“NEW DROP”以及较小的文字“SHOP / LOOKBOOK / ABOUT”；一个圆形的黑色印章，写有“EST. 2019”。添加 2 个星爆涂鸦：卫衣附近一个小号橙色星爆，牛仔裤附近一个较大的橙色星爆，内含单词 {argument name=\"burst text\" default=\"FRESH\"}。在拼贴周围添加 8 个手绘橙色箭头或弯曲的指向标记，指向不同产品之间。添加 3 个小号白色/橙色星形闪光标记。\n\n风格：当代都市时尚广告，杂志剪贴画风格，写实产品摄影与纸质剪贴画结合，轻微的投影，不完美的边缘，充满活力的手绘橙色记号笔线条，干净的负空间，高端且俏皮的街头品牌感。\n\n约束：所有可见文字保持英文且拼写清晰。除列出的 7 个主要对象外，不要添加额外产品。避免照片级逼真的人脸；保持模特面部隐藏或不清晰。除品牌名称外，不得出现其他标志，无水印，无边框。",
-      "title_en": "",
-      "id": "qqsrc_24170",
-      "title": "街头潮牌新品发布拼贴海报"
-    },
-    {
-      "author": "",
       "prompt": "日式水墨画风格，传统武士手持武士刀的动态战斗姿态，黑色墨迹笔触与飞溅效果，极简主义，高对比度，陈旧的米色纸张背景。武士留着发髻，表情坚毅，身着传统盔甲与和服。构图中布满墨迹飞溅与笔触纹理。右上角有醒目的日文汉字书法，下方配有红色汉印，使用简洁衬线字体的英文文本 \"{argument name=\"text\" default=\"TASISHI\"}\"，垂直排列的日文段落，右下角有大号数字 \"{argument name=\"number\" default=\"4\"}\"。传统日式海报设计，极简构图，留白。水墨画，笔触艺术，单色，传统日式艺术风格，纸上墨迹的高细节纹理",
       "title_en": "",
       "id": "qqsrc_24296",
@@ -2626,27 +2444,6 @@
       "title_en": "",
       "id": "qqsrc_24963",
       "title": "人像插画樱花高级"
-    },
-    {
-      "author": "",
-      "prompt": "目标：为一家新中式茶饮店创作一张竖版开业施工围挡海报，采用优雅高端的新中式风格，设计为商场店面预热广告，并带有 3D 折叠展示墙效果。\n\n画布：竖版 9:16 海报，柔和的米色宣纸背景，带有淡绿色水墨漩涡，精致的留白，采用柔和的橄榄绿与米色调，营造高端茶饮品牌氛围。\n\n品牌：在顶部中心放置一个极简圆角方形叶子图标 Logo，下方标注中文品牌名 {argument name=\"brand name\" default=\"青岚茶事\"} 及小型英文副标题 \"QINGLAN TEA\"。使用深橄榄绿色字体。\n\n主标题区域：在 Logo 下方居中添加小型间距衬线英文文本 \"NEW STORE OPENS\"，两侧带有微小的水平装饰。下方放置超大加粗中式书法主标题：{argument name=\"main headline\" default=\"拍照打卡·领春茶\"}。在标题下方，创建一个胶囊形状的促销徽章：左侧深橄榄色胶囊内为巨大的白色数字 \"1500\"，右侧淡绿色轮廓胶囊内为中文文本 {argument name=\"promotion text\" default=\"杯春茶免费送\"}。\n\n中央 3D 装置：在中下部，展示 3 块相连的竖向围挡面板，形成一个立于商场光亮地面上的逼真折叠转角展示墙，带有柔和的倒影，左右两侧边缘为模糊的商场走廊。\n\n面板数量及内容：\n1. 左侧面板：淡绿色水墨山水画，大型竖排中文文本 \"现萃鲜茶 / 手作奶茶 / 东方新茶饮\"，一个小型红色印章，底部配有微小的英文行 \"FRESHLY BREWED TEA\", \"HANDMADE MILK TEA\", \"NEW CHINESE TEA\"。\n2. 中间面板：米色纸张纹理，顶部有小型品牌 Logo，中心贴有一张纸质通知，写着 \"1500杯 / 春茶免费送\"，下方较小的文字 \"拍照打卡即领\" 和 \"活动时间：开业首周 / 每天限量，先到先得\"，底部有一个带有 \"茶\" 字的圆形茶印。\n3. 右侧面板：大型逼真的冰绿茶杯，带有抹茶般的漩涡液体和透明塑料盖，底部有微妙的水/墨涟漪，背景为叶状竹影，竖排中文文案 \"随手一拍 / 就出片 / 到店还可 / 领春茶\" 及一个小红印章。\n\n底部信息栏：在装置下方，添加一行居中的位置信息，包含地图定位图标和文本 {argument name=\"store location\" default=\"青岚茶事 CCMALL 店\"}。下方放置一句中文：\"以一杯春茶，与你相遇，随手一拍也出片，到店还可领春茶\"。在最底部创建 3 个由细竖线分隔的信息块：左侧块为 \"2026\" 及标签 \"开业时间\"；中间块为 \"CCMALL 时代广场\" 和 \"G 层\"；右侧块为一个可见的二维码，配文 \"扫码了解更多\"。最后以一条窄橄榄色页脚条结束，内含间距排版的英文标语 {argument name=\"footer slogan\" default=\"A QUIET CUP, A GENTLE DAY.\"}。\n\n视觉风格：高端商业海报，逼真的 3D 店面围挡效果图，柔和的摄影棚灯光，纸张纹理，水墨质感，微妙的阴影，清晰的层级，优雅的中式书法与衬线英文字体结合。保持所有文字清晰易读，无多余人物，无多余产品，无水印。",
-      "title_en": "",
-      "id": "qqsrc_24987",
-      "title": "新中式茶饮店围挡海报"
-    },
-    {
-      "author": "",
-      "prompt": "目标：为一家精品咖啡店创作一张竖版开业围挡海报，采用高级米色与咖啡棕色视觉识别系统，呈现逼真的 3D 折叠施工围挡展示、醒目的宣传排版及门店开业信息。\n\n画布：竖版海报，9:16 比例，温暖的奶油大理石背景，带有细腻的咖啡拉花纹理，柔和的摄影棚灯光，优雅的高端零售广告风格。\n\n品牌：顶部居中放置咖啡馆 Logo：一个简单的棕色线条图标，杯子形状构成笑脸，配以品牌名称 {argument name=\"brand name\" default=\"Mellow Cup\"} 和中文副标题“慢杯咖啡”。整体氛围宁静、醇厚、匠心且略带奢华感。\n\n布局：顶部居中放置 Logo 和品牌名称，下方是一行小字英文“NEW STORE OPENS”，两侧带有精致的装饰点。在下方放置醒目的深棕色毛笔书法中文标题：{argument name=\"main headline\" default=\"拍围挡·喝咖啡\"}。标题下方添加一个圆角胶囊状促销栏：左侧深棕色胶囊内写有大号白色数字“1000”，连接右侧米色轮廓胶囊，内写“杯拿铁免费送”。\n\n中央 3D 装置：展示 1 个独立的折叠围挡展示牌，由 3 个可见的竖向面板组成，立在带有柔和倒影的奶油色光面地板上。面板 1（左）：深色咖啡大理石纹理，配有大号白色中文堆叠文字“现磨咖啡 / 鲜奶拿铁 / 手作甜点”，底部有小号 Logo 文字“Mellow Cup”及细小的英文标语“SLOW COFFEE / SOFT MOMENTS”。面板 2（中）：浅米色石纹纸质感，顶部有 Mellow Cup Logo，一张胶带粘贴的纸质通知，内容包含“1000杯 / 拿铁免费送”，较小的文字行“拍照打卡即领”和“活动时间：开业首周 / 每天限量，先到先得”，底部还有手写的“For you”和淡淡的圆形咖啡印章。面板 3（右）：深色咖啡大理石纹理，配有大号白色手写体“Mellow Cup”、一个印有 Mellow Cup Logo 的写实外带拿铁杯，以及一张胶带粘贴的小纸条，写着“随手一拍 / 就出片 / 到店还可 / 领咖啡”。\n\n底部信息区：居中放置位置行，包含地图定位图标和文字“MELLOW CUP CCMALL 店”。下方添加句子“期待与你相遇，随手一拍也出片，到店还可领咖啡”。随后创建 3 个底部信息块：左侧块显示“2026”和“开业时间”；中间块显示 {argument name=\"store location\" default=\"CCMALL 时代广场 L1 层\"}；右侧块包含一个清晰的黑白二维码，配文“扫码了解更多”。最后以深棕色页脚条收尾，内含间距均匀的大写文字“SLOW COFFEE, SOFT MOMENTS.”\n\n色彩与材质：奶油色、拿铁米色、浓缩咖啡棕、白色排版、抛光大理石、咖啡泡沫纹理、牛皮纸胶带、柔和阴影，将写实 3D 模型与简洁的平面海报设计融为一体。\n\n约束：使用恰好 3 个可见的围挡面板、恰好 3 个底部信息块、恰好 1 个二维码和恰好 1 个外带杯。保持排版清晰且居中，准确保留所列的中英文文本，不要添加额外的 Logo、人物或不相关的产品。",
-      "title_en": "",
-      "id": "qqsrc_24989",
-      "title": "3D海报温暖咖啡馆高级"
-    },
-    {
-      "author": "",
-      "prompt": "目标：为一家香氛生活方式快闪店创作一张高端竖版开业围挡海报，采用优雅的米灰色禅意美学，结合 3D 折叠墙面装置、产品静物摄影及中文促销排版。\n\n画布：竖版海报，9:16 比例，柔和的暖象牙色背景，带有细腻的石膏质感、薄雾及淡淡的树枝阴影，营造精致的奢华零售氛围。\n\n品牌页眉：顶部中心放置一个极简圆角方形字母组合 Logo，下方为品牌名称 {argument name=\"brand name\" default=\"Maison Serein\"} 及小型中文副标题“静息香氛”。在其下方，添加间距宽阔的衬线体文字“POP-UP STORE”，两侧配以纤细的装饰性水平线。\n\n主标题：居中放置醒目的大字中文书法标题：{argument name=\"headline text\" default=\"闻香打卡·限时开启\"}。下方设置一个胶囊状福利徽章：左侧为深灰褐色圆角胶囊，内含巨大的白色数字“300”，连接右侧浅色轮廓的圆角矩形，文字为“份香氛卡免费领”。\n\n中央 3D 围挡装置：构建一面连续的独立展示墙，由 3 块倾斜面板组成浅“之”字形展位，正面拍摄，具有真实的透视感和柔和的阴影。\n1. 左侧面板：烟熏大理石纹理香氛背景，5 行堆叠的竖排中文大字：香氛 / 生活方式 / 居家美学 / 身体护理。前方放置一个透明玻璃扩香瓶，配黑色瓶盖和 4 根黑色扩香棒，旁边放置一块灰色小石子。底部附近添加极小的英文分类文字：“FRAGRANCE / LIFESTYLE / HOME & BODY”。\n2. 中央面板：干净的米色墙面，顶部带有品牌 Logo。贴有一张撕边手工纸质通知，用两条米色胶带固定。纸上标题为“300份 香氛卡免费领”，后接较小的中文文案：“闻香打卡即领”及“活动时间：开业首周 每天限量，先到先得”。底部附近添加手写体英文：“Quiet Scents / Gentle Living”及一行小巧的弧形短语“SCENT YOUR LIFE”。\n3. 右侧面板：柔和的树枝阴影背景。在石质底座上放置一支点燃的白色蜡烛，在粗糙的混凝土块上放置一瓶小香水。添加一张狭长的竖排文字卡，写着“随手一拍 就出片 到店还可 送香礼”。\n\n底部信息区：居中放置一个定位图标，后接“MAISON SEREIN 静息香氛 CCMALL 店”。下方书写“在城市中央，留住片刻安静”。随后创建 3 个由细竖线分隔的底部信息块：左侧块为“2026”下方配“开业时间”，中间块为“CITY MALL ATRIUM”下方配“L1层”，右侧块为一个方形二维码，下方配“扫码了解更多”。\n\n页脚条：在最底部添加一个深灰褐色水平横条，内含间距宽阔的白色大写文字：{argument name=\"footer slogan\" default=\"QUIET SCENTS GENTLE LIVING\"}。\n\n视觉风格：高端极简香氛品牌，哑光灰褐色、暖米色、烟灰色、灰白色，天然石材纹理、磨砂玻璃、纸张纤维、柔和阴影，优雅的衬线拉丁字体，大型中文毛笔书法，逼真的 3D 产品渲染，冷静且令人向往的零售营销风格。保持布局对称、宽敞且高级；画面中无人像，无杂乱元素，除定位图标和二维码外，不添加额外图标。",
-      "title_en": "",
-      "id": "qqsrc_24990",
-      "title": "人像3D海报城市优雅"
     },
     {
       "author": "",
@@ -3056,13 +2853,6 @@
     },
     {
       "author": "",
-      "prompt": "创作一张奢华房地产广告海报，用于 {argument name=\"property name\" default=\"雅颂花园 / GARDEN VILLA\"}，采用电影级高端别墅美学。画布：2:3 竖版海报，色调为深古铜色、香槟金、烟灰色与黑色，优雅且富有氛围感，适合作为高端 PPT 背景。构图：上方三分之一处展示倒置的璀璨夜景天际线，密集的摩天大楼与温暖的窗灯如倒影般悬挂在顶部边缘；正上方中心处，一座发光的切面水晶塔/吊灯沿中心轴向下延伸。中部区域为柔和朦胧的留白渐变，带有细微的垂直引导线，以及一个包含精致中文销售文案的细长金色矩形边框。左下方展示一座位于山间的现代玻璃盒子别墅，配有温暖的室内灯光、露台、树木及反光的深色水面。右下方及横跨底部的区域是一条巨大的金色长曝光光轨弧线，如同高速公路或轨道丝带，从右侧边缘向前景弯曲，营造出动感与尊贵感。底部背景：远山、城市灯光、薄雾与夕阳余晖。\n\n排版与文字：使用纤细、宽间距、优雅的衬线/无衬线中文字体，颜色为白色与香槟金。包含以下可见文本组：1) 左上角 Logo：一个简单的金色花卉徽标，下方标注“雅颂花园”与“GARDEN VILLA”；2) 右上角标语：“花园墅境 · 臻品人生”，下方标注“GARDEN VILLA”；3) 中央边框文案：“一座花园的私藏 / 一生风景的归心”，随后是“建面约”，接着是高亮的金色“280-560㎡”，以及“城市花园别墅”，配有一个小胶囊标签“中国·杭州”；4) 垂直居中标题向下延伸：“花 / 间 / 岁 / 月 / 归 / 心 / 所 / 向”，字间穿插极小的罗马拼音字母“GARDEN VILLA HANG ZHOU”；5) 底部联系栏：“Vip Line 0571 8888 9999”、项目地址行“项目地址 / 杭州市西湖区之江板块·花园别墅区”以及价格区块“总价约 1600 万起”；6) 底部边缘一行极小的法律免责声明。保持所有文字清晰、极简且对齐，避免使用过大的标题。\n\n视觉风格：照片级真实建筑可视化与奢华海报设计相结合，电影级薄雾、柔光效果、高级金箔质感、高对比度但克制，带有细微纸张纹理，精确的对称布局，无人物，无车辆，无杂乱元素，非卡通风格。强调向往感、宁静的留白与精致的奢华感。",
-      "title_en": "",
-      "id": "qqsrc_28919",
-      "title": "建筑海报极简花园优雅"
-    },
-    {
-      "author": "",
       "prompt": "创作一张关于俄罗斯单人旅行的竖版复古旅行海报拼贴画，采用粗糙的撕纸剪贴簿美学，使用柔和的米色纸张纹理、半色调网点、粗犷的笔触、做旧的印刷颗粒感以及高对比度的编辑摄影蒙太奇风格。主标题应占据上半部分：一条黑色撕裂纸条，上方为白色大写文字“LOST IN”，下方为巨大的做旧红色粗体字母“RUSSIA”。前景中心：一位 30 岁出头、时尚的男性游客，留着棕色短发和修剪整齐的胡须，佩戴黑色太阳镜，身穿棕褐色外套、灰色 T 恤，背着黑色双肩包，戴着手表，脖子上挂着一台黑色相机；他腰间拿着一张展开的纸质地图，自信地看向右侧。背景及拼贴元素：右侧为圣瓦西里主教座堂色彩鲜艳的大型洋葱头圆顶；左侧为莫斯科城市街景，包含古老建筑、行人及一辆向前行驶的红色复古汽车；加入一个红色的莫斯科地铁“M”标志，以及一个深色的方向指示牌，上面有 3 个箭头，分别标注为“RED SQUARE”、“GUM DEPARTMENT STORE”和“ST. BASIL’S CATHEDRAL”，每行英文上方附有较小的俄文。在左上方中心附近添加一个蓝色笔触的标题，写着“WHERE STORIES LIVE FOREVER”。包含 3 个旅行邮戳/贴纸元素：左上角一个圆形的“ADVENTURE AWAITS”飞机邮戳，右上角一个带有西里尔字母的小型棕褐色“RUSSIA”邮票，以及左下方一个圆形的签证/护照盖章。在右下方添加 3 个文化/美食贴纸：一碗带有酸奶油的红色罗宋汤，以及旁边一组 3 个嵌套的俄罗斯套娃。在右下角添加一个撕裂的黑色便签面板，包含 3 行项目符号：红色星星“ICONIC LANDMARKS”、蓝色星星“RICH CULTURE”、白色星星“UNFORGETTABLE JOURNEYS”。在左下角添加一个撕裂的标签，写着“RUSSIA MADE FOR EXPLORERS”。保持构图丰富但易读，运用层叠的撕纸边缘、蓝色和红色的颜料点缀、写实的摄影主体、海报风格的排版，且不包含额外的标志或水印。",
       "title_en": "",
       "id": "qqsrc_28942",
@@ -3427,13 +3217,6 @@
     },
     {
       "author": "",
-      "prompt": "Poster iklan makanan cepat saji premium yang mempromosikan DONAT menggunakan tipografi editorial yang besar, komposisi komersial yang bersih, dan estetika branding minimal modern.\r\n\r\nSTYLE & ART DIRECTIONS:\r\nestetika iklan komersial minimal,\r\nhigh-end FMCG desain kampanye,\r\nEditorial visual branding makanan cepat saji,\r\nkomposisi poster media sosial modern,\r\ngaya iklan studio bersih,\r\nPinterest-trending estetika kampanye makanan,\r\nposter tipografi gaya Behance premium,\r\nsistem branding geometrik yang berani,\r\nDesain komersial minimal yang berfokus pada produk,\r\nHigh-contrast editorial fotografi makanan.\r\n\r\nMAIN SUBJECT:\r\nDua nampan / wadah premium dari Do'coffelicious,\r\nditempatkan secara diagonal di seluruh komposisi,\r\ntekstur makanan yang terperinci renyah,\r\ngaya makanan komersial profesional,\r\nRealisme studio-shot,\r\nPosisi asimetris dinamis,\r\nkualitas presentasi premium FMCG,\r\nHigh-detail rendering tekstur,\r\nPenampilan yang menarik secara komersial.\r\n\r\nLayout & komposisi:\r\nMempertahankan struktur komposisi yang sama sebagai referensi:\r\nLogo merek yang berpusat di atas,\r\nnampan atas diposisikan secara diagonal di area kiri atas,\r\nnampan bawah diposisikan secara diagonal di area kanan bawah,\r\nTipografi berukuran besar yang terintegrasi di belakang dan di antara produk,\r\nhuruf-huruf besar yang dipotong yang meluas di luar bingkai,\r\nkeseimbangan ruang negatif yang kuat,\r\nKomposisi editorial asimetris,\r\nritme visual yang bersih,\r\ngerakan mata zig-zag dinamis,\r\nPremium Spacing Hierarchy (Hierarchia spasi premium).\r\n\r\nTipografi:\r\nExtra-bold geometric sans-serif tipografi,\r\nOversized cropped text composition (komposisi teks yang dipangkas)\r\ncampuran solid-fill dan tipografi garis besar,\r\neditorial besar-besaran,\r\nkata-kata minimal dengan dampak visual maksimum,\r\nhierarki tipografi FMCG modern,\r\nGaya branding kontemporer yang bersih,\r\nTipografi berfungsi sebagai elemen komposisi.\r\n\r\nKedalaman & Pencahayaan:\r\nPencahayaan studio komersial profesional,\r\nbayangan yang realistis lembut,\r\npencahayaan overhead yang bersih,\r\nPeningkatan tekstur detail tinggi,\r\nPermukaan renyah menyoroti,\r\nkedalaman fotografi makanan premium,\r\nminimum soft-grey shadow casting,\r\nGaya pencahayaan iklan mewah. Gaya pencahayaan iklan mewah. Gaya pencahayaan iklan mewah. Gaya pencahayaan iklan mewah.\r\n\r\nRincian Desain Ekstra:\r\nBackground minimal bersih,\r\ngrafik branding nampan kertas yang halus,\r\ndesain kemasan high-end,\r\nPoster Editorial Balance,\r\nPenggunaan white space yang kuat,\r\nRealisme komersial premium,\r\nestetika kampanye media sosial modern,\r\nminimal clutter grafis,\r\nPemisahan produk yang tajam,\r\nIklan yang bersih selesai.\r\n\r\nPalet Warna:\r\nDominansi warna merek utama,\r\nnada makanan hangat kontras tinggi,\r\nlatar belakang putih / abu-abu terang yang bersih,\r\nPalet yang dikontrol minimal,\r\nWarna tipografi yang konsisten dengan merek,\r\nBlokir warna modern yang berani.\r\n\r\nKualitas:\r\nUltra-high - resolution rendering komersial,\r\nKualitas iklan premium 8K,\r\nPresentasi kampanye tingkat Behance,\r\nPinterest-trending estetika FMCG,\r\nKomposisi editorial profesional,\r\nRealisme poster komersial mewah,\r\nintegrasi tipografi high-end,\r\nAward-winning Advertising Art Direction.",
-      "title_en": "",
-      "id": "qqsrc_32522",
-      "title": "3D标志/品牌设计"
-    },
-    {
-      "author": "",
       "prompt": "A CG image highlighting the \"DANCESLACK\" letters.\r\nTransform the letters into the center of a cinematic miniature world. Miami in July, with coconut trees, beaches, roads, and crowds.\r\nThe letters must remain clear, accurate, and easily recognizable, and must dominate the visual aspect.\r\nBuild a unique small world around the product: \r\n- Weather: Hot and humid, midday sun, clouds. \r\nUse miniature figures, small props, environmental narration, scale contrast, movie-level lighting, high-end commercial photography, shallow depth of field, clear product details, exquisite shadows, strong visual layers, and excellent advertising-level post-processing.\r\nThe images should be iconic, eye-catching, high-end, creative and have commercial influence.\r\nUnless the brand requires a playful style, do not make it look childish or like a toy. Maintain elegance, consciousness and individuality. \r\nThe picture maintains the real scene, the lighting is realistic, and the weather is true.\r\nAspect ratio: 9:16",
       "title_en": "",
       "id": "qqsrc_32636",
@@ -3571,20 +3354,6 @@
       "title_en": "",
       "id": "qqsrc_34201",
       "title": "东方极简超现实高端节日品牌海报"
-    },
-    {
-      "author": "",
-      "prompt": "请生成一张【高端地产超宽横幅广告】，单张图片，不要拼图，不要多宫格。 尺寸：横版 3:1，约 2109×745 像素，适合楼盘围挡、户外大牌、售楼部物料、地产项目价值点海报。 【项目名称】：云栖天境 【主标题】：填写一句高级地产广告标题 【副标题】：填写一句项目价值说明 【核心卖点】：城市封面 / 湖居公园 / 教育配套 / 户型舒居 / 商业配套 / 山景资源 【主视觉】：建筑立面 / 城市天际线 / 湖面公园 / 校园操场 / 室内样板间 / 社区景观 【主色调】：米白、雾蓝、浅灰、淡青绿、香槟金，低饱和高级配色 整体风格为高端地产广告、商业提案 KV、现代东方极简、轻奢克制、大面积留白、低饱和色彩、真实商业物料质感。 画面采用超宽横向构图，主标题作为第一视觉中心，主视觉场景作为第二视觉中心，底部保留一条细长信息栏，用于放置项目名、面积段、热线电话、区域信息等。 主视觉不要简单贴图，要有设计感：可以通过半透明玻璃面、弧形空间窗口、流体曲线、纸张折页、浅金细线、极淡网格、建筑线稿、等高线纹理、水波线条等元素，把建筑、景观或空间包装成高端地产提案视觉。 文字排版要克制高级：中文大标题疏朗，副标题细小，英文小字点缀，信息栏轻薄，不要文字堆满。整体像真实地产围挡广告 / 售楼部主视觉 / 户外横幅 KV。 避免：普通促销海报、低端楼盘传单、红金土豪风、杂乱拼贴、信息过多、过度饱和、廉价模板感、图片生硬贴上去、文字拥挤、卡通感、低清晰度。",
-      "title_en": "",
-      "id": "qqsrc_34208",
-      "title": "云栖天境高端地产超宽横幅广告视觉设计"
-    },
-    {
-      "author": "",
-      "prompt": "生成一张 9:16 竖版高级个护产品广告海报。 【产品类型】：防晒霜 / 头皮精华 / 香体膏 / 洁面泥膜 / 身体乳 / 香氛喷雾 / 护手霜 【品牌名】：自定义品牌名 【产品名】：自定义产品名 【核心关键词】：SHIELD / ROOT / AURA / DETOX / GLOW / CALM 【主色调】：冰川蓝 / 鼠尾草绿 / 雾紫 / 炭黑岩灰 / 其他独立色谱 【成分或材质】：冰晶、水膜、玻璃柱、草本叶片、香氛雾气、岩石、矿泥、亚克力、陶瓷、金属等 【画幅】：9:16 竖版海报 画面风格为高级个护产品静物广告，极简、干净、轻奢、海报化，有国际 Campaign 视觉感。产品作为画面核心，放在画面中下部，主体清晰，包装设计简洁高级，材质真实，边缘干净。 围绕产品构建一个“成分 / 功效装置”： 不要只是把道具摆在旁边，而是让成分、材质和产品形成结构关系，比如护盾、防护屏障、垂直生长、香气环绕、岩层支撑、液体涂抹、透明折射、玻璃实验室结构等。让画面一眼能看出产品的功效概念。 背景保持干净，有大面积留白，使用柔和渐变背景和高级棚拍光线。画面中加入轻量白色字体系统：一个巨大的半透明英文关键词作为背景大字，例如 “SHIELD / ROOT / AURA / DETOX”；再加入少量小字号产品说明、系列编号、成分短句。文字要轻、薄、克制、有设计感，不要抢主体。 整体构图为 9:16 竖版海报，上方留白充足，中部展示产品与装置关系，下方可加入少量反射、材质、说明文字或品牌标识。画面要像一张完整的高级广告海报，而不是普通电商详情页。 质量要求：真实摄影质感，高分辨率，柔和棚拍光，真实材质，干净阴影，产品清晰，玻璃、液体、植物、岩石、陶瓷、金属等材质真实自然，整体高级、克制、有系列感。",
-      "title_en": "",
-      "id": "qqsrc_34237",
-      "title": "高级个护产品静物广告海报生成"
     },
     {
       "author": "",

@@ -61,6 +61,35 @@ def test_reimport_preserves_additional_sources_and_is_identical(additional_fixtu
     assert {path.name: path.read_bytes() for path in directory.iterdir()} == before
 
 
+def test_curated_additional_snapshot_does_not_restore_removed_rows(additional_fixture):
+    directory, raw, rows = additional_fixture
+    index_path = directory / "index.json"
+    index = json.loads(index_path.read_text())
+    path = directory / "photography.json"
+    payload = json.loads(path.read_text())
+    payload["items"] = [item for item in payload["items"] if item["id"] != "qqsrc_1"]
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    index["categories"][0]["count"] -= 1
+    index["total"] -= 1
+    index_path.write_text(json.dumps(index), encoding="utf-8")
+    before = {path.name: path.read_bytes() for path in directory.iterdir()}
+    with pytest.raises(ValueError, match="count or SHA-256 mismatch"):
+        importer.import_snapshot(raw, directory)
+    assert {path.name: path.read_bytes() for path in directory.iterdir()} == before
+
+    index["additional_sources"][0]["count"] = 1
+    index["additional_sources"][0]["sha256"] = source_fingerprint(rows[1:])
+    index_path.write_text(json.dumps(index), encoding="utf-8")
+    expected = {"total": 3, "categories": {"photography": 1, "scene": 2}}
+    assert importer.import_snapshot(raw, directory) == expected
+    before = {path.name: path.read_bytes() for path in directory.iterdir()}
+    assert importer.import_snapshot(raw, directory) == expected
+    assert {path.name: path.read_bytes() for path in directory.iterdir()} == before
+    assert importer.load_additional_prompts(index, directory) == {
+        "qqsrc_2": ("scene", {key: value for key, value in rows[1].items() if key != "category"}),
+    }
+
+
 @pytest.mark.parametrize("corruption", ["hash", "count", "missing_file", "body", "category", "extra_field"])
 def test_damaged_additional_source_never_writes_output(additional_fixture, corruption):
     directory, raw, _ = additional_fixture

@@ -8,16 +8,93 @@ from dataclasses import replace
 
 from astrbot.api import logger
 
-from ..core.providers import novelai_model_family
+from ..core.models import normalize_nai_size
+from ..core.prompt_data import PromptDataError
+from ..core.providers import nai_size_dimensions, novelai_model_family
 from ..core.utils import event_user_id, extract_command_message, load_json_file, save_json_file
 from ..features.access_policy import simple_mode_enabled_for_event
 from ..features.qq_markdown import reply_result
 from ..prompts.prompt_translation import parse_prompt_en_response
-from .prompts import compose_nai_prompt, extract_artist_request, select_nai_targets
+from ..generation.task_service import start_command_task_async
+from .prompts import compose_nai_prompt, extract_artist_request, select_nai_targets, select_random_nai_targets
+from .random_prompts import (
+    MODEL_LABELS, format_random_nai_prompt, parse_random_nai_count, sample_random_nai_prompts,
+)
 from .reference import resolve_reference_prompt
 
 
 class NaiCommandMixin:
+    async def _handle_random_nai_command(self, event, fallback: str, *, v5_only: bool = False, generate: bool = False):
+        model = "nai5" if v5_only else "nai4.5"
+        command = "随机nai" + ("5" if v5_only else "") + ("生图" if generate else "提示词")
+        label = MODEL_LABELS[model]
+        self._claim_media_command_event(event)
+        denied = self._permission_denied_message(event)
+        if generate and not self._is_whitelisted(event):
+            denied = f"仅白名单用户可以使用 /{command}。"
+        if denied:
+            yield reply_result(self, event, denied)
+            return
+        message = extract_command_message(event, (command, command.replace("nai", "NAI")), fallback)
+        try:
+            controls, _, _ = self._parse_prompt_options(message) if generate else (message, "", "")
+            count = parse_random_nai_count(controls, self.config.image_max_batch_count if generate else 5, command)
+            if generate:
+                error = self._quota_error_message(event, count) or self._rate_limit_error_message(event)
+                if error:
+                    yield reply_result(self, event, error)
+                    return
+            items = sample_random_nai_prompts(model, count)
+        except (ValueError, PromptDataError) as exc:
+            yield reply_result(self, event, str(exc))
+            return
+        if not generate:
+            for index, item in enumerate(items, 1):
+                header = f"随机 {label} 提示词 {index}/{count}：{item.title}"
+                if item.author:
+                    header += f"\n作者：{item.author}"
+                yield reply_result(self, event, header, raw=True)
+                yield reply_result(self, event, format_random_nai_prompt(item), code_block=True)
+            return
+        # Pool versions never fall through to a different NAI family or a
+        # global image model. Translation and reference inference are bypassed.
+        targets = [replace(target, extra={**target.extra, "prompt_en_enabled": False, "image_to_text_enabled": False})
+            for target in select_random_nai_targets(self.config.get_enabled_image_targets(), model)]
+        if not targets:
+            yield reply_result(self, event, f"没有已启用的 {label} 模型，请在渠道中启用对应模型。")
+            return
+        size = normalize_nai_size(self.config.image_nai_size)
+        width, height = nai_size_dimensions(size)
+        aspect = f"{width}:{height}"
+        source = "command-random-nai5" if v5_only else "command-random-nai"
+
+        async def runner(task_id):
+            async def run_one(index):
+                item = items[index]
+                return await self._run_image_generation(
+                    item.positive, aspect, size, [], targets=targets, source=source, event=event,
+                    audit_user_id=event_user_id(event), original_prompt=item.positive,
+                    prompt_en_meta={"enabled": False, "applied": False, "scope": "random_nai"},
+                    record_context={"task_id": task_id, "requested_count": count, "nai_size": size,
+                        "negative_prompt": item.negative, "nai_character_prompts": item.character_data(),
+                        "random_nai_prompt_id": item.id, "random_nai_model": model},
+                )
+
+            return await self._run_counted_generation_shots(task_id=task_id, event=event, total=count,
+                fail_label=f"随机 {label} 生图失败", run_one=run_one, log_prefix="random nai batch")
+
+        progress = (f"正在准备 {count} 张图片。" if simple_mode_enabled_for_event(self.config, event)
+            else f"随机 {label} 正在生成 {count} 张图片，模型：{targets[0].model}。")
+        await start_command_task_async(self, event, source=source, summary={
+            "original_prompt": items[0].positive, "raw_original_prompt": message,
+            "aspect_ratio": aspect, "resolution": size, "nai_size": size,
+            "requested_count": count, "generation_mode": "text2img", "reference_image_count": 0,
+            "random_nai_model": model, "models": [target.label for target in targets],
+            "random_prompt_items": [{"id": item.id, "title": item.title, "model": model} for item in items],
+        }, runner=runner)
+        if progress:
+            yield reply_result(self, event, progress)
+
     def _nai_session_artist(self, event, value=None):
         path = os.path.join(self.data_dir, "nai_artists_by_session.json")
         key = self._session_key(event)

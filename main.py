@@ -2538,6 +2538,10 @@ class SelfieImagePlugin(
             ).strip()
             if request_data.get("nai_size"):
                 payload["nai_size"] = str(request_data["nai_size"])
+            if isinstance(request_data.get("nai_character_prompts"), list):
+                payload["nai_character_prompts"] = [dict(item) for item in request_data["nai_character_prompts"] if isinstance(item, Mapping)]
+            if request_data.get("negative_prompt"):
+                payload["negative_prompt"] = str(request_data["negative_prompt"])
             payload["prompt_enhance"] = False
             selection = request_data.get("reference_selection")
             selection_roles = selection.get("roles") if isinstance(selection, Mapping) and isinstance(selection.get("roles"), Mapping) else {}
@@ -4410,6 +4414,44 @@ class SelfieImagePlugin(
         """只使用已启用 NAI5 模型，支持 [画师名]。"""
         fallback = " ".join(item for item in (p1, p2, p3, p4, p5, p6, p7, p8, p9, p10) if item)
         async for result in self._handle_nai_command(event, fallback, v5_only=True):
+            yield result
+
+    @filter.command("随机nai提示词", alias={"随机NAI提示词"})
+    async def cmd_random_nai_prompts(
+        self, event: AstrMessageEvent, p1: str = "", p2: str = "", p3: str = "", p4: str = "",
+    ) -> AsyncGenerator[Any, None]:
+        """随机返回 NAI 4.5 的完整正向、负向和角色提示词，最多 5 条。"""
+        fallback = " ".join(item for item in (p1, p2, p3, p4) if item)
+        async for result in self._handle_random_nai_command(event, fallback):
+            yield result
+
+    @filter.command("随机nai5提示词", alias={"随机NAI5提示词"})
+    async def cmd_random_nai5_prompts(
+        self, event: AstrMessageEvent, p1: str = "", p2: str = "", p3: str = "", p4: str = "",
+    ) -> AsyncGenerator[Any, None]:
+        """随机返回 NAI 5 的完整正向、负向和角色提示词，最多 5 条。"""
+        fallback = " ".join(item for item in (p1, p2, p3, p4) if item)
+        async for result in self._handle_random_nai_command(event, fallback, v5_only=True):
+            yield result
+
+    @filter.command("随机nai生图", alias={"随机NAI生图"})
+    async def cmd_random_nai_image(
+        self, event: AstrMessageEvent, p1: str = "", p2: str = "", p3: str = "", p4: str = "",
+        p5: str = "", p6: str = "", p7: str = "", p8: str = "", p9: str = "", p10: str = "",
+    ) -> AsyncGenerator[Any, None]:
+        """从 NAI 4.5 池随机抽取提示词生图，使用 NAI 专用尺寸。"""
+        fallback = " ".join(item for item in (p1, p2, p3, p4, p5, p6, p7, p8, p9, p10) if item)
+        async for result in self._handle_random_nai_command(event, fallback, generate=True):
+            yield result
+
+    @filter.command("随机nai5生图", alias={"随机NAI5生图"})
+    async def cmd_random_nai5_image(
+        self, event: AstrMessageEvent, p1: str = "", p2: str = "", p3: str = "", p4: str = "",
+        p5: str = "", p6: str = "", p7: str = "", p8: str = "", p9: str = "", p10: str = "",
+    ) -> AsyncGenerator[Any, None]:
+        """从 NAI 5 池随机抽取提示词生图，使用 NAI 专用尺寸。"""
+        fallback = " ".join(item for item in (p1, p2, p3, p4, p5, p6, p7, p8, p9, p10) if item)
+        async for result in self._handle_random_nai_command(event, fallback, v5_only=True, generate=True):
             yield result
 
     @filter.command("画", alias={"生图"})

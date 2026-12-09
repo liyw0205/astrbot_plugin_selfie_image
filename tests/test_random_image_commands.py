@@ -101,7 +101,7 @@ def test_random_image_accepts_omitted_category_and_fallback_arguments(payload, c
 
 
 @pytest.mark.parametrize("category,category_id,expected_count", [
-    ("", "", 4436), ("UI", "ui", 224), ("摄影", "photography", 691),
+    ("", "", 4282), ("UI", "ui", 202), ("摄影", "photography", 686),
 ])
 def test_both_random_commands_draw_from_the_same_curated_candidates(monkeypatch, category, category_id, expected_count):
     expected = tuple(item for item in load_random_image_prompts() if not category_id or item.category == category_id)
