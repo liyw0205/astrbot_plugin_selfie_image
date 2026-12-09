@@ -150,7 +150,7 @@ def test_reverse_commands_separate_numbered_metadata_and_one_prompt_message(nai)
         "prompt": prompt, "negative_prompt": negative,
         "prompt_details": {"style": "动漫", "source_type": "未知", "outfit": "白色披衣"},
     })
-    plugin._quoted_original_image_sources = AsyncMock(return_value=[])
+    plugin._quoted_original_content = AsyncMock(return_value=([], ""))
     plugin._event_reference_images_with_stats = AsyncMock(return_value=([ImageReference(data=b"image")], 1, 0))
     details = {"prompt": prompt, "negative_prompt": negative}
     plugin._reverse_image_prompt_with_llm = AsyncMock(return_value=details)

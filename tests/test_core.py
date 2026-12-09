@@ -8160,7 +8160,9 @@ class AstrBotSmokeContractTests(unittest.TestCase):
             )
             self.assertIn("看看COS", cos_prompt)
             self.assertIn("换装", cos_prompt)
-            selfie_action = plugin_main.SelfieImagePlugin._build_cos_look_action(_P(), "自拍", False, camera="selfie")
+            # This assertion covers timer capture, not randomly selected mirror poses.
+            selfie_action = plugin_main.SelfieImagePlugin._build_cos_look_action(_P(), "自拍，自然站姿", False, camera="selfie")
+            self.assertIn("【cos_pose:standing_detail】", selfie_action)
             selfie_intent = manager.analyze_selfie_intent(selfie_action)
             self.assertTrue(selfie_intent.is_cos_look)
             self.assertFalse(selfie_intent.is_third_person_photo, selfie_action)
@@ -11781,7 +11783,7 @@ class StudioStoreTests(unittest.TestCase):
             return "一位少女，半身构图，自然光，写实摄影，9:16"
 
         plugin._permission_denied_message = lambda _event: ""
-        plugin._quoted_original_image_sources = lambda _event, **_kwargs: asyncio.sleep(0, result=[])
+        plugin._quoted_original_content = lambda _event, **_kwargs: asyncio.sleep(0, result=([], ""))
         plugin._event_reference_images_with_stats = collect_refs
         plugin._reverse_image_prompt_with_llm = reverse
         plugin._records_lock = threading.RLock()
@@ -11793,7 +11795,7 @@ class StudioStoreTests(unittest.TestCase):
 
         output = asyncio.run(run())
         self.assertEqual(len(output), 3)
-        self.assertEqual(output[0], "稍等，我仔细看看这张图。")
+        self.assertEqual(output[0], "稍等，我整理一下提示词。")
         self.assertRegex(output[1], r"反推编号：[A-Z0-9]{6}\n")
         self.assertIn("非原始提示词", output[1])
         self.assertEqual(output[2], "一位少女，半身构图，自然光，写实摄影，9:16")
@@ -11812,7 +11814,7 @@ class StudioStoreTests(unittest.TestCase):
             ],
         )
 
-    def test_reverse_image_prompt_requires_an_image(self) -> None:
+    def test_reverse_image_prompt_requires_image_or_text(self) -> None:
         plugin = SessionModelAndTaskTests()._plugin_stub()
 
         class Event:
@@ -11820,7 +11822,7 @@ class StudioStoreTests(unittest.TestCase):
                 return text
 
         plugin._permission_denied_message = lambda _event: ""
-        plugin._quoted_original_image_sources = lambda _event, **_kwargs: asyncio.sleep(0, result=[])
+        plugin._quoted_original_content = lambda _event, **_kwargs: asyncio.sleep(0, result=([], ""))
         plugin._event_reference_images_with_stats = lambda _event, **_kwargs: asyncio.sleep(0, result=([], 0, 0))
         plugin._reverse_image_prompt_with_llm = lambda *_args: self.fail("unexpected LLM call")
 
@@ -11829,7 +11831,7 @@ class StudioStoreTests(unittest.TestCase):
 
         self.assertEqual(
             asyncio.run(run()),
-            ["稍等，我仔细看看这张图。", "请引用或附带一张图片后再使用 /查看生图提示词。"],
+            ["稍等，我整理一下提示词。", "请引用或附带图片或文字，或在 /查看生图提示词 后输入待整理内容。"],
         )
 
     def test_quoted_original_sources_are_fetched_by_reply_id(self) -> None:

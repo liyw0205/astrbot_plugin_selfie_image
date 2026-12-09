@@ -26,7 +26,7 @@ def test_reverse_command_passes_complete_requirements_to_vision(plugin, nai, pro
     plugin._chat_via_framework_provider = AsyncMock()
     plugin._call_text_llm = AsyncMock()
     caller = plugin._chat_via_framework_provider if provider_id else plugin._call_text_llm
-    caller.side_effect = [RuntimeError("transient error"), json.dumps({"prompt": "white shirt", "negative_prompt": "lowres"})]
+    caller.return_value = json.dumps({"prompt": "white shirt", "negative_prompt": "lowres"})
     plugin._prompt_record_by_code = Mock(side_effect=AssertionError("must not look up a generation code"))
     plugin._reverse_prompt_by_code = Mock(side_effect=AssertionError("must not look up a reverse code"))
     event = Event()
@@ -42,8 +42,7 @@ def test_reverse_command_passes_complete_requirements_to_vision(plugin, nai, pro
     assert len(result) == 3
     assert "反推编号：" in result[1] and "反推编号：" not in result[2]
     assert result[2] == ("white shirt\n\nlowres" if nai else "white shirt")
-    assert caller.await_count == 2
-    assert caller.await_args_list[0] == caller.await_args_list[1]
+    caller.assert_awaited_once()
     instruction = caller.await_args.args[1]
     if requirements:
         assert requirements in instruction
@@ -64,13 +63,17 @@ def test_reverse_number_argument_never_loads_a_cached_image(plugin, nai, record_
     plugin._event_reference_images_with_stats = AsyncMock(return_value=([], 0, 0))
     plugin._load_cache_image_bytes = Mock(side_effect=AssertionError("must not load cached image"))
     plugin._reverse_nai_image_prompt_with_llm = AsyncMock()
+    plugin._organize_text_prompt_with_llm = AsyncMock(return_value={"prompt": "organized text"})
 
     async def run():
         method = plugin.cmd_view_nai_prompt if nai else plugin.cmd_reverse_image_prompt
         return [part async for part in method(Event(), code)]
 
     result = asyncio.run(run())
-    assert len(result) == 2 and "请引用或附带" in result[-1]
+    assert len(result) == 3 and "整理编号：" in result[1]
+    plugin._organize_text_prompt_with_llm.assert_awaited_once_with(
+        plugin._organize_text_prompt_with_llm.await_args.args[0], code, nai=nai, requirements="",
+    )
     plugin._load_cache_image_bytes.assert_not_called()
     plugin._reverse_image_prompt_with_llm.assert_not_awaited()
     plugin._reverse_nai_image_prompt_with_llm.assert_not_awaited()
@@ -104,15 +107,17 @@ def test_reverse_reports_actual_reference_failure_without_calling_model(plugin, 
 @pytest.mark.parametrize("nai", [False, True])
 def test_reverse_checks_permissions_before_fetching_images(plugin, nai):
     plugin._permission_denied_message = lambda _event: "没有权限"
-    plugin._quoted_original_image_sources = AsyncMock()
+    plugin._quoted_original_content = AsyncMock()
+    plugin._organize_text_prompt_with_llm = AsyncMock()
 
     async def run():
         method = plugin.cmd_view_nai_prompt if nai else plugin.cmd_reverse_image_prompt
         return [part async for part in method(Event(), "只看光影")]
 
     assert asyncio.run(run()) == ["没有权限"]
-    plugin._quoted_original_image_sources.assert_not_awaited()
+    plugin._quoted_original_content.assert_not_awaited()
     plugin._event_reference_images_with_stats.assert_not_awaited()
+    plugin._organize_text_prompt_with_llm.assert_not_awaited()
 
 
 @pytest.mark.parametrize("nai", [False, True])

@@ -48,18 +48,20 @@ class NaiCommandMixin:
             return
         manager = self.nai_artist_presets
         manager.load()
-        if message in {"画师", "画师串", "画师列表"}:
+        if message in {"画师", "画师列表"}:
             names = "、".join(name for name, _ in manager.list()) or "暂无"
             enabled_names, _ = manager.enabled_artists()
             enabled = "、".join(enabled_names) or "无"
-            yield reply_result(self, event, f"NAI 画师串：{names}\n已启用：{enabled}\n用法：/{command} [画师名] 提示词")
+            yield reply_result(self, event, f"NAI 画师串：{names}\n已启用：{enabled}\n用法：/{command} 画师串 提示词 使用已启用项；/{command} 画师名 提示词 使用指定串。未显式调用时不添加画师串。")
             return
         if message in {"默认", "恢复默认", "重置画师预设"}:
             self._nai_session_artist(event, "")
             yield reply_result(self, event, "已清除本会话旧 NAI 画师选择。")
             return
+        enabled_selector = re.match(r"^画师串(?:\s+|$)", message)
+        artist_request = message[enabled_selector.end():] if enabled_selector else message
         try:
-            prompt, artist_name = extract_artist_request(message, manager)
+            prompt, artist_name = extract_artist_request(artist_request, manager)
         except ValueError as exc:
             yield reply_result(self, event, str(exc))
             return
@@ -74,9 +76,17 @@ class NaiCommandMixin:
         if not refs and source_count and failed_count:
             yield reply_result(self, event, self._reference_failure_message(event))
             return
-        if artist_name and not prompt and not refs:
-            _, artist = manager.find_artist(artist_name)
-            yield reply_result(self, event, f"NAI 画师串：{artist_name}\n{artist}")
+        selected_artist, artist = "", ""
+        if artist_name:
+            selected_artist, artist = manager.find_artist(artist_name)
+        elif enabled_selector:
+            selected_artists, artist = manager.enabled_artists()
+            selected_artist = "、".join(selected_artists)
+            if not selected_artist:
+                yield reply_result(self, event, "尚未启用 NAI 画师串，请先在预设管理中启用，或在指令中直接指定画师串名称。")
+                return
+        if (artist_name or enabled_selector) and not prompt and not refs:
+            yield reply_result(self, event, f"NAI 画师串：{selected_artist}\n{artist}")
             return
         targets = select_nai_targets(self.config.get_enabled_image_targets(), v5_only=v5_only)
         if not targets:
@@ -84,14 +94,8 @@ class NaiCommandMixin:
             yield reply_result(self, event, f"没有已启用的 {model_label} 模型，请在渠道中启用对应模型，无需加入模型优先级。")
             return
         if not prompt and not refs:
-            yield reply_result(self, event, f"请输入提示词或附带参考图，例如：/{command} [柔和色彩] 樱花树下的少女")
+            yield reply_result(self, event, f"请输入提示词或附带参考图，例如：/{command} 1girl, cherry blossoms；使用已启用画师串：/{command} 画师串 提示词。")
             return
-        if artist_name:
-            selected_artist, artist = manager.find_artist(artist_name)
-        else:
-            # Global toggles supersede legacy per-session/default selections.
-            selected_artists, artist = manager.enabled_artists()
-            selected_artist = "、".join(selected_artists)
         quality = str(manager.settings.get("quality_prompt") or "")
         preview_prompt = compose_nai_prompt(prompt, artist, quality)
         # Content is resolved once here; shared translation/image-to-text must

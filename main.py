@@ -1274,6 +1274,7 @@ class SelfieImagePlugin(
         images: Optional[List[bytes]] = None,
         *,
         use_persona: bool = False,
+        allow_provider_fallback: bool = True,
     ) -> str:
         image_urls = [
             bytes_to_data_url(image, detect_mime_by_bytes(image))
@@ -1286,6 +1287,7 @@ class SelfieImagePlugin(
             framework_persona = await resolve_framework_persona(self.context, event) if use_persona else None
             system_prompt = framework_persona.prompt if framework_persona else ""
             provider_id = None
+            request_started = False
             try:
                 getter = getattr(self.context, "get_using_provider_async", None)
                 if not callable(getter):
@@ -1299,12 +1301,14 @@ class SelfieImagePlugin(
                         kwargs: Dict[str, Any] = {"prompt": prompt, "system_prompt": system_prompt}
                         if image_urls:
                             kwargs["image_urls"] = image_urls
+                        request_started = True
                         response = requester(**kwargs)
                         if asyncio.iscoroutine(response):
                             response = await response
                         return str(getattr(response, "completion_text", response) or "").strip()
             except Exception:
-                pass
+                if request_started and not allow_provider_fallback:
+                    raise
             try:
                 getter = getattr(self.context, "get_current_chat_provider_id", None)
                 if callable(getter):
@@ -1322,12 +1326,16 @@ class SelfieImagePlugin(
                     response = await generator(**kwargs)
                     return str(getattr(response, "completion_text", response) or "").strip()
             except Exception:
+                if not allow_provider_fallback:
+                    raise
                 return ""
             return ""
 
         try:
             return await asyncio.wait_for(request(), timeout=max(2, int(timeout or 8)))
         except Exception:
+            if not allow_provider_fallback:
+                raise
             return ""
 
     def _strip_llm_short_reply(self, text: str) -> str:
@@ -3894,6 +3902,8 @@ class SelfieImagePlugin(
         message_obj = getattr(event, "message_obj", None)
         walk(getattr(message_obj, "message", None))
         walk(getattr(message_obj, "quote", None))
+        walk(getattr(message_obj, "reply", None))
+        walk(getattr(message_obj, "raw_message", None))
         walk(getattr(event, "message", None))
         walk(getattr(event, "raw_message", None))
         return found
@@ -3902,17 +3912,25 @@ class SelfieImagePlugin(
         self, event: Optional[AstrMessageEvent], *, remember_delivery: bool = True,
     ) -> List[str]:
         """Fetch original sources for current replies before AstrBot JPEG conversion."""
+        sources, _ = await self._quoted_original_content(event, remember_delivery=remember_delivery)
+        return sources
+
+    async def _quoted_original_content(
+        self, event: Optional[AstrMessageEvent], *, remember_delivery: bool = True,
+    ) -> Tuple[List[str], str]:
+        """Read quoted images and missing quote text with a single get_msg fetch."""
+        quoted_text = extract_quote_text(event)
         if event is None:
-            return []
+            return [], quoted_text
         bot = getattr(event, "bot", None)
         call_action = getattr(bot, "call_action", None)
         if not callable(call_action):
             call_action = getattr(getattr(bot, "api", None), "call_action", None)
         if not callable(call_action):
-            return []
+            return [], quoted_text
         reply_ids = self._quoted_reply_ids(event)
         if not reply_ids:
-            return []
+            return [], quoted_text
 
         routing: Dict[str, Any] = {}
         message_obj = getattr(event, "message_obj", None)
@@ -3945,6 +3963,11 @@ class SelfieImagePlugin(
             if not payload.get("message") and isinstance(payload.get("data"), Mapping):
                 payload = payload["data"]
             message = payload.get("message") or []
+            if not quoted_text:
+                quote_event = SimpleNamespace(message_obj=SimpleNamespace(quote={
+                    "type": "reply", "message": message,
+                }))
+                quoted_text = extract_quote_text(quote_event)
             if remember_delivery:
                 text = message if isinstance(message, str) else "".join(
                     str(part.get("data", {}).get("text") or "")
@@ -3959,7 +3982,7 @@ class SelfieImagePlugin(
                 for source in buckets.get(role, []):
                     if source not in sources:
                         sources.append(source)
-        return sources
+        return sources, quoted_text
 
     @filter.command("查看提示词")
     async def cmd_view_prompt(self, event: AstrMessageEvent, code: str = "") -> AsyncGenerator[Any, None]:
@@ -4053,13 +4076,13 @@ class SelfieImagePlugin(
 
     @filter.command("查看生图提示词")
     async def cmd_reverse_image_prompt(self, event: AstrMessageEvent, requirements: str = "") -> AsyncGenerator[Any, None]:
-        """引用图片由所选识图模型反推（未选择时用当前聊天 LLM），参数作为额外识图要求。"""
+        """引用图片由所选识图模型反推；无图时由当前聊天 LLM 整理引用文字和额外要求。"""
         async for result in self._cmd_reverse_image_prompt(event, requirements):
             yield result
 
     @filter.command("查看nai提示词", alias={"查看NAI提示词"})
     async def cmd_view_nai_prompt(self, event: AstrMessageEvent, requirements: str = "") -> AsyncGenerator[Any, None]:
-        """引用图片反推 NAI 英文正向、负向标签，参数作为额外识图要求。"""
+        """引用图片反推 NAI 标签；无图时由当前聊天 LLM 整理文字，参数作为额外要求。"""
         async for result in self._cmd_reverse_image_prompt(event, requirements, nai=True):
             yield result
 
@@ -4077,37 +4100,43 @@ class SelfieImagePlugin(
             event, (command, "查看NAI提示词") if nai else command, requirements,
         ).strip()
 
-        yield reply_result(self, event, "稍等，我仔细看看这张图。")
-        quoted_sources = await self._quoted_original_image_sources(event, remember_delivery=False)
+        yield reply_result(self, event, "稍等，我整理一下提示词。")
+        quoted_sources, quoted_text = await self._quoted_original_content(event, remember_delivery=False)
         refs, source_count, failed_count = await self._event_reference_images_with_stats(
             event, include_at_avatar=False, context_hint=command,
             allow_context_fallback=False, include_persona=False,
             include_image_alternates=True, extra_sources=quoted_sources or None,
         )
-        if not refs:
-            message = self._reference_failure_message(event) if source_count or failed_count else (
-                f"请引用或附带一张图片后再使用 /{command}。"
-            )
-            yield reply_result(self, event, message)
+        if not refs and (source_count or failed_count):
+            yield reply_result(self, event, self._reference_failure_message(event))
+            return
+        source_text = quoted_text or requirements
+        if not refs and not source_text:
+            yield reply_result(self, event, f"请引用或附带图片或文字，或在 /{command} 后输入待整理内容。")
             return
 
-        ref = refs[0]
+        image = refs[0].data if refs else None
         try:
-            if nai:
-                result = await self._reverse_nai_image_prompt_with_llm(event, ref.data, requirements=requirements)
+            if image is None:
+                result = await self._organize_text_prompt_with_llm(
+                    event, source_text, nai=nai, requirements=requirements if quoted_text else "",
+                )
+            elif nai:
+                result = await self._reverse_nai_image_prompt_with_llm(event, image, requirements=requirements)
             else:
-                result = await self._reverse_image_prompt_with_llm(event, ref.data, requirements=requirements)
+                result = await self._reverse_image_prompt_with_llm(event, image, requirements=requirements)
             details = result if isinstance(result, Mapping) else None
             prompt = details["prompt"] if details is not None else result
         except Exception as exc:
-            logger.warning("[SelfieImage] 反推图片提示词失败: %s", redact_sensitive_text(str(exc)))
-            yield reply_result(self, event, f"暂时无法反推提示词：{redact_sensitive_text(str(exc))[:200]}")
+            action = "整理" if image is None else "反推"
+            logger.warning("[SelfieImage] %s提示词失败: %s", action, redact_sensitive_text(str(exc)))
+            yield reply_result(self, event, f"暂时无法{action}提示词：{redact_sensitive_text(str(exc))[:200]}")
             return
         if not prompt:
             yield reply_result(self, event, "当前 LLM 没有返回有效提示词。")
             return
         saved = await asyncio.to_thread(
-            self._save_reverse_prompt, event, ref.data, prompt,
+            self._save_reverse_prompt, event, image, prompt,
             prompt_format="nai" if nai else "plain", details=details,
         )
         label, prompts = reverse_prompt_reply_parts(saved)

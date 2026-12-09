@@ -44,7 +44,7 @@ def extract_artist_request(text: str, manager: NaiArtistPresetManager) -> Tuple[
     for key, _ in sorted(manager.list(), key=lambda item: len(item[0]), reverse=True):
         if raw.casefold() == key.casefold():
             return "", key
-        if raw.casefold().startswith(key.casefold() + " "):
+        if raw.casefold().startswith(key.casefold()) and raw[len(key):len(key) + 1].isspace():
             return raw[len(key):].strip(), key
     return raw, ""
 

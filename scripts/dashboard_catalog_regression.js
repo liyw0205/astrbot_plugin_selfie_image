@@ -11,7 +11,10 @@ const persisted = new Map();
 let apiCalls = 0;
 function element(id) {
   if (!panels.has(id)) panels.set(id, {
-    innerHTML: '', classList: {add() {}, remove() {}},
+    html: '', htmlWrites: 0,
+    get innerHTML() { return this.html; },
+    set innerHTML(value) { this.html = value; this.htmlWrites++; },
+    classList: {add() {}, remove() {}},
     querySelector() { return null; }, querySelectorAll() { return []; },
   });
   return panels.get(id);
@@ -67,7 +70,7 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, '../pages/dashboard/source/
   assert.equal(context.PICKER_PANEL_STATES.get('testCosPanel').error, '');
   Object.assign(context, {
     PRESET_KIND:'nai', PRESET_MANAGE_ROWS:[{name:'A',prompt:'artist:a',enabled:false},{name:'B',prompt:'artist:b',enabled:true}],
-    PRESET_MANAGER_QUERIES:{}, PRESET_MANAGER_TOTALS:{nai:2}, PRESET_MANAGER_PAGES:{nai:1}, PRESET_MANAGER_REVISIONS:{nai:7},
+    PRESET_LOAD_SEQ:0, PRESET_MANAGER_QUERIES:{}, PRESET_MANAGER_TOTALS:{nai:2}, PRESET_MANAGER_PAGES:{nai:1}, PRESET_MANAGER_REVISIONS:{nai:7},
     showToast:() => {},
   });
   vm.runInContext('renderManagedPromptPresets()', context);
@@ -85,15 +88,40 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, '../pages/dashboard/source/
     await new Promise(resolve => setTimeout(resolve,10));
     return {data:{revision:8}};
   };
+  const originalManagedLoader=context.loadManagedPromptPresets;
   context.loadManagedPromptPresets=async () => {};
   context.clearPickerCache=kind => { assert.equal(kind,'nai'); invalidations++; };
+  const writesBeforeToggle=element('presetManagerList').htmlWrites;
   await vm.runInContext('Promise.all([toggleNaiArtistPreset(PRESET_MANAGE_ROWS[0]),toggleNaiArtistPreset(PRESET_MANAGE_ROWS[0])])', context);
   assert.equal(toggleWrites,1,'duplicate clicks must not race the revision');
   assert.equal(invalidations,1);
   assert.equal(context.PRESET_MANAGER_REVISIONS.nai,8);
+  assert.equal(element('presetManagerList').htmlWrites,writesBeforeToggle,'artist toggles must not replace the list');
+  assert.equal(context.PRESET_MANAGE_ROWS[0].enabled,true,'successful toggles update the current row');
+  vm.runInContext('renderManagedPromptPresets()',context);
+  assert.equal(element('presetManagerList').htmlWrites,writesBeforeToggle,'enabled-only refreshes keep existing rows');
   context.api=async () => { throw new Error('stale revision'); };
   await vm.runInContext('toggleNaiArtistPreset(PRESET_MANAGE_ROWS[0])', context);
   assert.equal(invalidations,2,'failed toggles must discard stale pages');
   assert(!element('presetManagerList').innerHTML.includes('disabled'),'failed toggles must unlock controls');
-  console.log('catalog regression: removed workspace, cache reuse, timeout and retry passed');
+  assert.equal(element('presetManagerList').htmlWrites,writesBeforeToggle,'failed toggles must retain the list');
+  assert.equal(context.PRESET_MANAGE_ROWS[0].enabled,true,'failed toggles retain the last saved state');
+  context.loadManagedPromptPresets=originalManagedLoader;
+  context.fetchManagedCatalogPage=async () => { throw new Error('fixture refresh unavailable'); };
+  const rowsBeforeRefresh=context.PRESET_MANAGE_ROWS;
+  await vm.runInContext("loadManagedPromptPresets('nai',{quiet:true})",context);
+  assert.equal(context.PRESET_MANAGE_ROWS,rowsBeforeRefresh,'failed silent refreshes retain the saved rows');
+  assert.equal(context.PRESET_MANAGER_TOTALS.nai,2);
+  assert.equal(element('presetManagerList').htmlWrites,writesBeforeToggle);
+  assert.match(element('presetManagerStatus').textContent,/fixture refresh unavailable/);
+  context.PRESET_MANAGE_ROWS[0].prompt='artist:changed';
+  vm.runInContext('renderManagedPromptPresets()',context);
+  assert.equal(element('presetManagerList').htmlWrites,writesBeforeToggle+1,'non-toggle edits must still render');
+  assert.match(element('presetManagerList').innerHTML,/artist:changed/);
+  context.PRESET_MANAGER_TOTALS.nai=61;
+  vm.runInContext("renderPresetManagerPager('nai')",context);
+  const pagerWrites=element('presetManagerPager').htmlWrites;
+  vm.runInContext("renderPresetManagerPager('nai')",context);
+  assert.equal(element('presetManagerPager').htmlWrites,pagerWrites,'unchanged paging controls keep their nodes');
+  console.log('catalog regression: cache reuse, timeout, retry and artist repaint checks passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -755,7 +755,7 @@
     .preset-manager-meta { display:flex; gap:6px; flex-wrap:wrap; margin-top:5px; }
     .preset-manager-prompt { min-width:0; color:var(--text-secondary); white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.55; max-height:92px; overflow:auto; }
     .preset-manager-actions { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
-    .preset-manager-actions [data-nai-artist-toggle] { flex:0 0 84px; width:84px; padding-inline:8px; white-space:nowrap; }
+    .nai-artist-actions .mini { flex:0 0 72px; width:72px; padding-inline:8px; white-space:nowrap; }
     .random-prompt-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,.4fr); gap:12px; align-items:end; }
     .random-prompt-controls input { margin:0; }
     #presetRandomManager .preset-manager-row { border-radius:8px; }

@@ -528,12 +528,12 @@
         presetCosManagerStatus(e.message || 'COS 池读取失败', true);
       }
     }
-    async function loadManagedPromptPresets(kind = PRESET_KIND) {
+    async function loadManagedPromptPresets(kind = PRESET_KIND, {quiet = false} = {}) {
       if (kind === 'cos') return loadManagedCosPool();
       if (kind === 'random') return loadManagedRandomPrompts();
       const requestedKind = kind === 'nai' ? 'nai' : 'image';
       PRESET_KIND = requestedKind;
-      presetManagerStatus('正在读取预设…');
+      if (!quiet) presetManagerStatus('正在读取预设…');
       const loadSeq = ++PRESET_LOAD_SEQ;
       const page = PRESET_MANAGER_PAGES[requestedKind];
       const query = String(PRESET_MANAGER_QUERIES[requestedKind] || '').trim();
@@ -545,15 +545,17 @@
         PRESET_MANAGER_REVISIONS[requestedKind] = Number(data.revision || 0);
         PRESET_MANAGER_TOTALS[requestedKind] = Number(data.total || 0);
         const pageCount = Math.max(1, Math.ceil(PRESET_MANAGER_TOTALS[requestedKind] / PICKER_PAGE_SIZE));
-        if (page > pageCount) { PRESET_MANAGER_PAGES[requestedKind] = pageCount; return loadManagedPromptPresets(requestedKind); }
+        if (page > pageCount) { PRESET_MANAGER_PAGES[requestedKind] = pageCount; return loadManagedPromptPresets(requestedKind, {quiet}); }
         prefetchManagedCatalogPages(requestedKind, query, page, PRESET_MANAGER_TOTALS[requestedKind]);
         renderManagedPromptPresets();
         presetManagerStatus(`${requestedKind === 'nai' ? 'NAI 画师串' : '生图预设'} · 共 ${PRESET_MANAGER_TOTALS[requestedKind]} 个 · 第 ${page}/${pageCount} 页`);
       } catch (e) {
         if (loadSeq !== PRESET_LOAD_SEQ || requestedKind !== PRESET_KIND) return;
-        PRESET_MANAGE_ROWS = [];
-        PRESET_MANAGER_TOTALS[requestedKind] = 0;
-        renderManagedPromptPresets();
+        if (!quiet) {
+          PRESET_MANAGE_ROWS = [];
+          PRESET_MANAGER_TOTALS[requestedKind] = 0;
+          renderManagedPromptPresets();
+        }
         presetManagerStatus(e.message || '预设读取失败', true);
       }
     }
@@ -562,6 +564,18 @@
       if (!wrap) return;
       const kind = PRESET_KIND === 'nai' ? 'nai' : 'image';
       const query = String(PRESET_MANAGER_QUERIES[kind] || '').trim();
+      const renderKey = JSON.stringify([kind, query, PRESET_MANAGE_ROWS.map(item => {
+        if (kind !== 'nai') return item;
+        const {enabled, ...fields} = item;
+        return fields;
+      })]);
+      // Artist switches must not replace prompt panes or lose their scroll/focus.
+      if (wrap.__managedPresetRenderKey === renderKey && wrap.innerHTML) {
+        updateNaiArtistControls();
+        renderPresetManagerPager(kind);
+        return;
+      }
+      wrap.__managedPresetRenderKey = renderKey;
       if (!PRESET_MANAGE_ROWS.length) {
         wrap.innerHTML = `<div class="status">${query ? '没有匹配的预设。' : '暂无预设，先新增一个。'}</div>`;
         renderPresetManagerPager(kind);
@@ -582,7 +596,7 @@
         return `${heading}<article class="preset-manager-row">
           <div><div class="preset-manager-name">${name}</div><div class="preset-manager-meta">${meta}</div>${desc ? `<div class="muted" style="margin-top:6px">${desc}</div>` : ''}</div>
           <div class="preset-manager-prompt">${prompt}</div>
-          <div class="preset-manager-actions">${toggle}<button class="secondary mini" type="button" data-preset-edit="${idx}">编辑</button><button class="danger mini" type="button" data-preset-delete="${idx}">删除</button></div>
+          <div class="preset-manager-actions${kind === 'nai' ? ' nai-artist-actions' : ''}">${toggle}<button class="secondary mini" type="button" data-preset-edit="${idx}">编辑</button><button class="danger mini" type="button" data-preset-delete="${idx}">删除</button></div>
         </article>`;
       }).join('');
       wrap.querySelectorAll('[data-preset-edit]').forEach(btn => btn.onclick = () => openPresetEditor(PRESET_MANAGE_ROWS[Number(btn.dataset.presetEdit)]));
@@ -590,26 +604,47 @@
       wrap.querySelectorAll('[data-nai-artist-toggle]').forEach(btn => btn.onclick = () => toggleNaiArtistPreset(PRESET_MANAGE_ROWS[Number(btn.dataset.naiArtistToggle)]));
       renderPresetManagerPager(kind);
     }
+    function updateNaiArtistControls() {
+      if (PRESET_KIND !== 'nai') return;
+      $('presetManagerList')?.querySelectorAll('[data-nai-artist-toggle]').forEach(button => {
+        const row = PRESET_MANAGE_ROWS[Number(button.dataset.naiArtistToggle)];
+        if (!row) return;
+        const enabled = row.enabled === true;
+        const label = enabled ? '取消启用' : '启用';
+        if (button.textContent !== label) button.textContent = label;
+        button.classList.toggle('secondary', !enabled);
+        button.setAttribute('aria-pressed', String(enabled));
+        button.setAttribute('aria-label', `${label} ${row.name || row.title || '未命名'}`);
+        button.disabled = NAI_ARTIST_TOGGLE_PENDING;
+      });
+    }
     async function toggleNaiArtistPreset(row) {
       if (!row?.name || NAI_ARTIST_TOGGLE_PENDING) return;
+      const enabled = row.enabled !== true;
       NAI_ARTIST_TOGGLE_PENDING = true;
-      renderManagedPromptPresets();
+      updateNaiArtistControls();
       try {
         const res = await api('/api/prompt-presets/manage/save', {method:'POST', body:JSON.stringify({
-          kind:'nai', name:row.name, enabled:row.enabled !== true,
+          kind:'nai', name:row.name, enabled,
           revision:Number(PRESET_MANAGER_REVISIONS.nai || 0) || undefined,
         })});
         PRESET_MANAGER_REVISIONS.nai = Number(res.data?.revision || PRESET_MANAGER_REVISIONS.nai || 0);
+        row.enabled = enabled;
+        if (PRESET_KIND === 'nai') {
+          const current = PRESET_MANAGE_ROWS.find(item => item.name === row.name);
+          if (current) current.enabled = enabled;
+          updateNaiArtistControls();
+        }
         clearPickerCache('nai');
-        if (PRESET_KIND === 'nai') await loadManagedPromptPresets('nai');
-        showToast(row.enabled === true ? '画师串已取消启用' : '画师串已启用', 'ok');
+        if (PRESET_KIND === 'nai') await loadManagedPromptPresets('nai', {quiet:true});
+        showToast(enabled ? '画师串已启用' : '画师串已取消启用', 'ok');
       } catch (e) {
         clearPickerCache('nai');
-        if (PRESET_KIND === 'nai') await loadManagedPromptPresets('nai');
+        if (PRESET_KIND === 'nai') await loadManagedPromptPresets('nai', {quiet:true});
         showToast(e.message || '画师串状态保存失败', 'bad');
       } finally {
         NAI_ARTIST_TOGGLE_PENDING = false;
-        if (PRESET_KIND === 'nai') renderManagedPromptPresets();
+        updateNaiArtistControls();
       }
     }
     function renderPresetManagerPager(kind) {
@@ -619,9 +654,12 @@
       const total = PRESET_MANAGER_TOTALS[kind] || 0;
       const page = PRESET_MANAGER_PAGES[kind] || 1;
       const pages = Math.max(1, Math.ceil(total / PICKER_PAGE_SIZE));
-      if (pages <= 1) { wrap.innerHTML = ''; return; }
+      if (pages <= 1) { if (wrap.innerHTML) wrap.innerHTML = ''; return; }
       const start = (page - 1) * PICKER_PAGE_SIZE + 1;
       const end = Math.min(total, start + (kind === 'cos' ? COS_MANAGE_ROWS.length : kind === 'random' ? RANDOM_PROMPT_ROWS.length : PRESET_MANAGE_ROWS.length) - 1);
+      const renderKey = JSON.stringify([kind, page, pages, start, end, total]);
+      if (wrap.__presetPagerRenderKey === renderKey && wrap.innerHTML) return;
+      wrap.__presetPagerRenderKey = renderKey;
       wrap.innerHTML = `<span class="muted">${start}-${end} / ${total}</span><button class="secondary mini" type="button" data-manager-page="-1" ${page <= 1 ? 'disabled' : ''}>上一页</button><button class="secondary mini" type="button" data-manager-page="1" ${page >= pages ? 'disabled' : ''}>下一页</button>`;
       wrap.querySelectorAll('[data-manager-page]').forEach(button => button.onclick = () => {
         PRESET_MANAGER_PAGES[kind] = page + Number(button.dataset.managerPage);

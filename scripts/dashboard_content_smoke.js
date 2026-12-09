@@ -177,7 +177,7 @@ async function main() {
       const filter=url.searchParams.get('preset_filter'),series=url.searchParams.get('series');
       const rows=Array.from({length:74},(_,index)=>({id:`fixture-${index}`,name:`Preset ${String(index).padStart(2,'0')}${index%4===0?' 长名称预设分类和按钮排列验证':''}`,title:`COS ${String(index).padStart(2,'0')}`,prompt:`${cos?'COS':'Preset'} prompt ${index}`,preset_group:index%3===0?'action':'',cos_type:index%2===0?'Series A':'Series B'}))
         .filter(item=>(!query||`${item.name} ${item.title} ${item.prompt}`.toLowerCase().includes(query))&&(!filter||item.preset_group===filter)&&(!series||item.cos_type===series))
-        .map(item=>nai?{...item,enabled:naiArtists.get(item.name)===true}:item);
+        .map(item=>nai?{...item,prompt:item.prompt+'\n'+'1.2::artist:fixture::, detailed background\n'.repeat(8),enabled:naiArtists.get(item.name)===true}:item);
       const offset=Number(url.searchParams.get('offset')||0),limit=Number(url.searchParams.get('limit')||30);
       await new Promise(resolve=>setTimeout(resolve,60));
       response.setHeader('Content-Type','application/json');response.end(JSON.stringify({success:true,data:{items:rows.slice(offset,offset+limit),total:rows.length,revision:nai?naiRevision:1,series_options:['Series A','Series B']}}));return;
@@ -525,20 +525,25 @@ async function main() {
       }
       await until("PRESET_KIND==='nai'&&$('presetManagerList').querySelectorAll('[data-nai-artist-toggle]').length===30");
       await check(label+' NAI artists start disabled',"[...$('presetManagerList').querySelectorAll('[data-nai-artist-toggle]')].every(button=>button.textContent==='启用'&&button.getAttribute('aria-pressed')==='false')");
+      await evaluate("window.naiRowsBefore=[...$('presetManagerList').children];window.naiPromptBefore=$('presetManagerList').querySelector('.preset-manager-prompt');naiPromptBefore.scrollTop=40;window.naiPromptScrollBefore=naiPromptBefore.scrollTop;");
       for(const index of [0,1]) {
         await click(`[data-nai-artist-toggle="${index}"]`);
         await until(`!NAI_ARTIST_TOGGLE_PENDING&&$('presetManagerList').querySelector('[data-nai-artist-toggle="${index}"]').getAttribute('aria-pressed')==='true'`);
       }
       await check(label+' multiple NAI artists can be enabled',"PRESET_MANAGE_ROWS.filter(row=>row.enabled).length===2&&[...$('presetManagerList').querySelectorAll('[aria-pressed=\"true\"]')].every(button=>button.textContent==='取消启用')");
+      await check(label+' NAI toggles preserve list nodes and prompt scroll',"naiPromptScrollBefore>0&&naiRowsBefore.every((row,index)=>row===$('presetManagerList').children[index])&&naiPromptBefore===$('presetManagerList').querySelector('.preset-manager-prompt')&&naiPromptBefore.scrollTop===naiPromptScrollBefore");
+      await check(label+' NAI action buttons share stable dimensions',"[...$('presetManagerList').querySelectorAll('.preset-manager-actions')].every(actions=>{const sizes=[...actions.querySelectorAll('button')].map(button=>button.getBoundingClientRect());return sizes.every(size=>Math.abs(size.width-sizes[0].width)<1&&Math.abs(size.height-sizes[0].height)<1);})");
       await check(label+' NAI buttons and text fit',"document.documentElement.scrollWidth<=innerWidth+1&&[...$('presetManagerList').querySelectorAll('.preset-manager-actions button')].every(button=>button.scrollWidth<=button.clientWidth+1&&button.getBoundingClientRect().right<=innerWidth+1)");
       await screenshot(label+'-nai-artist-toggles');
       await evaluate("switchPresetKind('cos');");
       await evaluate("switchPresetKind('nai');");
       await until("PRESET_KIND==='nai'&&PRESET_MANAGE_ROWS.filter(row=>row.enabled).length===2");
       failNaiWrite=true;
+      await evaluate("window.naiFailedRowsBefore=[...$('presetManagerList').children];");
       await click('[data-nai-artist-toggle="2"]');
       await until("!NAI_ARTIST_TOGGLE_PENDING&&$('presetManagerList').querySelector('[data-nai-artist-toggle=\"2\"]')&&!$('presetManagerList').querySelector('[data-nai-artist-toggle=\"2\"]').disabled");
       await check(label+' failed NAI toggle retains saved state',"PRESET_MANAGE_ROWS.filter(row=>row.enabled).length===2&&$('presetManagerList').querySelector('[data-nai-artist-toggle=\"2\"]').getAttribute('aria-pressed')==='false'");
+      await check(label+' failed NAI toggle preserves existing rows',"naiFailedRowsBefore.every((row,index)=>row===$('presetManagerList').children[index])");
       for(const index of [0,1]) {
         await click(`[data-nai-artist-toggle="${index}"]`);
         await until(`!NAI_ARTIST_TOGGLE_PENDING&&$('presetManagerList').querySelector('[data-nai-artist-toggle="${index}"]').getAttribute('aria-pressed')==='false'`);

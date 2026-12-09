@@ -36,6 +36,7 @@ class AuditMixin:
         images: Optional[List[bytes]] = None,
         media_type: str = "auxiliary",
         timeout: int = 30,
+        allow_provider_fallback: bool = True,
     ) -> str:
         """Use a selected framework provider or the current conversation model."""
         provider_id = str(provider_id or "").strip()
@@ -44,7 +45,8 @@ class AuditMixin:
             if provider_id:
                 request = self._chat_via_framework_provider(provider_id, text, images=images)
             else:
-                request = self._audit_prompt_via_astrbot(event, text, images=images, timeout=timeout)
+                kwargs = {"allow_provider_fallback": False} if not allow_provider_fallback else {}
+                request = self._audit_prompt_via_astrbot(event, text, images=images, timeout=timeout, **kwargs)
             try:
                 result = await asyncio.wait_for(request, timeout=timeout)
             except asyncio.TimeoutError as exc:
@@ -214,29 +216,40 @@ class AuditMixin:
         """Use the same selected vision provider without creating an image task."""
         return await self._reverse_prompt_with_llm(event, image, nai=True, requirements=requirements)
 
-    async def _reverse_prompt_with_llm(
-        self, event: Optional[AstrMessageEvent], image: bytes, *, nai: bool = False,
+    async def _organize_text_prompt_with_llm(
+        self, event: Optional[AstrMessageEvent], source_text: str, *, nai: bool = False,
         requirements: str = "",
     ) -> str | Dict[str, str]:
-        """Retry one failed inference silently, including invalid model responses."""
-        if event is None:
-            raise RuntimeError("当前会话不可用，无法调用 LLM 反推提示词。")
-        from ..generation.reverse_prompt import parse_reverse_prompt_response, reverse_prompt_instruction
+        """Organize text with the current conversation model, not the vision override."""
+        return await self._reverse_prompt_with_llm(
+            event, None, nai=nai, requirements=requirements, source_text=source_text,
+        )
 
-        configured = str(getattr(self.config, "image_reverse_prompt_model", "") or "").strip()
-        instruct = reverse_prompt_instruction(nai=nai, requirements=requirements)
-        for attempt in range(2):
-            try:
-                response = await self._call_auxiliary_model(
-                    configured, instruct, event=event, images=[image], timeout=15,
-                )
-                result = parse_reverse_prompt_response(response, nai=nai)
-                if not result:
-                    raise RuntimeError("框架模型没有返回有效提示词")
-                return result
-            except Exception:
-                if attempt == 1:
-                    raise
+    async def _reverse_prompt_with_llm(
+        self, event: Optional[AstrMessageEvent], image: Optional[bytes], *, nai: bool = False,
+        requirements: str = "", source_text: str = "",
+    ) -> str | Dict[str, str]:
+        """Make one bounded request for image reversal or text organization."""
+        if event is None:
+            raise RuntimeError("当前会话不可用，无法调用 LLM 整理提示词。")
+        from ..generation.reverse_prompt import (
+            parse_reverse_prompt_response, reverse_prompt_instruction, text_prompt_instruction,
+        )
+
+        if image is None:
+            configured = ""
+            instruct = text_prompt_instruction(source_text, nai=nai, requirements=requirements)
+        else:
+            configured = str(getattr(self.config, "image_reverse_prompt_model", "") or "").strip()
+            instruct = reverse_prompt_instruction(nai=nai, requirements=requirements)
+        response = await self._call_auxiliary_model(
+            configured, instruct, event=event, images=[image] if image is not None else [], timeout=60,
+            allow_provider_fallback=False,
+        )
+        result = parse_reverse_prompt_response(response, nai=nai)
+        if not result:
+            raise RuntimeError("框架模型没有返回有效提示词")
+        return result
 
     async def _describe_reference_images_for_generation(
         self,
@@ -347,12 +360,14 @@ class AuditMixin:
         images: Optional[List[bytes]] = None,
         *,
         timeout: int = 30,
+        allow_provider_fallback: bool = True,
     ) -> str:
         """Call the currently selected AstrBot LLM for auxiliary work."""
         caller = getattr(self, "_call_text_llm", None)
         if callable(caller):
+            kwargs = {"allow_provider_fallback": False} if not allow_provider_fallback else {}
             return str(
-                await caller(event, text, timeout=timeout, images=images)
+                await caller(event, text, timeout=timeout, images=images, **kwargs)
             ).strip()
         return ""
 

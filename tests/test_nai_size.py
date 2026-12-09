@@ -99,7 +99,7 @@ def test_mixed_fallback_keeps_nai_size_separate_from_other_models(monkeypatch, s
     assert request.resolution == "4K" and request.aspect_ratio == "21:9"
 
 
-@pytest.mark.parametrize("source", ["command", "command-cos", "web-test", "studio"])
+@pytest.mark.parametrize("source", ["command", "command-cos", "web-test", "studio", "command-nai", "command-nai5"])
 @pytest.mark.parametrize("mixed", [False, True])
 @pytest.mark.parametrize("selected_nai", [False, True])
 @pytest.mark.parametrize("artist_enabled", [False, True])
@@ -129,7 +129,7 @@ def test_shared_workflow_applies_saved_nai_size_and_reports_used_model(tmp_path,
             prepared = kwargs["request_factory"](target)
             if target.provider_type == "novelai":
                 assert (prepared.aspect_ratio, prepared.resolution, prepared.nai_size) == ("1216:832", "1216x832", "1216x832")
-                assert prepared.prompt == ("1.2::artist:a::, {artist:b}, a cat" if artist_enabled else "a cat")
+                assert prepared.prompt == "a cat"
             else:
                 assert (prepared.aspect_ratio, prepared.resolution) == ("21:9", "4K")
                 assert prepared.prompt == "a cat"
@@ -142,6 +142,7 @@ def test_shared_workflow_applies_saved_nai_size_and_reports_used_model(tmp_path,
     expected = "1216x832" if selected.provider_type == "novelai" else "4K"
     assert result["request_data"]["resolution"] == records[-1]["request_data"]["resolution"] == expected
     assert result["request_data"]["image_settings_by_model"][targets[-1].label]["resolution"] == "1216x832"
+    assert "nai_artist" not in result["request_data"]
     assert config.image_default_resolution == "4K"
 
 

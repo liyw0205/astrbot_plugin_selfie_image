@@ -426,17 +426,21 @@ class PromptLookupMixin:
                     self._prompt_record_patch(str(record["id"]), {"image_alias_md5s": list(dict.fromkeys(values))[-24:]})
 
     def _save_reverse_prompt(
-        self, event: Any, image: bytes, prompt: str, *,
+        self, event: Any, image: bytes | None, prompt: str, *,
         prompt_format: str = "plain", details: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
         with self._records_lock:
             row = {
                 "image_code": self._new_prompt_code_locked(), "prompt": prompt,
-                "md5": hashlib.md5(image).hexdigest(), "kind": "reverse_prompt",
+                "kind": "reverse_prompt",
                 "user_id": event_user_id(event), "group_id": event_group_id(event),
                 "lookup_scope": self._context_session_key(event),
                 "time": time.strftime("%Y-%m-%d %H:%M:%S"),
             }
+            if image is None:
+                row["input_type"] = "text"
+            else:
+                row["md5"] = hashlib.md5(image).hexdigest()
             if prompt_format == "nai" or details is not None:
                 fields = dict(details or {})
                 negative = str(fields.pop("negative_prompt", "") or "")

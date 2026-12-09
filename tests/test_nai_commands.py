@@ -86,7 +86,10 @@ def test_artist_management_is_persistent_and_isolated_from_image_presets(tmp_pat
     assert plugin.nai_artist_presets.find_artist("renamed")[1] == "artist:d"
 
 
-@pytest.mark.parametrize("query", ["柔和色彩 portrait", "[柔和色彩] portrait", "【柔和色彩】 portrait", "portrait --artist 柔和色彩"])
+@pytest.mark.parametrize("query", [
+    "柔和色彩 portrait", "柔和色彩\nportrait", "柔和色彩\tportrait",
+    "[柔和色彩] portrait", "【柔和色彩】 portrait", "portrait --artist 柔和色彩",
+])
 def test_artist_selection_keeps_user_prompt_separate(tmp_path, query):
     manager = NaiArtistPresetManager(str(tmp_path))
     assert extract_artist_request(query, manager) == ("portrait", "柔和色彩")
@@ -371,16 +374,24 @@ def test_legacy_session_artist_cannot_override_disabled_global_artists(tmp_path)
 
 
 @pytest.mark.parametrize("v5", [False, True])
-def test_command_combines_all_enabled_artists_and_allows_none_or_explicit_override(tmp_path, v5):
+def test_command_only_combines_enabled_artists_when_keyword_is_requested(tmp_path, v5):
     plugin, captured = plugin_for_nai(tmp_path)
     command = "nai5" if v5 else "nai"
     for name, prompt in (("A", "1.2::artist:a, artist:b::"), ("B", "{artist:c}")):
         plugin.save_prompt_preset_from_web({"kind": "nai", "name": name, "prompt": prompt, "enabled": True})
     run_command(plugin, captured, f"/{command} portrait", v5=v5)
+    assert "artist:" not in plugin._run_image_generation.call_args.args[0]
+    assert captured["summary"]["nai_artist"] == ""
+    messages = run_command(plugin, captured, f"/{command} 画师串 portrait --ar 2:3 -c 2", v5=v5)
     final = plugin._run_image_generation.call_args.args[0]
     assert final.startswith("1.2::artist:a, artist:b::, {artist:c}, ")
+    assert "画师串" not in final
     assert final.count("best quality") == 1
     assert captured["summary"]["nai_artist"] == "A、B"
+    assert captured["summary"]["user_prompt"] == "portrait"
+    assert captured["shots"] == 2
+    assert plugin._run_image_generation.call_args.args[1] == "2:3"
+    assert "画师串：A、B" in messages[0]
     run_command(plugin, captured, f"/{command} [海报构图] portrait", v5=v5)
     assert "artist:menthako" in plugin._run_image_generation.call_args.args[0]
     assert "artist:a" not in plugin._run_image_generation.call_args.args[0]
@@ -389,6 +400,103 @@ def test_command_combines_all_enabled_artists_and_allows_none_or_explicit_overri
     run_command(plugin, captured, f"/{command} portrait", v5=v5)
     assert "artist:" not in plugin._run_image_generation.call_args.args[0]
     assert captured["summary"]["nai_artist"] == ""
+
+
+@pytest.mark.parametrize("v5", [False, True])
+@pytest.mark.parametrize("selector", [
+    "细腻厚涂", "细腻厚涂\n", "[细腻厚涂]", "【细腻厚涂】", "--artist=细腻厚涂",
+])
+def test_named_artist_is_explicit_even_when_its_management_switch_is_off(tmp_path, v5, selector):
+    plugin, captured = plugin_for_nai(tmp_path)
+    plugin.save_prompt_preset_from_web({"kind": "nai", "name": "A", "prompt": "artist:a", "enabled": True})
+    command = "nai5" if v5 else "nai"
+    messages = run_command(plugin, captured, f"/{command} {selector} 1girl, solo", v5=v5)
+    final = plugin._run_image_generation.call_args.args[0]
+    assert final.startswith("artist:wlop, artist:ke-ta, [artist:rhasta], [artist:menthako], 1girl, solo, ")
+    assert "artist:a" not in final
+    assert "细腻厚涂" not in final
+    assert captured["summary"]["nai_artist"] == "细腻厚涂"
+    assert "画师串：细腻厚涂" in messages[0]
+    assert plugin.nai_artist_presets.enabled_artists()[0] == ["A"]
+    plugin._call_text_llm.assert_not_awaited()
+
+
+@pytest.mark.parametrize("v5", [False, True])
+@pytest.mark.parametrize("prompt", ["a sign reading 画师串", "1girl, 画师串, solo", "画师串主题, portrait"])
+def test_artist_keyword_only_matches_a_complete_leading_token(tmp_path, v5, prompt):
+    plugin, captured = plugin_for_nai(tmp_path, models=("nai5",))
+    plugin.save_prompt_preset_from_web({"kind": "nai", "name": "Enabled Blend", "prompt": "artist:a", "enabled": True})
+    command = "nai5" if v5 else "nai"
+    run_command(plugin, captured, f"/{command} {prompt}", v5=v5)
+    assert plugin._run_image_generation.call_args.args[0].startswith(prompt + ", ")
+    assert "artist:a" not in plugin._run_image_generation.call_args.args[0]
+    assert captured["summary"]["nai_artist"] == ""
+
+
+@pytest.mark.parametrize("v5", [False, True])
+@pytest.mark.parametrize("separator", [" ", "\n", "\t"])
+def test_enabled_artist_controls_are_not_translated_as_user_prompt(tmp_path, v5, separator):
+    plugin, captured = plugin_for_nai(tmp_path)
+    plugin.save_prompt_preset_from_web({"kind": "nai", "name": "A", "prompt": "1.2::artist:a::", "enabled": True})
+    command = "nai5" if v5 else "nai"
+    run_command(plugin, captured, f"/{command} 画师串{separator}樱花树下 -c 2", v5=v5)
+    assert captured["summary"]["user_prompt"] == "樱花树下"
+    final = plugin._run_image_generation.call_args.args[0]
+    assert final.startswith("1.2::artist:a::, ")
+    assert final.count("artist:a") == 1
+    assert "画师串" not in final
+    if v5:
+        plugin._call_text_llm.assert_not_awaited()
+        assert "樱花树下" in final
+    else:
+        plugin._call_text_llm.assert_awaited_once()
+        instruction = plugin._call_text_llm.call_args.args[1]
+        assert instruction.endswith("Description:\n樱花树下")
+        assert "画师串" not in instruction and "artist:a" not in instruction
+
+
+@pytest.mark.parametrize("v5", [False, True])
+@pytest.mark.parametrize("instruction", ["", "换成蓝裙 -c 2 --ar 2:3"])
+def test_artist_keyword_with_reference_generates_and_is_not_a_reverse_instruction(tmp_path, v5, instruction):
+    plugin, captured = plugin_for_nai(tmp_path, refs=[ImageReference(data=b"image", mime_type="image/png")])
+    plugin.save_prompt_preset_from_web({"kind": "nai", "name": "A", "prompt": "artist:a", "enabled": True})
+    command = "nai5" if v5 else "nai"
+    run_command(plugin, captured, f"/{command} 画师串 {instruction}", v5=v5)
+    plugin._call_text_llm.assert_awaited_once()
+    reverse = plugin._call_text_llm.call_args.args[1]
+    assert "画师串" not in reverse
+    assert '"user_instruction": "' + ("换成蓝裙" if instruction else "") + '"' in reverse
+    assert captured["summary"]["nai_artist"] == "A"
+    assert captured["summary"]["reference_image_count"] == 1
+    assert plugin._run_image_generation.await_count == (2 if instruction else 1)
+    for call in plugin._run_image_generation.call_args_list:
+        assert call.args[0].startswith("artist:a, ")
+        assert call.args[0].count("artist:a") == 1
+        assert call.args[3] == []
+
+
+@pytest.mark.parametrize("v5", [False, True])
+def test_explicit_enabled_artist_request_without_enabled_presets_stops(tmp_path, v5):
+    plugin, captured = plugin_for_nai(tmp_path)
+    command = "nai5" if v5 else "nai"
+    messages = run_command(plugin, captured, f"/{command} 画师串 portrait", v5=v5)
+    assert "未启用" in messages[0]
+    assert "runner" not in captured
+    plugin._call_text_llm.assert_not_awaited()
+    plugin._run_image_generation.assert_not_awaited()
+
+
+@pytest.mark.parametrize("v5", [False, True])
+def test_standalone_artist_keyword_inspects_enabled_blend_without_generating(tmp_path, v5):
+    plugin, captured = plugin_for_nai(tmp_path)
+    plugin.save_prompt_preset_from_web({"kind": "nai", "name": "A", "prompt": "1.2::artist:a::", "enabled": True})
+    command = "nai5" if v5 else "nai"
+    messages = run_command(plugin, captured, f"/{command} 画师串", v5=v5)
+    assert "NAI 画师串：A" in messages[0]
+    assert "1.2::artist:a::" in messages[0]
+    assert "runner" not in captured
+    plugin._call_text_llm.assert_not_awaited()
+    plugin._run_image_generation.assert_not_awaited()
 
 
 def test_quota_denial_prevents_reference_collection_and_task_creation(tmp_path):

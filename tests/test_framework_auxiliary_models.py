@@ -169,7 +169,7 @@ def reverse_model(request):
 
 
 @pytest.mark.parametrize("nai", [False, True])
-def test_reverse_prompt_first_success_uses_one_15_second_call(reverse_model, monkeypatch, nai):
+def test_reverse_prompt_first_success_uses_one_60_second_call(reverse_model, monkeypatch, nai):
     host, caller = reverse_model
     caller.return_value = json.dumps({"prompt": "1girl, white shirt", "negative_prompt": "lowres"})
     wait_for = AsyncMock(wraps=asyncio.wait_for)
@@ -181,9 +181,9 @@ def test_reverse_prompt_first_success_uses_one_15_second_call(reverse_model, mon
     assert result["prompt"] == "1girl, white shirt"
     caller.assert_awaited_once()
     assert caller.await_args.kwargs["images"] == [b"image-bytes"]
-    assert [call.kwargs["timeout"] for call in wait_for.await_args_list] == [15]
+    assert [call.kwargs["timeout"] for call in wait_for.await_args_list] == [60]
     if not host.config.image_reverse_prompt_model:
-        assert caller.await_args.kwargs["timeout"] == 15
+        assert caller.await_args.kwargs["timeout"] == 60
 
 
 @pytest.mark.parametrize("nai", [False, True])
@@ -191,43 +191,39 @@ def test_reverse_prompt_first_success_uses_one_15_second_call(reverse_model, mon
     "failure", [RuntimeError("provider failed"), "", "```\n\n```", '{"prompt":""}'],
     ids=["request-error", "empty", "empty-fence", "invalid-prompt"],
 )
-def test_reverse_prompt_retries_call_and_invalid_response_once(reverse_model, monkeypatch, nai, failure):
+def test_reverse_prompt_does_not_retry_call_or_invalid_response(reverse_model, monkeypatch, nai, failure):
     host, caller = reverse_model
     caller.side_effect = [failure, json.dumps({"prompt": "1girl, white shirt", "negative_prompt": "lowres"})]
     wait_for = AsyncMock(wraps=asyncio.wait_for)
     monkeypatch.setattr(asyncio, "wait_for", wait_for)
     reverse = host._reverse_nai_image_prompt_with_llm if nai else host._reverse_image_prompt_with_llm
 
-    result = asyncio.run(reverse(object(), b"image-bytes"))
-
-    assert result["prompt"] == "1girl, white shirt"
-    if nai:
-        assert result["negative_prompt"] == "lowres"
-    assert caller.await_count == 2
-    assert caller.await_args_list[0] == caller.await_args_list[1]
-    assert [call.kwargs["timeout"] for call in wait_for.await_args_list] == [15, 15]
-    if not host.config.image_reverse_prompt_model:
-        assert all(call.kwargs["timeout"] == 15 for call in caller.await_args_list)
-
-
-@pytest.mark.parametrize("nai", [False, True])
-def test_reverse_prompt_raises_only_last_failure_after_two_calls(reverse_model, nai):
-    host, caller = reverse_model
-    final_error = RuntimeError("final provider failure")
-    caller.side_effect = [RuntimeError("intermediate provider failure"), final_error]
-    reverse = host._reverse_nai_image_prompt_with_llm if nai else host._reverse_image_prompt_with_llm
-
-    with pytest.raises(RuntimeError, match="^final provider failure$") as caught:
+    with pytest.raises((RuntimeError, ValueError)):
         asyncio.run(reverse(object(), b"image-bytes"))
 
-    assert caught.value is final_error
-    assert caller.await_count == 2
-    assert [call.args[0]["success"] for call in host._record_auxiliary_health.await_args_list] == [False, False]
+    caller.assert_awaited_once()
+    assert [call.kwargs["timeout"] for call in wait_for.await_args_list] == [60]
+    if not host.config.image_reverse_prompt_model:
+        assert caller.await_args.kwargs["timeout"] == 60
 
 
 @pytest.mark.parametrize("nai", [False, True])
-@pytest.mark.parametrize("second_succeeds", [False, True])
-def test_reverse_prompt_timeout_cancels_each_attempt_before_retry(reverse_model, monkeypatch, nai, second_succeeds):
+def test_reverse_prompt_raises_first_failure_without_another_call(reverse_model, nai):
+    host, caller = reverse_model
+    first_error = RuntimeError("first provider failure")
+    caller.side_effect = [first_error, RuntimeError("must not reach second call")]
+    reverse = host._reverse_nai_image_prompt_with_llm if nai else host._reverse_image_prompt_with_llm
+
+    with pytest.raises(RuntimeError, match="^first provider failure$") as caught:
+        asyncio.run(reverse(object(), b"image-bytes"))
+
+    assert caught.value is first_error
+    caller.assert_awaited_once()
+    assert [call.args[0]["success"] for call in host._record_auxiliary_health.await_args_list] == [False]
+
+
+@pytest.mark.parametrize("nai", [False, True])
+def test_reverse_prompt_timeout_cancels_the_only_request(reverse_model, monkeypatch, nai):
     host, caller = reverse_model
     configured_timeouts = []
     cancelled = []
@@ -240,8 +236,6 @@ def test_reverse_prompt_timeout_cancels_each_attempt_before_retry(reverse_model,
     async def respond(*_args, **_kwargs):
         attempt = caller.await_count
         assert len(cancelled) == attempt - 1
-        if second_succeeds and attempt == 2:
-            return json.dumps({"prompt": "1girl, white shirt", "negative_prompt": "lowres"})
         try:
             await asyncio.Future()
         except asyncio.CancelledError:
@@ -252,16 +246,12 @@ def test_reverse_prompt_timeout_cancels_each_attempt_before_retry(reverse_model,
     monkeypatch.setattr(asyncio, "wait_for", short_wait_for)
     reverse = host._reverse_nai_image_prompt_with_llm if nai else host._reverse_image_prompt_with_llm
 
-    if second_succeeds:
-        assert asyncio.run(reverse(object(), b"image-bytes"))["prompt"] == "1girl, white shirt"
-        assert cancelled == [1]
-    else:
-        with pytest.raises(RuntimeError, match=r"^框架模型调用超时（15s）$"):
-            asyncio.run(reverse(object(), b"image-bytes"))
-        assert cancelled == [1, 2]
-    assert caller.await_count == 2
-    assert configured_timeouts == [15, 15]
-    assert [call.args[0]["success"] for call in host._record_auxiliary_health.await_args_list] == [False, second_succeeds]
+    with pytest.raises(RuntimeError, match=r"^框架模型调用超时（60s）$"):
+        asyncio.run(reverse(object(), b"image-bytes"))
+    assert cancelled == [1]
+    caller.assert_awaited_once()
+    assert configured_timeouts == [60]
+    assert [call.args[0]["success"] for call in host._record_auxiliary_health.await_args_list] == [False]
 
 
 @pytest.mark.parametrize("nai", [False, True])
@@ -290,8 +280,7 @@ def test_reverse_prompt_missing_event_does_not_call_a_model(reverse_model, nai):
 
 
 @pytest.mark.parametrize("nai", [False, True])
-@pytest.mark.parametrize("second_succeeds", [False, True])
-def test_reverse_timeout_through_real_current_llm_is_bounded(monkeypatch, nai, second_succeeds):
+def test_reverse_timeout_through_real_current_llm_is_bounded(monkeypatch, nai):
     host = plugin()
     del host._call_text_llm
     selected = provider()
@@ -308,8 +297,6 @@ def test_reverse_timeout_through_real_current_llm_is_bounded(monkeypatch, nai, s
     async def respond(**_kwargs):
         attempt = selected.text_chat.await_count
         assert len(cancelled) == attempt - 1
-        if second_succeeds and attempt == 2:
-            return SimpleNamespace(completion_text=json.dumps({"prompt": "1girl", "negative_prompt": "lowres"}))
         try:
             await asyncio.Future()
         except asyncio.CancelledError:
@@ -321,16 +308,11 @@ def test_reverse_timeout_through_real_current_llm_is_bounded(monkeypatch, nai, s
     reverse = host._reverse_nai_image_prompt_with_llm if nai else host._reverse_image_prompt_with_llm
     event = SimpleNamespace(unified_msg_origin="test:group:1")
 
-    if second_succeeds:
-        assert asyncio.run(reverse(event, b"image-bytes"))["prompt"] == "1girl"
-        assert cancelled == [1]
-    else:
-        with pytest.raises(RuntimeError, match=r"^框架模型调用超时（15s）$"):
-            asyncio.run(reverse(event, b"image-bytes"))
-        assert cancelled == [1, 2]
-    assert configured_timeouts == [15, 15, 15, 15]
-    assert selected.text_chat.await_count == 2
-    assert selected.text_chat.await_args_list[0] == selected.text_chat.await_args_list[1]
+    with pytest.raises(RuntimeError, match=r"^框架模型调用超时（60s）$"):
+        asyncio.run(reverse(event, b"image-bytes"))
+    assert cancelled == [1]
+    assert configured_timeouts == [60, 60]
+    selected.text_chat.assert_awaited_once()
     assert len(selected.text_chat.await_args.kwargs["image_urls"]) == 1
     host.context.llm_generate.assert_not_awaited()
 
@@ -348,3 +330,72 @@ def test_other_auxiliary_calls_keep_30_seconds_and_no_retry(reverse_model, monke
     assert [call.kwargs["timeout"] for call in wait_for.await_args_list] == [30]
     if not host.config.image_reverse_prompt_model:
         assert caller.await_args.kwargs["timeout"] == 30
+
+
+@pytest.mark.parametrize("nai", [False, True])
+@pytest.mark.parametrize("text_only", [False, True])
+def test_reverse_real_current_provider_error_does_not_make_fallback_request(nai, text_only):
+    host = plugin()
+    del host._call_text_llm
+    selected = provider()
+    selected.text_chat = AsyncMock(side_effect=RuntimeError("one provider request failed"))
+    host.context.get_using_provider_async = AsyncMock(return_value=selected)
+    host.context.llm_generate.return_value = SimpleNamespace(completion_text='{"prompt":"must not retry"}')
+    event = SimpleNamespace(unified_msg_origin="test:group:1")
+
+    with pytest.raises(RuntimeError, match="one provider request failed"):
+        if text_only:
+            asyncio.run(host._organize_text_prompt_with_llm(event, "white shirt", nai=nai))
+        else:
+            reverse = host._reverse_nai_image_prompt_with_llm if nai else host._reverse_image_prompt_with_llm
+            asyncio.run(reverse(event, b"image-bytes"))
+
+    selected.text_chat.assert_awaited_once()
+    host.context.llm_generate.assert_not_awaited()
+    assert ("image_urls" in selected.text_chat.await_args.kwargs) != text_only
+
+
+def test_unrelated_current_model_calls_keep_provider_fallback():
+    host = plugin()
+    del host._call_text_llm
+    selected = provider()
+    selected.text_chat = AsyncMock(side_effect=RuntimeError("provider failed"))
+    host.context.get_using_provider_async = AsyncMock(return_value=selected)
+    host.context.llm_generate.return_value = SimpleNamespace(completion_text="fallback answer")
+    assert asyncio.run(host._call_auxiliary_model("", "request")) == "fallback answer"
+    selected.text_chat.assert_awaited_once()
+    host.context.llm_generate.assert_awaited_once()
+
+
+@pytest.mark.parametrize("nai", [False, True])
+def test_text_organization_real_current_timeout_is_60_seconds_once(monkeypatch, nai):
+    host = plugin()
+    del host._call_text_llm
+    host.config.image_reverse_prompt_model = "chat/vision"
+    selected = provider()
+    selected.text_chat = AsyncMock()
+    host.context.get_using_provider_async = AsyncMock(return_value=selected)
+    configured_timeouts = []
+    cancelled = []
+    real_wait_for = asyncio.wait_for
+
+    async def short_wait_for(awaitable, *, timeout):
+        configured_timeouts.append(timeout)
+        return await real_wait_for(awaitable, timeout=0.01)
+
+    async def respond(**_kwargs):
+        try:
+            await asyncio.Future()
+        except asyncio.CancelledError:
+            cancelled.append(True)
+            raise
+
+    selected.text_chat.side_effect = respond
+    monkeypatch.setattr(asyncio, "wait_for", short_wait_for)
+    event = SimpleNamespace(unified_msg_origin="test:group:1")
+    with pytest.raises(RuntimeError, match=r"^框架模型调用超时（60s）$"):
+        asyncio.run(host._organize_text_prompt_with_llm(event, "white shirt", nai=nai))
+    assert configured_timeouts == [60, 60] and cancelled == [True]
+    selected.text_chat.assert_awaited_once()
+    assert "image_urls" not in selected.text_chat.await_args.kwargs
+    host.context.llm_generate.assert_not_awaited()
