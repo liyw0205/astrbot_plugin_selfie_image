@@ -29,6 +29,9 @@ from astrbot_plugin_selfie_image.webui.dashboard_api import SelfieImageDashboard
         ("page_random_prompt_index", (), "_prompt_catalog_controller", "random_prompt_index"),
         ("page_random_prompts", (), "_prompt_catalog_controller", "list_random_prompts"),
         ("page_random_prompt_detail", (), "_prompt_catalog_controller", "random_prompt_detail"),
+        ("page_nai_prompt_index", (), "_prompt_catalog_controller", "nai_prompt_index"),
+        ("page_nai_prompts", (), "_prompt_catalog_controller", "list_nai_prompts"),
+        ("page_nai_prompt_detail", (), "_prompt_catalog_controller", "nai_prompt_detail"),
     ],
 )
 def test_slow_dashboard_io_keeps_event_loop_responsive(

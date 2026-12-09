@@ -435,23 +435,23 @@
       <div class="between">
         <div>
           <h2>预设管理</h2>
-          <p class="muted">管理生图预设和 NAI 画师串。JSON 文件按名称合并，重名项会被覆盖。</p>
         </div>
-        <div class="actions">
+      </div>
+      <div class="preset-manager-toolbar">
+        <div id="presetManagerTabs" class="tabs-inline preset-manager-tabs" role="tablist" aria-label="预设类型">
+          <button id="presetKindImage" class="secondary active" type="button" role="tab" aria-selected="true">生图预设</button>
+          <button id="presetKindCos" class="secondary" type="button" role="tab" aria-selected="false" tabindex="-1">COS 池</button>
+          <button id="presetKindRandom" class="secondary" type="button" role="tab" aria-selected="false" tabindex="-1">随机提示词</button>
+          <button id="presetKindNaiPrompts" class="secondary" type="button" role="tab" aria-selected="false" tabindex="-1">NAI 提示词</button>
+          <button id="presetKindNai" class="secondary" type="button" role="tab" aria-selected="false" tabindex="-1">NAI 画师串</button>
+        </div>
+        <div class="preset-manager-file-actions">
           <button class="secondary" id="presetImportBtn" type="button">导入文件</button>
           <button class="secondary" id="presetExportBtn" type="button">导出文件</button>
+          <button class="secondary" id="presetReloadBtn" type="button">刷新列表</button>
         </div>
       </div>
-      <div class="tabs-inline" style="margin-top:12px" role="tablist" aria-label="预设类型">
-        <button id="presetKindImage" class="secondary active" type="button" role="tab" aria-selected="true">生图预设</button>
-        <button id="presetKindCos" class="secondary" type="button" role="tab" aria-selected="false" tabindex="-1">COS 池</button>
-        <button id="presetKindRandom" class="secondary" type="button" role="tab" aria-selected="false" tabindex="-1">随机提示词</button>
-        <button id="presetKindNai" class="secondary" type="button" role="tab" aria-selected="false" tabindex="-1">NAI 画师串</button>
-      </div>
-      <div class="between" style="margin-top:12px">
-        <span id="presetManagerStatus" class="status">正在读取预设…</span>
-        <button class="secondary" id="presetReloadBtn" type="button">刷新列表</button>
-      </div>
+      <div id="presetManagerStatus" class="status preset-manager-status" role="status">正在读取预设…</div>
       <div id="presetManagerViews" class="preset-manager-views">
         <div id="presetPromptManager" class="preset-manager-view">
           <input id="presetManagerSearch" type="search" placeholder="搜索预设名或提示词" aria-label="搜索预设名或提示词">
@@ -501,6 +501,19 @@
           </div>
           <div id="presetRandomManagerList" class="preset-manager-list" aria-busy="false"></div>
           <div id="presetRandomManagerPager" class="catalog-pager"></div>
+        </div>
+        <div id="presetNaiPromptManager" class="preset-manager-view" hidden>
+          <div class="nai-prompt-controls">
+            <input id="presetNaiPromptSearch" type="search" maxlength="200" placeholder="搜索标题、作者或提示词" aria-label="搜索 NAI 提示词">
+            <div><label for="presetNaiPromptModel">NAI 版本</label>
+              <select id="presetNaiPromptModel" aria-label="筛选 NAI 版本"><option value="">全部版本</option></select>
+            </div>
+            <div><label for="presetNaiPromptCategory">主题分类</label>
+              <select id="presetNaiPromptCategory" aria-label="筛选 NAI 主题分类"><option value="">全部分类</option></select>
+            </div>
+          </div>
+          <div id="presetNaiPromptList" class="preset-manager-list" aria-busy="false"></div>
+          <div id="presetNaiPromptPager" class="catalog-pager"></div>
         </div>
       </div>
       <div class="floating-actions" aria-label="预设操作">
@@ -980,6 +993,25 @@
     </div>
   </div>
 
+  <div id="naiPromptModal" class="modal-mask">
+    <div class="modal random-prompt-dialog" role="dialog" aria-modal="true" aria-labelledby="naiPromptTitle">
+      <div class="between">
+        <h2 id="naiPromptTitle">NAI 提示词</h2>
+        <button id="naiPromptClose" class="icon-button" type="button" aria-label="关闭" title="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="naiPromptMeta" class="preset-manager-meta"></div>
+        <label for="naiPromptText">正向、负向及角色提示词</label>
+        <textarea id="naiPromptText" rows="12" readonly></textarea>
+        <div id="naiPromptStatus" class="status" role="status"></div>
+        <button id="naiPromptRetry" class="secondary mini" type="button" hidden>重试</button>
+      </div>
+      <div class="modal-footer actions">
+        <button id="naiPromptCopy" class="icon-button" type="button" aria-label="复制完整提示词" title="复制完整提示词" disabled></button>
+      </div>
+    </div>
+  </div>
+
   <div id="presetEditorModal" class="modal-mask">
     <div class="modal">
       <div class="between">
@@ -1148,6 +1180,7 @@
 <!-- dashboard-source: backup_manager.js -->
 <!-- dashboard-source: prompt_catalogs.js -->
 <!-- dashboard-source: random_prompts.js -->
+<!-- dashboard-source: nai_prompt_catalog.js -->
 <!-- dashboard-source: studio_sessions.js -->
 <!-- dashboard-source: studio_graph.js -->
 <!-- dashboard-source: select_picker.js -->

@@ -765,6 +765,29 @@
     .preset-manager-prompt { min-width:0; color:var(--text-secondary); white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.55; max-height:92px; overflow:auto; }
     .preset-manager-actions { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
     .nai-artist-actions .mini { flex:0 0 72px; width:72px; padding-inline:8px; white-space:nowrap; }
+    .preset-manager-toolbar { display:grid; gap:8px; margin-top:12px; }
+    .preset-manager-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:0; }
+    .preset-manager-file-actions { display:grid; grid-template-columns:repeat(3,104px); justify-content:end; gap:8px; }
+    .preset-manager-toolbar button { width:100%; min-width:0; height:40px; padding:8px; white-space:nowrap; font-size:14px; }
+    .preset-manager-status { min-height:20px; line-height:20px; margin:12px 0; overflow-wrap:anywhere; }
+    .nai-prompt-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(160px,.3fr) minmax(180px,.4fr); gap:12px; align-items:end; }
+    .nai-prompt-controls input { margin:0; }
+    #presetNaiPromptManager .preset-manager-row { border-radius:8px; }
+    #presetNaiPromptManager .preset-manager-row > div:first-child { min-width:0; }
+    #presetNaiPromptManager .pill { max-width:100%; overflow-wrap:anywhere; }
+    #presetNaiPromptManager .preset-manager-prompt { overflow:hidden; }
+    #presetNaiPromptManager .preset-manager-actions { align-items:center; flex-wrap:nowrap; }
+    #presetNaiPromptManager .icon-button svg, #naiPromptCopy svg { width:18px; height:18px; }
+    @media (max-width:1000px) {
+      .preset-manager-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .nai-prompt-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .nai-prompt-controls > input { grid-column:1 / -1; }
+    }
+    @media (max-width:420px) {
+      .preset-manager-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .preset-manager-file-actions { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .nai-prompt-controls { grid-template-columns:minmax(0,1fr); }
+    }
     .random-prompt-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,.4fr); gap:12px; align-items:end; }
     .random-prompt-controls input { margin:0; }
     #presetRandomManager .preset-manager-row { border-radius:8px; }

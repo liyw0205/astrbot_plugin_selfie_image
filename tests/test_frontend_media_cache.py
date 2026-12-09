@@ -82,7 +82,7 @@ def test_desktop_node_panel_has_an_independent_vertical_scroll_region():
 def test_preset_manager_supports_fuzzy_name_and_prompt_search_for_all_kinds():
     assert 'id="presetManagerSearch"' in PAGE
     assert 'id="presetCosManagerSearch"' in PAGE
-    assert "const PRESET_MANAGER_QUERIES = {image: '', cos: '', nai: '', random: ''};" in PAGE
+    assert "const PRESET_MANAGER_QUERIES = {image: '', cos: '', nai: '', random: '', naiPrompts: ''};" in PAGE
     assert 'id="presetRandomManagerSearch"' in PAGE
     assert "renderManagedRandomPrompts();" in PAGE
     assert "search:query" in PAGE

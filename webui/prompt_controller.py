@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import nai_prompt_catalog
 from .random_prompt_catalog import catalog_detail, catalog_metadata, catalog_page
 from .services import (
     CATALOG_PAGE_SIZE,
@@ -189,6 +190,43 @@ class PromptCatalogController:
             raise WebContractError("缺少有效的随机提示词编号", 400)
         try:
             data = catalog_detail(prompt_id, revision=query_value(query, "revision"))
+        except WebContractError:
+            raise
+        except Exception as exc:
+            raise WebContractError(str(exc), 500) from exc
+        return PromptCatalogControllerResult(data)
+
+    def nai_prompt_index(self) -> PromptCatalogControllerResult:
+        try:
+            return PromptCatalogControllerResult(nai_prompt_catalog.catalog_metadata())
+        except Exception as exc:
+            raise WebContractError(str(exc), 500) from exc
+
+    def list_nai_prompts(self, params: Any) -> PromptCatalogControllerResult:
+        query = self._params(params)
+        limit = parse_bounded_int(query, "limit", CATALOG_PAGE_SIZE, 1, MAX_CATALOG_PAGE_SIZE)
+        offset = parse_bounded_int(query, "offset", 0, 0, 1_000_000)
+        search = query_value(query, "search").strip()
+        if len(search) > 200:
+            raise WebContractError("搜索词不能超过 200 字", 400)
+        try:
+            data = nai_prompt_catalog.catalog_page(
+                model=query_value(query, "model"), category=query_value(query, "category"),
+                query=search, offset=offset, limit=limit, revision=query_value(query, "revision"),
+            )
+        except WebContractError:
+            raise
+        except Exception as exc:
+            raise WebContractError(str(exc), 500) from exc
+        return PromptCatalogControllerResult(data, {"count": data["total"]})
+
+    def nai_prompt_detail(self, params: Any) -> PromptCatalogControllerResult:
+        query = self._params(params)
+        prompt_id = query_value(query, "id").strip()
+        if not prompt_id or len(prompt_id) > 200:
+            raise WebContractError("缺少有效的 NAI 提示词编号", 400)
+        try:
+            data = nai_prompt_catalog.catalog_detail(prompt_id, revision=query_value(query, "revision"))
         except WebContractError:
             raise
         except Exception as exc:

@@ -12,6 +12,7 @@ const {once} = require('node:events');
 const {CdpSession, findChromium, freePort, waitForCdp, stopProcess} = require('./mobile_smoke');
 const ROOT = path.resolve(__dirname, '..');
 const markdownFocus = process.env.DASHBOARD_CONTENT_SMOKE_FOCUS === 'qq-markdown';
+const naiPromptFocus = process.env.DASHBOARD_CONTENT_SMOKE_FOCUS === 'nai-prompts';
 const output = process.env.DASHBOARD_CONTENT_SMOKE_OUTPUT || fs.mkdtempSync(path.join(os.tmpdir(), 'selfie-content-smoke-'));
 const channelName = 'production_image_channel_'.repeat(6);
 const modelName = 'image-model-long-identifier-'.repeat(6);
@@ -65,8 +66,9 @@ const host = `<!doctype html><html><head><meta name="viewport" content="width=de
         const response=method==='POST'
           ? await fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
           : await fetch(url+'?'+new URLSearchParams(body||{}));
-        if(!response.ok)throw new Error('fixture request failed');
-        event.source.postMessage({id,result:await response.json()},'*');
+        const result=await response.json();
+        if(!response.ok)throw new Error(result.error||'fixture request failed');
+        event.source.postMessage({id,result},'*');
       }catch(error){event.source.postMessage({id,error:error.message},'*');}
     });
   </script></body></html>`;
@@ -81,6 +83,13 @@ async function main() {
   const mediaCalls=[];
   const catalogCalls=[];
   const naiArtists=new Map();
+  const naiPromptCalls=[];
+  const naiPromptRows=Array.from({length:65},(_,index)=>({
+    id:`nai-recipe-${index}`,model:index<35?'nai4.5':'nai5',
+    title:`Recipe ${index} ${'长标题服饰构图细节'.repeat(6)}`,author:'Fixture author',
+    categories:index%2?['fullbody']:['maid','fullbody'],character_count:1,
+    preview:'1.2::maid, full body, detailed background::, '+ 'weighted tags, '.repeat(30),truncated:true,
+  }));
   let naiRevision=1,failNaiWrite=false;
   const identityCalls=[];
   const nodeWrites=[];
@@ -187,6 +196,37 @@ async function main() {
       }
       naiArtists.set(payload.name,payload.enabled);naiRevision++;
       response.end(JSON.stringify({success:true,data:{revision:naiRevision}}));return;
+    }
+    if(url.pathname.startsWith('/api/nai-prompts')) {
+      naiPromptCalls.push(url.pathname+url.search);
+      const revision='nai-library-v1';
+      const model=url.searchParams.get('model')||'',category=url.searchParams.get('category')||'',query=url.searchParams.get('search')||'';
+      await new Promise(resolve=>setTimeout(resolve,query==='slow'?300:30));
+      response.setHeader('Content-Type','application/json');
+      if(query==='error') {response.writeHead(500).end(JSON.stringify({success:false,error:'NAI fixture read failed'}));return;}
+      let data;
+      if(url.pathname.endsWith('/index')) data={revision,total:65,
+        model_options:[{id:'nai4.5',title:'NAI 4.5',count:35},{id:'nai5',title:'NAI 5',count:30}],
+        category_options:[{id:'maid',title:'女仆',count:33,model_counts:{'nai4.5':18,nai5:15}},
+          {id:'fullbody',title:'全身构图',count:65,model_counts:{'nai4.5':35,nai5:30}}]};
+      else if(url.pathname.endsWith('/detail')) {
+        const row=naiPromptRows.find(row=>row.id===url.searchParams.get('id'));
+        data={...row,revision,collection:'Fixture collection',positive:'1.2::maid, full body::',negative:'bad hands, lowres',
+          character_prompts:[{label:'Character A',prompt:'blue hair, white dress',negative:'extra fingers'}],
+          prompt:'正向提示词：\n1.2::maid, full body::\n\n负向提示词：\nbad hands, lowres\n\n角色 1（Character A）正向：\nblue hair, white dress\n\n角色 1 负向：\nextra fingers'};
+      } else {
+        const rows=naiPromptRows.filter(row=>(!model||row.model===model)&&(!category||row.categories.includes(category))
+          &&(!query||query==='slow'||row.title.toLowerCase().includes(query.toLowerCase())));
+        const offset=Number(url.searchParams.get('offset')||0),limit=Number(url.searchParams.get('limit')||30);
+        data={revision,total:rows.length,items:rows.slice(offset,offset+limit)};
+      }
+      response.end(JSON.stringify({success:true,data}));return;
+    }
+    if(url.pathname==='/api/random-prompts/index'||url.pathname==='/api/random-prompts') {
+      response.setHeader('Content-Type','application/json');
+      response.end(JSON.stringify({success:true,data:url.pathname.endsWith('/index')
+        ? {revision:'random-v1',total:1,series_options:[{id:'portrait',title:'肖像',count:1}]}
+        : {revision:'random-v1',total:1,items:[{id:'random-one',title:'Portrait',category:'portrait',preview:'portrait'}]}}));return;
     }
     if(['/api/prompt-presets','/api/prompt-presets/manage','/api/cos-pools'].includes(url.pathname)) {
       catalogCalls.push(url.pathname+url.search);
@@ -388,6 +428,66 @@ async function main() {
       }
       await check(label+' schedule toggle stays disabled before config loads',"$('scheduleInjectIntoChat').disabled&&$('scheduleInjectIntoChat').checked");
       await evaluate('CONFIG={};fillForms();');
+      if(naiPromptFocus) {
+        await evaluate("navigateToTab('presets');");
+        await until("PRESET_KIND==='image'&&PRESET_MANAGE_ROWS.length===30");
+        await evaluate("window.presetButtonPositions=[...document.querySelectorAll('#presetManagerTabs button,.preset-manager-file-actions button')].map(button=>{const r=button.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height];});");
+        const requestsBefore=naiPromptCalls.length;
+        for(const [kind,loaded] of [
+          ['Cos',"COS_MANAGE_ROWS.length===30"],['Random',"RANDOM_PROMPT_ROWS.length===1"],
+          ['NaiPrompts',"NAI_PROMPT_ROWS.length===30"],['Nai',"PRESET_MANAGE_ROWS.length===30"],['Image',"PRESET_MANAGE_ROWS.length===30"],
+        ]) {
+          await click('#presetKind'+kind);
+          await until(loaded);
+          await check(label+' stable preset navigation '+kind,"[...document.querySelectorAll('#presetManagerTabs button,.preset-manager-file-actions button')].every((button,index)=>{const r=button.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height].every((v,j)=>Math.abs(v-presetButtonPositions[index][j])<1);})");
+          await check(label+' preset tab selection '+kind,tabsMatch('#presetManagerTabs'));
+        }
+        assert.equal(naiPromptCalls.length-requestsBefore,2,'NAI initial view fetches only metadata and one bounded page');
+        await click('#presetKindNaiPrompts');
+        await until("$('presetNaiPromptList').getAttribute('aria-busy')==='false'");
+        await check(label+' NAI view alone is visible',"!$('presetNaiPromptManager').hidden&&$('presetPromptManager').hidden&&$('presetRandomManager').hidden&&$('presetCosManager').hidden&&getComputedStyle($('presetImportBtn')).visibility==='hidden'&&getComputedStyle($('presetExportBtn')).visibility==='hidden'");
+        await check(label+' NAI controls and text fit',"document.documentElement.scrollWidth<=innerWidth+1&&[...document.querySelectorAll('#presetManagerTabs button,.preset-manager-file-actions button,#presetNaiPromptList button,.nai-prompt-controls input')].every(el=>el.scrollWidth<=el.clientWidth+1)&&[...$('presetNaiPromptList').querySelectorAll('.pill')].every(el=>el.getBoundingClientRect().right<=innerWidth+1)");
+        await evaluate("window.scrollTo(0,0);");
+        await screenshot(label+'-nai-prompt-list');
+        await click('#presetNaiPromptPager [data-manager-page="1"]');
+        await until("PRESET_MANAGER_PAGES.naiPrompts===2&&NAI_PROMPT_ROWS[0]?.id==='nai-recipe-30'");
+        await evaluate("$('presetNaiPromptModel').value='nai5';$('presetNaiPromptModel').dispatchEvent(new Event('change',{bubbles:true}));");
+        await until("PRESET_MANAGER_PAGES.naiPrompts===1&&PRESET_MANAGER_TOTALS.naiPrompts===30&&NAI_PROMPT_ROWS.every(row=>row.model==='nai5')");
+        await evaluate("$('presetNaiPromptCategory').value='maid';$('presetNaiPromptCategory').dispatchEvent(new Event('change',{bubbles:true}));");
+        await until("PRESET_MANAGER_TOTALS.naiPrompts===15&&NAI_PROMPT_ROWS.every(row=>row.categories.includes('maid'))");
+        await evaluate("$('presetNaiPromptSearch').value='no-match';$('presetNaiPromptSearch').dispatchEvent(new Event('input',{bubbles:true}));");
+        await until("PRESET_MANAGER_TOTALS.naiPrompts===0&&$('presetNaiPromptList').textContent.includes('没有匹配')");
+        await evaluate("schedulePresetManagerSearch('naiPrompts','');");
+        await until("PRESET_MANAGER_TOTALS.naiPrompts===15");
+        await click('[data-nai-prompt-detail="0"]');
+        await until("NAI_PROMPT_DETAIL!==null");
+        await check(label+' NAI detail includes complete weighted recipe',"$('naiPromptText').value.includes('1.2::maid, full body::')&&$('naiPromptText').value.includes('负向提示词：')&&$('naiPromptText').value.includes('角色 1 负向：')&&$('naiPromptText').value.includes('extra fingers')");
+        await check(label+' NAI detail modal fits',modalFits('naiPromptModal'));
+        await screenshot(label+'-nai-prompt-detail');
+        await evaluate("window.savedCopyText=copyTextToClipboard;window.copiedNaiText='';copyTextToClipboard=async text=>{window.copiedNaiText=text;};");
+        await click('#naiPromptCopy');
+        await check(label+' NAI copy is complete',"copiedNaiText===$('naiPromptText').value");
+        await cdp.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'});
+        await cdp.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape'});
+        await check(label+' NAI Escape restores focus',"!$('naiPromptModal').classList.contains('show')&&document.activeElement===$('presetNaiPromptList').querySelector('[data-nai-prompt-detail=\"0\"]')");
+        await evaluate("copyTextToClipboard=savedCopyText;PRESET_MANAGER_QUERIES.naiPrompts='error';loadManagedNaiPrompts();");
+        await until("$('presetManagerStatus').textContent.includes('NAI fixture read failed')");
+        await check(label+' NAI error allows retry',"!!$('presetNaiPromptList').querySelector('[data-nai-prompt-retry]')");
+        await evaluate("PRESET_MANAGER_QUERIES.naiPrompts='';");
+        await click('[data-nai-prompt-retry]');
+        await until("PRESET_MANAGER_TOTALS.naiPrompts===15");
+        await evaluate("PRESET_MANAGER_QUERIES.naiPrompts='slow';loadManagedNaiPrompts();");
+        await new Promise(resolve=>setTimeout(resolve,60));
+        await click('#presetKindImage');
+        await new Promise(resolve=>setTimeout(resolve,350));
+        await check(label+' late NAI pages cannot switch current view',"PRESET_KIND==='image'&&!$('presetPromptManager').hidden&&$('presetNaiPromptManager').hidden");
+        await evaluate("$('presetKindNaiPrompts').focus();");
+        await cdp.send('Input.dispatchKeyEvent',{type:'keyDown',key:'End',code:'End'});
+        await cdp.send('Input.dispatchKeyEvent',{type:'keyUp',key:'End',code:'End'});
+        await until("PRESET_KIND==='nai'");
+        await check(label+' preset keyboard tabs work',"document.activeElement===$('presetKindNai')");
+        continue;
+      }
       if(markdownFocus) {
         await evaluate("navigateToTab('base');loadConfig(true);");
         await until('!CONFIG_LOAD_REQUEST');
@@ -598,7 +698,7 @@ async function main() {
       await evaluate("clearPickerCache('nai');");
       for(const kind of ['Image','Cos','Nai']) {
         await click('#presetKind'+kind);
-        await check(label+' preset tabs show one blue selection '+kind,tabsMatch('#presets > .tabs-inline'));
+        await check(label+' preset tabs show one blue selection '+kind,tabsMatch('#presetManagerTabs'));
       }
       await until("PRESET_KIND==='nai'&&$('presetManagerList').querySelectorAll('[data-nai-artist-toggle]').length===30");
       await check(label+' NAI artists start disabled',"[...$('presetManagerList').querySelectorAll('[data-nai-artist-toggle]')].every(button=>button.textContent==='启用'&&button.getAttribute('aria-pressed')==='false')");

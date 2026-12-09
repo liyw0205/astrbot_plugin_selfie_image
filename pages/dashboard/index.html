@@ -781,6 +781,29 @@
     .preset-manager-prompt { min-width:0; color:var(--text-secondary); white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.55; max-height:92px; overflow:auto; }
     .preset-manager-actions { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
     .nai-artist-actions .mini { flex:0 0 72px; width:72px; padding-inline:8px; white-space:nowrap; }
+    .preset-manager-toolbar { display:grid; gap:8px; margin-top:12px; }
+    .preset-manager-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:0; }
+    .preset-manager-file-actions { display:grid; grid-template-columns:repeat(3,104px); justify-content:end; gap:8px; }
+    .preset-manager-toolbar button { width:100%; min-width:0; height:40px; padding:8px; white-space:nowrap; font-size:14px; }
+    .preset-manager-status { min-height:20px; line-height:20px; margin:12px 0; overflow-wrap:anywhere; }
+    .nai-prompt-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(160px,.3fr) minmax(180px,.4fr); gap:12px; align-items:end; }
+    .nai-prompt-controls input { margin:0; }
+    #presetNaiPromptManager .preset-manager-row { border-radius:8px; }
+    #presetNaiPromptManager .preset-manager-row > div:first-child { min-width:0; }
+    #presetNaiPromptManager .pill { max-width:100%; overflow-wrap:anywhere; }
+    #presetNaiPromptManager .preset-manager-prompt { overflow:hidden; }
+    #presetNaiPromptManager .preset-manager-actions { align-items:center; flex-wrap:nowrap; }
+    #presetNaiPromptManager .icon-button svg, #naiPromptCopy svg { width:18px; height:18px; }
+    @media (max-width:1000px) {
+      .preset-manager-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .nai-prompt-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .nai-prompt-controls > input { grid-column:1 / -1; }
+    }
+    @media (max-width:420px) {
+      .preset-manager-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .preset-manager-file-actions { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .nai-prompt-controls { grid-template-columns:minmax(0,1fr); }
+    }
     .random-prompt-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,.4fr); gap:12px; align-items:end; }
     .random-prompt-controls input { margin:0; }
     #presetRandomManager .preset-manager-row { border-radius:8px; }
@@ -1769,23 +1792,23 @@
       <div class="between">
         <div>
           <h2>预设管理</h2>
-          <p class="muted">管理生图预设和 NAI 画师串。JSON 文件按名称合并，重名项会被覆盖。</p>
         </div>
-        <div class="actions">
+      </div>
+      <div class="preset-manager-toolbar">
+        <div id="presetManagerTabs" class="tabs-inline preset-manager-tabs" role="tablist" aria-label="预设类型">
+          <button id="presetKindImage" class="secondary active" type="button" role="tab" aria-selected="true">生图预设</button>
+          <button id="presetKindCos" class="secondary" type="button" role="tab" aria-selected="false" tabindex="-1">COS 池</button>
+          <button id="presetKindRandom" class="secondary" type="button" role="tab" aria-selected="false" tabindex="-1">随机提示词</button>
+          <button id="presetKindNaiPrompts" class="secondary" type="button" role="tab" aria-selected="false" tabindex="-1">NAI 提示词</button>
+          <button id="presetKindNai" class="secondary" type="button" role="tab" aria-selected="false" tabindex="-1">NAI 画师串</button>
+        </div>
+        <div class="preset-manager-file-actions">
           <button class="secondary" id="presetImportBtn" type="button">导入文件</button>
           <button class="secondary" id="presetExportBtn" type="button">导出文件</button>
+          <button class="secondary" id="presetReloadBtn" type="button">刷新列表</button>
         </div>
       </div>
-      <div class="tabs-inline" style="margin-top:12px" role="tablist" aria-label="预设类型">
-        <button id="presetKindImage" class="secondary active" type="button" role="tab" aria-selected="true">生图预设</button>
-        <button id="presetKindCos" class="secondary" type="button" role="tab" aria-selected="false" tabindex="-1">COS 池</button>
-        <button id="presetKindRandom" class="secondary" type="button" role="tab" aria-selected="false" tabindex="-1">随机提示词</button>
-        <button id="presetKindNai" class="secondary" type="button" role="tab" aria-selected="false" tabindex="-1">NAI 画师串</button>
-      </div>
-      <div class="between" style="margin-top:12px">
-        <span id="presetManagerStatus" class="status">正在读取预设…</span>
-        <button class="secondary" id="presetReloadBtn" type="button">刷新列表</button>
-      </div>
+      <div id="presetManagerStatus" class="status preset-manager-status" role="status">正在读取预设…</div>
       <div id="presetManagerViews" class="preset-manager-views">
         <div id="presetPromptManager" class="preset-manager-view">
           <input id="presetManagerSearch" type="search" placeholder="搜索预设名或提示词" aria-label="搜索预设名或提示词">
@@ -1835,6 +1858,19 @@
           </div>
           <div id="presetRandomManagerList" class="preset-manager-list" aria-busy="false"></div>
           <div id="presetRandomManagerPager" class="catalog-pager"></div>
+        </div>
+        <div id="presetNaiPromptManager" class="preset-manager-view" hidden>
+          <div class="nai-prompt-controls">
+            <input id="presetNaiPromptSearch" type="search" maxlength="200" placeholder="搜索标题、作者或提示词" aria-label="搜索 NAI 提示词">
+            <div><label for="presetNaiPromptModel">NAI 版本</label>
+              <select id="presetNaiPromptModel" aria-label="筛选 NAI 版本"><option value="">全部版本</option></select>
+            </div>
+            <div><label for="presetNaiPromptCategory">主题分类</label>
+              <select id="presetNaiPromptCategory" aria-label="筛选 NAI 主题分类"><option value="">全部分类</option></select>
+            </div>
+          </div>
+          <div id="presetNaiPromptList" class="preset-manager-list" aria-busy="false"></div>
+          <div id="presetNaiPromptPager" class="catalog-pager"></div>
         </div>
       </div>
       <div class="floating-actions" aria-label="预设操作">
@@ -2310,6 +2346,25 @@
       <div class="modal-footer actions">
         <button id="randomPromptCopy" class="icon-button" type="button" aria-label="复制提示词" title="复制提示词" disabled></button>
         <button id="randomPromptSavePreset" class="secondary" type="button" disabled>另存为预设</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="naiPromptModal" class="modal-mask">
+    <div class="modal random-prompt-dialog" role="dialog" aria-modal="true" aria-labelledby="naiPromptTitle">
+      <div class="between">
+        <h2 id="naiPromptTitle">NAI 提示词</h2>
+        <button id="naiPromptClose" class="icon-button" type="button" aria-label="关闭" title="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="naiPromptMeta" class="preset-manager-meta"></div>
+        <label for="naiPromptText">正向、负向及角色提示词</label>
+        <textarea id="naiPromptText" rows="12" readonly></textarea>
+        <div id="naiPromptStatus" class="status" role="status"></div>
+        <button id="naiPromptRetry" class="secondary mini" type="button" hidden>重试</button>
+      </div>
+      <div class="modal-footer actions">
+        <button id="naiPromptCopy" class="icon-button" type="button" aria-label="复制完整提示词" title="复制完整提示词" disabled></button>
       </div>
     </div>
   </div>
@@ -3134,11 +3189,12 @@
     let PRESET_EDIT_KIND = 'image';
     let PRESET_KIND = 'image';
     let PRESET_LOAD_SEQ = 0;
-    const PRESET_MANAGER_PAGES = {image: 1, cos: 1, nai: 1, random: 1};
-    const PRESET_MANAGER_TOTALS = {image: 0, cos: 0, nai: 0, random: 0};
-    const PRESET_MANAGER_SEARCH_TIMERS = {image: null, cos: null, nai: null, random: null};
-    const PRESET_MANAGER_QUERIES = {image: '', cos: '', nai: '', random: ''};
-    const PRESET_MANAGER_FILTERS = {image: '', cos: '', random: ''};
+    const PRESET_MANAGER_PAGES = {image: 1, cos: 1, nai: 1, random: 1, naiPrompts: 1};
+    const PRESET_MANAGER_TOTALS = {image: 0, cos: 0, nai: 0, random: 0, naiPrompts: 0};
+    const PRESET_MANAGER_SEARCH_TIMERS = {image: null, cos: null, nai: null, random: null, naiPrompts: null};
+    const PRESET_MANAGER_QUERIES = {image: '', cos: '', nai: '', random: '', naiPrompts: ''};
+    const PRESET_MANAGER_FILTERS = {image: '', cos: '', random: '', naiPrompts: ''};
+    let NAI_PROMPT_MODEL_FILTER = '';
     let COS_MANAGER_SERIES_OPTIONS = [];
     const PRESET_MANAGER_REVISIONS = {image: 0, cos: 0, nai: 0};
     let COS_POOL_REVISION = 0;
@@ -3154,6 +3210,7 @@
       const scope = dashboardPersistScope();
       if (DASHBOARD_PERSIST_HYDRATED_SCOPE && DASHBOARD_PERSIST_HYDRATED_SCOPE !== scope) {
         clearRandomPromptCache(false);
+        clearNaiPromptCache();
         DASHBOARD_PERSIST_STORAGE_HYDRATION_SEQ += 1;
         PICKER_CATALOG_CACHE_VERSION += 1;
         RECORD_PAGE_CACHE_VERSION += 1;
@@ -11232,6 +11289,7 @@ Source prompt:
       PICKER_CATALOG_CACHE_VERSION += 1;
       const normalized = String(kind || '').trim().toLowerCase();
       if (!normalized || normalized === 'random') clearRandomPromptCache();
+      if (!normalized || normalized === 'naiprompts') clearNaiPromptCache();
       const clearEntry = entry => {
         entry.data = [];
         entry.loadedAt = 0;
@@ -11613,6 +11671,7 @@ Source prompt:
     async function loadManagedPromptPresets(kind = PRESET_KIND, {quiet = false} = {}) {
       if (kind === 'cos') return loadManagedCosPool();
       if (kind === 'random') return loadManagedRandomPrompts();
+      if (kind === 'naiPrompts') return loadManagedNaiPrompts();
       const requestedKind = kind === 'nai' ? 'nai' : 'image';
       PRESET_KIND = requestedKind;
       if (!quiet) presetManagerStatus('正在读取预设…');
@@ -11730,7 +11789,7 @@ Source prompt:
       }
     }
     function renderPresetManagerPager(kind) {
-      const id = kind === 'cos' ? 'presetCosManagerPager' : kind === 'random' ? 'presetRandomManagerPager' : 'presetManagerPager';
+      const id = kind === 'cos' ? 'presetCosManagerPager' : kind === 'random' ? 'presetRandomManagerPager' : kind === 'naiPrompts' ? 'presetNaiPromptPager' : 'presetManagerPager';
       const wrap = $(id);
       if (!wrap) return;
       const total = PRESET_MANAGER_TOTALS[kind] || 0;
@@ -11738,7 +11797,7 @@ Source prompt:
       const pages = Math.max(1, Math.ceil(total / PICKER_PAGE_SIZE));
       if (pages <= 1) { if (wrap.innerHTML) wrap.innerHTML = ''; return; }
       const start = (page - 1) * PICKER_PAGE_SIZE + 1;
-      const end = Math.min(total, start + (kind === 'cos' ? COS_MANAGE_ROWS.length : kind === 'random' ? RANDOM_PROMPT_ROWS.length : PRESET_MANAGE_ROWS.length) - 1);
+      const end = Math.min(total, start + (kind === 'cos' ? COS_MANAGE_ROWS.length : kind === 'random' ? RANDOM_PROMPT_ROWS.length : kind === 'naiPrompts' ? NAI_PROMPT_ROWS.length : PRESET_MANAGE_ROWS.length) - 1);
       const renderKey = JSON.stringify([kind, page, pages, start, end, total]);
       if (wrap.__presetPagerRenderKey === renderKey && wrap.innerHTML) return;
       wrap.__presetPagerRenderKey = renderKey;
@@ -11754,6 +11813,7 @@ Source prompt:
       PRESET_MANAGER_PAGES[kind] = 1;
       PRESET_LOAD_SEQ += 1;
       if (kind === 'random') cancelRandomPromptRequests('page:');
+      if (kind === 'naiPrompts') cancelNaiPromptRequests('page:');
       clearTimeout(PRESET_MANAGER_SEARCH_TIMERS[kind]);
       PRESET_MANAGER_SEARCH_TIMERS[kind] = setTimeout(() => {
         if (PRESET_KIND !== kind) return;
@@ -11762,11 +11822,16 @@ Source prompt:
       }, 250);
     }
     async function switchPresetKind(kind) {
-      PRESET_KIND = ['cos', 'nai', 'random'].includes(kind) ? kind : 'image';
+      PRESET_KIND = ['cos', 'nai', 'random', 'naiPrompts'].includes(kind) ? kind : 'image';
       PRESET_LOAD_SEQ += 1;
       if (PRESET_KIND !== 'random') cancelRandomPromptRequests('page:');
+      if (PRESET_KIND !== 'naiPrompts') {
+        cancelNaiPromptRequests();
+        closeNaiPromptDetail();
+        $('presetNaiPromptList')?.setAttribute('aria-busy', 'false');
+      }
       Object.values(PRESET_MANAGER_SEARCH_TIMERS).forEach(clearTimeout);
-      for (const [value, id] of [['image', 'presetKindImage'], ['cos', 'presetKindCos'], ['random', 'presetKindRandom'], ['nai', 'presetKindNai']]) {
+      for (const [value, id] of [['image', 'presetKindImage'], ['cos', 'presetKindCos'], ['random', 'presetKindRandom'], ['naiPrompts', 'presetKindNaiPrompts'], ['nai', 'presetKindNai']]) {
         const button = $(id), active = PRESET_KIND === value;
         button.classList.toggle('active', active);
         button.setAttribute('aria-selected', String(active));
@@ -11782,6 +11847,12 @@ Source prompt:
       }
       const isCos = PRESET_KIND === 'cos';
       const isRandom = PRESET_KIND === 'random';
+      const isNaiPrompts = PRESET_KIND === 'naiPrompts';
+      const naiPromptManager = $('presetNaiPromptManager');
+      if (naiPromptManager) {
+        naiPromptManager.hidden = !isNaiPrompts;
+        naiPromptManager.style.display = isNaiPrompts ? '' : 'none';
+      }
       const randomManager = $('presetRandomManager');
       if (randomManager) {
         randomManager.hidden = !isRandom;
@@ -11790,17 +11861,15 @@ Source prompt:
       const promptManager = $('presetPromptManager');
       const cosManager = $('presetCosManager');
       if (promptManager) {
-        promptManager.hidden = isCos || isRandom;
-        promptManager.style.display = isCos || isRandom ? 'none' : '';
+        promptManager.hidden = isCos || isRandom || isNaiPrompts;
+        promptManager.style.display = isCos || isRandom || isNaiPrompts ? 'none' : '';
       }
       if (cosManager) {
         cosManager.hidden = !isCos;
         cosManager.style.display = isCos ? '' : 'none';
       }
-      if ($('presetAddBtn')) $('presetAddBtn').style.display = isCos || isRandom ? 'none' : '';
-      for (const id of ['presetImportBtn', 'presetExportBtn']) if ($(id)) $(id).style.display = isRandom ? 'none' : '';
-      if ($('presetImportBtn')) $('presetImportBtn').textContent = isCos ? '导入池文件' : '导入文件';
-      if ($('presetExportBtn')) $('presetExportBtn').textContent = isCos ? '导出池文件' : '导出文件';
+      if ($('presetAddBtn')) $('presetAddBtn').style.display = isCos || isRandom || isNaiPrompts ? 'none' : '';
+      for (const id of ['presetImportBtn', 'presetExportBtn']) if ($(id)) $(id).style.visibility = isRandom || isNaiPrompts ? 'hidden' : '';
       presetManagerStatus(isCos ? 'COS 池管理' : '正在读取预设…');
       if (isCos) await loadManagedCosPool();
       else await loadManagedPromptPresets(PRESET_KIND);
@@ -12358,6 +12427,249 @@ Source prompt:
       $('presetName').value = item.title.slice(0, 100);
       $('presetPrompt').value = item.prompt;
       $('presetDescription').value = [randomPromptCategoryTitle(item.category), item.author].filter(Boolean).join(' · ');
+    }
+    const NAI_PROMPT_CACHE = new Map();
+    const NAI_PROMPT_CACHE_TTL_MS = 10 * 60 * 1000;
+    const NAI_PROMPT_CACHE_MAX_BYTES = 1024 * 1024;
+    let NAI_PROMPT_CACHE_VERSION = 0;
+    let NAI_PROMPT_INDEX = null;
+    let NAI_PROMPT_ROWS = [];
+    let NAI_PROMPT_DETAIL = null;
+    let NAI_PROMPT_DETAIL_SEQ = 0;
+    let NAI_PROMPT_DETAIL_ITEM = null;
+    let NAI_PROMPT_RETURN_FOCUS = null;
+
+    function cancelNaiPromptRequests(prefix = '', keepKey = '') {
+      for (const [key, entry] of NAI_PROMPT_CACHE) {
+        if (key.startsWith(prefix) && key !== keepKey && entry.request) {
+          NAI_PROMPT_CACHE.delete(key);
+          entry.controller.abort();
+        }
+      }
+    }
+    function clearNaiPromptCache() {
+      NAI_PROMPT_CACHE_VERSION += 1;
+      PRESET_LOAD_SEQ += 1;
+      cancelNaiPromptRequests();
+      NAI_PROMPT_CACHE.clear();
+      NAI_PROMPT_INDEX = null;
+      NAI_PROMPT_ROWS = [];
+      PRESET_MANAGER_TOTALS.naiPrompts = 0;
+      closeNaiPromptDetail();
+      if ($('presetNaiPromptList')) $('presetNaiPromptList').innerHTML = '';
+    }
+    function pruneNaiPromptCache() {
+      let bytes = [...NAI_PROMPT_CACHE.values()].reduce((sum, entry) => sum + entry.size, 0);
+      while (NAI_PROMPT_CACHE.size > 32 || bytes > NAI_PROMPT_CACHE_MAX_BYTES) {
+        const key = NAI_PROMPT_CACHE.keys().next().value;
+        const entry = NAI_PROMPT_CACHE.get(key);
+        bytes -= entry.size;
+        NAI_PROMPT_CACHE.delete(key);
+        entry.controller.abort();
+      }
+    }
+    async function fetchNaiPromptCached(key, path) {
+      await ensureDashboardPersistentCachesHydrated();
+      const cached = NAI_PROMPT_CACHE.get(key);
+      if (cached?.data && Date.now() - cached.loadedAt < NAI_PROMPT_CACHE_TTL_MS) {
+        NAI_PROMPT_CACHE.delete(key);
+        NAI_PROMPT_CACHE.set(key, cached);
+        return cached.data;
+      }
+      if (cached?.request) return cached.request;
+      const version = NAI_PROMPT_CACHE_VERSION;
+      const entry = {data:null, size:0, loadedAt:0, controller:new AbortController(), request:null};
+      entry.request = (async () => {
+        try {
+          const response = await catalogApi(path, entry.controller.signal);
+          const data = response.data;
+          if (!data || typeof data !== 'object') throw new Error('NAI 提示词读取失败');
+          if (version === NAI_PROMPT_CACHE_VERSION && NAI_PROMPT_CACHE.get(key) === entry) {
+            entry.data = data;
+            entry.loadedAt = Date.now();
+            entry.size = JSON.stringify(data).length * 2;
+            entry.request = null;
+            NAI_PROMPT_CACHE.delete(key);
+            if (entry.size <= NAI_PROMPT_CACHE_MAX_BYTES) NAI_PROMPT_CACHE.set(key, entry);
+            pruneNaiPromptCache();
+          }
+          return data;
+        } catch (error) {
+          if (NAI_PROMPT_CACHE.get(key) === entry) NAI_PROMPT_CACHE.delete(key);
+          throw error;
+        }
+      })();
+      NAI_PROMPT_CACHE.set(key, entry);
+      pruneNaiPromptCache();
+      return entry.request;
+    }
+    async function fetchNaiPromptIndex() {
+      await ensureDashboardPersistentCachesHydrated();
+      const version = NAI_PROMPT_CACHE_VERSION;
+      const index = await fetchNaiPromptCached('index', '/api/nai-prompts/index');
+      if (version !== NAI_PROMPT_CACHE_VERSION) return null;
+      if (!index.revision || !Array.isArray(index.model_options) || !Array.isArray(index.category_options)) {
+        throw new Error('NAI 提示词目录格式错误');
+      }
+      if (NAI_PROMPT_INDEX && NAI_PROMPT_INDEX.revision !== index.revision) {
+        cancelNaiPromptRequests('page:');
+        cancelNaiPromptRequests('detail:');
+        for (const key of [...NAI_PROMPT_CACHE.keys()]) if (key !== 'index') NAI_PROMPT_CACHE.delete(key);
+        closeNaiPromptDetail();
+      }
+      NAI_PROMPT_INDEX = index;
+      return index;
+    }
+    function naiPromptModelTitle(model) {
+      return NAI_PROMPT_INDEX?.model_options.find(option => option.id === model)?.title || model;
+    }
+    function naiPromptCategoryTitles(categories) {
+      return (categories || []).map(id => NAI_PROMPT_INDEX?.category_options.find(option => option.id === id)?.title || id);
+    }
+    function renderNaiPromptFilters() {
+      $('presetNaiPromptModel').innerHTML = '<option value="">全部版本</option>' + NAI_PROMPT_INDEX.model_options
+        .map(option => `<option value="${escapeHtml(option.id)}">${escapeHtml(option.title)}（${Number(option.count)}）</option>`).join('');
+      $('presetNaiPromptModel').value = NAI_PROMPT_MODEL_FILTER;
+      $('presetNaiPromptCategory').innerHTML = '<option value="">全部分类</option>' + NAI_PROMPT_INDEX.category_options
+        .map(option => {
+          const count = NAI_PROMPT_MODEL_FILTER ? option.model_counts?.[NAI_PROMPT_MODEL_FILTER] || 0 : option.count;
+          return `<option value="${escapeHtml(option.id)}">${escapeHtml(option.title)}（${Number(count)}）</option>`;
+        }).join('');
+      $('presetNaiPromptCategory').value = PRESET_MANAGER_FILTERS.naiPrompts || '';
+    }
+    function renderManagedNaiPrompts() {
+      const wrap = $('presetNaiPromptList');
+      wrap.innerHTML = NAI_PROMPT_ROWS.map((item, index) => `<article class="preset-manager-row">
+        <div><div class="preset-manager-name">${escapeHtml(item.title)}</div>
+          <div class="preset-manager-meta"><span class="pill">${escapeHtml(naiPromptModelTitle(item.model))}</span>${naiPromptCategoryTitles(item.categories).map(title => `<span class="pill">${escapeHtml(title)}</span>`).join('')}${item.author ? `<span class="pill">${escapeHtml(item.author)}</span>` : ''}${item.character_count ? `<span class="pill">角色分区 ${Number(item.character_count)}</span>` : ''}</div></div>
+        <div class="preset-manager-prompt">${escapeHtml(item.preview || '')}${item.truncated ? '…' : ''}</div>
+        <div class="preset-manager-actions">
+          <button class="secondary mini" type="button" data-nai-prompt-detail="${index}">查看正文</button>
+          <button class="icon-button" type="button" data-nai-prompt-copy="${index}" title="复制完整提示词" aria-label="复制完整提示词">${copyIconSvg()}</button>
+        </div></article>`).join('') || '<div class="status">没有匹配的 NAI 提示词。</div>';
+      wrap.querySelectorAll('[data-nai-prompt-detail]').forEach(button => button.onclick = () => {
+        void openNaiPromptDetail(NAI_PROMPT_ROWS[Number(button.dataset.naiPromptDetail)], button);
+      });
+      wrap.querySelectorAll('[data-nai-prompt-copy]').forEach(button => button.onclick = async () => {
+        const item = NAI_PROMPT_ROWS[Number(button.dataset.naiPromptCopy)];
+        const version = NAI_PROMPT_CACHE_VERSION;
+        const seq = PRESET_LOAD_SEQ;
+        button.disabled = true;
+        try {
+          const data = await fetchNaiPromptDetail(item.id);
+          if (version !== NAI_PROMPT_CACHE_VERSION || seq !== PRESET_LOAD_SEQ || PRESET_KIND !== 'naiPrompts') return;
+          await copyTextToClipboard(data.prompt);
+          showToast('完整提示词已复制', 'ok');
+        } catch (error) {
+          if (error.name !== 'AbortError') showToast(error.message || '复制失败', 'bad');
+        } finally { button.disabled = false; }
+      });
+      renderPresetManagerPager('naiPrompts');
+    }
+    async function loadManagedNaiPrompts() {
+      PRESET_KIND = 'naiPrompts';
+      const seq = ++PRESET_LOAD_SEQ;
+      const page = PRESET_MANAGER_PAGES.naiPrompts;
+      const query = String(PRESET_MANAGER_QUERIES.naiPrompts || '').trim();
+      const wrap = $('presetNaiPromptList');
+      wrap.setAttribute('aria-busy', 'true');
+      presetManagerStatus('正在读取 NAI 提示词…');
+      try {
+        const index = await fetchNaiPromptIndex();
+        if (!index || seq !== PRESET_LOAD_SEQ || PRESET_KIND !== 'naiPrompts') return;
+        if (NAI_PROMPT_MODEL_FILTER && !index.model_options.some(option => option.id === NAI_PROMPT_MODEL_FILTER)) NAI_PROMPT_MODEL_FILTER = '';
+        let category = PRESET_MANAGER_FILTERS.naiPrompts || '';
+        if (category && !index.category_options.some(option => option.id === category)) {
+          PRESET_MANAGER_FILTERS.naiPrompts = '';
+          PRESET_MANAGER_PAGES.naiPrompts = 1;
+          return loadManagedNaiPrompts();
+        }
+        renderNaiPromptFilters();
+        $('presetNaiPromptSearch').value = PRESET_MANAGER_QUERIES.naiPrompts || '';
+        const params = new URLSearchParams({model:NAI_PROMPT_MODEL_FILTER, category, search:query,
+          limit:String(PICKER_PAGE_SIZE), offset:String((page - 1) * PICKER_PAGE_SIZE), revision:index.revision});
+        const key = 'page:' + JSON.stringify([index.revision, NAI_PROMPT_MODEL_FILTER, category, query, page]);
+        cancelNaiPromptRequests('page:', key);
+        const data = await fetchNaiPromptCached(key, '/api/nai-prompts?' + params);
+        if (seq !== PRESET_LOAD_SEQ || PRESET_KIND !== 'naiPrompts') return;
+        if (!Array.isArray(data.items) || data.revision !== index.revision) throw new Error('NAI 提示词库已更新，请刷新列表');
+        NAI_PROMPT_ROWS = data.items;
+        PRESET_MANAGER_TOTALS.naiPrompts = Number(data.total || 0);
+        const pages = Math.max(1, Math.ceil(PRESET_MANAGER_TOTALS.naiPrompts / PICKER_PAGE_SIZE));
+        if (page > pages) { PRESET_MANAGER_PAGES.naiPrompts = pages; return loadManagedNaiPrompts(); }
+        renderManagedNaiPrompts();
+        presetManagerStatus(`NAI 提示词 · 共 ${PRESET_MANAGER_TOTALS.naiPrompts} 条 · 第 ${page}/${pages} 页`);
+      } catch (error) {
+        if (seq !== PRESET_LOAD_SEQ || PRESET_KIND !== 'naiPrompts' || error.name === 'AbortError') return;
+        NAI_PROMPT_ROWS = [];
+        PRESET_MANAGER_TOTALS.naiPrompts = 0;
+        $('presetNaiPromptPager').innerHTML = '';
+        presetManagerStatus(error.message || 'NAI 提示词读取失败', true);
+        wrap.innerHTML = '<div class="status"><button class="secondary mini" type="button" data-nai-prompt-retry>重试</button></div>';
+        wrap.querySelector('[data-nai-prompt-retry]').onclick = () => { clearNaiPromptCache(); void loadManagedNaiPrompts(); };
+      } finally {
+        if (seq === PRESET_LOAD_SEQ) wrap.setAttribute('aria-busy', 'false');
+      }
+    }
+    async function fetchNaiPromptDetail(id) {
+      const index = await fetchNaiPromptIndex();
+      if (!index) throw new Error('NAI 提示词目录已失效');
+      const params = new URLSearchParams({id, revision:index.revision});
+      const data = await fetchNaiPromptCached('detail:' + JSON.stringify([index.revision, id]), '/api/nai-prompts/detail?' + params);
+      if (data.id !== id || data.revision !== index.revision || typeof data.prompt !== 'string') throw new Error('NAI 提示词正文格式错误');
+      return data;
+    }
+    function closeNaiPromptDetail() {
+      NAI_PROMPT_DETAIL_SEQ += 1;
+      NAI_PROMPT_DETAIL = null;
+      NAI_PROMPT_DETAIL_ITEM = null;
+      $('naiPromptModal')?.classList.remove('show');
+      if ($('naiPromptText')) $('naiPromptText').value = '';
+      NAI_PROMPT_RETURN_FOCUS?.focus({preventScroll:true});
+      NAI_PROMPT_RETURN_FOCUS = null;
+      cancelNaiPromptRequests('detail:');
+    }
+    async function openNaiPromptDetail(item, button = null) {
+      if (!item?.id) return;
+      closeNaiPromptDetail();
+      NAI_PROMPT_RETURN_FOCUS = button;
+      NAI_PROMPT_DETAIL_ITEM = item;
+      const seq = ++NAI_PROMPT_DETAIL_SEQ;
+      $('naiPromptTitle').textContent = item.title;
+      $('naiPromptMeta').textContent = '';
+      $('naiPromptStatus').textContent = '正在读取正文…';
+      $('naiPromptRetry').hidden = true;
+      $('naiPromptCopy').disabled = true;
+      $('naiPromptModal').classList.add('show');
+      $('naiPromptClose').focus();
+      try {
+        const data = await fetchNaiPromptDetail(item.id);
+        if (seq !== NAI_PROMPT_DETAIL_SEQ) return;
+        NAI_PROMPT_DETAIL = data;
+        $('naiPromptTitle').textContent = data.title;
+        $('naiPromptMeta').textContent = [naiPromptModelTitle(data.model), ...naiPromptCategoryTitles(data.categories), data.author, data.collection].filter(Boolean).join(' · ');
+        $('naiPromptText').value = data.prompt;
+        $('naiPromptStatus').textContent = '';
+        $('naiPromptCopy').disabled = false;
+      } catch (error) {
+        if (seq !== NAI_PROMPT_DETAIL_SEQ || error.name === 'AbortError') return;
+        $('naiPromptStatus').textContent = error.message || '正文读取失败';
+        $('naiPromptRetry').hidden = false;
+      }
+    }
+    function retryNaiPromptDetail() {
+      const item = NAI_PROMPT_DETAIL_ITEM;
+      const button = NAI_PROMPT_RETURN_FOCUS;
+      clearNaiPromptCache();
+      void loadManagedNaiPrompts();
+      void openNaiPromptDetail(item, button);
+    }
+    async function copyNaiPromptDetail() {
+      if (!NAI_PROMPT_DETAIL) return;
+      try {
+        await copyTextToClipboard(NAI_PROMPT_DETAIL.prompt);
+        showToast('完整提示词已复制', 'ok');
+      } catch (error) { $('naiPromptStatus').textContent = error.message || '复制失败'; }
     }
     function renderStudioPromptChips() {
       const wrap = $('studioPromptChips');
@@ -13870,6 +14182,7 @@ Source prompt:
       else if (mask === $('mediaLightboxModal')) closeMediaLightbox();
       else if (mask === $('presetEditorModal')) closePresetEditor();
       else if (mask === $('randomPromptModal')) closeRandomPromptDetail();
+      else if (mask === $('naiPromptModal')) closeNaiPromptDetail();
       else if (mask === $('cosPoolModal')) closeCosPoolModal();
       else if (mask === $('studioCreateModal')) closeStudioCreateModal();
       else if (mask === $('studioConnectModal')) closeStudioConnectModal();
@@ -13880,6 +14193,7 @@ Source prompt:
       if (event.key !== 'Escape') return;
       if ($('confirmModal')?.classList.contains('show')) { closeConfirmAction(false); return; }
       if ($('randomPromptModal')?.classList.contains('show')) { closeRandomPromptDetail(); return; }
+      if ($('naiPromptModal')?.classList.contains('show')) { closeNaiPromptDetail(); return; }
       if ($('mediaLightboxModal')?.classList.contains('show')) { closeMediaLightbox(); return; }
       if ($('cosPoolModal')?.classList.contains('show')) { closeCosPoolModal(); return; }
       if ($('catalogPickerModal')?.classList.contains('show')) { closeCatalogPicker(); return; }
@@ -13923,6 +14237,16 @@ Source prompt:
     $('presetKindCos').onclick = () => switchPresetKind('cos');
     $('presetKindRandom').onclick = () => switchPresetKind('random');
     $('presetKindNai').onclick = () => switchPresetKind('nai');
+    $('presetKindNaiPrompts').onclick = () => switchPresetKind('naiPrompts');
+    const presetTabs = [...$('presetManagerTabs').querySelectorAll('[role="tab"]')];
+    presetTabs.forEach((button, index) => button.onkeydown = event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? presetTabs.length - 1
+        : (index + (event.key === 'ArrowLeft' ? -1 : 1) + presetTabs.length) % presetTabs.length;
+      presetTabs[next].click();
+      presetTabs[next].focus({preventScroll:true});
+    });
     $('presetManagerSearch').oninput = event => {
       schedulePresetManagerSearch(PRESET_KIND === 'nai' ? 'nai' : 'image', event.target.value);
     };
@@ -13952,6 +14276,19 @@ Source prompt:
     $('randomPromptCopy').onclick = copyRandomPromptDetail;
     $('randomPromptSavePreset').onclick = saveRandomPromptAsPreset;
     $('randomPromptRetry').onclick = retryRandomPromptDetail;
+    $('presetNaiPromptSearch').oninput = event => schedulePresetManagerSearch('naiPrompts', event.target.value);
+    for (const id of ['presetNaiPromptModel', 'presetNaiPromptCategory']) $(id).onchange = () => {
+      clearTimeout(PRESET_MANAGER_SEARCH_TIMERS.naiPrompts);
+      NAI_PROMPT_MODEL_FILTER = $('presetNaiPromptModel').value;
+      PRESET_MANAGER_FILTERS.naiPrompts = $('presetNaiPromptCategory').value;
+      PRESET_MANAGER_PAGES.naiPrompts = 1;
+      cancelNaiPromptRequests('page:');
+      void loadManagedNaiPrompts();
+    };
+    $('naiPromptClose').onclick = closeNaiPromptDetail;
+    $('naiPromptCopy').innerHTML = copyIconSvg();
+    $('naiPromptCopy').onclick = copyNaiPromptDetail;
+    $('naiPromptRetry').onclick = retryNaiPromptDetail;
     $('presetImportBtn').onclick = openPresetImport;
     $('presetExportBtn').onclick = openPresetExport;
     $('presetCosMaintainBtn').onclick = openCosPoolModal;

@@ -138,6 +138,7 @@
       else if (mask === $('mediaLightboxModal')) closeMediaLightbox();
       else if (mask === $('presetEditorModal')) closePresetEditor();
       else if (mask === $('randomPromptModal')) closeRandomPromptDetail();
+      else if (mask === $('naiPromptModal')) closeNaiPromptDetail();
       else if (mask === $('cosPoolModal')) closeCosPoolModal();
       else if (mask === $('studioCreateModal')) closeStudioCreateModal();
       else if (mask === $('studioConnectModal')) closeStudioConnectModal();
@@ -148,6 +149,7 @@
       if (event.key !== 'Escape') return;
       if ($('confirmModal')?.classList.contains('show')) { closeConfirmAction(false); return; }
       if ($('randomPromptModal')?.classList.contains('show')) { closeRandomPromptDetail(); return; }
+      if ($('naiPromptModal')?.classList.contains('show')) { closeNaiPromptDetail(); return; }
       if ($('mediaLightboxModal')?.classList.contains('show')) { closeMediaLightbox(); return; }
       if ($('cosPoolModal')?.classList.contains('show')) { closeCosPoolModal(); return; }
       if ($('catalogPickerModal')?.classList.contains('show')) { closeCatalogPicker(); return; }
@@ -191,6 +193,16 @@
     $('presetKindCos').onclick = () => switchPresetKind('cos');
     $('presetKindRandom').onclick = () => switchPresetKind('random');
     $('presetKindNai').onclick = () => switchPresetKind('nai');
+    $('presetKindNaiPrompts').onclick = () => switchPresetKind('naiPrompts');
+    const presetTabs = [...$('presetManagerTabs').querySelectorAll('[role="tab"]')];
+    presetTabs.forEach((button, index) => button.onkeydown = event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? presetTabs.length - 1
+        : (index + (event.key === 'ArrowLeft' ? -1 : 1) + presetTabs.length) % presetTabs.length;
+      presetTabs[next].click();
+      presetTabs[next].focus({preventScroll:true});
+    });
     $('presetManagerSearch').oninput = event => {
       schedulePresetManagerSearch(PRESET_KIND === 'nai' ? 'nai' : 'image', event.target.value);
     };
@@ -220,6 +232,19 @@
     $('randomPromptCopy').onclick = copyRandomPromptDetail;
     $('randomPromptSavePreset').onclick = saveRandomPromptAsPreset;
     $('randomPromptRetry').onclick = retryRandomPromptDetail;
+    $('presetNaiPromptSearch').oninput = event => schedulePresetManagerSearch('naiPrompts', event.target.value);
+    for (const id of ['presetNaiPromptModel', 'presetNaiPromptCategory']) $(id).onchange = () => {
+      clearTimeout(PRESET_MANAGER_SEARCH_TIMERS.naiPrompts);
+      NAI_PROMPT_MODEL_FILTER = $('presetNaiPromptModel').value;
+      PRESET_MANAGER_FILTERS.naiPrompts = $('presetNaiPromptCategory').value;
+      PRESET_MANAGER_PAGES.naiPrompts = 1;
+      cancelNaiPromptRequests('page:');
+      void loadManagedNaiPrompts();
+    };
+    $('naiPromptClose').onclick = closeNaiPromptDetail;
+    $('naiPromptCopy').innerHTML = copyIconSvg();
+    $('naiPromptCopy').onclick = copyNaiPromptDetail;
+    $('naiPromptRetry').onclick = retryNaiPromptDetail;
     $('presetImportBtn').onclick = openPresetImport;
     $('presetExportBtn').onclick = openPresetExport;
     $('presetCosMaintainBtn').onclick = openCosPoolModal;

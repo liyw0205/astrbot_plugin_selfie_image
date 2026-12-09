@@ -10,6 +10,7 @@ const SMOKE_SCRIPTS = [
   'backup_smoke.js',
   'wardrobe_smoke.js',
   'dashboard_content_smoke.js',
+  'dashboard_nai_prompt_smoke.js',
   'identity_pool_browser_smoke.js',
 ];
 

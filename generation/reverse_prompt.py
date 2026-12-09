@@ -14,6 +14,30 @@ _STYLE_NAMES = {"landscape": "风景", "portrait": "人像", "anime": "动漫"}
 _SOURCE_NAMES = {"film": "影视", "anime": "动漫", "game": "游戏", "original": "原创", "unknown": "未知"}
 
 
+def read_nai_prompt_from_references(refs) -> tuple[bytes | None, dict]:
+    from ..nai.reference import read_nai_prompt_metadata
+
+    if not refs:
+        return None, {}
+    first = refs[0].data
+    first_fingerprint = None
+    for index, ref in enumerate(refs):
+        details = read_nai_prompt_metadata(ref.data)
+        if not details:
+            continue
+        if index:
+            # Alternative transport representations must match the first image,
+            # not an unrelated attachment that happens to carry metadata.
+            from .prompt_lookup import fingerprint_distance, image_fingerprint
+
+            if first_fingerprint is None:
+                first_fingerprint = image_fingerprint(first)
+            if fingerprint_distance(first_fingerprint, image_fingerprint(ref.data)) is None:
+                continue
+        return ref.data, details
+    return first, {}
+
+
 def reverse_prompt_instruction(*, nai: bool = False, requirements: str = "") -> str:
     intro = (
         "请根据这张图片反推出一个适合 NovelAI / NAI 使用的英文标签提示词。"
@@ -183,12 +207,31 @@ def parse_reverse_prompt_response(response: str, *, nai: bool = False) -> str | 
 
 def reverse_prompt_reply_parts(record: Mapping) -> tuple[str, tuple[str, ...]]:
     text_only = record.get("input_type") == "text"
+    details = record.get("prompt_details")
+    source = details.get("prompt_source") if isinstance(details, Mapping) else ""
+    if record.get("prompt_format") == "nai" and source == "metadata":
+        negative = str(record.get("negative_prompt") or "")
+        label = f"反推编号：{record['image_code']}\n图片元数据读取结果，未调用模型。\n格式：NAI 英文标签"
+        label += "\n元数据来源：" + {"png_comment": "PNG Comment", "image_comment": "图片 Comment",
+            "exif_comment": "EXIF UserComment", "nai_description": "NAI Description"}.get(details.get("metadata_source"), "NAI")
+        characters = details.get("character_prompts") or []
+        if characters:
+            label += "\n以下为主正负向与角色分区提示词。"
+            lines = ["主正向提示词：", str(record["prompt"]) or "图片未保存。", "", "主负向提示词：", negative or "图片未保存。"]
+            for index, character in enumerate(characters, 1):
+                lines.extend(["", f"角色 {index} 正向：", character["prompt"] or "图片未保存。",
+                    "", f"角色 {index} 负向：", character["negative_prompt"] or "图片未保存。"])
+            return label, ("\n".join(lines),)
+        label += "\n以下依次为正向、负向提示词。" if negative else "\n以下为正向提示词，图片未保存负向。"
+        return label, (str(record["prompt"]), negative) if negative else (str(record["prompt"]),)
     label = (
         f"整理编号：{record['image_code']}\nLLM 文本整理结果。" if text_only else
         f"反推编号：{record['image_code']}\nLLM 反推结果，非原始提示词。"
     )
+    if source == "metadata_text":
+        text_only = True
+        label = f"整理编号：{record['image_code']}\nLLM 根据图片元数据整理结果，非原始提示词。"
     prompts = (str(record["prompt"]),)
-    details = record.get("prompt_details")
     if record.get("prompt_format") != "nai":
         if isinstance(details, Mapping):
             label += "\n" + reverse_prompt_description(details, text_only=text_only)

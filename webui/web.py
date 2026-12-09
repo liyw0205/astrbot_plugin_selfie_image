@@ -1524,6 +1524,25 @@ class FlaskWebServer:
                 lambda: prompt_catalog_controller.import_presets(payload)
             )
 
+        def nai_prompt_index() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            return prompt_catalog_result(prompt_catalog_controller.nai_prompt_index)
+
+        def nai_prompts() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            return prompt_catalog_result(
+                lambda: prompt_catalog_controller.list_nai_prompts(request.args)
+            )
+
+        def nai_prompt_detail() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            return prompt_catalog_result(
+                lambda: prompt_catalog_controller.nai_prompt_detail(request.args)
+            )
+
         def random_prompt_index() -> Any:
             if not check_auth():
                 return fail("Unauthorized: Token 不正确", 401)
@@ -1625,6 +1644,9 @@ class FlaskWebServer:
 
         prompt_handlers = {
             "random_prompt_index": random_prompt_index,
+            "nai_prompt_index": nai_prompt_index,
+            "nai_prompts": nai_prompts,
+            "nai_prompt_detail": nai_prompt_detail,
             "random_prompts": random_prompts,
             "random_prompt_detail": random_prompt_detail,
             "prompt_presets": prompt_presets,

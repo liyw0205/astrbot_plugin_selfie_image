@@ -1216,6 +1216,21 @@ class SelfieImageDashboardAPI:
         return await self._gallery()
 
 
+    async def page_nai_prompt_index(self) -> Any:
+        return await self._threaded_result(self._prompt_catalog_controller.nai_prompt_index)
+
+    async def page_nai_prompts(self) -> Any:
+        query = dict(getattr(request, "query", {}) or {})
+        return await self._threaded_result(
+            lambda: self._prompt_catalog_controller.list_nai_prompts(query)
+        )
+
+    async def page_nai_prompt_detail(self) -> Any:
+        query = dict(getattr(request, "query", {}) or {})
+        return await self._threaded_result(
+            lambda: self._prompt_catalog_controller.nai_prompt_detail(query)
+        )
+
     async def page_random_prompt_index(self) -> Any:
         return await self._threaded_result(self._prompt_catalog_controller.random_prompt_index)
 

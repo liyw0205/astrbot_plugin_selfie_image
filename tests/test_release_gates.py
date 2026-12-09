@@ -67,6 +67,7 @@ def test_git_archive_omits_developer_tools_and_keeps_entire_runtime(tmp_path):
     assert checks.RANDOM_NAI_DATA_FILES <= set(runtime)
     assert checks.RANDOM_NAI_DATA_FILES <= checks.REQUIRED_FILES
     assert "nai/random_prompts.py" in runtime
+    assert "webui/nai_prompt_catalog.py" in runtime
     development = [
         "scripts/verify_release.py", "tests/test_release_gates.py", "requirements-dev.txt",
         ".github/workflows/ci.yml", ".gitignore", "doc/DASHBOARD_DEVELOPMENT.md",

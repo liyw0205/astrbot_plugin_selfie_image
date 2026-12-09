@@ -2682,6 +2682,9 @@ def test_shared_canvas_route_contract_matches_both_live_registries(tmp_path):
 
 
 PROMPT_CATALOG_ROUTE_EXPECTATIONS = (
+    ("nai_prompt_index", "/api/nai-prompts/index", "nai-prompts/index", ("GET",), "nai_prompt_index", "page_nai_prompt_index"),
+    ("nai_prompts", "/api/nai-prompts", "nai-prompts", ("GET",), "nai_prompts", "page_nai_prompts"),
+    ("nai_prompt_detail", "/api/nai-prompts/detail", "nai-prompts/detail", ("GET",), "nai_prompt_detail", "page_nai_prompt_detail"),
     ("random_prompt_index", "/api/random-prompts/index", "random-prompts/index", ("GET",), "random_prompt_index", "page_random_prompt_index"),
     ("random_prompts", "/api/random-prompts", "random-prompts", ("GET",), "random_prompts", "page_random_prompts"),
     ("random_prompt_detail", "/api/random-prompts/detail", "random-prompts/detail", ("GET",), "random_prompt_detail", "page_random_prompt_detail"),
@@ -2711,7 +2714,7 @@ def test_prompt_catalog_route_contract_matches_both_live_registries(tmp_path):
         )
         for route in PROMPT_CATALOG_ROUTE_CONTRACTS
     }
-    assert len(PROMPT_CATALOG_ROUTE_CONTRACTS) == 17
+    assert len(PROMPT_CATALOG_ROUTE_CONTRACTS) == 20
     assert actual_contracts == expected
 
     plugin = ContractPlugin(tmp_path)
@@ -3506,4 +3509,41 @@ def test_random_prompt_catalog_page_and_detail_match_both_adapters(http):
     ("/api/random-prompts/detail?id=anything&revision=stale", 409),
 ])
 def test_random_prompt_catalog_errors_are_consistent(http, path, status):
+    assert_failure(http.call(path), status)
+
+
+def test_nai_prompt_catalog_both_adapters_preserve_recipes_and_filters(http):
+    from astrbot_plugin_selfie_image.webui.nai_prompt_catalog import nai_prompt_catalog
+    from astrbot_plugin_selfie_image.nai.random_prompts import format_random_nai_prompt
+
+    catalog = nai_prompt_catalog()
+    metadata = assert_success(http.call("/api/nai-prompts/index"))
+    assert metadata["total"] == len(catalog.items) == 3309
+    assert [option["count"] for option in metadata["model_options"]] == [2000, 1309]
+    page = assert_success(http.call("/api/nai-prompts"))
+    assert page["total"] == metadata["total"]
+    assert page["revision"] == metadata["revision"]
+    assert len(page["items"]) == 30
+    assert all("positive" not in item and len(item["preview"]) <= 240 for item in page["items"])
+    assert len(json.dumps(page, ensure_ascii=False).encode()) < 64 * 1024
+    for model in ("nai4.5", "nai5"):
+        filtered = assert_success(http.call(f"/api/nai-prompts?model={model}&category=maid&limit=2&offset=1"))
+        expected = [item for item, categories in zip(catalog.items, catalog.categories) if item.model == model and "maid" in categories]
+        assert filtered["total"] == len(expected)
+        assert [item["id"] for item in filtered["items"]] == [item.id for item in expected[1:3]]
+        item = next(item for item in catalog.items if item.model == model and item.character_prompts)
+        detail = assert_success(http.call("/api/nai-prompts/detail?id=" + item.id))
+        assert detail["positive"] == item.positive and detail["negative"] == item.negative
+        assert detail["character_prompts"] == item.character_data()
+        assert detail["prompt"] == format_random_nai_prompt(item)
+
+
+@pytest.mark.parametrize("path,status", [
+    ("/api/nai-prompts?limit=101", 400), ("/api/nai-prompts?limit=bad", 400),
+    ("/api/nai-prompts?offset=-1", 400), ("/api/nai-prompts?model=unknown", 400),
+    ("/api/nai-prompts?category=unknown", 400), ("/api/nai-prompts?search=" + "a" * 201, 400),
+    ("/api/nai-prompts?revision=stale", 409), ("/api/nai-prompts/detail", 400),
+    ("/api/nai-prompts/detail?id=missing", 404), ("/api/nai-prompts/detail?id=anything&revision=stale", 409),
+])
+def test_nai_prompt_catalog_errors_are_consistent(http, path, status):
     assert_failure(http.call(path), status)

@@ -664,11 +664,12 @@
     let PRESET_EDIT_KIND = 'image';
     let PRESET_KIND = 'image';
     let PRESET_LOAD_SEQ = 0;
-    const PRESET_MANAGER_PAGES = {image: 1, cos: 1, nai: 1, random: 1};
-    const PRESET_MANAGER_TOTALS = {image: 0, cos: 0, nai: 0, random: 0};
-    const PRESET_MANAGER_SEARCH_TIMERS = {image: null, cos: null, nai: null, random: null};
-    const PRESET_MANAGER_QUERIES = {image: '', cos: '', nai: '', random: ''};
-    const PRESET_MANAGER_FILTERS = {image: '', cos: '', random: ''};
+    const PRESET_MANAGER_PAGES = {image: 1, cos: 1, nai: 1, random: 1, naiPrompts: 1};
+    const PRESET_MANAGER_TOTALS = {image: 0, cos: 0, nai: 0, random: 0, naiPrompts: 0};
+    const PRESET_MANAGER_SEARCH_TIMERS = {image: null, cos: null, nai: null, random: null, naiPrompts: null};
+    const PRESET_MANAGER_QUERIES = {image: '', cos: '', nai: '', random: '', naiPrompts: ''};
+    const PRESET_MANAGER_FILTERS = {image: '', cos: '', random: '', naiPrompts: ''};
+    let NAI_PROMPT_MODEL_FILTER = '';
     let COS_MANAGER_SERIES_OPTIONS = [];
     const PRESET_MANAGER_REVISIONS = {image: 0, cos: 0, nai: 0};
     let COS_POOL_REVISION = 0;
@@ -684,6 +685,7 @@
       const scope = dashboardPersistScope();
       if (DASHBOARD_PERSIST_HYDRATED_SCOPE && DASHBOARD_PERSIST_HYDRATED_SCOPE !== scope) {
         clearRandomPromptCache(false);
+        clearNaiPromptCache();
         DASHBOARD_PERSIST_STORAGE_HYDRATION_SEQ += 1;
         PICKER_CATALOG_CACHE_VERSION += 1;
         RECORD_PAGE_CACHE_VERSION += 1;

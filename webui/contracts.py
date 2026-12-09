@@ -654,6 +654,18 @@ CANVAS_ROUTE_CONTRACTS = (
 
 PROMPT_CATALOG_ROUTE_CONTRACTS = (
     PromptCatalogRouteContract(
+        "nai_prompt_index", "/api/nai-prompts/index", "nai-prompts/index", ("GET",),
+        "nai_prompt_index", "page_nai_prompt_index", "Selfie Image NAI prompt index",
+    ),
+    PromptCatalogRouteContract(
+        "nai_prompts", "/api/nai-prompts", "nai-prompts", ("GET",),
+        "nai_prompts", "page_nai_prompts", "Selfie Image NAI prompt page",
+    ),
+    PromptCatalogRouteContract(
+        "nai_prompt_detail", "/api/nai-prompts/detail", "nai-prompts/detail", ("GET",),
+        "nai_prompt_detail", "page_nai_prompt_detail", "Selfie Image NAI prompt detail",
+    ),
+    PromptCatalogRouteContract(
         "random_prompt_index", "/api/random-prompts/index", "random-prompts/index", ("GET",),
         "random_prompt_index", "page_random_prompt_index", "Selfie Image random prompt index",
     ),

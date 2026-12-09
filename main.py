@@ -4086,7 +4086,7 @@ class SelfieImagePlugin(
 
     @filter.command("查看nai提示词", alias={"查看NAI提示词"})
     async def cmd_view_nai_prompt(self, event: AstrMessageEvent, requirements: str = "") -> AsyncGenerator[Any, None]:
-        """引用图片反推 NAI 标签；无图时由当前聊天 LLM 整理文字，参数作为额外要求。"""
+        """优先读取图片 NAI 元数据，无元数据时识图；参数用于额外整理要求。"""
         async for result in self._cmd_reverse_image_prompt(event, requirements, nai=True):
             yield result
 
@@ -4097,7 +4097,7 @@ class SelfieImagePlugin(
         if denied:
             yield reply_result(self, event, denied)
             return
-        from .generation.reverse_prompt import reverse_prompt_reply_parts
+        from .generation.reverse_prompt import read_nai_prompt_from_references, reverse_prompt_reply_parts
 
         command = "查看nai提示词" if nai else "查看生图提示词"
         requirements = extract_command_message(
@@ -4120,23 +4120,35 @@ class SelfieImagePlugin(
             return
 
         image = refs[0].data if refs else None
+        organizing = image is None
         try:
             if image is None:
                 result = await self._organize_text_prompt_with_llm(
                     event, source_text, nai=nai, requirements=requirements if quoted_text else "",
                 )
             elif nai:
-                result = await self._reverse_nai_image_prompt_with_llm(event, image, requirements=requirements)
+                image, metadata = await asyncio.to_thread(read_nai_prompt_from_references, refs)
+                logger.debug("[SelfieImage] NAI 提示词来源: %s, 附加要求: %s", metadata.get("metadata_source", "vision"), bool(requirements))
+                if metadata and requirements:
+                    organizing = True
+                    source = json.dumps({key: metadata[key] for key in ("prompt", "negative_prompt", "character_prompts")}, ensure_ascii=False)
+                    result = await self._organize_text_prompt_with_llm(event, source, nai=True, requirements=requirements)
+                    result = dict(result) if isinstance(result, Mapping) else {"prompt": result}
+                    result.update(prompt_source="metadata_text", metadata_source=metadata["metadata_source"])
+                elif metadata:
+                    result = metadata
+                else:
+                    result = await self._reverse_nai_image_prompt_with_llm(event, image, requirements=requirements)
             else:
                 result = await self._reverse_image_prompt_with_llm(event, image, requirements=requirements)
             details = result if isinstance(result, Mapping) else None
             prompt = details["prompt"] if details is not None else result
         except Exception as exc:
-            action = "整理" if image is None else "反推"
+            action = "整理" if organizing else "反推"
             logger.warning("[SelfieImage] %s提示词失败: %s", action, redact_sensitive_text(str(exc)))
             yield reply_result(self, event, f"暂时无法{action}提示词：{redact_sensitive_text(str(exc))[:200]}")
             return
-        if not prompt:
+        if not prompt and not (details and details.get("prompt_source") == "metadata" and details.get("character_prompts")):
             yield reply_result(self, event, "当前 LLM 没有返回有效提示词。")
             return
         saved = await asyncio.to_thread(

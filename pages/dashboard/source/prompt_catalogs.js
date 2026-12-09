@@ -150,6 +150,7 @@
       PICKER_CATALOG_CACHE_VERSION += 1;
       const normalized = String(kind || '').trim().toLowerCase();
       if (!normalized || normalized === 'random') clearRandomPromptCache();
+      if (!normalized || normalized === 'naiprompts') clearNaiPromptCache();
       const clearEntry = entry => {
         entry.data = [];
         entry.loadedAt = 0;
@@ -531,6 +532,7 @@
     async function loadManagedPromptPresets(kind = PRESET_KIND, {quiet = false} = {}) {
       if (kind === 'cos') return loadManagedCosPool();
       if (kind === 'random') return loadManagedRandomPrompts();
+      if (kind === 'naiPrompts') return loadManagedNaiPrompts();
       const requestedKind = kind === 'nai' ? 'nai' : 'image';
       PRESET_KIND = requestedKind;
       if (!quiet) presetManagerStatus('正在读取预设…');
@@ -648,7 +650,7 @@
       }
     }
     function renderPresetManagerPager(kind) {
-      const id = kind === 'cos' ? 'presetCosManagerPager' : kind === 'random' ? 'presetRandomManagerPager' : 'presetManagerPager';
+      const id = kind === 'cos' ? 'presetCosManagerPager' : kind === 'random' ? 'presetRandomManagerPager' : kind === 'naiPrompts' ? 'presetNaiPromptPager' : 'presetManagerPager';
       const wrap = $(id);
       if (!wrap) return;
       const total = PRESET_MANAGER_TOTALS[kind] || 0;
@@ -656,7 +658,7 @@
       const pages = Math.max(1, Math.ceil(total / PICKER_PAGE_SIZE));
       if (pages <= 1) { if (wrap.innerHTML) wrap.innerHTML = ''; return; }
       const start = (page - 1) * PICKER_PAGE_SIZE + 1;
-      const end = Math.min(total, start + (kind === 'cos' ? COS_MANAGE_ROWS.length : kind === 'random' ? RANDOM_PROMPT_ROWS.length : PRESET_MANAGE_ROWS.length) - 1);
+      const end = Math.min(total, start + (kind === 'cos' ? COS_MANAGE_ROWS.length : kind === 'random' ? RANDOM_PROMPT_ROWS.length : kind === 'naiPrompts' ? NAI_PROMPT_ROWS.length : PRESET_MANAGE_ROWS.length) - 1);
       const renderKey = JSON.stringify([kind, page, pages, start, end, total]);
       if (wrap.__presetPagerRenderKey === renderKey && wrap.innerHTML) return;
       wrap.__presetPagerRenderKey = renderKey;
@@ -672,6 +674,7 @@
       PRESET_MANAGER_PAGES[kind] = 1;
       PRESET_LOAD_SEQ += 1;
       if (kind === 'random') cancelRandomPromptRequests('page:');
+      if (kind === 'naiPrompts') cancelNaiPromptRequests('page:');
       clearTimeout(PRESET_MANAGER_SEARCH_TIMERS[kind]);
       PRESET_MANAGER_SEARCH_TIMERS[kind] = setTimeout(() => {
         if (PRESET_KIND !== kind) return;
@@ -680,11 +683,16 @@
       }, 250);
     }
     async function switchPresetKind(kind) {
-      PRESET_KIND = ['cos', 'nai', 'random'].includes(kind) ? kind : 'image';
+      PRESET_KIND = ['cos', 'nai', 'random', 'naiPrompts'].includes(kind) ? kind : 'image';
       PRESET_LOAD_SEQ += 1;
       if (PRESET_KIND !== 'random') cancelRandomPromptRequests('page:');
+      if (PRESET_KIND !== 'naiPrompts') {
+        cancelNaiPromptRequests();
+        closeNaiPromptDetail();
+        $('presetNaiPromptList')?.setAttribute('aria-busy', 'false');
+      }
       Object.values(PRESET_MANAGER_SEARCH_TIMERS).forEach(clearTimeout);
-      for (const [value, id] of [['image', 'presetKindImage'], ['cos', 'presetKindCos'], ['random', 'presetKindRandom'], ['nai', 'presetKindNai']]) {
+      for (const [value, id] of [['image', 'presetKindImage'], ['cos', 'presetKindCos'], ['random', 'presetKindRandom'], ['naiPrompts', 'presetKindNaiPrompts'], ['nai', 'presetKindNai']]) {
         const button = $(id), active = PRESET_KIND === value;
         button.classList.toggle('active', active);
         button.setAttribute('aria-selected', String(active));
@@ -700,6 +708,12 @@
       }
       const isCos = PRESET_KIND === 'cos';
       const isRandom = PRESET_KIND === 'random';
+      const isNaiPrompts = PRESET_KIND === 'naiPrompts';
+      const naiPromptManager = $('presetNaiPromptManager');
+      if (naiPromptManager) {
+        naiPromptManager.hidden = !isNaiPrompts;
+        naiPromptManager.style.display = isNaiPrompts ? '' : 'none';
+      }
       const randomManager = $('presetRandomManager');
       if (randomManager) {
         randomManager.hidden = !isRandom;
@@ -708,17 +722,15 @@
       const promptManager = $('presetPromptManager');
       const cosManager = $('presetCosManager');
       if (promptManager) {
-        promptManager.hidden = isCos || isRandom;
-        promptManager.style.display = isCos || isRandom ? 'none' : '';
+        promptManager.hidden = isCos || isRandom || isNaiPrompts;
+        promptManager.style.display = isCos || isRandom || isNaiPrompts ? 'none' : '';
       }
       if (cosManager) {
         cosManager.hidden = !isCos;
         cosManager.style.display = isCos ? '' : 'none';
       }
-      if ($('presetAddBtn')) $('presetAddBtn').style.display = isCos || isRandom ? 'none' : '';
-      for (const id of ['presetImportBtn', 'presetExportBtn']) if ($(id)) $(id).style.display = isRandom ? 'none' : '';
-      if ($('presetImportBtn')) $('presetImportBtn').textContent = isCos ? '导入池文件' : '导入文件';
-      if ($('presetExportBtn')) $('presetExportBtn').textContent = isCos ? '导出池文件' : '导出文件';
+      if ($('presetAddBtn')) $('presetAddBtn').style.display = isCos || isRandom || isNaiPrompts ? 'none' : '';
+      for (const id of ['presetImportBtn', 'presetExportBtn']) if ($(id)) $(id).style.visibility = isRandom || isNaiPrompts ? 'hidden' : '';
       presetManagerStatus(isCos ? 'COS 池管理' : '正在读取预设…');
       if (isCos) await loadManagedCosPool();
       else await loadManagedPromptPresets(PRESET_KIND);

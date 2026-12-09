@@ -8,7 +8,7 @@ import re
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, PngImagePlugin
 
 from ..core.prompt_data import read_versioned_json
 from .prompts import _top_level_tags, compose_nai_prompt
@@ -32,7 +32,7 @@ def _text(value) -> str:
     return value.strip() if isinstance(value, str) else ""
 
 
-def _generation_comment(value, *, novelai: bool = False) -> dict:
+def _generation_payload(value) -> dict:
     text = _text(value)
     if not text or len(text) > MAX_PROMPT_LENGTH * 4:
         return {}
@@ -42,6 +42,11 @@ def _generation_comment(value, *, novelai: bool = False) -> dict:
         return {}
     if not isinstance(payload, dict):
         return {}
+    return payload
+
+
+def _generation_comment(value, *, novelai: bool = False) -> dict:
+    payload = _generation_payload(value)
     # A free-form Description/EXIF comment is not proof of generation metadata.
     fields = ("seed", "steps", "sampler", "scale", "v4_prompt")
     if not novelai and sum(key in payload for key in fields) < 2:
@@ -59,6 +64,102 @@ def _generation_comment(value, *, novelai: bool = False) -> dict:
     if not prompt and not characters:
         return {}
     return {"prompt": prompt[:MAX_PROMPT_LENGTH], "characters": characters}
+
+
+def _exif_generation_fields(image) -> dict:
+    try:
+        exif = image.getexif()
+        comment = exif.get(37510)
+        if comment is None:
+            comment = exif.get_ifd(34665).get(37510)
+        return {"comment": comment, "software": exif.get(305), "description": exif.get(270)}
+    except Exception:
+        return {}
+
+
+def _nai_generation_comment(value, *, novelai: bool) -> dict:
+    payload = _generation_payload(value)
+
+    def caption(key: str) -> dict:
+        v4 = payload.get(key)
+        result = v4.get("caption") if isinstance(v4, dict) else None
+        return result if isinstance(result, dict) else {}
+
+    positive, negative = caption("v4_prompt"), caption("v4_negative_prompt")
+    fields = ("seed", "steps", "sampler", "scale")
+    if not (novelai or positive or ("uc" in payload and sum(key in payload for key in fields) >= 2)):
+        return {}
+    prompt = positive.get("base_caption", payload.get("prompt", ""))
+    uc = negative.get("base_caption", payload.get("uc", payload.get("negative_prompt", "")))
+    positive_rows, negative_rows = positive.get("char_captions", []), negative.get("char_captions", [])
+    if (not isinstance(positive_rows, list) or not isinstance(negative_rows, list)
+            or max(len(positive_rows), len(negative_rows)) > 16):
+        return {}
+    characters = []
+    values = [prompt, uc]
+    for index in range(max(len(positive_rows), len(negative_rows))):
+        pos = positive_rows[index] if index < len(positive_rows) else {}
+        neg = negative_rows[index] if index < len(negative_rows) else {}
+        if not isinstance(pos, dict) or not isinstance(neg, dict):
+            return {}
+        character = {"prompt": pos.get("char_caption", ""), "negative_prompt": neg.get("char_caption", "")}
+        values.extend(character.values())
+        characters.append(character)
+    if any(not isinstance(text, str) or len(text) > MAX_PROMPT_LENGTH for text in values):
+        return {}
+    if not prompt.strip() and not any(row["prompt"].strip() for row in characters):
+        return {}
+    return {"prompt": prompt, "negative_prompt": uc, "character_prompts": characters}
+
+
+def _png_generation_info(data: bytes) -> dict:
+    # PNG text may follow IDAT. Use Pillow's bounded chunk parser while
+    # seeking past pixel data instead of loading a full-resolution image.
+    with BytesIO(data) as stream, PngImagePlugin.PngStream(stream) as png:
+        stream.seek(8)
+        for _ in range(4096):
+            kind, position, length = png.read()
+            if position + length + 4 > len(data):
+                raise ValueError("Truncated PNG metadata")
+            if kind == b"IEND":
+                return dict(png.im_info)
+            if kind in {b"tEXt", b"zTXt", b"iTXt", b"eXIf"}:
+                if length > MAX_PROMPT_LENGTH * 4:
+                    raise ValueError("PNG metadata too large")
+                value = png.call(kind, position, length)
+                png.crc(kind, value)
+                if png.text_memory > MAX_PROMPT_LENGTH * 4:
+                    raise ValueError("PNG text too large")
+            else:
+                stream.seek(length + 4, 1)
+    raise ValueError("Too many PNG chunks")
+
+
+def read_nai_prompt_metadata(data: bytes) -> dict:
+    """Recover original NAI prompts, without normalization or pixel decoding."""
+    try:
+        with Image.open(BytesIO(data)) as image:
+            info = image.info
+            if image.format == "PNG":
+                info.update(_png_generation_info(data))
+            exif = _exif_generation_fields(image)
+            novelai = any("novelai" in _text(value).lower() for value in (info.get("Software"), exif.get("software")))
+            for source, value in (("png_comment", info.get("Comment")),
+                                  ("image_comment", info.get("comment")),
+                                  ("exif_comment", exif.get("comment"))):
+                parsed = _nai_generation_comment(value, novelai=novelai)
+                if parsed:
+                    return {"prompt_source": "metadata", "metadata_source": source, **parsed}
+            if novelai:
+                for value in (info.get("Description"), exif.get("description")):
+                    description = _text(value)
+                    if description and len(description) <= MAX_PROMPT_LENGTH:
+                        return {"prompt_source": "metadata", "metadata_source": "nai_description",
+                            "prompt": description, "negative_prompt": "", "character_prompts": []}
+    except Exception:
+        # Missing or unreadable generation metadata falls back to vision.
+        return {}
+    return {}
 
 
 def _sd_parameters(value) -> dict:
@@ -83,14 +184,7 @@ def read_reference_metadata(data: bytes) -> dict:
             parsed = _generation_comment(info.get("Comment"), novelai=novelai)
             if parsed:
                 return {"source": "png_comment", **parsed}
-            comment = None
-            try:
-                exif = image.getexif()
-                comment = exif.get(37510)
-                if comment is None:
-                    comment = exif.get_ifd(34665).get(37510)
-            except Exception:
-                pass
+            comment = _exif_generation_fields(image).get("comment")
             parsed = _generation_comment(comment, novelai=novelai)
             if parsed:
                 return {"source": "exif_comment", **parsed}
