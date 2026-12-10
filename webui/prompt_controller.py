@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from ..core.prompt_pack import PromptPackError
 from . import nai_prompt_catalog
 from .random_prompt_catalog import catalog_detail, catalog_metadata, catalog_page
 from .services import (
@@ -202,10 +203,10 @@ class PromptCatalogController:
         data_dir = str(getattr(self.plugin, "data_dir", "") or "")
         try:
             pack = prompt_pack.normalize_pack(str(body.get("pack") or ""))
+            prompt_pack.remove(data_dir, pack)
         except prompt_pack.PromptPackError as exc:
-            raise WebContractError(str(exc), 400) from exc
-        prompt_pack.remove(data_dir, pack)
-        prompt_pack.clear_data_caches()
+            status = 409 if "正在下载" in str(exc) else 400
+            raise WebContractError(str(exc), status) from exc
         return PromptCatalogControllerResult(
             prompt_pack.status(data_dir, pack), {"message": f"{prompt_pack.pack_label(pack)}已删除"},
         )
@@ -215,6 +216,9 @@ class PromptCatalogController:
         try:
             from .random_prompt_catalog import ensure_available
             ensure_available(data_dir)
+        except PromptPackError as exc:
+            raise WebContractError(str(exc), 409) from exc
+        try:
             return PromptCatalogControllerResult(catalog_metadata())
         except Exception as exc:
             raise WebContractError(str(exc), 500) from exc
@@ -234,6 +238,8 @@ class PromptCatalogController:
                 series=query_value(query, "series"), query=search, offset=offset, limit=limit,
                 revision=query_value(query, "revision"),
             )
+        except PromptPackError as exc:
+            raise WebContractError(str(exc), 409) from exc
         except WebContractError:
             raise
         except Exception as exc:
@@ -262,6 +268,8 @@ class PromptCatalogController:
         data_dir = str(getattr(self.plugin, "data_dir", "") or "")
         try:
             return PromptCatalogControllerResult(nai_prompt_catalog.catalog_metadata(pool, data_dir))
+        except PromptPackError as exc:
+            raise WebContractError(str(exc), 409) from exc
         except Exception as exc:
             raise WebContractError(str(exc), 500) from exc
 

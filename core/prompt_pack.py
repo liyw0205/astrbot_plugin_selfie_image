@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import re
 import shutil
@@ -19,9 +20,15 @@ import urllib.error
 import urllib.request
 import zipfile
 from collections.abc import Callable, Mapping
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+try:
+    from astrbot.api import logger
+except ImportError:  # pragma: no cover - standalone validation
+    logger = logging.getLogger(__name__)
 
 REPO = "liyw0205/astrbot_plugin_selfie_image"
 RELEASE_TAG = "prompt-packs-v1"
@@ -130,6 +137,30 @@ def normalized_root(pack: str, root: Path) -> Path:
     return nested if nested.is_dir() else root
 
 
+def _pack_markers(pack: str, root: Path) -> tuple[Path, ...]:
+    """Return the files that make one installed pack minimally usable."""
+    if pack == "cos":
+        return (root / "looks" / "index.json",)
+    if pack == "random_image":
+        return (root / "index.json",)
+    return tuple(root / name for name in (
+        "random_nai45_1.json", "random_nai45_2.json",
+        "random_nai5_1.json", "random_nai5_2.json",
+    ))
+
+
+def _healthy_pack_root(pack: str, root: Path) -> bool:
+    markers = _pack_markers(pack, root)
+    if not all(path.is_file() for path in markers):
+        return False
+    try:
+        for path in markers[:1]:
+            json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return False
+    return True
+
+
 def _legacy_dir(pack: str) -> Path | None:
     root = Path(__file__).resolve().parents[1] / "data"
     if pack == "cos":
@@ -141,29 +172,38 @@ def _legacy_dir(pack: str) -> Path | None:
     return None
 
 
+def _legacy_disabled_marker(data_dir: str | os.PathLike[str], pack: str) -> Path:
+    return _pack_root(data_dir, pack) / "legacy-disabled"
+
+
+def _migration_marker(data_dir: str | os.PathLike[str]) -> Path:
+    return Path(data_dir) / PACKS_ROOT / ".legacy-migration-v1"
+
+
 def data_dir_for(pack: str, data_dir: str | os.PathLike[str]) -> Path | None:
-    """Return installed data, then a bundled development copy, if present."""
+    """Return healthy installed data, then a read-only bundled fallback."""
     pack = normalize_pack(pack)
     installed = install_dir(data_dir, pack)
     if installed.is_dir():
         nested = normalized_root(pack, installed)
-        marker = nested / ("looks/index.json" if pack == "cos" else "index.json")
-        if pack == "random_nai_sfw":
-            needed = ("random_nai45_1.json", "random_nai45_2.json", "random_nai5_1.json", "random_nai5_2.json")
-            if all((nested / name).is_file() for name in needed):
-                return nested
-        elif marker.is_file():
+        if _healthy_pack_root(pack, nested):
             return nested
-    legacy = _legacy_dir(normalize_pack(pack))
+    if _legacy_disabled_marker(data_dir, pack).exists():
+        return None
+    legacy = _legacy_dir(pack)
     if legacy and legacy.is_dir():
-        if pack == "cos":
-            return legacy if (legacy / "looks" / "index.json").is_file() else None
-        if pack == "random_image":
-            return legacy if (legacy / "index.json").is_file() else None
-        if pack == "random_nai_sfw":
-            needed = ("random_nai45_1.json", "random_nai45_2.json", "random_nai5_1.json", "random_nai5_2.json")
-            return legacy if all((legacy / name).is_file() for name in needed) else None
+        if _healthy_pack_root(pack, legacy):
+            return legacy
     return None
+
+
+def installed_corrupt(data_dir: str | os.PathLike[str], pack: str) -> bool:
+    """True when an installation exists but its reader-facing data is broken."""
+    pack = normalize_pack(pack)
+    installed = install_dir(data_dir, pack)
+    if not installed.is_dir():
+        return False
+    return not _healthy_pack_root(pack, normalized_root(pack, installed))
 
 
 def is_installed(data_dir: str | os.PathLike[str], pack: str) -> bool:
@@ -182,18 +222,50 @@ def ensure_available(data_dir: str | os.PathLike[str], pack: str) -> Path:
     )
 
 
+def recover_corrupt_pack(data_dir: str | os.PathLike[str], pack: str, error: BaseException | None = None) -> dict[str, Any]:
+    """Detach corrupt data, suppress bundled fallback, and redownload it."""
+    pack = normalize_pack(pack)
+    _deactivate(pack)
+    marker = _legacy_disabled_marker(data_dir, pack)
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.write_text(json.dumps({"version": 1, "pack": pack}), encoding="utf-8")
+    target = install_dir(data_dir, pack)
+    if target.exists():
+        logger.warning("提示词包数据损坏，准备重新下载: pack=%s error=%s", pack, error or "unknown")
+        shutil.rmtree(target, ignore_errors=True)
+    return start_download_task(data_dir, pack)
+
+
+def corrupt_pack_message(data_dir: str | os.PathLike[str], pack: str, error: BaseException | None = None) -> str:
+    """Start repair and produce the first-use command response."""
+    task = recover_corrupt_pack(data_dir, pack, error)
+    label = pack_label(pack)
+    if task.get("status") in {"queued", "running"}:
+        return f"{label}数据损坏，已自动重新下载。请稍后重试，也可在 Web「预设管理」查看进度。"
+    return f"{label}数据损坏且重新下载失败：{task.get('error') or task.get('message') or '未知错误'}"
+
+
 def require_or_start(data_dir: str | os.PathLike[str], pack: str) -> Path:
-    """Ensure a pack exists; start its background download when missing."""
+    """Ensure a pack exists; repair a corrupt install or start a download."""
     resolved = data_dir_for(pack, data_dir)
     if resolved is not None:
-        _activate(pack, resolved)
-        return normalized_root(pack, resolved)
+        try:
+            _activate(pack, resolved)
+            return normalized_root(pack, resolved)
+        except PromptPackError as exc:
+            reason = exc
+            corrupt = True
+    else:
+        reason = None
+        corrupt = installed_corrupt(data_dir, pack)
+    if corrupt:
+        message = corrupt_pack_message(data_dir, pack, reason)
+        raise PromptPackError(message)
     task = start_download_task(data_dir, pack)
     label = pack_label(pack)
     if task.get("status") in {"queued", "running"}:
         raise PromptPackError(
-            f"{label}数据尚未下载，已自动开始下载，请稍后重试。"
-            f"也可在 Web「预设管理」查看进度。"
+            f"{label}数据尚未下载，已自动开始下载。请稍后重试，也可在 Web「预设管理」查看进度。"
         )
     if task.get("status") == "succeeded":
         return ensure_available(data_dir, pack)
@@ -214,8 +286,26 @@ def _activate(pack: str, resolved: Path) -> None:
             from ..nai import random_prompts
             if random_prompts.data_path() != resolved:
                 random_prompts.configure_data_path(resolved)
+    except Exception as exc:
+        logger.exception("提示词包激活失败: pack=%s path=%s", pack, resolved)
+        raise PromptPackError(f"{pack_label(pack)}数据读取失败：{exc}") from exc
+
+
+def _deactivate(pack: str) -> None:
+    """Detach readers from a path that is no longer guaranteed to exist."""
+    try:
+        if pack == "random_image":
+            from ..prompts import random_image_pool
+            random_image_pool.configure_data_path(None)
+        elif pack == "random_nai_sfw":
+            from ..nai import random_prompts
+            random_prompts.configure_data_path(None)
+        elif pack == "cos":
+            from ..cos import cos_looks, cos_looks_loader
+            cos_looks_loader.clear_catalog_state()
+            cos_looks._sync_loader_state()
     except Exception:
-        pass
+        logger.exception("提示词包失活失败: pack=%s", pack)
 
 def _sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
@@ -287,6 +377,55 @@ def _stream_to_file(
     return written
 
 
+def _stream_to_head(url: str, *, timeout: int, max_bytes: int = 65536) -> tuple[int, float]:
+    """Read enough of a probe URL to measure reachability and throughput."""
+    started = time.monotonic()
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=max(5, min(timeout, 20))) as response:
+            status = int(getattr(response, "status", 200) or 200)
+            if status >= 400:
+                raise PromptPackError(f"HTTP {status}")
+            read = 0
+            while read < max_bytes:
+                chunk = response.read(min(16384, max_bytes - read))
+                if not chunk:
+                    break
+                read += len(chunk)
+            if read <= 0:
+                raise PromptPackError("下载源返回空内容")
+    except urllib.error.HTTPError as exc:
+        raise PromptPackError(f"HTTP {exc.code}") from exc
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise PromptPackError(f"下载源不可用：{exc}") from exc
+    elapsed = max(0.001, time.monotonic() - started)
+    return read, read / elapsed
+
+
+def probe_mirrors(*, asset: str, timeout: int, should_stop: Callable[[], bool] | None = None) -> list[tuple[str, str]]:
+    """Probe all sources concurrently and return the fastest usable order."""
+    order: list[tuple[str, str, float]] = []
+    errors: list[str] = []
+    with ThreadPoolExecutor(max_workers=max(1, len(MIRRORS)), thread_name_prefix="prompt-pack-probe") as pool:
+        futures = {
+            pool.submit(_stream_to_head, _url_for(base, asset), timeout=timeout): (label, base)
+            for label, base in MIRRORS
+        }
+        for future in as_completed(futures):
+            if should_stop and should_stop():
+                raise DownloadCancelled("下载已取消")
+            label, base = futures[future]
+            try:
+                _read, speed = future.result()
+                order.append((label, base, speed))
+            except Exception as exc:
+                errors.append(f"{_mirror_label(label)}：{exc}")
+    order.sort(key=lambda item: (-item[2], item[0]))
+    if not order:
+        raise PromptPackError("所有下载源均不可用：" + "；".join(errors))
+    return [(label, base) for label, base, _speed in order]
+
+
 def _download_with_fallback(
     asset: str,
     *,
@@ -295,10 +434,11 @@ def _download_with_fallback(
     report: Callable[[dict[str, Any]], None],
     should_stop: Callable[[], bool] | None,
     expected_bytes: Any = None,
+    mirror_order: list[tuple[str, str]] | None = None,
 ) -> str:
     errors: list[str] = []
-    mirror_order = _PREFERRED_MIRRORS or list(MIRRORS)
-    for label, base in mirror_order:
+    order = list(mirror_order or _PREFERRED_MIRRORS or MIRRORS)
+    for label, base in order:
         if should_stop and should_stop():
             raise DownloadCancelled("下载已取消")
         url = _url_for(base, asset)
@@ -433,25 +573,139 @@ def _extract(archive: Path, manifest: Mapping[str, Any], target: Path) -> None:
         shutil.rmtree(temp, ignore_errors=True)
 
 
+def _legacy_file_allowed(pack: str, path: Path) -> bool:
+    if not path.is_file():
+        return False
+    if pack == "cos":
+        return path.suffix == ".json" and "research" not in path.parts
+    if pack == "random_image":
+        return path.suffix in {".json", ".md"}
+    return (
+        path.suffix == ".json"
+        and (
+            path.name in {"artist_presets.json", "reference.json"}
+            or (
+                path.name.startswith(("random_nai45_", "random_nai5_"))
+                and "_nsfw_" not in path.name
+            )
+        )
+    )
+
+
+def _copy_or_link(source: Path, destination: Path) -> None:
+    try:
+        link = getattr(os, "link", None)
+        if link is None:
+            raise OSError("hard links unsupported")
+        link(source, destination)
+    except (OSError, AttributeError):
+        shutil.copy2(source, destination)
+
+
+def _copy_legacy_tree(pack: str, source: Path, destination: Path) -> None:
+    destination.mkdir(parents=True, exist_ok=True)
+    for path in source.rglob("*"):
+        if not _legacy_file_allowed(pack, path):
+            continue
+        relative = path.relative_to(source)
+        target = destination / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        _copy_or_link(path, target)
+
+
+def _legacy_pack_source(pack: str) -> Path | None:
+    """Return a healthy repository copy that predates external packs."""
+    legacy = _legacy_dir(pack)
+    return legacy if legacy and _healthy_pack_root(pack, legacy) else None
+
+
+def migrate_legacy_packs(data_dir: str | os.PathLike[str]) -> dict[str, Any]:
+    """Copy healthy bundled catalogs into the installed-pack layout once."""
+    migrated: list[str] = []
+    skipped: list[str] = []
+    failed: list[str] = []
+    marker = _migration_marker(data_dir)
+    if marker.exists():
+        return {"migrated": migrated, "skipped": skipped, "failed": failed}
+    for pack in PACK_IDS:
+        target = install_dir(data_dir, pack)
+        source = _legacy_pack_source(pack)
+        if target.is_dir():
+            if source is None or data_dir_for(pack, data_dir) is not None:
+                skipped.append(pack)
+                continue
+            logger.warning("提示词包安装损坏，准备用随包数据恢复: pack=%s", pack)
+        if source is None:
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        staging = Path(tempfile.mkdtemp(prefix=".pack-migrate-", dir=target.parent))
+        try:
+            files = staging / "files"
+            _copy_legacy_tree(pack, source, files)
+            (files / "install.json").write_text(json.dumps({
+                "version": 1, "pack": pack, "release": "bundled-migration",
+                "installed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                "files": sum(1 for path in files.rglob("*") if path.is_file()),
+            }, ensure_ascii=False, indent=2), encoding="utf-8")
+            backup = target.with_name(f"{target.name}.old")
+            shutil.rmtree(backup, ignore_errors=True)
+            if target.exists():
+                target.replace(backup)
+            try:
+                files.replace(target)
+            except Exception:
+                if backup.exists() and not target.exists():
+                    backup.replace(target)
+                raise
+            shutil.rmtree(backup, ignore_errors=True)
+            migrated.append(pack)
+            logger.info("提示词包迁移完成: pack=%s source=%s", pack, source)
+        except Exception:
+            failed.append(pack)
+            logger.exception("提示词包迁移失败: pack=%s source=%s", pack, source)
+        finally:
+            shutil.rmtree(staging, ignore_errors=True)
+    if failed:
+        logger.warning("提示词包迁移未全部完成，下次启动继续重试: %s", ", ".join(failed))
+        return {"migrated": migrated, "skipped": skipped, "failed": failed}
+    try:
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text(json.dumps({"version": 1, "migrated": migrated}), encoding="utf-8")
+    except OSError:
+        logger.warning("提示词包迁移标记写入失败: %s", marker)
+    return {"migrated": migrated, "skipped": skipped, "failed": failed}
+
+
 def install(data_dir: str | os.PathLike[str], pack: str, *, timeout: int = 120, progress: Callable[[dict[str, Any]], None] | None = None, should_stop: Callable[[], bool] | None = None) -> dict[str, Any]:
     pack = normalize_pack(pack)
     target = install_dir(data_dir, pack)
     target.parent.mkdir(parents=True, exist_ok=True)
-    create = getattr(target.parent, "mkdir", None)
     report = progress or (lambda _state: None)
     workdir = Path(tempfile.mkdtemp(prefix=".pack-dl-", dir=target.parent))
     try:
         manifest_path = workdir / MANIFEST_NAME
         archive_path = workdir / pack_archive(pack)
-        _download_with_fallback(f"{pack}_manifest.json", destination=manifest_path, timeout=timeout, report=report, should_stop=should_stop)
+        report({"phase": "probe", "message": "正在并发测速下载源…", "percent": 0})
+        mirror_order = probe_mirrors(
+            asset=f"{pack}_manifest.json", timeout=timeout, should_stop=should_stop,
+        )
+        _download_with_fallback(
+            f"{pack}_manifest.json", destination=manifest_path, timeout=timeout,
+            report=report, should_stop=should_stop, mirror_order=mirror_order,
+        )
         manifest = _validate_manifest(pack, json.loads(manifest_path.read_text(encoding="utf-8")))
-        _download_with_fallback(pack_archive(pack), destination=archive_path, timeout=timeout, report=report, should_stop=should_stop, expected_bytes=manifest["archive"]["size"])
+        _download_with_fallback(
+            pack_archive(pack), destination=archive_path, timeout=timeout, report=report,
+            should_stop=should_stop, expected_bytes=manifest["archive"]["size"],
+            mirror_order=mirror_order,
+        )
         if _sha256_file(archive_path) != manifest["archive"]["sha256"]:
             raise PromptPackError("压缩包整体哈希校验失败")
         report({"phase": "install", "message": "正在校验并安装…", "percent": 100, "downloaded": archive_path.stat().st_size, "total": archive_path.stat().st_size})
         _extract(archive_path, manifest, target)
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
+    _legacy_disabled_marker(data_dir, pack).unlink(missing_ok=True)
     return status(data_dir, pack)
 
 
@@ -465,10 +719,12 @@ def status(data_dir: str | os.PathLike[str], pack: str) -> dict[str, Any]:
     except (OSError, ValueError):
         meta = {}
     task = task_snapshot(pack)
+    corrupt = installed_corrupt(data_dir, pack)
     return {
         "pack": pack,
         "label": pack_label(pack),
         "installed": resolved is not None,
+        "corrupt": corrupt,
         "installed_dir": str(resolved or ""),
         "bundled_fallback": bool(resolved and resolved != installed_dir),
         "release": str(meta.get("release") or ""),
@@ -514,14 +770,25 @@ def start_download_task(data_dir: str | os.PathLike[str], pack: str) -> dict[str
                 state.message = f"下载失败：{exc}"
                 state.finished_at = time.time()
             return
+        try:
+            clear_data_caches()
+            resolved = data_dir_for(pack, task_dir)
+            if resolved is None:
+                raise PromptPackError("安装完成但数据目录不可用")
+            _activate(pack, resolved)
+        except Exception as exc:
+            with _TASK_LOCK:
+                state.status = "failed"
+                state.error = str(exc)
+                state.message = f"安装后激活失败：{exc}"
+                state.finished_at = time.time()
+            return
         with _TASK_LOCK:
             state.status = "succeeded"
             state.percent = 100
             state.message = f"{pack_label(pack)}已安装"
             state.finished_at = time.time()
             state.result = result
-        clear_data_caches()
-        _activate(pack, install_dir(task_dir, pack))
 
     threading.Thread(target=worker, name=f"prompt-pack-{pack}", daemon=True).start()
     return _snapshot(state) or {}
@@ -569,11 +836,20 @@ def cancel_download_task(pack: str) -> dict[str, Any] | None:
 
 def remove(data_dir: str | os.PathLike[str], pack: str) -> None:
     pack = normalize_pack(pack)
+    with _TASK_LOCK:
+        state = _TASKS.get(pack)
+        if state and state.status in {"queued", "running"}:
+            raise PromptPackError(f"{pack_label(pack)}正在下载，请先取消下载")
     target = install_dir(data_dir, pack)
+    _deactivate(pack)
+    marker = _legacy_disabled_marker(data_dir, pack)
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.write_text(json.dumps({"version": 1, "pack": pack}), encoding="utf-8")
     shutil.rmtree(target, ignore_errors=True)
     shutil.rmtree(target.with_name(f"{target.name}.old"), ignore_errors=True)
     with _TASK_LOCK:
         _TASKS.pop(pack, None)
+    clear_data_caches()
 
 
 def clear_data_caches() -> None:

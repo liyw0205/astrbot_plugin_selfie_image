@@ -11286,6 +11286,7 @@ let PROMPT_PACK_STATUS = {};
         const suffix = pack.bundled_fallback ? '（使用随包数据）' : '';
         return `已安装${suffix}${pack.release ? ` · ${pack.release}` : ''}`;
       }
+      if (pack.corrupt) return '数据损坏 · 首次使用会自动重新下载';
       return `未安装 · 首次使用 ${pack.command_hint || ''} 会自动下载`;
     }
     function renderPromptPackStatus() {

@@ -1217,13 +1217,16 @@ def _sync_loader_state() -> None:
     ):
         globals()[name] = getattr(loader, name)
     current_ids = tuple(str(item.get("id") or "") for item in COS_JSON_LOOK_SETS)
-    if COS_JSON_LOOK_SETS and current_ids != previous_ids:
-        COS_LOOK_SETS[:] = [
-            {key: item[key] for key in ("id", "title", "cos_type", "prompt") if key in item}
-            for item in COS_JSON_LOOK_SETS
-        ]
-        _populate_cos_type_fields()
-        _sort_cos_look_sets()
+    if current_ids != previous_ids:
+        if COS_JSON_LOOK_SETS:
+            COS_LOOK_SETS[:] = [
+                {key: item[key] for key in ("id", "title", "cos_type", "prompt") if key in item}
+                for item in COS_JSON_LOOK_SETS
+            ]
+            _populate_cos_type_fields()
+            _sort_cos_look_sets()
+        else:
+            COS_LOOK_SETS.clear()
 
 
 def get_cos_look_by_id(cos_id: str) -> Dict[str, Any]:

@@ -6,6 +6,7 @@ import re
 from typing import Any, AsyncGenerator, Dict, List, Optional
 
 from ..core.prompt_data import PromptDataError
+from ..core.prompt_pack import PromptPackError
 from ..core.utils import extract_command_message
 from ..features.qq_markdown import reply_result
 from ..prompts.command_parser import REFERENCE_ASPECT
@@ -29,6 +30,9 @@ class ImageCommandService:
         fallback = " ".join(item for item in fallback_parts if item).strip()
         message = extract_command_message(event, "随机生图", fallback)
         try:
+            from ..prompts import random_image_pool
+            if not random_image_pool.data_path().is_dir():
+                random_image_pool.ensure_available(getattr(plugin, "data_dir", ""))
             category_text, aspect, resolution = plugin._parse_prompt_options(message)
             category, count = parse_random_request(category_text, plugin.config.image_max_batch_count)
             error = plugin._quota_error_message(event, count) or plugin._rate_limit_error_message(event)
@@ -36,7 +40,7 @@ class ImageCommandService:
                 yield reply_result(plugin, event, error)
                 return
             items = sample_random_image_prompts(category, count, getattr(plugin, "data_dir", ""))
-        except (ValueError, PromptDataError) as exc:
+        except (ValueError, PromptDataError, PromptPackError) as exc:
             yield reply_result(plugin, event, str(exc))
             return
 
@@ -91,9 +95,12 @@ class ImageCommandService:
         fallback = " ".join(item for item in fallback_parts if item).strip()
         message = extract_command_message(event, "随机提示词", fallback)
         try:
+            from ..prompts import random_image_pool
+            if not random_image_pool.data_path().is_dir():
+                random_image_pool.ensure_available(getattr(plugin, "data_dir", ""))
             category, count = parse_random_request(message, 5)
             items = sample_random_image_prompts(category, count, getattr(plugin, "data_dir", ""))
-        except (ValueError, PromptDataError) as exc:
+        except (ValueError, PromptDataError, PromptPackError) as exc:
             yield reply_result(plugin, event, str(exc))
             return
         for index, item in enumerate(items, 1):

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import random
 import re
 from collections.abc import Mapping
@@ -143,11 +144,33 @@ def load_random_image_prompts() -> tuple[RandomImagePrompt, ...]:
     return tuple(prompts)
 
 
+def _healthy_data_path(path: Path, *, needs_cos_index: bool = False) -> bool:
+    marker = path / ("looks/index.json" if needs_cos_index else "index.json")
+    if not marker.is_file():
+        return False
+    try:
+        json.loads(marker.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return False
+    return True
+
+
 def sample_random_image_prompts(category: str, count: int, data_dir: str = "") -> tuple[RandomImagePrompt, ...]:
-    if data_dir and _ACTIVE_PATH is None:
+    if data_dir and not _healthy_data_path(data_path()):
         ensure_available(data_dir)
     category = resolve_random_category(category)
-    candidates = tuple(item for item in load_random_image_prompts() if not category or item.category == category)
+    try:
+        candidates = tuple(
+            item for item in load_random_image_prompts()
+            if not category or item.category == category
+        )
+    except PromptDataError as exc:
+        if data_dir:
+            from ..core import prompt_pack
+            raise prompt_pack.PromptPackError(
+                prompt_pack.corrupt_pack_message(data_dir, "random_image", exc)
+            ) from exc
+        raise
     if count > len(candidates):
         raise ValueError(f"该类别仅有 {len(candidates)} 条提示词，请减少数量。")
     return tuple(random.sample(candidates, count))

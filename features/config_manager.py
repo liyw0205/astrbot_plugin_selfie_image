@@ -940,9 +940,18 @@ class ConfigurationMixin:
     def _start_web_server(self) -> None:
         if not self.config.web_enable:
             return
+        host = str(getattr(self.config, "web_host", "") or "").strip()
+        token = str(getattr(self.config, "web_token", "") or "").strip()
+        if not token and host not in {"127.0.0.1", "localhost", "::1"}:
+            logger.error(
+                "[SelfieImage] 拒绝启动独立 Web：监听地址 %s 不是本机且 Token 为空。"
+                "请设置 Web Token，或把监听地址改回 127.0.0.1。",
+                host,
+            )
+            return
         try:
-            self.web_server.start(self.config.web_host, self.config.web_port)
-            logger.info(f"[SelfieImage] Flask Web 已启动: http://{self.config.web_host}:{self.config.web_port}")
+            self.web_server.start(host, self.config.web_port)
+            logger.info(f"[SelfieImage] Flask Web 已启动: http://{host}:{self.config.web_port}")
         except Exception as exc:
             logger.error(f"[SelfieImage] Flask Web 启动失败: {exc}", exc_info=True)
 

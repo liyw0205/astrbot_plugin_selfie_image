@@ -353,6 +353,21 @@ class SelfieImagePlugin(
         os.makedirs(self.generated_dir, exist_ok=True)
         os.makedirs(self.media_sources_dir, exist_ok=True)
         self._plugin_root = os.path.dirname(os.path.abspath(__file__))
+        try:
+            from .core import prompt_pack
+            migration = prompt_pack.migrate_legacy_packs(self.data_dir)
+            if migration.get("migrated"):
+                logger.info(
+                    "[SelfieImage] 已迁移旧内置提示词数据: %s",
+                    ", ".join(migration["migrated"]),
+                )
+            if migration.get("failed"):
+                logger.warning(
+                    "[SelfieImage] 部分旧内置提示词数据迁移失败: %s",
+                    ", ".join(migration["failed"]),
+                )
+        except Exception:
+            logger.exception("[SelfieImage] 旧内置提示词数据迁移失败")
         self._bundled_logo_path = os.path.join(self._plugin_root, "logo.png")
         self._dashboard_logo_path = os.path.join(
             self._plugin_root, "pages", "dashboard", "logo.png"

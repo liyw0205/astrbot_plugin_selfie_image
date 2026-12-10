@@ -157,14 +157,29 @@ def parse_random_nai_count(message: str, maximum: int, command: str) -> int:
     return count
 
 
+def _sfw_data_complete(path: Path) -> bool:
+    for name in ("random_nai45_1.json", "random_nai45_2.json", "random_nai5_1.json", "random_nai5_2.json"):
+        marker = path / name
+        if not marker.is_file():
+            return False
+    return True
+
+
 def sample_random_nai_prompts(model: str, count: int, pool: str = "sfw", data_dir: str = "") -> tuple[RandomNaiPrompt, ...]:
     if normalize_pool(pool) == "nsfw":
-
         items = load_random_nai_nsfw_prompts(model, data_dir)
     else:
-        if data_dir and _ACTIVE_PATH is None:
+        if data_dir and not _sfw_data_complete(data_path()):
             ensure_sfw_available(data_dir)
-        items = load_random_nai_prompts(model)
+        try:
+            items = load_random_nai_prompts(model)
+        except PromptDataError as exc:
+            if data_dir:
+                from ..core import prompt_pack
+                raise prompt_pack.PromptPackError(
+                    prompt_pack.corrupt_pack_message(data_dir, "random_nai_sfw", exc)
+                ) from exc
+            raise
     if count < 1 or count > len(items):
         raise ValueError(f"该版本仅有 {len(items)} 条提示词，请减少数量。")
     return tuple(random.sample(items, count))

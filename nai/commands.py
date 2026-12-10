@@ -10,6 +10,7 @@ from dataclasses import replace
 from astrbot.api import logger
 
 from ..core.prompt_data import PromptDataError
+from ..core.prompt_pack import PromptPackError
 from ..core.providers import nai_size_dimensions, novelai_model_family
 from ..core.utils import event_user_id, extract_command_message, load_json_file, reference_image_aspect_ratio, save_json_file
 from ..features.access_policy import simple_mode_enabled_for_event
@@ -51,12 +52,10 @@ class NaiCommandMixin:
             if pool == "nsfw":
                 items = sample_random_nai_prompts(model, count, pool, getattr(self, "data_dir", ""))
             else:
-                from . import random_prompts
-                if random_prompts.data_path().is_dir():
-                    items = sample_random_nai_prompts(model, count, pool, getattr(self, "data_dir", ""))
-                else:
-                    items = sample_random_nai_prompts(model, count)
-        except (ValueError, PromptDataError) as exc:
+                items = sample_random_nai_prompts(
+                    model, count, pool, getattr(self, "data_dir", ""),
+                )
+        except (ValueError, PromptDataError, PromptPackError) as exc:
             yield reply_result(self, event, str(exc))
             return
         pool_label = POOL_LABELS.get(pool, "")

@@ -68,7 +68,7 @@ def clear_random_prompt_catalog_cache() -> None:
 
 def ensure_available(data_dir: str) -> None:
     from ..core import prompt_pack
-    prompt_pack.ensure_available(data_dir, "random_image")
+    prompt_pack.require_or_start(data_dir, "random_image")
 
 
 @lru_cache(maxsize=64)

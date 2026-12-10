@@ -156,6 +156,57 @@ COS_JSON_CAMERA_REQUEST_TERMS: Dict[str, List[str]] = {}
 COS_JSON_COMPOSITION_REQUEST_TERMS: Tuple[str, ...] = ()
 COS_JSON_LEGACY_GROUPS: Dict[str, List[str]] = {}
 
+def _clear_catalog_maps() -> None:
+    for name, value in (
+        ("COS_JSON_LOOK_SETS", []),
+        ("COS_JSON_LOOKS_BY_ID", {}),
+        ("COS_JSON_STYLES", {}),
+        ("COS_JSON_EXPRESSIONS", {}),
+        ("COS_JSON_POSES", {}),
+        ("COS_JSON_SCENES", {}),
+        ("COS_JSON_FRAMINGS", {}),
+        ("COS_JSON_MAKEUPS", {}),
+        ("COS_JSON_LIGHTINGS", {}),
+        ("COS_JSON_COMPOSITIONS", {}),
+        ("COS_JSON_COMBINATIONS", {}),
+        ("COS_JSON_POSE_REQUEST_ALIASES", {}),
+        ("COS_JSON_POSE_CLASSIFICATION_TERMS", {}),
+        ("COS_JSON_POSE_REQUEST_SYNTAX_TERMS", {}),
+        ("COS_JSON_POSE_CUSTOM_REQUEST_TERMS", ()),
+        ("COS_JSON_SCENE_REQUEST_TERMS", ()),
+        ("COS_JSON_SCENE_REQUEST_SYNTAX_TERMS", {}),
+        ("COS_JSON_LOOK_THEME_MARKERS", {}),
+        ("COS_JSON_LOOK_THEME_CONFLICTS", {}),
+        ("COS_JSON_FACE_RISK_PROMPTS", {}),
+        ("COS_JSON_STYLE_REQUEST_TERMS", ()),
+        ("COS_JSON_FRAMING_REQUEST_TERMS", ()),
+        ("COS_JSON_FRAMING_OPTION_TERMS", ()),
+        ("COS_JSON_FRAMING_OPTION_SUFFIX_TERMS", ()),
+        ("COS_JSON_CAMERA_REQUEST_TERMS", {}),
+        ("COS_JSON_COMPOSITION_REQUEST_TERMS", ()),
+        ("COS_JSON_LEGACY_GROUPS", {}),
+        ("COS_JSON_LIGHTING_RULES", {}),
+        ("COS_JSON_CONTACT_SHADOW_PROMPTS", {}),
+        ("COS_JSON_LIGHTING_REQUEST_TERMS", ()),
+        ("COS_JSON_REAR_HAIR_REQUEST_TERMS", ()),
+    ):
+        target = globals().get(name)
+        if isinstance(target, list):
+            target[:] = value
+        elif isinstance(target, dict):
+            target.clear()
+        else:
+            globals()[name] = value
+
+
+def clear_catalog_state() -> None:
+    """Drop all COS catalog values after an installed pack is removed."""
+    global COS_JSON_LOOK_SETS, COS_JSON_LOOKS_BY_ID
+    _clear_catalog_maps()
+    COS_JSON_LOOK_SETS = []
+    COS_JSON_LOOKS_BY_ID = {}
+
+
 def reload_catalog(data_dir: str | None = None) -> None:
     """Load COS data from an installed pack, or bundled data during development."""
     global COS_DATA_DIR, LOOKS_DIR, COS_JSON_LOOK_SETS, COS_JSON_LOOKS_BY_ID

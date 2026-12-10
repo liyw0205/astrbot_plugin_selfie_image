@@ -5232,7 +5232,9 @@ class WebApiTests(unittest.TestCase):
             self.assertEqual(response.headers.get("Referrer-Policy"), "no-referrer")
             self.assertEqual(response.headers.get("X-Frame-Options"), "DENY")
 
-    def test_empty_token_skips_auth_for_any_bind_host(self) -> None:
+    def test_empty_token_runtime_behavior_is_preserved_by_startup_guard(self) -> None:
+        # The Flask adapter itself stays host-agnostic. ConfigurationMixin
+        # refuses to start it on a non-local host with an empty token.
         self.assertEqual(self.make_client(FakeWebPlugin(""), host="127.0.0.1").get("/api/health").status_code, 200)
         self.assertEqual(self.make_client(FakeWebPlugin(""), host="0.0.0.0").get("/api/health").status_code, 200)
 
