@@ -90,6 +90,17 @@ def test_wrap_preserves_explicit_line_breaks():
     assert poster._wrap(draw, "第一行\n\n第三行", poster._fallback_font(18), 500) == ["第一行", "", "第三行"]
 
 
+def test_long_poster_uses_scaled_default_font_without_system_fonts(monkeypatch):
+    monkeypatch.setattr(poster.os.path, "isfile", lambda _path: False)
+    items = [
+        ("很长的命令标题" * 5 + str(index), "服装细节清晰，描述需要完整保留。" * 10 + f"正文结束标记{index}")
+        for index in range(9)
+    ]
+    sections = [("常用", [("/画", "自动判断")]), ("需要换行的分节标题" * 4, items)]
+    assert poster._render(sections, full=True, logo_path="", font_loader=None).height > 1800
+
+
+
 def test_old_layout_rebuilds_once_then_reuses_both_images(tmp_path):
     (tmp_path / "help_poster.version").write_text("2026-11-16-wide-v1\n", encoding="ascii")
     for name in ("help_poster.png", "help_poster_full.png"):

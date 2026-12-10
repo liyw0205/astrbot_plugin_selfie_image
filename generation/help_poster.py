@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 from ..prompts.random_image_pool import random_image_categories
 
 
-HELP_IMAGE_LAYOUT_VERSION = "2026-12-09-random-nai-v17"
+HELP_IMAGE_LAYOUT_VERSION = "2026-12-11-scalable-font-v18"
 WIDTH = 2200
 MARGIN = 56
 GAP = 28
@@ -179,6 +179,8 @@ def _fallback_font(size: int, *, bold: bool = False) -> Any:
         "/system/fonts/NotoSansCJK-Regular.ttc",
         "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc" if bold else "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
         "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
         "/data/data/com.termux/files/usr/share/fonts/TTF/DejaVuSans-Bold.ttf" if bold else "/data/data/com.termux/files/usr/share/fonts/TTF/DejaVuSans.ttf",
     )
     for path in candidates:
@@ -187,7 +189,10 @@ def _fallback_font(size: int, *, bold: bool = False) -> Any:
                 return ImageFont.truetype(path, size=size)
             except OSError:
                 continue
-    return ImageFont.load_default()
+    try:
+        return ImageFont.load_default(size=max(8, int(size)))
+    except TypeError:  # Pillow < 10.1 has no scalable default font
+        return ImageFont.load_default()
 
 
 def _font(font_loader: Callable[..., Any] | None, size: int, *, bold: bool = False) -> Any:
