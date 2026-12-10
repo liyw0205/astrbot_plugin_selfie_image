@@ -772,6 +772,14 @@
     .preset-manager-status { min-height:20px; line-height:20px; margin:12px 0; overflow-wrap:anywhere; }
     .nai-prompt-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(160px,.3fr) minmax(180px,.4fr); gap:12px; align-items:end; }
     .nai-prompt-controls input { margin:0; }
+    .nai-pool-bar { display:grid; grid-template-columns:minmax(180px,.4fr) auto minmax(0,1fr); gap:12px; align-items:end; margin-top:12px; }
+    .nai-pool-bar label { margin-top:0; }
+    .nai-pool-actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .nai-pool-status { align-self:center; min-height:18px; color:var(--text-secondary); font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
+    .nai-pool-status.bad { color:var(--danger); }
+    @media (max-width: 900px) {
+      .nai-pool-bar { grid-template-columns:minmax(0,1fr); }
+    }
     #presetNaiPromptManager .preset-manager-row { border-radius:8px; }
     #presetNaiPromptManager .preset-manager-row > div:first-child { min-width:0; }
     #presetNaiPromptManager .pill { max-width:100%; overflow-wrap:anywhere; }

@@ -666,6 +666,34 @@ PROMPT_CATALOG_ROUTE_CONTRACTS = (
         "nai_prompt_detail", "page_nai_prompt_detail", "Selfie Image NAI prompt detail",
     ),
     PromptCatalogRouteContract(
+        "nai_nsfw_status", "/api/nai-prompts/nsfw/status", "nai-prompts/nsfw/status", ("GET",),
+        "nai_nsfw_status", "page_nai_nsfw_status", "Selfie Image NSFW pack status",
+    ),
+    PromptCatalogRouteContract(
+        "nai_nsfw_download", "/api/nai-prompts/nsfw/download", "nai-prompts/nsfw/download", ("POST",),
+        "nai_nsfw_download", "page_nai_nsfw_download", "Selfie Image download NSFW pack",
+    ),
+    PromptCatalogRouteContract(
+        "nai_nsfw_download_status", "/api/nai-prompts/nsfw/download/status",
+        "nai-prompts/nsfw/download/status", ("GET",),
+        "nai_nsfw_download_status", "page_nai_nsfw_download_status",
+        "Selfie Image NSFW pack download progress",
+    ),
+    PromptCatalogRouteContract(
+        "nai_nsfw_download_cancel", "/api/nai-prompts/nsfw/download/cancel",
+        "nai-prompts/nsfw/download/cancel", ("POST",),
+        "nai_nsfw_download_cancel", "page_nai_nsfw_download_cancel",
+        "Selfie Image cancel NSFW pack download",
+    ),
+    PromptCatalogRouteContract(
+        "nai_nsfw_probe", "/api/nai-prompts/nsfw/mirrors", "nai-prompts/nsfw/mirrors", ("GET",),
+        "nai_nsfw_probe", "page_nai_nsfw_probe", "Selfie Image NSFW pack mirror speed test",
+    ),
+    PromptCatalogRouteContract(
+        "nai_nsfw_delete", "/api/nai-prompts/nsfw/delete", "nai-prompts/nsfw/delete", ("POST",),
+        "nai_nsfw_delete", "page_nai_nsfw_delete", "Selfie Image delete NSFW pack",
+    ),
+    PromptCatalogRouteContract(
         "random_prompt_index", "/api/random-prompts/index", "random-prompts/index", ("GET",),
         "random_prompt_index", "page_random_prompt_index", "Selfie Image random prompt index",
     ),

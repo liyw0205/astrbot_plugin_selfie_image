@@ -92,8 +92,21 @@ class NaiPromptCatalog:
 @lru_cache(maxsize=1)
 def _load_catalog() -> NaiPromptCatalog:
     items = tuple(item for model in MODEL_LABELS for item in load_random_nai_prompts(model))
+    return _build_catalog(items, "sfw")
+
+
+@lru_cache(maxsize=4)
+def _load_catalog_for(pool: str, data_dir: str) -> NaiPromptCatalog:
+    from ..nai.random_prompts import load_random_nai_nsfw_prompts
+
+    items = tuple(item for model in MODEL_LABELS for item in load_random_nai_nsfw_prompts(model, data_dir))
+    return _build_catalog(items, "nsfw")
+
+
+def _build_catalog(items: tuple, pool: str) -> NaiPromptCatalog:
     categories = tuple(classify_nai_prompt(item) for item in items)
     digest = hashlib.sha256()
+    digest.update(pool.encode("utf-8"))
     digest.update(json.dumps(THEME_TITLES, ensure_ascii=False).encode("utf-8"))
     searchable = []
     for item, themes in zip(items, categories):
@@ -114,13 +127,26 @@ def nai_prompt_catalog() -> NaiPromptCatalog:
         return _load_catalog()
 
 
-def catalog_metadata() -> dict:
-    catalog = nai_prompt_catalog()
+def nai_prompt_catalog_for(pool: str = "sfw", data_dir: str = "") -> NaiPromptCatalog:
+    with _CATALOG_LOCK:
+        if pool != "nsfw":
+            return _load_catalog()
+        return _load_catalog_for("nsfw", str(data_dir or ""))
+
+
+def clear_nai_prompt_catalog_cache() -> None:
+    _load_catalog.cache_clear()
+    _load_catalog_for.cache_clear()
+    _matching_indexes.cache_clear()
+
+
+def catalog_metadata(pool: str = "sfw", data_dir: str = "") -> dict:
+    catalog = nai_prompt_catalog_for(pool, data_dir)
     counts = Counter(key for themes in catalog.categories for key in themes)
     model_counts = Counter(item.model for item in catalog.items)
     theme_model_counts = Counter((key, item.model) for item, themes in zip(catalog.items, catalog.categories) for key in themes)
     return {
-        "revision": catalog.revision, "total": len(catalog.items),
+        "revision": catalog.revision, "total": len(catalog.items), "pool": "nsfw" if pool == "nsfw" else "sfw",
         "model_options": [{"id": model, "title": title, "count": model_counts[model]} for model, title in MODEL_LABELS.items()],
         "category_options": [
             {"id": key, "title": title, "count": counts[key],
@@ -136,8 +162,9 @@ def _check_revision(catalog: NaiPromptCatalog, revision: str) -> None:
 
 
 @lru_cache(maxsize=64)
-def _matching_indexes(revision: str, model: str, category: str, query: str) -> tuple[int, ...]:
-    catalog = nai_prompt_catalog()
+def _matching_indexes(revision: str, model: str, category: str, query: str, pool: str = "sfw",
+                      data_dir: str = "") -> tuple[int, ...]:
+    catalog = nai_prompt_catalog_for(pool, data_dir)
     _check_revision(catalog, revision)
     return tuple(index for index, item in enumerate(catalog.items)
                  if (not model or item.model == model)
@@ -145,17 +172,20 @@ def _matching_indexes(revision: str, model: str, category: str, query: str) -> t
                  and (not query or query in catalog.searchable[index]))
 
 
-def catalog_page(*, model: str, category: str, query: str, offset: int, limit: int, revision: str = "") -> dict:
-    catalog = nai_prompt_catalog()
+def catalog_page(*, model: str, category: str, query: str, offset: int, limit: int, revision: str = "",
+                 pool: str = "sfw", data_dir: str = "") -> dict:
+    catalog = nai_prompt_catalog_for(pool, data_dir)
     _check_revision(catalog, revision)
     model = {"nai": "nai4.5", "nai45": "nai4.5"}.get(model, model)
     if model and model not in MODEL_LABELS:
         raise WebContractError("未知 NAI 提示词版本", 400)
     if category and category not in THEME_TITLES:
         raise WebContractError("未知 NAI 提示词分类", 400)
-    indexes = _matching_indexes(catalog.revision, model, category, query.strip().casefold())
+    indexes = _matching_indexes(catalog.revision, model, category, query.strip().casefold(),
+                                "nsfw" if pool == "nsfw" else "sfw", str(data_dir or ""))
     return {
         "revision": catalog.revision, "total": len(indexes), "offset": offset, "limit": limit,
+        "pool": "nsfw" if pool == "nsfw" else "sfw",
         "items": [
             {"id": item.id, "model": item.model, "title": item.title[:200], "author": item.author[:200],
              "categories": catalog.categories[index], "preview": item.positive[:PREVIEW_LENGTH],
@@ -165,8 +195,8 @@ def catalog_page(*, model: str, category: str, query: str, offset: int, limit: i
     }
 
 
-def catalog_detail(prompt_id: str, *, revision: str = "") -> dict:
-    catalog = nai_prompt_catalog()
+def catalog_detail(prompt_id: str, *, revision: str = "", pool: str = "sfw", data_dir: str = "") -> dict:
+    catalog = nai_prompt_catalog_for(pool, data_dir)
     _check_revision(catalog, revision)
     index = catalog.by_id.get(prompt_id)
     if index is None:

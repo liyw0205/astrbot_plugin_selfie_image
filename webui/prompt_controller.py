@@ -196,9 +196,12 @@ class PromptCatalogController:
             raise WebContractError(str(exc), 500) from exc
         return PromptCatalogControllerResult(data)
 
-    def nai_prompt_index(self) -> PromptCatalogControllerResult:
+    def nai_prompt_index(self, params: Any = None) -> PromptCatalogControllerResult:
+        query = self._params(params)
+        pool = "nsfw" if query_value(query, "pool") == "nsfw" else "sfw"
+        data_dir = str(getattr(self.plugin, "data_dir", "") or "")
         try:
-            return PromptCatalogControllerResult(nai_prompt_catalog.catalog_metadata())
+            return PromptCatalogControllerResult(nai_prompt_catalog.catalog_metadata(pool, data_dir))
         except Exception as exc:
             raise WebContractError(str(exc), 500) from exc
 
@@ -209,10 +212,13 @@ class PromptCatalogController:
         search = query_value(query, "search").strip()
         if len(search) > 200:
             raise WebContractError("搜索词不能超过 200 字", 400)
+        pool = "nsfw" if query_value(query, "pool") == "nsfw" else "sfw"
+        data_dir = str(getattr(self.plugin, "data_dir", "") or "")
         try:
             data = nai_prompt_catalog.catalog_page(
                 model=query_value(query, "model"), category=query_value(query, "category"),
                 query=search, offset=offset, limit=limit, revision=query_value(query, "revision"),
+                pool=pool, data_dir=data_dir,
             )
         except WebContractError:
             raise
@@ -225,13 +231,67 @@ class PromptCatalogController:
         prompt_id = query_value(query, "id").strip()
         if not prompt_id or len(prompt_id) > 200:
             raise WebContractError("缺少有效的 NAI 提示词编号", 400)
+        pool = "nsfw" if query_value(query, "pool") == "nsfw" else "sfw"
+        data_dir = str(getattr(self.plugin, "data_dir", "") or "")
         try:
-            data = nai_prompt_catalog.catalog_detail(prompt_id, revision=query_value(query, "revision"))
+            data = nai_prompt_catalog.catalog_detail(prompt_id, revision=query_value(query, "revision"),
+                                                     pool=pool, data_dir=data_dir)
         except WebContractError:
             raise
         except Exception as exc:
             raise WebContractError(str(exc), 500) from exc
         return PromptCatalogControllerResult(data)
+
+    def nai_nsfw_status(self) -> PromptCatalogControllerResult:
+        from ..nai import nsfw_pack
+        data_dir = str(getattr(self.plugin, "data_dir", "") or "")
+        config = getattr(self.plugin, "config", None)
+        active = str(getattr(config, "image_random_nai_pool", "sfw") or "sfw") == "nsfw"
+        payload = nsfw_pack.status(data_dir, active=active).as_dict()
+        task = nsfw_pack.task_snapshot()
+        payload["download_task"] = task
+        payload["mirrors"] = [
+            {"mirror": label, "label": nsfw_pack._mirror_label(label)}
+            for label, _base in nsfw_pack.MIRRORS
+        ]
+        return PromptCatalogControllerResult(payload)
+
+    def nai_nsfw_download(self) -> PromptCatalogControllerResult:
+        from ..nai import nsfw_pack
+        data_dir = str(getattr(self.plugin, "data_dir", "") or "")
+        if not data_dir:
+            raise WebContractError("插件数据目录不可用", 500)
+        task = nsfw_pack.start_download_task(data_dir)
+        return PromptCatalogControllerResult(task, {"message": "下载任务已启动", "async": True})
+
+    def nai_nsfw_download_status(self) -> PromptCatalogControllerResult:
+        from ..nai import nsfw_pack
+        from .nai_prompt_catalog import clear_nai_prompt_catalog_cache
+        data_dir = str(getattr(self.plugin, "data_dir", "") or "")
+        task = nsfw_pack.task_snapshot()
+        if task and task.get("status") == "succeeded":
+            clear_nai_prompt_catalog_cache()
+            from ..nai.random_prompts import clear_random_nai_cache
+            clear_random_nai_cache()
+        return PromptCatalogControllerResult(task or {"status": "idle"})
+
+    def nai_nsfw_download_cancel(self) -> PromptCatalogControllerResult:
+        from ..nai import nsfw_pack
+        return PromptCatalogControllerResult(nsfw_pack.cancel_download_task())
+
+    def nai_nsfw_probe(self) -> PromptCatalogControllerResult:
+        from ..nai import nsfw_pack
+        return PromptCatalogControllerResult({"mirrors": nsfw_pack.probe_mirrors()})
+
+    def nai_nsfw_delete(self) -> PromptCatalogControllerResult:
+        from ..nai import nsfw_pack
+        from .nai_prompt_catalog import clear_nai_prompt_catalog_cache
+        data_dir = str(getattr(self.plugin, "data_dir", "") or "")
+        nsfw_pack.remove(data_dir)
+        clear_nai_prompt_catalog_cache()
+        from ..nai.random_prompts import clear_random_nai_cache
+        clear_random_nai_cache()
+        return PromptCatalogControllerResult(nsfw_pack.status(data_dir).as_dict(), {"message": "NSFW 提示词包已删除"})
 
     def list_cos_pools(self, params: Any) -> PromptCatalogControllerResult:
         query = self._params(params)

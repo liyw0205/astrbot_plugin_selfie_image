@@ -96,6 +96,8 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         # A batch may contain up to 100 shots; max_concurrent_tasks still limits
         # how many are sent to the upstream at the same time.
         "max_batch_count": 10,
+        # 随机 NAI 提示词池：sfw=内置常规池；nsfw=下载的 NSFW 扩展包
+        "random_nai_pool": "sfw",
         # stop: 一张全失败整批停（旧行为）；skip: 跳过失败张继续凑满；skip_max: 最多跳过 N 张
         "batch_on_failure": "skip",
         "batch_skip_max": 2,
@@ -345,6 +347,7 @@ class AICatConfig:
     image_enable_daily_limit: bool
     image_daily_limit_count: int
     image_max_batch_count: int
+    image_random_nai_pool: str
     image_batch_on_failure: str
     image_batch_skip_max: int
     image_blocked_words: List[str]
@@ -581,6 +584,9 @@ class AICatConfig:
             image_enable_daily_limit=to_bool(image.get("enable_daily_limit"), False),
             image_daily_limit_count=to_int(image.get("daily_limit_count"), 10, minimum=1, maximum=1000),
             image_max_batch_count=to_int(image.get("max_batch_count"), 10, minimum=1, maximum=100),
+            image_random_nai_pool=(lambda value: value if value in ("sfw", "nsfw") else "sfw")(
+                str(image.get("random_nai_pool") or "sfw").strip().lower()
+            ),
             image_batch_on_failure=batch_on_failure,
             image_batch_skip_max=to_int(image.get("batch_skip_max") or image.get("batchSkipMax"), 2, minimum=0, maximum=8),
             image_blocked_words=split_values(image.get("blocked_words")),

@@ -17,6 +17,8 @@ from ..prompts.command_parser import extract_command_count
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "nai"
 MODEL_FILES = {"nai4.5": ("random_nai45_1.json", "random_nai45_2.json"), "nai5": ("random_nai5_1.json", "random_nai5_2.json")}
 MODEL_LABELS = {"nai4.5": "NAI 4.5", "nai5": "NAI 5"}
+POOL_LABELS = {"sfw": "常规", "nsfw": "NSFW"}
+POOLS = ("sfw", "nsfw")
 
 
 @dataclass(frozen=True)
@@ -49,12 +51,18 @@ def prompt_key(item: RandomNaiPrompt) -> tuple[str, tuple[str, ...]]:
     return normalized(item.positive), tuple(normalized(c.prompt) for c in item.character_prompts)
 
 
+def normalize_pool(value: str | None) -> str:
+    """Return a supported pool id; anything unknown falls back to SFW."""
+    text = str(value or "").strip().lower()
+    return text if text in POOLS else "sfw"
+
+
 @lru_cache(maxsize=2)
 def load_random_nai_prompts(model: str) -> tuple[RandomNaiPrompt, ...]:
     if model not in MODEL_FILES:
         raise ValueError("不支持的随机 NAI 提示词版本")
     label = MODEL_LABELS[model] + " 随机提示词"
-    rows = []
+    rows: list[dict] = []
     for file in MODEL_FILES[model]:
         payload = read_versioned_json(DATA_PATH / file, label)
         part = read_nonempty_list(payload, "items", label)
@@ -63,6 +71,29 @@ def load_random_nai_prompts(model: str) -> tuple[RandomNaiPrompt, ...]:
         rows.extend(part)
     if len(rows) > 2000:
         raise PromptDataError(f"{label}版本或数量不一致")
+    return _build_items(rows, model, label)
+
+
+@lru_cache(maxsize=4)
+def load_random_nai_nsfw_prompts(model: str, data_dir: str = "") -> tuple[RandomNaiPrompt, ...]:
+    """Load the downloaded NSFW pack; never falls back to the SFW pool."""
+    from . import nsfw_pack
+
+    if model not in MODEL_FILES:
+        raise ValueError("不支持的随机 NAI 提示词版本")
+    label = MODEL_LABELS[model] + " NSFW 随机提示词"
+    if not str(data_dir or "").strip():
+        raise PromptDataError("NSFW 提示词包尚未下载，请先在 Web 预设管理中下载")
+    try:
+        rows = nsfw_pack.load_pool(data_dir, model)
+    except nsfw_pack.NsfwPackError as exc:
+        raise PromptDataError(str(exc)) from exc
+    if not rows:
+        raise PromptDataError(f"{label}为空")
+    return _build_items(rows, model, label)
+
+
+def _build_items(rows: list[dict], model: str, label: str) -> tuple[RandomNaiPrompt, ...]:
     items = []
     ids: set[str] = set()
     keys = set()
@@ -92,6 +123,11 @@ def load_random_nai_prompts(model: str) -> tuple[RandomNaiPrompt, ...]:
     return tuple(items)
 
 
+def clear_random_nai_cache() -> None:
+    load_random_nai_prompts.cache_clear()
+    load_random_nai_nsfw_prompts.cache_clear()
+
+
 def parse_random_nai_count(message: str, maximum: int, command: str) -> int:
     remaining, count = extract_command_count(str(message).strip().lstrip(":：").strip(), maximum,
         allow_attached=True, allow_trailing=True)
@@ -100,8 +136,11 @@ def parse_random_nai_count(message: str, maximum: int, command: str) -> int:
     return count
 
 
-def sample_random_nai_prompts(model: str, count: int) -> tuple[RandomNaiPrompt, ...]:
-    items = load_random_nai_prompts(model)
+def sample_random_nai_prompts(model: str, count: int, pool: str = "sfw", data_dir: str = "") -> tuple[RandomNaiPrompt, ...]:
+    if normalize_pool(pool) == "nsfw":
+        items = load_random_nai_nsfw_prompts(model, data_dir)
+    else:
+        items = load_random_nai_prompts(model)
     if count < 1 or count > len(items):
         raise ValueError(f"该版本仅有 {len(items)} 条提示词，请减少数量。")
     return tuple(random.sample(items, count))

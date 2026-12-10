@@ -670,6 +670,12 @@
     const PRESET_MANAGER_QUERIES = {image: '', cos: '', nai: '', random: '', naiPrompts: ''};
     const PRESET_MANAGER_FILTERS = {image: '', cos: '', random: '', naiPrompts: ''};
     let NAI_PROMPT_MODEL_FILTER = '';
+    let NAI_PROMPT_POOL = 'sfw';
+    let NAI_POOL_USER_SET = false;
+    let NAI_NSFW_STATUS = null;
+    let NAI_NSFW_STATUS_REQUEST = null;
+    let NAI_NSFW_DOWNLOAD = null;
+    let NAI_NSFW_POLL_TIMER = null;
     let COS_MANAGER_SERIES_OPTIONS = [];
     let COS_MANAGER_SERIES_COUNTS = {};
     const PRESET_MANAGER_REVISIONS = {image: 0, cos: 0, nai: 0};

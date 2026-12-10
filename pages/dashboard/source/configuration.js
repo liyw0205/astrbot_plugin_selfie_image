@@ -259,6 +259,10 @@
           if (loadSeq !== CONFIG_LOAD_SEQ || mutationSeq !== CONFIG_MUTATION_SEQ) return;
           CONFIG = res.data || {};
           if (Number(res.revision) > 0) CONFIG_REVISION = Number(res.revision);
+          if (!NAI_POOL_USER_SET && CONFIG.image && CONFIG.image.random_nai_pool) {
+            NAI_PROMPT_POOL = CONFIG.image.random_nai_pool === 'nsfw' ? 'nsfw' : 'sfw';
+            if ($('presetNaiPromptPool')) $('presetNaiPromptPool').value = NAI_PROMPT_POOL;
+          }
           rememberConfigServerSnapshot(CONFIG);
           markConfigLoaded();
           fillForms();

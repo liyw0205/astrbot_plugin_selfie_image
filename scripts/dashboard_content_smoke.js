@@ -198,6 +198,11 @@ async function main() {
       naiArtists.set(payload.name,payload.enabled);naiRevision++;
       response.end(JSON.stringify({success:true,data:{revision:naiRevision}}));return;
     }
+    if(url.pathname==='/api/nai-prompts/nsfw/status') {
+      response.setHeader('Content-Type','application/json');
+      response.end(JSON.stringify({success:true,data:{installed:false,active:false,release:'',installed_at:'',
+        total_bytes:0,counts:{},files:0,error:'',download_url:'',tag:'nai-nsfw-v1'}}));return;
+    }
     if(url.pathname.startsWith('/api/nai-prompts')) {
       naiPromptCalls.push(url.pathname+url.search);
       const revision='nai-library-v1';
@@ -485,6 +490,7 @@ async function main() {
         await check(label+' NAI controls and text fit',"document.documentElement.scrollWidth<=innerWidth+1&&[...document.querySelectorAll('#presetManagerTabs button,.preset-manager-file-actions button,#presetNaiPromptList button,.nai-prompt-controls input')].every(el=>el.scrollWidth<=el.clientWidth+1)&&[...$('presetNaiPromptList').querySelectorAll('.pill')].every(el=>el.getBoundingClientRect().right<=innerWidth+1)");
         await evaluate("window.scrollTo(0,0);");
         await screenshot(label+'-nai-prompt-list');
+        await check(label+' NAI pool switch visible',"!$('presetNaiPromptPool').hidden&&$('presetNaiPromptPool').value==='sfw'&&$('presetNaiNsfwDownload').hidden===false&&$('presetNaiNsfwDelete').hidden===true&&$('presetNaiNsfwCancel').hidden===true");
         await click('#presetNaiPromptPager [data-manager-page="1"]');
         await until("PRESET_MANAGER_PAGES.naiPrompts===2&&NAI_PROMPT_ROWS[0]?.id==='nai-recipe-30'");
         await evaluate("$('presetNaiPromptModel').value='nai5';$('presetNaiPromptModel').dispatchEvent(new Event('change',{bubbles:true}));");

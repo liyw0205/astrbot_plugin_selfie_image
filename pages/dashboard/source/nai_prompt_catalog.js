@@ -28,6 +28,217 @@
       closeNaiPromptDetail();
       if ($('presetNaiPromptList')) $('presetNaiPromptList').innerHTML = '';
     }
+    function naiPool() {
+      return NAI_PROMPT_POOL === 'nsfw' ? 'nsfw' : 'sfw';
+    }
+    function renderNaiPoolStatus() {
+      const wrap = $('presetNaiPoolStatus');
+      if (!wrap) return;
+      const status = NAI_NSFW_STATUS;
+      wrap.classList.remove('bad');
+      if (!status) { wrap.textContent = ''; return; }
+      const download = $('presetNaiNsfwDownload');
+      const remove = $('presetNaiNsfwDelete');
+      const cancel = $('presetNaiNsfwCancel');
+      if (cancel) cancel.hidden = true;
+      if (download) download.hidden = Boolean(status.installed);
+      if (remove) remove.hidden = !status.installed;
+      if (status.error) {
+        wrap.textContent = status.error;
+        wrap.classList.add('bad');
+        return;
+      }
+      if (!status.installed) {
+        wrap.textContent = 'NSFW 提示词包未下载，插件默认不内置。';
+        return;
+      }
+      const counts = status.counts || {};
+      const total = Number(counts['nai4.5'] || 0) + Number(counts['nai5'] || 0);
+      const size = (Number(status.total_bytes || 0) / 1024 / 1024).toFixed(1);
+      wrap.textContent = `已安装 · ${Number(status.files || 0)} 个分片 · ${total} 条 · ${size} MB`
+        + (status.active ? ' · 当前生效' : '');
+    }
+    async function loadNaiNsfwStatus(force = false) {
+      if (NAI_NSFW_STATUS && !force) { renderNaiPoolStatus(); return NAI_NSFW_STATUS; }
+      if (NAI_NSFW_STATUS_REQUEST && !force) return NAI_NSFW_STATUS_REQUEST;
+      const request = (async () => {
+        try {
+          const response = await api('/api/nai-prompts/nsfw/status');
+          NAI_NSFW_STATUS = response.data || null;
+        } catch (error) {
+          NAI_NSFW_STATUS = {installed:false, error:error.message || 'NSFW 包状态读取失败'};
+        } finally {
+          if (NAI_NSFW_STATUS_REQUEST === request) NAI_NSFW_STATUS_REQUEST = null;
+        }
+        renderNaiPoolStatus();
+        resumeNaiNsfwDownload();
+        return NAI_NSFW_STATUS;
+      })();
+      NAI_NSFW_STATUS_REQUEST = request;
+      return request;
+    }
+    function naiDownloadActive(task) {
+      return Boolean(task && (task.status === 'queued' || task.status === 'running'));
+    }
+    function formatNaiBytes(value) {
+      const bytes = Number(value || 0);
+      if (bytes >= 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+      if (bytes >= 1024) return (bytes / 1024).toFixed(0) + ' KB';
+      return bytes + ' B';
+    }
+    function renderNaiDownloadProgress(task) {
+      const wrap = $('presetNaiPoolStatus');
+      if (!wrap || !naiDownloadActive(task)) return;
+      const percent = Math.max(0, Math.min(100, Number(task.percent || 0)));
+      const parts = [task.message || '正在下载…'];
+      if (task.total) parts.push(`${formatNaiBytes(task.downloaded)} / ${formatNaiBytes(task.total)}（${percent}%）`);
+      if (task.speed_bps) parts.push(formatNaiBytes(task.speed_bps) + '/s');
+      if (task.elapsed_seconds) parts.push(`已用 ${task.elapsed_seconds}s`);
+      wrap.textContent = parts.join(' · ');
+      wrap.classList.remove('bad');
+      const download = $('presetNaiNsfwDownload');
+      const cancel = $('presetNaiNsfwCancel');
+      if (download) { download.hidden = true; download.disabled = true; }
+      if (cancel) { cancel.hidden = false; cancel.disabled = false; }
+    }
+    function stopNaiDownloadPoll() {
+      if (NAI_NSFW_POLL_TIMER) clearTimeout(NAI_NSFW_POLL_TIMER);
+      NAI_NSFW_POLL_TIMER = null;
+    }
+    async function pollNaiNsfwDownload(taskId) {
+      stopNaiDownloadPoll();
+      try {
+        const response = await api('/api/nai-prompts/nsfw/download/status');
+        const task = response.data || {};
+        NAI_NSFW_DOWNLOAD = task;
+        if (naiDownloadActive(task)) {
+          renderNaiDownloadProgress(task);
+          NAI_NSFW_POLL_TIMER = setTimeout(() => void pollNaiNsfwDownload(taskId), 1200);
+          return;
+        }
+        const cancel = $('presetNaiNsfwCancel');
+        if (cancel) { cancel.hidden = true; cancel.disabled = false; }
+        const download = $('presetNaiNsfwDownload');
+        if (download) download.disabled = false;
+        if (task.status === 'succeeded') {
+          safeStorageRemove('selfieNaiNsfwDownloadTask');
+          clearNaiPromptCache();
+          await loadNaiNsfwStatus(true);
+          if (naiPool() === 'nsfw') void loadManagedNaiPrompts();
+          showToast(task.message || 'NSFW 提示词包已安装', 'ok');
+        } else if (task.status === 'failed' || task.status === 'cancelled') {
+          safeStorageRemove('selfieNaiNsfwDownloadTask');
+          const wrap = $('presetNaiPoolStatus');
+          if (wrap) {
+            wrap.textContent = task.status === 'cancelled' ? '下载已取消' : (task.message || task.error || '下载失败');
+            wrap.classList.toggle('bad', task.status === 'failed');
+          }
+          if (task.status === 'failed') showToast(task.message || task.error || '下载失败', 'bad');
+          await loadNaiNsfwStatus(true);
+        } else {
+          renderNaiPoolStatus();
+        }
+      } catch (error) {
+        const wrap = $('presetNaiPoolStatus');
+        if (wrap) { wrap.textContent = error.message || '下载进度读取失败'; wrap.classList.add('bad'); }
+      } finally {
+        NAI_NSFW_DOWNLOAD = NAI_NSFW_DOWNLOAD || null;
+      }
+    }
+    function resumeNaiNsfwDownload() {
+      const task = NAI_NSFW_STATUS?.download_task;
+      if (naiDownloadActive(task)) {
+        NAI_NSFW_DOWNLOAD = task;
+        safeStorageSet('selfieNaiNsfwDownloadTask', task.task_id || '');
+        renderNaiDownloadProgress(task);
+        void pollNaiNsfwDownload(task.task_id || '');
+        return true;
+      }
+      if (task && task.status === 'succeeded' && safeStorageGet('selfieNaiNsfwDownloadTask')) {
+        safeStorageRemove('selfieNaiNsfwDownloadTask');
+        void loadNaiNsfwStatus(true);
+      }
+      return false;
+    }
+    async function downloadNaiNsfwPack() {
+      const button = $('presetNaiNsfwDownload');
+      if (!button || button.disabled) return;
+      button.disabled = true;
+      $('presetNaiPoolStatus').classList.remove('bad');
+      $('presetNaiPoolStatus').textContent = '正在启动下载任务…';
+      try {
+        const response = await api('/api/nai-prompts/nsfw/download', {method:'POST', body:'{}'});
+        const task = response.data || {};
+        NAI_NSFW_DOWNLOAD = task;
+        if (task.task_id) safeStorageSet('selfieNaiNsfwDownloadTask', task.task_id);
+        renderNaiDownloadProgress(task);
+        void pollNaiNsfwDownload(task.task_id || '');
+      } catch (error) {
+        $('presetNaiPoolStatus').textContent = error.message || '下载启动失败';
+        $('presetNaiPoolStatus').classList.add('bad');
+        button.disabled = false;
+      }
+    }
+    async function cancelNaiNsfwDownload() {
+      const button = $('presetNaiNsfwCancel');
+      if (button) button.disabled = true;
+      try {
+        const response = await api('/api/nai-prompts/nsfw/download/cancel', {method:'POST', body:'{}'});
+        NAI_NSFW_DOWNLOAD = response.data || {};
+        renderNaiDownloadProgress(NAI_NSFW_DOWNLOAD);
+        showToast('已请求取消下载', 'ok');
+      } catch (error) {
+        showToast(error.message || '取消失败', 'bad');
+      } finally {
+        if (button) button.disabled = false;
+      }
+    }
+    async function deleteNaiNsfwPack() {
+      const button = $('presetNaiNsfwDelete');
+      if (!button || button.disabled) return;
+      if (!window.confirm('删除已下载的 NSFW 提示词包？')) return;
+      button.disabled = true;
+      try {
+        const response = await api('/api/nai-prompts/nsfw/delete', {method:'POST', body:'{}'});
+        NAI_NSFW_STATUS = response.data || null;
+        clearNaiPromptCache();
+        renderNaiPoolStatus();
+        showToast(response.message || 'NSFW 提示词包已删除', 'ok');
+      } catch (error) {
+        showToast(error.message || '删除失败', 'bad');
+      } finally {
+        button.disabled = false;
+      }
+    }
+    async function persistNaiPoolChoice(pool) {
+      if (typeof persistConfigNow !== 'function') return;
+      try {
+        await persistConfigNow(false, '', {
+          quiet: true, toast: false, toastError: true,
+          patch: {image: {random_nai_pool: pool === 'nsfw' ? 'nsfw' : 'sfw'}},
+        });
+      } catch (error) {
+        showToast(error.message || '切换提示词池失败', 'bad');
+      }
+    }
+    async function switchNaiPool(pool) {
+      NAI_PROMPT_POOL = pool === 'nsfw' ? 'nsfw' : 'sfw';
+      NAI_POOL_USER_SET = true;
+      if ($('presetNaiPromptPool')) $('presetNaiPromptPool').value = NAI_PROMPT_POOL;
+      clearNaiPromptCache();
+      await loadNaiNsfwStatus();
+      if (NAI_PROMPT_POOL === 'nsfw' && !NAI_NSFW_STATUS?.installed) {
+        $('presetNaiPromptList').innerHTML = '<div class="status">NSFW 提示词包尚未下载。点击「下载 NSFW 包」后即可浏览，下载后随机 NAI 命令也会自动切换。</div>';
+        $('presetNaiPromptPager').innerHTML = '';
+        presetManagerStatus('NSFW 提示词包未安装');
+        return;
+      }
+      await persistNaiPoolChoice(NAI_PROMPT_POOL);
+      if (typeof CONFIG === 'object' && CONFIG) {
+        CONFIG.image = {...(CONFIG.image || {}), random_nai_pool: NAI_PROMPT_POOL};
+      }
+      await loadManagedNaiPrompts();
+    }
     function pruneNaiPromptCache() {
       let bytes = [...NAI_PROMPT_CACHE.values()].reduce((sum, entry) => sum + entry.size, 0);
       while (NAI_PROMPT_CACHE.size > 32 || bytes > NAI_PROMPT_CACHE_MAX_BYTES) {
@@ -76,7 +287,8 @@
     async function fetchNaiPromptIndex() {
       await ensureDashboardPersistentCachesHydrated();
       const version = NAI_PROMPT_CACHE_VERSION;
-      const index = await fetchNaiPromptCached('index', '/api/nai-prompts/index');
+      const pool = naiPool();
+      const index = await fetchNaiPromptCached('index:' + pool, '/api/nai-prompts/index?pool=' + pool);
       if (version !== NAI_PROMPT_CACHE_VERSION) return null;
       if (!index.revision || !Array.isArray(index.model_options) || !Array.isArray(index.category_options)) {
         throw new Error('NAI 提示词目录格式错误');
@@ -84,7 +296,7 @@
       if (NAI_PROMPT_INDEX && NAI_PROMPT_INDEX.revision !== index.revision) {
         cancelNaiPromptRequests('page:');
         cancelNaiPromptRequests('detail:');
-        for (const key of [...NAI_PROMPT_CACHE.keys()]) if (key !== 'index') NAI_PROMPT_CACHE.delete(key);
+        for (const key of [...NAI_PROMPT_CACHE.keys()]) if (!key.startsWith('index:')) NAI_PROMPT_CACHE.delete(key);
         closeNaiPromptDetail();
       }
       NAI_PROMPT_INDEX = index;
@@ -144,6 +356,15 @@
       const wrap = $('presetNaiPromptList');
       wrap.setAttribute('aria-busy', 'true');
       presetManagerStatus('正在读取 NAI 提示词…');
+      await loadNaiNsfwStatus();
+      if (seq !== PRESET_LOAD_SEQ || PRESET_KIND !== 'naiPrompts') return;
+      if (naiPool() === 'nsfw' && !NAI_NSFW_STATUS?.installed) {
+        wrap.setAttribute('aria-busy', 'false');
+        wrap.innerHTML = '<div class="status">NSFW 提示词包尚未下载。点击「下载 NSFW 包」后即可浏览。</div>';
+        $('presetNaiPromptPager').innerHTML = '';
+        presetManagerStatus('NSFW 提示词包未安装');
+        return;
+      }
       try {
         const index = await fetchNaiPromptIndex();
         if (!index || seq !== PRESET_LOAD_SEQ || PRESET_KIND !== 'naiPrompts') return;
@@ -156,9 +377,9 @@
         }
         renderNaiPromptFilters();
         $('presetNaiPromptSearch').value = PRESET_MANAGER_QUERIES.naiPrompts || '';
-        const params = new URLSearchParams({model:NAI_PROMPT_MODEL_FILTER, category, search:query,
+        const params = new URLSearchParams({model:NAI_PROMPT_MODEL_FILTER, category, search:query, pool:naiPool(),
           limit:String(PICKER_PAGE_SIZE), offset:String((page - 1) * PICKER_PAGE_SIZE), revision:index.revision});
-        const key = 'page:' + JSON.stringify([index.revision, NAI_PROMPT_MODEL_FILTER, category, query, page]);
+        const key = 'page:' + JSON.stringify([index.revision, NAI_PROMPT_MODEL_FILTER, category, query, page, naiPool()]);
         cancelNaiPromptRequests('page:', key);
         const data = await fetchNaiPromptCached(key, '/api/nai-prompts?' + params);
         if (seq !== PRESET_LOAD_SEQ || PRESET_KIND !== 'naiPrompts') return;
@@ -184,8 +405,8 @@
     async function fetchNaiPromptDetail(id) {
       const index = await fetchNaiPromptIndex();
       if (!index) throw new Error('NAI 提示词目录已失效');
-      const params = new URLSearchParams({id, revision:index.revision});
-      const data = await fetchNaiPromptCached('detail:' + JSON.stringify([index.revision, id]), '/api/nai-prompts/detail?' + params);
+      const params = new URLSearchParams({id, revision:index.revision, pool:naiPool()});
+      const data = await fetchNaiPromptCached('detail:' + JSON.stringify([index.revision, id, naiPool()]), '/api/nai-prompts/detail?' + params);
       if (data.id !== id || data.revision !== index.revision || typeof data.prompt !== 'string') throw new Error('NAI 提示词正文格式错误');
       return data;
     }

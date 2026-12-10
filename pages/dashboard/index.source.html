@@ -512,6 +512,20 @@
               <select id="presetNaiPromptCategory" aria-label="筛选 NAI 主题分类"><option value="">全部分类</option></select>
             </div>
           </div>
+          <div class="nai-pool-bar">
+            <div><label for="presetNaiPromptPool">提示词池</label>
+              <select id="presetNaiPromptPool" aria-label="切换随机 NAI 提示词池">
+                <option value="sfw">常规 SFW（内置）</option>
+                <option value="nsfw">NSFW（需下载）</option>
+              </select>
+            </div>
+            <div class="nai-pool-actions">
+              <button class="secondary mini" id="presetNaiNsfwDownload" type="button">下载 NSFW 包</button>
+              <button class="secondary mini" id="presetNaiNsfwCancel" type="button" hidden>取消下载</button>
+              <button class="secondary mini" id="presetNaiNsfwDelete" type="button" hidden>删除 NSFW 包</button>
+            </div>
+            <div id="presetNaiPoolStatus" class="nai-pool-status" role="status"></div>
+          </div>
           <div id="presetNaiPromptList" class="preset-manager-list" aria-busy="false"></div>
           <div id="presetNaiPromptPager" class="catalog-pager"></div>
         </div>

@@ -1217,7 +1217,28 @@ class SelfieImageDashboardAPI:
 
 
     async def page_nai_prompt_index(self) -> Any:
-        return await self._threaded_result(self._prompt_catalog_controller.nai_prompt_index)
+        query = dict(getattr(request, "query", {}) or {})
+        return await self._threaded_result(
+            lambda: self._prompt_catalog_controller.nai_prompt_index(query)
+        )
+
+    async def page_nai_nsfw_status(self) -> Any:
+        return await self._threaded_result(self._prompt_catalog_controller.nai_nsfw_status)
+
+    async def page_nai_nsfw_download(self) -> Any:
+        return await self._threaded_result(self._prompt_catalog_controller.nai_nsfw_download)
+
+    async def page_nai_nsfw_download_status(self) -> Any:
+        return await self._threaded_result(self._prompt_catalog_controller.nai_nsfw_download_status)
+
+    async def page_nai_nsfw_download_cancel(self) -> Any:
+        return await self._threaded_result(self._prompt_catalog_controller.nai_nsfw_download_cancel)
+
+    async def page_nai_nsfw_probe(self) -> Any:
+        return await self._threaded_result(self._prompt_catalog_controller.nai_nsfw_probe)
+
+    async def page_nai_nsfw_delete(self) -> Any:
+        return await self._threaded_result(self._prompt_catalog_controller.nai_nsfw_delete)
 
     async def page_nai_prompts(self) -> Any:
         query = dict(getattr(request, "query", {}) or {})

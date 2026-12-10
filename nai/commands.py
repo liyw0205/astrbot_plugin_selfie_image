@@ -18,7 +18,7 @@ from ..prompts.prompt_translation import parse_prompt_en_response
 from ..generation.task_service import start_command_task_async
 from .prompts import compose_nai_prompt, extract_artist_request, select_nai_targets, select_random_nai_targets
 from .random_prompts import (
-    MODEL_LABELS, format_random_nai_prompt, parse_random_nai_count, sample_random_nai_prompts,
+    MODEL_LABELS, POOL_LABELS, format_random_nai_prompt, parse_random_nai_count, sample_random_nai_prompts,
 )
 from .reference import resolve_reference_prompt
 from .size import resolve_nai_prompt_size, strip_nai_size_hint
@@ -29,6 +29,7 @@ class NaiCommandMixin:
         model = "nai5" if v5_only else "nai4.5"
         command = "随机nai" + ("5" if v5_only else "") + ("生图" if generate else "提示词")
         label = MODEL_LABELS[model]
+        pool = getattr(self.config, "image_random_nai_pool", "sfw") or "sfw"
         self._claim_media_command_event(event)
         denied = self._permission_denied_message(event)
         if generate and not self._is_whitelisted(event):
@@ -47,13 +48,19 @@ class NaiCommandMixin:
                 if error:
                     yield reply_result(self, event, error)
                     return
-            items = sample_random_nai_prompts(model, count)
+            if pool == "nsfw":
+                items = sample_random_nai_prompts(model, count, pool, getattr(self, "data_dir", ""))
+            else:
+                items = sample_random_nai_prompts(model, count)
         except (ValueError, PromptDataError) as exc:
             yield reply_result(self, event, str(exc))
             return
+        pool_label = POOL_LABELS.get(pool, "")
         if not generate:
             for index, item in enumerate(items, 1):
                 header = f"随机 {label} 提示词 {index}/{count}：{item.title}"
+                if pool == "nsfw":
+                    header = f"随机 {label} NSFW 提示词 {index}/{count}：{item.title}"
                 if item.author:
                     header += f"\n作者：{item.author}"
                 yield reply_result(self, event, header, raw=True)
@@ -87,12 +94,13 @@ class NaiCommandMixin:
                 fail_label=f"随机 {label} 生图失败", run_one=run_one, log_prefix="random nai batch")
 
         progress = (f"正在准备 {count} 张图片。" if simple_mode_enabled_for_event(self.config, event)
-            else f"随机 {label} 正在生成 {count} 张图片，模型：{targets[0].model}。")
+            else f"随机 {label} {pool_label} 正在生成 {count} 张图片，模型：{targets[0].model}。")
         await start_command_task_async(self, event, source=source, summary={
             "original_prompt": items[0].positive, "raw_original_prompt": message,
             "aspect_ratio": aspect, "resolution": size, "nai_size": size,
             "requested_count": count, "generation_mode": "text2img", "reference_image_count": 0,
-            "random_nai_model": model, "models": [target.label for target in targets],
+            "random_nai_model": model, "random_nai_pool": pool,
+            "models": [target.label for target in targets],
             "random_prompt_items": [{"id": item.id, "title": item.title, "model": model} for item in items],
         }, runner=runner)
         if progress:

@@ -24,3 +24,13 @@ pages/dashboard/logo.png
 /data/studio/research/
 
 .venv/
+
+# Downloaded NSFW NAI prompt pack (install from Web preset manager, never commit).
+/data/nai/random_nai45_nsfw_*.json
+/data/nai/random_nai5_nsfw_*.json
+
+# Local build artifacts
+/dist/
+# Local backups created while refreshing prompt data
+/.backup_nai_*/
+/.playwright-mcp/

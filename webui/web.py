@@ -1527,7 +1527,39 @@ class FlaskWebServer:
         def nai_prompt_index() -> Any:
             if not check_auth():
                 return fail("Unauthorized: Token 不正确", 401)
-            return prompt_catalog_result(prompt_catalog_controller.nai_prompt_index)
+            return prompt_catalog_result(
+                lambda: prompt_catalog_controller.nai_prompt_index(getattr(request, "args", None))
+            )
+
+        def nai_nsfw_status() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            return prompt_catalog_result(prompt_catalog_controller.nai_nsfw_status)
+
+        def nai_nsfw_download() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            return prompt_catalog_result(prompt_catalog_controller.nai_nsfw_download)
+
+        def nai_nsfw_download_status() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            return prompt_catalog_result(prompt_catalog_controller.nai_nsfw_download_status)
+
+        def nai_nsfw_download_cancel() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            return prompt_catalog_result(prompt_catalog_controller.nai_nsfw_download_cancel)
+
+        def nai_nsfw_probe() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            return prompt_catalog_result(prompt_catalog_controller.nai_nsfw_probe)
+
+        def nai_nsfw_delete() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            return prompt_catalog_result(prompt_catalog_controller.nai_nsfw_delete)
 
         def nai_prompts() -> Any:
             if not check_auth():
@@ -1647,6 +1679,12 @@ class FlaskWebServer:
             "nai_prompt_index": nai_prompt_index,
             "nai_prompts": nai_prompts,
             "nai_prompt_detail": nai_prompt_detail,
+            "nai_nsfw_status": nai_nsfw_status,
+            "nai_nsfw_download": nai_nsfw_download,
+            "nai_nsfw_download_status": nai_nsfw_download_status,
+            "nai_nsfw_download_cancel": nai_nsfw_download_cancel,
+            "nai_nsfw_probe": nai_nsfw_probe,
+            "nai_nsfw_delete": nai_nsfw_delete,
             "random_prompts": random_prompts,
             "random_prompt_detail": random_prompt_detail,
             "prompt_presets": prompt_presets,

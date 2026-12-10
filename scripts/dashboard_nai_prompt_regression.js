@@ -19,13 +19,19 @@ const context = vm.createContext({
   console, setTimeout, clearTimeout, URLSearchParams, AbortController, Date:{now:()=>now},
   $:element, escapeHtml:String, copyIconSvg:()=>'<svg></svg>', PICKER_PAGE_SIZE:30,
   PRESET_KIND:'naiPrompts', PRESET_LOAD_SEQ:0, NAI_PROMPT_MODEL_FILTER:'',
+  NAI_PROMPT_POOL:'sfw', NAI_NSFW_STATUS:null, NAI_NSFW_STATUS_REQUEST:null,
+  NAI_NSFW_DOWNLOAD:null, NAI_NSFW_POLL_TIMER:null,
+  safeStorageGet:()=>'', safeStorageSet:()=>{}, safeStorageRemove:()=>{}, showToast:()=>{},
+  clearNaiPromptCache:()=>{}, naiPool:()=>'sfw', loadManagedNaiPrompts:async()=>{},
   PRESET_MANAGER_PAGES:{naiPrompts:1}, PRESET_MANAGER_TOTALS:{naiPrompts:0},
   PRESET_MANAGER_FILTERS:{naiPrompts:''}, PRESET_MANAGER_QUERIES:{naiPrompts:''},
   PRESET_MANAGER_SEARCH_TIMERS:{naiPrompts:null},
   ensureDashboardPersistentCachesHydrated:async()=>{},
+  presetManagerStatus(){}, renderPresetManagerPager(){},
   api:async endpoint=>{
+    if(endpoint.includes('/nsfw/status')) return {data:{installed:false,active:false,counts:{},files:0,error:''}};
     calls.push(endpoint);
-    if(endpoint.endsWith('/index')) return {data:{revision,total:65,
+    if(endpoint.includes('/index')) return {data:{revision,total:65,
       model_options:[{id:'nai4.5',title:'NAI 4.5',count:60},{id:'nai5',title:'NAI 5',count:5}],
       category_options:[{id:'maid',title:'Maid',count:65,model_counts:{'nai4.5':60,nai5:5}}]}};
     if(endpoint.includes('/detail?')) return {data:{revision,id:'one',title:'Title',model:'nai5',categories:['maid'],prompt:'positive\nnegative\ncharacter 1\n1.2::weighted tags::'}};

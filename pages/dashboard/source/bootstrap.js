@@ -233,6 +233,13 @@
     $('randomPromptSavePreset').onclick = saveRandomPromptAsPreset;
     $('randomPromptRetry').onclick = retryRandomPromptDetail;
     $('presetNaiPromptSearch').oninput = event => schedulePresetManagerSearch('naiPrompts', event.target.value);
+    if ($('presetNaiPromptPool')) {
+      $('presetNaiPromptPool').onchange = event => { void switchNaiPool(event.target.value); };
+      $('presetNaiPromptPool').value = NAI_PROMPT_POOL;
+    }
+    if ($('presetNaiNsfwDownload')) $('presetNaiNsfwDownload').onclick = () => void downloadNaiNsfwPack();
+    if ($('presetNaiNsfwCancel')) $('presetNaiNsfwCancel').onclick = () => void cancelNaiNsfwDownload();
+    if ($('presetNaiNsfwDelete')) $('presetNaiNsfwDelete').onclick = () => void deleteNaiNsfwPack();
     for (const id of ['presetNaiPromptModel', 'presetNaiPromptCategory']) $(id).onchange = () => {
       clearTimeout(PRESET_MANAGER_SEARCH_TIMERS.naiPrompts);
       NAI_PROMPT_MODEL_FILTER = $('presetNaiPromptModel').value;

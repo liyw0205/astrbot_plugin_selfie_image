@@ -52,6 +52,7 @@ APPROVED_RUNTIME_ADDITIONS = frozenset({
     *RANDOM_IMAGE_DATA_FILES,
     *RANDOM_NAI_DATA_FILES,
     "nai/random_prompts.py",
+    "nai/nsfw_pack.py",
     "nai/size.py",
     "prompts/random_image_pool.py",
     "generation/recent_image_records.py",
