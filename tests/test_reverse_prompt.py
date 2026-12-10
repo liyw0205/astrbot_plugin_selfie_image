@@ -10,6 +10,7 @@ from astrbot_plugin_selfie_image.generation.reverse_prompt import (
     reverse_prompt_description,
     reverse_prompt_instruction,
     reverse_prompt_reply_parts,
+    text_prompt_instruction,
 )
 
 
@@ -108,7 +109,9 @@ def test_standard_reverse_instructions_prefer_reconstruction_over_brief_caption(
     instruction = reverse_prompt_instruction()
     assert "不是几句图片简介" in instruction
     assert "将上述可见细节自然融入中文正文" in instruction
-    assert "不要在正文中重复编号、来源判断或说明字段标题" in instruction
+    assert "不要在正文中输出编号、免责声明或说明字段标题" in instruction
+    assert "这不表示省略已确认的作品名、角色名和服饰细节" in instruction
+    assert "不要在正文中重复编号、来源判断" not in instruction
     assert "negative_prompt" not in instruction
 
 
@@ -117,6 +120,35 @@ def test_nai_reverse_instructions_keep_tags_concise_without_simplifying_detail()
     assert "单个标签简洁不等于整体细节少" in instruction
     assert "将 outfit 中已确认的细节逐项转换为英文标签" in instruction
     assert "不要把中文说明直接拼进标签" in instruction
+
+
+@pytest.mark.parametrize("nai", [False, True])
+@pytest.mark.parametrize("text_only", [False, True])
+def test_prompt_instructions_require_confirmed_identity_and_detail_in_positive_prompt(nai, text_only):
+    instruction = (
+        text_prompt_instruction("已知作品与角色，披肩长发，帽尾小绒球", nai=nai)
+        if text_only else reverse_prompt_instruction(nai=nai)
+    )
+    assert "已确认的作品名和角色名必须写入正向 prompt" in instruction
+    assert "不能只填 work、character" in instruction
+    assert "不能用少女、人物或服装类型代替已确认的角色名" in instruction
+    for term in ("发长", "刘海", "末端装饰", "字段一致性自检", "style、work、character、outfit", "遗漏时补齐 prompt"):
+        assert term in instruction
+    assert "自检仅在本次输出前完成" in instruction
+    assert "不输出检查过程" in instruction
+    assert "本次要求明确排除的内容不补回" in instruction
+    assert "未知、无法确认、被裁切或遮挡的部分不补写" in instruction
+    if nai:
+        assert "作品与角色采用可靠的英文名或罗马字标签" in instruction
+        assert "不把中文说明拼进标签" in instruction
+
+
+@pytest.mark.parametrize("nai", [False, True])
+def test_identity_and_detail_self_check_runs_after_custom_requirements(nai):
+    requirements = "只描述帽子，不写作品或角色名"
+    instruction = reverse_prompt_instruction(nai=nai, requirements=requirements)
+    assert instruction.index(requirements) < instruction.index("字段一致性自检")
+    assert "本次要求明确排除的内容不补回" in instruction
 
 
 @pytest.mark.parametrize("nai", [False, True])

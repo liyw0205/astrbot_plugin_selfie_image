@@ -1,5 +1,5 @@
     const $ = id => document.getElementById(id);
-    const ASPECTS = ['自动','1:1','2:3','3:2','3:4','4:3','4:3','4:5','5:4','9:16','16:9','21:9'].filter((v,i,a)=>a.indexOf(v)===i);
+    const ASPECTS = ['自动','原比例','1:1','2:3','3:2','3:4','4:3','4:5','5:4','9:16','16:9','21:9'];
     const PROVIDERS = ['openai','openai_chat','gemini','gemini_openai','z_image_gitee','jimeng2api','grok','agnes','novelai','hunyuan'];
     const IMAGE_PROVIDER_LABELS = {
       openai: 'openai',
@@ -671,6 +671,7 @@
     const PRESET_MANAGER_FILTERS = {image: '', cos: '', random: '', naiPrompts: ''};
     let NAI_PROMPT_MODEL_FILTER = '';
     let COS_MANAGER_SERIES_OPTIONS = [];
+    let COS_MANAGER_SERIES_COUNTS = {};
     const PRESET_MANAGER_REVISIONS = {image: 0, cos: 0, nai: 0};
     let COS_POOL_REVISION = 0;
     let CURRENT_COMPARE = null;

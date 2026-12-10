@@ -4318,7 +4318,7 @@ class ProviderAdapterTests(unittest.IsolatedAsyncioTestCase):
     def test_grok_payload_maps_auto_aspect_and_resolution(self) -> None:
         adapter = GrokImageAdapter(make_target("grok", "grok-imagine-image"), FakeSession())
         payload = adapter.build_payload(ImageGenerateRequest(prompt="cat", aspect_ratio="自动", resolution="4K"))
-        self.assertEqual(payload["aspect_ratio"], "9:16")
+        self.assertNotIn("aspect_ratio", payload)
         self.assertEqual(payload["resolution"], "4k")
         self.assertEqual(payload["response_format"], "b64_json")
 

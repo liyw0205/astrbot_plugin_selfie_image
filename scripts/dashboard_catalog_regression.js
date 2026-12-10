@@ -57,6 +57,40 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, '../pages/dashboard/source/
     await vm.runInContext(`${fetch}('image', '', 1)`, context);
     assert.equal(apiCalls, calls, 'persisted pages should be reused after reload');
   }
+  context.MANAGED_PAGE_CACHE.clear();
+  for (const key of persisted.keys()) if (key.startsWith('managed-pagecos:')) persisted.delete(key);
+  persisted.set('managed-pagecos:::1', {data:{items:[],total:0,series_options:['Old Series']}});
+  context.api = async () => {
+    apiCalls++;
+    return {data:{items:[{id:'cos-one',title:'COS one',prompt:'outfit',cos_type:'Series A'}],total:74,
+      series_options:['Series A','Series B'],series_counts:{'Series A':37,'Series B':37}}};
+  };
+  const callsBeforeCos = apiCalls;
+  const cosPage = await vm.runInContext("fetchManagedCatalogPage('cos', '', 1)", context);
+  assert.equal(apiCalls, callsBeforeCos + 1, 'old COS cache pages must refresh to include counts');
+  assert.equal(cosPage.series_counts['Series A'], 37);
+  context.MANAGED_PAGE_CACHE.clear();
+  const persistedCosPage = await vm.runInContext("fetchManagedCatalogPage('cos', '', 1)", context);
+  assert.equal(apiCalls, callsBeforeCos + 1, 'COS counts must survive persistent cache reuse');
+  assert.equal(persistedCosPage.series_counts['Series B'], 37);
+  await vm.runInContext("loadCatalogPickerPage('testCosPanel', 'cos')", context);
+  const cosState = context.PICKER_PANEL_STATES.get('testCosPanel');
+  assert.equal(cosState.seriesCounts['Series A'], 37);
+  cosState.filter = 'Series A';
+  cosState.query = 'match';
+  await vm.runInContext("loadCatalogPickerPage('testCosPanel', 'cos', 2)", context);
+  assert.equal(cosState.filter, 'Series A', 'count labels must not change the selected series value');
+  assert.match(vm.runInContext("catalogPickerFilterMarkup(catalogPickerState('testCosPanel'), 'cos')", context),
+    /value="Series A" selected>Series A（37）/);
+  Object.assign(context, {COS_MANAGER_SERIES_OPTIONS:cosPage.series_options,
+    COS_MANAGER_SERIES_COUNTS:cosPage.series_counts});
+  context.PRESET_MANAGER_FILTERS.cos = 'Series A';
+  vm.runInContext('renderCosManagerSeriesFilter()', context);
+  assert.equal(element('presetCosManagerSeries').value, 'Series A');
+  assert.match(element('presetCosManagerSeries').innerHTML, /value="Series B">Series B（37）/);
+  assert.equal(vm.runInContext("cosSeriesOptionLabel('Series A', {})", context), 'Series A',
+    'missing counts must not be fabricated from one page');
+  context.PRESET_MANAGER_FILTERS.cos = '';
   context.api = async () => { throw new Error('fixture catalog failure'); };
   await vm.runInContext("loadCatalogPickerPage('testPresetPanel', 'image', 1, true)", context);
   assert.match(context.PICKER_PANEL_STATES.get('testPresetPanel').error, /fixture catalog failure/);
@@ -123,5 +157,5 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, '../pages/dashboard/source/
   const pagerWrites=element('presetManagerPager').htmlWrites;
   vm.runInContext("renderPresetManagerPager('nai')",context);
   assert.equal(element('presetManagerPager').htmlWrites,pagerWrites,'unchanged paging controls keep their nodes');
-  console.log('catalog regression: cache reuse, timeout, retry and artist repaint checks passed');
+  console.log('catalog regression: series counts, cache reuse, timeout, retry and artist repaint checks passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });

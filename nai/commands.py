@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 import re
 from dataclasses import replace
 
 from astrbot.api import logger
 
-from ..core.models import normalize_nai_size
 from ..core.prompt_data import PromptDataError
 from ..core.providers import nai_size_dimensions, novelai_model_family
-from ..core.utils import event_user_id, extract_command_message, load_json_file, save_json_file
+from ..core.utils import event_user_id, extract_command_message, load_json_file, reference_image_aspect_ratio, save_json_file
 from ..features.access_policy import simple_mode_enabled_for_event
 from ..features.qq_markdown import reply_result
 from ..prompts.prompt_translation import parse_prompt_en_response
@@ -21,6 +21,7 @@ from .random_prompts import (
     MODEL_LABELS, format_random_nai_prompt, parse_random_nai_count, sample_random_nai_prompts,
 )
 from .reference import resolve_reference_prompt
+from .size import resolve_nai_prompt_size, strip_nai_size_hint
 
 
 class NaiCommandMixin:
@@ -38,6 +39,8 @@ class NaiCommandMixin:
         message = extract_command_message(event, (command, command.replace("nai", "NAI")), fallback)
         try:
             controls, _, _ = self._parse_prompt_options(message) if generate else (message, "", "")
+            if generate:
+                controls = strip_nai_size_hint(controls)
             count = parse_random_nai_count(controls, self.config.image_max_batch_count if generate else 5, command)
             if generate:
                 error = self._quota_error_message(event, count) or self._rate_limit_error_message(event)
@@ -63,7 +66,7 @@ class NaiCommandMixin:
         if not targets:
             yield reply_result(self, event, f"没有已启用的 {label} 模型，请在渠道中启用对应模型。")
             return
-        size = normalize_nai_size(self.config.image_nai_size)
+        size = resolve_nai_prompt_size(message, self.config.image_nai_size)
         width, height = nai_size_dimensions(size)
         aspect = f"{width}:{height}"
         source = "command-random-nai5" if v5_only else "command-random-nai"
@@ -142,7 +145,9 @@ class NaiCommandMixin:
         except ValueError as exc:
             yield reply_result(self, event, str(exc))
             return
-        prompt, aspect, resolution = self._parse_prompt_options(prompt)
+        size_request = prompt
+        prompt, _, _ = self._parse_prompt_options(prompt)
+        prompt = strip_nai_size_hint(prompt)
         refs, source_count, failed_count = await self._event_reference_images_with_stats(
             event,
             include_at_avatar=True,
@@ -153,6 +158,10 @@ class NaiCommandMixin:
         if not refs and source_count and failed_count:
             yield reply_result(self, event, self._reference_failure_message(event))
             return
+        reference_aspect = await asyncio.to_thread(reference_image_aspect_ratio, refs[0].data) if refs else ""
+        size = resolve_nai_prompt_size(size_request, self.config.image_nai_size, reference_aspect=reference_aspect)
+        width, height = nai_size_dimensions(size)
+        aspect, resolution = f"{width}:{height}", size
         selected_artist, artist = "", ""
         if artist_name:
             selected_artist, artist = manager.find_artist(artist_name)
@@ -185,7 +194,7 @@ class NaiCommandMixin:
         async def runner(task_id):
             user_prompt = prompt
             translation = {"enabled": False, "applied": False, "scope": "nai_user_tags"}
-            record_context = {"task_id": task_id, "requested_count": requested_count}
+            record_context = {"task_id": task_id, "requested_count": requested_count, "nai_size": size}
             if refs:
                 self._set_generation_stage(record_context, "image_to_text", "反推 NAI 参考图并合并修改")
                 user_prompt, reference_meta = await resolve_reference_prompt(
@@ -243,7 +252,7 @@ class NaiCommandMixin:
             summary={
                 "original_prompt": message, "final_prompt": preview_prompt,
                 "user_prompt": prompt,
-                "aspect_ratio": aspect, "resolution": resolution,
+                "aspect_ratio": aspect, "resolution": resolution, "nai_size": size,
                 "requested_count": requested_count, "reference_image_count": len(refs),
                 "nai_artist": selected_artist, "models": [target.label for target in targets],
             },

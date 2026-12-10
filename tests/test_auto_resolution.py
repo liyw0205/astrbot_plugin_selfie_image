@@ -257,7 +257,7 @@ def test_measured_aspect_is_encoded_in_provider_specific_fields():
 
 @pytest.mark.parametrize("ratio,expected", [
     ("16:9", "3072x1728"), ("9／16", "1728x3072"), ("1920x1080", "3072x1728"),
-    ("自动", "2048x3072"), ("0:3", "2048x2048"),
+    ("自动", "auto"), ("0:3", "2048x2048"),
 ])
 def test_configured_aspect_reaches_gpt_generation_and_edit(ratio, expected):
     config = AICatConfig.from_dict({"image": {"default_aspect_ratio": ratio, "default_resolution": "2K"}})
@@ -365,7 +365,7 @@ def test_gpt_image_tiers_reach_both_generation_and_edit_requests(
     payload = adapter.build_image_payload(request)
     adapter._build_edit_form(request, "image[]")
     assert payload.get("resolution") == fields.get("resolution") == expected
-    assert payload["size"] == fields["size"] == sizes[size_index]
+    assert payload["size"] == fields["size"] == ("auto" if aspect == "自动" else sizes[size_index])
 
 
 @pytest.mark.parametrize("allow_retry", [False, True])
@@ -491,6 +491,11 @@ context.collectForms();
 context.fillForms();
 assert.equal(elements.defaultResolution.value, '2K');
 assert.equal(elements.testResolution.value, '2K');
+elements.defaultResolution.value = '8K';
+context.collectForms();
+context.fillForms();
+assert.equal(elements.defaultResolution.value, '8K');
+assert.equal(elements.testResolution.value, '8K');
 elements.defaultResolution.value = '自动';
 context.collectForms();
 assert.equal(context.CONFIG.image.default_resolution, '自动');

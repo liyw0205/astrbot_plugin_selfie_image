@@ -2985,13 +2985,16 @@ def test_cos_pools_paginated_rows_are_deduplicated_and_stably_sorted(http, monke
     assert data["items"][2]["prompt"] == "canonical"
     assert data["total"] == 6
     assert data["series_options"] == ["Arknights", "Fate", "原神"]
+    assert data["series_counts"] == {"Arknights": 1, "Fate": 3, "原神": 1}
     filtered = http.call("/api/cos-pools?limit=1&offset=1&search=portrait")
     assert [row["id"] for row in assert_success(filtered)["items"]] == ["c-3"]
     assert filtered.envelope["count"] == 2
+    assert assert_success(filtered)["series_counts"] == data["series_counts"]
     by_series = assert_success(http.call("/api/cos-pools?limit=1&offset=1&series=Fate"))
     assert [row["id"] for row in by_series["items"]] == ["shared"]
     assert by_series["total"] == 3
     assert by_series["series_options"] == ["Arknights", "Fate", "原神"]
+    assert by_series["series_counts"] == data["series_counts"]
     legacy = http.call("/api/cos-pools?search=does-not-match")
     assert assert_success(legacy) == source
     assert "count" not in legacy.envelope

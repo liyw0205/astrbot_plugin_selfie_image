@@ -44,7 +44,7 @@ from .provider_parser import (
     response_preview,
     resolve_response_url,
 )
-from .utils import bytes_to_data_url, normalize_aspect_ratio_value, normalize_image_mime
+from .utils import bytes_to_data_url, normalize_aspect_ratio_value, normalize_image_aspect_value, normalize_image_resolution_value, normalize_image_mime
 from .proxy import image_client_timeout
 from .error_classify import format_timeout_user_message
 from .gif_animation import (
@@ -336,14 +336,14 @@ def image_sources_from_response(
 
 
 def _is_automatic_aspect(aspect: str) -> bool:
-    return str(aspect or "").strip().lower() in {"", "自动", "auto", "automatic"}
+    return normalize_image_aspect_value(aspect) in {"", "自动"}
 
 
 def resolve_image_resolution(resolution: str, model: str = "") -> str:
     """Resolve automatic quality against the actual model for this attempt."""
-    value = str(resolution or "").strip()
-    if value.lower() not in {"", "自动", "auto", "automatic"}:
-        return value.upper() if value.upper() in {"1K", "2K", "4K", "8K"} else value
+    value = normalize_image_resolution_value(resolution)
+    if value not in {"", "自动"}:
+        return value
     match = re.search(r"(?<![a-z0-9])([1248])k\Z", str(model or "").strip(), re.I)
     return f"{match.group(1)}K" if match else "1K"
 
@@ -463,6 +463,8 @@ def _gif_payload_options(req: ImageGenerateRequest) -> Dict[str, int]:
 
 
 def _gpt_request_size(req: ImageGenerateRequest, model: str, resolution: str) -> str:
+    if _is_automatic_aspect(req.aspect_ratio):
+        return "auto"
     fixed_sizes = str(model).lower() in {"gpt-image-1", "gpt-image-1-mini", "gpt-image-1.5"}
     return map_aspect_ratio_to_gpt_image_size(req.aspect_ratio, resolution, fixed_sizes=fixed_sizes)
 
@@ -913,10 +915,11 @@ class GrokImageAdapter(SimpleOpenAIImageAdapter):
         payload: Dict[str, Any] = {
             "model": self.target.model or self.default_model,
             "prompt": req.prompt,
-            "aspect_ratio": "9:16" if _is_automatic_aspect(req.aspect_ratio) else req.aspect_ratio,
             "resolution": (req.resolution or "2K").lower(),
             "response_format": "b64_json",
         }
+        if not _is_automatic_aspect(req.aspect_ratio):
+            payload["aspect_ratio"] = normalize_image_aspect_value(req.aspect_ratio)
         return payload
 
     def build_edit_payload(self, req: ImageGenerateRequest) -> Dict[str, Any]:
@@ -931,7 +934,8 @@ class GrokImageAdapter(SimpleOpenAIImageAdapter):
             "image": {"url": data_url, "type": "image_url"},
             "response_format": "b64_json",
         }
-        payload["aspect_ratio"] = "9:16" if _is_automatic_aspect(req.aspect_ratio) else req.aspect_ratio
+        if not _is_automatic_aspect(req.aspect_ratio):
+            payload["aspect_ratio"] = normalize_image_aspect_value(req.aspect_ratio)
         if req.resolution:
             payload["resolution"] = str(req.resolution).lower()
         return payload
@@ -1006,10 +1010,8 @@ class AgnesImageAdapter(BaseImageAdapter):
                 else _agnes_image_resolution(req.resolution)
             ),
         }
-        if family != "v20":
-            payload["ratio"] = (
-                "9:16" if _is_automatic_aspect(req.aspect_ratio) else str(req.aspect_ratio).strip()
-            )
+        if family != "v20" and not _is_automatic_aspect(req.aspect_ratio):
+            payload["ratio"] = normalize_image_aspect_value(req.aspect_ratio)
         extra_body: Dict[str, Any] = {}
         if req.images:
             extra_body["image"] = [self._reference_image_value(image) for image in req.images if image.data]

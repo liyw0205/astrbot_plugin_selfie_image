@@ -54,6 +54,56 @@ def test_reverse_command_passes_complete_requirements_to_vision(plugin, nai, pro
 
 
 @pytest.mark.parametrize("nai", [False, True])
+@pytest.mark.parametrize("provider_id", ["vision/qwen-vl", ""])
+def test_reverse_identity_and_small_details_contract_reaches_model_and_copyable_reply(plugin, nai, provider_id):
+    data = sample_image()
+    plugin.config = AICatConfig.from_dict({"image": {"reverse_prompt_model": provider_id}})
+    del plugin._reverse_image_prompt_with_llm
+    plugin._event_reference_images_with_stats = AsyncMock(return_value=([ImageReference(data=data)], 1, 0))
+    plugin._chat_via_framework_provider = AsyncMock()
+    plugin._call_text_llm = AsyncMock()
+    plugin._call_auxiliary_model = AsyncMock(wraps=plugin._call_auxiliary_model)
+    caller = plugin._chat_via_framework_provider if provider_id else plugin._call_text_llm
+    prompt = (
+        "1girl, solo, oyama_mahiro, onii-chan_wa_oshimai!, chibi, silver hair, long hair, bangs, "
+        "nightcap, pom pom, pink pajamas, white polka dots, long sleeves, collar, yawning, closed eyes"
+        if nai else
+        "Q版动漫表情包插画，描绘《别当欧尼酱了！》中的绪山真寻。银白披肩长发配齐刘海，"
+        "戴粉底白波点尖顶睡帽，帽尾有小绒球，穿浅粉翻领长袖睡衣，困倦地闭眼打哈欠。"
+    )
+    details = {
+        "style": "动漫", "source_type": "动漫", "work": "别当欧尼酱了！", "character": "绪山真寻",
+        "outfit": "银白披肩长发配齐刘海，粉底白波点尖顶睡帽，帽尾小绒球，浅粉翻领长袖睡衣；下装被裁切无法确认",
+        "prompt": prompt,
+    }
+    if nai:
+        details["negative_prompt"] = "lowres, bad anatomy"
+    caller.return_value = json.dumps(details, ensure_ascii=False)
+
+    async def run():
+        method = plugin.cmd_view_nai_prompt if nai else plugin.cmd_reverse_image_prompt
+        return [part async for part in method(Event())]
+
+    result = asyncio.run(run())
+
+    caller.assert_awaited_once()
+    instruction = caller.await_args.args[1]
+    assert "已确认的作品名和角色名必须写入正向 prompt" in instruction
+    assert "遗漏时补齐 prompt" in instruction and "末端装饰" in instruction
+    plugin._call_auxiliary_model.assert_awaited_once()
+    assert plugin._call_auxiliary_model.await_args.kwargs["timeout"] == 60
+    assert caller.await_args.kwargs["images"] == [data]
+    assert len(result) == 3
+    assert "作品来源：动漫《别当欧尼酱了！》" in result[1] and "角色：绪山真寻" in result[1]
+    assert result[2] == prompt + ("\n\nlowres, bad anatomy" if nai else "")
+    assert "服饰细节：" not in result[2] and "下装被裁切无法确认" not in result[2]
+    saved = plugin._reverse_prompt_rows()[0]
+    assert saved["prompt"] == prompt and saved["prompt_details"]["character"] == "绪山真寻"
+    del plugin._prompt_reverse_records
+    assert plugin._reverse_prompt_rows()[0] == saved
+
+
+@pytest.mark.parametrize("nai", [False, True])
 @pytest.mark.parametrize("record_kind", ["generated", "reverse"])
 def test_reverse_number_argument_never_loads_a_cached_image(plugin, nai, record_kind):
     if record_kind == "generated":

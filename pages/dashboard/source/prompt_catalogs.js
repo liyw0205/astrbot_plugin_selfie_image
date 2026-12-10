@@ -195,7 +195,7 @@
     function catalogPickerState(panelId) {
       if (!PICKER_PANEL_STATES.has(panelId)) {
         PICKER_PANEL_STATES.set(panelId, {
-          kind: '', items: [], total: 0, page: 1, query: '', filter: '', seriesOptions: [], loaded: false, autoLoadScheduled: false, error: '', seq: 0,
+          kind: '', items: [], total: 0, page: 1, query: '', filter: '', seriesOptions: [], seriesCounts: {}, loaded: false, autoLoadScheduled: false, error: '', seq: 0,
         });
       }
       return PICKER_PANEL_STATES.get(panelId);
@@ -209,6 +209,8 @@
       const query = normalizedQuery;
       const key = normalizedKind === 'image'
         ? `${normalizedKind}:v2:${normalizedQuery.toLocaleLowerCase()}:${normalizedSeries.toLocaleLowerCase()}:${normalizedPresetFilter}:${page}`
+        : normalizedKind === 'cos'
+        ? `${normalizedKind}:v2:${normalizedQuery.toLocaleLowerCase()}:${normalizedSeries.toLocaleLowerCase()}:${page}`
         : `${normalizedKind}:${normalizedQuery.toLocaleLowerCase()}:${normalizedSeries.toLocaleLowerCase()}:${page}`;
       const requestGenerations = MANAGED_PAGE_REQUEST_GENERATIONS;
       let cached = MANAGED_PAGE_CACHE.get(key);
@@ -274,6 +276,7 @@
         const value = {items, total, offset: (page - 1) * PICKER_PAGE_SIZE, limit: PICKER_PAGE_SIZE, revision: Number(data.revision || 0)};
         if (normalizedKind === 'cos') {
           value.series_options = Array.isArray(data.series_options) ? data.series_options : [];
+          value.series_counts = data.series_counts || {};
           updateCosPoolRevision(value);
         }
         if (cacheVersion === PICKER_CATALOG_CACHE_VERSION && (requestGenerations.get(key) || 0) === requestGeneration) {
@@ -332,6 +335,7 @@
         state.total = data.total;
         if (kind === 'cos') {
           state.seriesOptions = data.series_options || [];
+          state.seriesCounts = data.series_counts || {};
           if (state.filter && !state.seriesOptions.includes(state.filter)) {
             state.filter = '';
             return loadCatalogPickerPage(panelId, kind, 1, force);
@@ -422,9 +426,13 @@
       });
       bindCatalogPickerControls(panel, panelId, 'image');
     }
+    function cosSeriesOptionLabel(series, counts) {
+      const count = counts?.[series];
+      return Number.isInteger(count) && count >= 0 ? `${series}（${count}）` : series;
+    }
     function catalogPickerFilterMarkup(state, kind) {
       const options = kind === 'cos'
-        ? [['', '全部系列'], ...state.seriesOptions.map(series => [series, series])]
+        ? [['', '全部系列'], ...state.seriesOptions.map(series => [series, cosSeriesOptionLabel(series, state.seriesCounts)])]
         : Array.from($('presetManagerFilter').options).map(option => [option.value, option.text]);
       return `<label>${kind === 'cos' ? '系列筛选' : '预设分类'}<select data-picker-filter aria-label="${kind === 'cos' ? '系列筛选' : '预设分类'}">${options.map(([value, label]) => `<option value="${escapeHtml(value)}" ${value === state.filter ? 'selected' : ''}>${escapeHtml(label)}</option>`).join('')}</select></label>`;
     }
@@ -445,7 +453,7 @@
       if (!select) return;
       const selected = PRESET_MANAGER_FILTERS.cos || '';
       select.innerHTML = '<option value="">全部系列</option>' + COS_MANAGER_SERIES_OPTIONS
-        .map(series => `<option value="${escapeHtml(series)}">${escapeHtml(series)}</option>`).join('');
+        .map(series => `<option value="${escapeHtml(series)}">${escapeHtml(cosSeriesOptionLabel(series, COS_MANAGER_SERIES_COUNTS))}</option>`).join('');
       select.value = selected;
     }
     function renderManagedCosPool() {
@@ -508,6 +516,7 @@
         const data = await fetchManagedCatalogPage('cos', query, page, force);
         if (loadSeq !== PRESET_LOAD_SEQ || PRESET_KIND !== 'cos') return;
         COS_MANAGER_SERIES_OPTIONS = Array.isArray(data.series_options) ? data.series_options : [];
+        COS_MANAGER_SERIES_COUNTS = data.series_counts || {};
         if (seriesFilter && Array.isArray(data.series_options) && !COS_MANAGER_SERIES_OPTIONS.includes(seriesFilter)) {
           PRESET_MANAGER_FILTERS.cos = '';
           PRESET_MANAGER_PAGES.cos = 1;

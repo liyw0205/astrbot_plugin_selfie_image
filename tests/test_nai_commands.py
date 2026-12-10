@@ -198,7 +198,7 @@ def test_final_command_routes_only_nai_and_merges_artist_tags_once(tmp_path, v5,
     call = plugin._run_image_generation.call_args
     final_prompt, aspect, _, refs = call.args
     assert [target.model for target in call.kwargs["targets"]] == expected
-    assert aspect == "2:3"
+    assert aspect == "832:1216"
     assert refs == []
     assert final_prompt.count("artist:ciloranko") == 1
     assert final_prompt.count("best quality") == 1
@@ -260,7 +260,7 @@ def test_nai_quote_supplies_prompt_and_current_controls_win(tmp_path, v5, prefix
     assert "1girl, cherry blossoms" in prompt
     assert prefix not in prompt
     assert "-c" not in prompt and "--" not in prompt
-    assert (aspect, resolution) == ("2:3", "2K")
+    assert (aspect, resolution) == ("832:1216", "832x1216")
     plugin._call_text_llm.assert_not_awaited()
 
 
@@ -390,7 +390,7 @@ def test_command_only_combines_enabled_artists_when_keyword_is_requested(tmp_pat
     assert captured["summary"]["nai_artist"] == "A、B"
     assert captured["summary"]["user_prompt"] == "portrait"
     assert captured["shots"] == 2
-    assert plugin._run_image_generation.call_args.args[1] == "2:3"
+    assert plugin._run_image_generation.call_args.args[1] == "832:1216"
     assert "画师串：A、B" in messages[0]
     run_command(plugin, captured, f"/{command} [海报构图] portrait", v5=v5)
     assert "artist:menthako" in plugin._run_image_generation.call_args.args[0]

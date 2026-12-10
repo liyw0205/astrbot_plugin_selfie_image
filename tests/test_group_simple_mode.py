@@ -263,7 +263,9 @@ def test_generation_commands_keep_progress_and_simplify_extra_hints(tmp_path, si
     assert messages
     if simple:
         assert messages == ["正在生成"]
-    assert plugin.start_command_image_task.call_args.kwargs["summary"]["resolution"] == "2K"
+    summary = plugin.start_command_image_task.call_args.kwargs["summary"]
+    expected_resolution = plugin.config.image_nai_size if command in {"cmd_nai", "cmd_nai5"} else "2K"
+    assert summary["resolution"] == expected_resolution
 
 
 @pytest.mark.parametrize("retry,expected", [

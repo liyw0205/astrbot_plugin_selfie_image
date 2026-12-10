@@ -1884,13 +1884,13 @@
         <div><label>用哪个渠道</label><select id="testChannel"></select></div>
         <div><label>模型</label><select id="testModel"></select></div>
         <div id="testAspectWrap"><label>画面比例</label><select id="testAspect"></select></div>
-        <div id="testResolutionWrap"><label>清晰度</label><select id="testResolution"><option>自动</option><option>1K</option><option>2K</option><option>4K</option></select></div>
+        <div id="testResolutionWrap"><label>清晰度</label><select id="testResolution"><option>自动</option><option>1K</option><option>2K</option><option>4K</option><option>8K</option></select></div>
         <div id="testNaiSizeWrap" class="filter-full" style="display:none"><label for="testNaiSize">NAI 比例</label>
           <select id="testNaiSize">
             <option value="832x1216">竖图 832×1216</option>
             <option value="1216x832">横图 1216×832</option>
             <option value="1024x1024">方图 1024×1024</option>
-            <option value="512x512">方图 512×512</option>
+            <option value="512x512">小方图 512×512</option>
           </select>
         </div>
         <div id="testCountWrap" class="filter-full"><label>生成数量</label><input id="testCount" type="number" min="1" max="100" value="1" title="单次试画最多生成几张"></div>
@@ -1921,13 +1921,13 @@
       <h2>出图习惯</h2>
       <div class="dashboard-filter-grid">
         <div><label>默认比例</label><select id="defaultAspect"></select></div>
-        <div><label>默认清晰度</label><select id="defaultResolution"><option>自动</option><option>1K</option><option>2K</option><option>4K</option></select></div>
+        <div><label>默认清晰度</label><select id="defaultResolution"><option>自动</option><option>1K</option><option>2K</option><option>4K</option><option>8K</option></select></div>
         <div class="filter-full"><label for="naiSize">NAI 比例</label>
           <select id="naiSize">
             <option value="832x1216">竖图 832×1216</option>
             <option value="1216x832">横图 1216×832</option>
             <option value="1024x1024">方图 1024×1024</option>
-            <option value="512x512">方图 512×512</option>
+            <option value="512x512">小方图 512×512</option>
           </select>
         </div>
         <div class="filter-full"><label>连画失败时</label>
@@ -2524,7 +2524,7 @@
   <script src="/api/plugin/page/bridge-sdk.js" defer></script>
   <script>
     const $ = id => document.getElementById(id);
-    const ASPECTS = ['自动','1:1','2:3','3:2','3:4','4:3','4:3','4:5','5:4','9:16','16:9','21:9'].filter((v,i,a)=>a.indexOf(v)===i);
+    const ASPECTS = ['自动','原比例','1:1','2:3','3:2','3:4','4:3','4:5','5:4','9:16','16:9','21:9'];
     const PROVIDERS = ['openai','openai_chat','gemini','gemini_openai','z_image_gitee','jimeng2api','grok','agnes','novelai','hunyuan'];
     const IMAGE_PROVIDER_LABELS = {
       openai: 'openai',
@@ -3196,6 +3196,7 @@
     const PRESET_MANAGER_FILTERS = {image: '', cos: '', random: '', naiPrompts: ''};
     let NAI_PROMPT_MODEL_FILTER = '';
     let COS_MANAGER_SERIES_OPTIONS = [];
+    let COS_MANAGER_SERIES_COUNTS = {};
     const PRESET_MANAGER_REVISIONS = {image: 0, cos: 0, nai: 0};
     let COS_POOL_REVISION = 0;
     let CURRENT_COMPARE = null;
@@ -11334,7 +11335,7 @@ Source prompt:
     function catalogPickerState(panelId) {
       if (!PICKER_PANEL_STATES.has(panelId)) {
         PICKER_PANEL_STATES.set(panelId, {
-          kind: '', items: [], total: 0, page: 1, query: '', filter: '', seriesOptions: [], loaded: false, autoLoadScheduled: false, error: '', seq: 0,
+          kind: '', items: [], total: 0, page: 1, query: '', filter: '', seriesOptions: [], seriesCounts: {}, loaded: false, autoLoadScheduled: false, error: '', seq: 0,
         });
       }
       return PICKER_PANEL_STATES.get(panelId);
@@ -11348,6 +11349,8 @@ Source prompt:
       const query = normalizedQuery;
       const key = normalizedKind === 'image'
         ? `${normalizedKind}:v2:${normalizedQuery.toLocaleLowerCase()}:${normalizedSeries.toLocaleLowerCase()}:${normalizedPresetFilter}:${page}`
+        : normalizedKind === 'cos'
+        ? `${normalizedKind}:v2:${normalizedQuery.toLocaleLowerCase()}:${normalizedSeries.toLocaleLowerCase()}:${page}`
         : `${normalizedKind}:${normalizedQuery.toLocaleLowerCase()}:${normalizedSeries.toLocaleLowerCase()}:${page}`;
       const requestGenerations = MANAGED_PAGE_REQUEST_GENERATIONS;
       let cached = MANAGED_PAGE_CACHE.get(key);
@@ -11413,6 +11416,7 @@ Source prompt:
         const value = {items, total, offset: (page - 1) * PICKER_PAGE_SIZE, limit: PICKER_PAGE_SIZE, revision: Number(data.revision || 0)};
         if (normalizedKind === 'cos') {
           value.series_options = Array.isArray(data.series_options) ? data.series_options : [];
+          value.series_counts = data.series_counts || {};
           updateCosPoolRevision(value);
         }
         if (cacheVersion === PICKER_CATALOG_CACHE_VERSION && (requestGenerations.get(key) || 0) === requestGeneration) {
@@ -11471,6 +11475,7 @@ Source prompt:
         state.total = data.total;
         if (kind === 'cos') {
           state.seriesOptions = data.series_options || [];
+          state.seriesCounts = data.series_counts || {};
           if (state.filter && !state.seriesOptions.includes(state.filter)) {
             state.filter = '';
             return loadCatalogPickerPage(panelId, kind, 1, force);
@@ -11561,9 +11566,13 @@ Source prompt:
       });
       bindCatalogPickerControls(panel, panelId, 'image');
     }
+    function cosSeriesOptionLabel(series, counts) {
+      const count = counts?.[series];
+      return Number.isInteger(count) && count >= 0 ? `${series}（${count}）` : series;
+    }
     function catalogPickerFilterMarkup(state, kind) {
       const options = kind === 'cos'
-        ? [['', '全部系列'], ...state.seriesOptions.map(series => [series, series])]
+        ? [['', '全部系列'], ...state.seriesOptions.map(series => [series, cosSeriesOptionLabel(series, state.seriesCounts)])]
         : Array.from($('presetManagerFilter').options).map(option => [option.value, option.text]);
       return `<label>${kind === 'cos' ? '系列筛选' : '预设分类'}<select data-picker-filter aria-label="${kind === 'cos' ? '系列筛选' : '预设分类'}">${options.map(([value, label]) => `<option value="${escapeHtml(value)}" ${value === state.filter ? 'selected' : ''}>${escapeHtml(label)}</option>`).join('')}</select></label>`;
     }
@@ -11584,7 +11593,7 @@ Source prompt:
       if (!select) return;
       const selected = PRESET_MANAGER_FILTERS.cos || '';
       select.innerHTML = '<option value="">全部系列</option>' + COS_MANAGER_SERIES_OPTIONS
-        .map(series => `<option value="${escapeHtml(series)}">${escapeHtml(series)}</option>`).join('');
+        .map(series => `<option value="${escapeHtml(series)}">${escapeHtml(cosSeriesOptionLabel(series, COS_MANAGER_SERIES_COUNTS))}</option>`).join('');
       select.value = selected;
     }
     function renderManagedCosPool() {
@@ -11647,6 +11656,7 @@ Source prompt:
         const data = await fetchManagedCatalogPage('cos', query, page, force);
         if (loadSeq !== PRESET_LOAD_SEQ || PRESET_KIND !== 'cos') return;
         COS_MANAGER_SERIES_OPTIONS = Array.isArray(data.series_options) ? data.series_options : [];
+        COS_MANAGER_SERIES_COUNTS = data.series_counts || {};
         if (seriesFilter && Array.isArray(data.series_options) && !COS_MANAGER_SERIES_OPTIONS.includes(seriesFilter)) {
           PRESET_MANAGER_FILTERS.cos = '';
           PRESET_MANAGER_PAGES.cos = 1;

@@ -13,6 +13,7 @@ const {CdpSession, findChromium, freePort, waitForCdp, stopProcess} = require('.
 const ROOT = path.resolve(__dirname, '..');
 const markdownFocus = process.env.DASHBOARD_CONTENT_SMOKE_FOCUS === 'qq-markdown';
 const naiPromptFocus = process.env.DASHBOARD_CONTENT_SMOKE_FOCUS === 'nai-prompts';
+const imageGeometryFocus = process.env.DASHBOARD_CONTENT_SMOKE_FOCUS === 'image-geometry';
 const output = process.env.DASHBOARD_CONTENT_SMOKE_OUTPUT || fs.mkdtempSync(path.join(os.tmpdir(), 'selfie-content-smoke-'));
 const channelName = 'production_image_channel_'.repeat(6);
 const modelName = 'image-model-long-identifier-'.repeat(6);
@@ -238,7 +239,7 @@ async function main() {
         .map(item=>nai?{...item,prompt:item.prompt+'\n'+'1.2::artist:fixture::, detailed background\n'.repeat(8),enabled:naiArtists.get(item.name)===true}:item);
       const offset=Number(url.searchParams.get('offset')||0),limit=Number(url.searchParams.get('limit')||30);
       await new Promise(resolve=>setTimeout(resolve,60));
-      response.setHeader('Content-Type','application/json');response.end(JSON.stringify({success:true,data:{items:rows.slice(offset,offset+limit),total:rows.length,revision:nai?naiRevision:1,series_options:['Series A','Series B']}}));return;
+      response.setHeader('Content-Type','application/json');response.end(JSON.stringify({success:true,data:{items:rows.slice(offset,offset+limit),total:rows.length,revision:nai?naiRevision:1,series_options:['Series A','Series B'],...(cos?{series_counts:{'Series A':37,'Series B':37}}:{})}}));return;
     }
     if(url.pathname==='/api/selfie-identity-thumbnails'||url.pathname==='/api/selfie-reference') {
       identityCalls.push(url.pathname+url.search);
@@ -428,6 +429,22 @@ async function main() {
       }
       await check(label+' schedule toggle stays disabled before config loads',"$('scheduleInjectIntoChat').disabled&&$('scheduleInjectIntoChat').checked");
       await evaluate('CONFIG={};fillForms();');
+      if(imageGeometryFocus) {
+        await evaluate(`CONFIG=${JSON.stringify(config)};CONFIG.image={default_aspect_ratio:'原比例',default_resolution:'8K',nai_size:'512x512'};fillForms();navigateToTab('image');`);
+        await check(label+' original ratio and 8K reload without losing NAI size',"$('defaultAspect').value==='原比例'&&$('defaultResolution').value==='8K'&&$('testResolution').value==='8K'&&$('naiSize').value==='512x512'");
+        await check(label+' output settings stay within viewport',filtersFit('defaultAspect'));
+        await screenshot(label+'-image-geometry');
+        await evaluate("$('defaultAspect').value='自动';$('defaultResolution').value='自动';collectForms();fillForms();");
+        await check(label+' automatic choices preserve independent NAI size',"$('defaultAspect').value==='自动'&&$('defaultResolution').value==='自动'&&CONFIG.image.nai_size==='512x512'");
+        await evaluate("navigateToTab('test');");
+        await check(label+' non-NAI test displays global canvas controls',"$('testAspect').getClientRects().length>0&&$('testResolution').getClientRects().length>0&&$('testNaiSize').getClientRects().length===0");
+        await evaluate("window.geometryChannel=CONFIG.image_channels.find(ch=>ch.name===$('testChannel').value);geometryChannel.model_provider_types={[$('testModel').value]:'novelai'};syncTestImageSettings();");
+        await check(label+' NAI test displays only four supported sizes',"$('testAspect').getClientRects().length===0&&$('testResolution').getClientRects().length===0&&$('testNaiSize').value==='512x512'&&JSON.stringify([...$('testNaiSize').options].map(o=>o.value).sort())===JSON.stringify(['1024x1024','1216x832','512x512','832x1216'])");
+        await check(label+' NAI controls stay within viewport',filtersFit('testChannel'));
+        await screenshot(label+'-nai-geometry');
+        console.log(`[content-smoke] ${label}: image geometry and independent NAI settings passed`);
+        continue;
+      }
       if(naiPromptFocus) {
         await evaluate("navigateToTab('presets');");
         await until("PRESET_KIND==='image'&&PRESET_MANAGE_ROWS.length===30");
@@ -441,6 +458,25 @@ async function main() {
           await until(loaded);
           await check(label+' stable preset navigation '+kind,"[...document.querySelectorAll('#presetManagerTabs button,.preset-manager-file-actions button')].every((button,index)=>{const r=button.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height].every((v,j)=>Math.abs(v-presetButtonPositions[index][j])<1);})");
           await check(label+' preset tab selection '+kind,tabsMatch('#presetManagerTabs'));
+          if(kind==='Cos') {
+            const cosLabelsFit="[...$('presetCosManagerSeries').options].slice(1).every(option=>option.text===option.value+'（37）')";
+            await check(label+' COS series labels include full catalog counts',cosLabelsFit);
+            await click('#presetCosManagerPager [data-manager-page="1"]');
+            await until("PRESET_MANAGER_PAGES.cos===2&&COS_MANAGE_ROWS[0]?.id==='fixture-30'");
+            await check(label+' COS series counts survive pagination',cosLabelsFit);
+            await click('#presetCosManagerSeries');
+            await check(label+' COS styled filter shows counts',"$('selectPickerOptions').textContent.includes('Series A（37）')&&$('selectPickerOptions').textContent.includes('Series B（37）')");
+            await screenshot(label+'-cos-series-counts');
+            await click('#selectPickerOptions [data-select-index="1"]');
+            await until("PRESET_MANAGER_PAGES.cos===1&&PRESET_MANAGER_TOTALS.cos===37");
+            await evaluate("$('presetCosManagerSearch').value='COS 02';$('presetCosManagerSearch').dispatchEvent(new Event('input',{bubbles:true}));");
+            await until("PRESET_MANAGER_TOTALS.cos===1&&COS_MANAGE_ROWS[0]?.id==='fixture-2'");
+            await check(label+' COS search keeps selected series and full counts',"$('presetCosManagerSeries').value==='Series A'&&"+cosLabelsFit);
+            await evaluate("openCatalogPicker('cos','testPrompt','testCosBtn');");
+            await until("catalogPickerState('catalogCosPanel').loaded&&!PICKER_LOADING.has('catalogCosPanel')");
+            await check(label+' COS picker shares series count labels',"[...$('catalogCosPanel').querySelector('[data-picker-filter]').options].slice(1).every(option=>option.text===option.value+'（37）')");
+            await click('#catalogPickerClose');
+          }
         }
         assert.equal(naiPromptCalls.length-requestsBefore,2,'NAI initial view fetches only metadata and one bounded page');
         await click('#presetKindNaiPrompts');

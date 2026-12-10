@@ -249,14 +249,12 @@ class PromptCatalogController:
 
         try:
             rows = flatten_cos_pool_rows(data)
-            series_options = sorted(
-                {
-                    value
-                    for row in rows
-                    if (value := str(row.get("cos_type") or row.get("series") or "").strip())
-                },
-                key=str.casefold,
-            )
+            series_counts: dict[str, int] = {}
+            for row in rows:
+                series = str(row.get("cos_type") or row.get("series") or "").strip()
+                if series:
+                    series_counts[series] = series_counts.get(series, 0) + 1
+            series_options = sorted(series_counts, key=str.casefold)
             selected_series = str(query_value(query, "series") or "").strip().casefold()
             if selected_series:
                 rows = [
@@ -273,6 +271,7 @@ class PromptCatalogController:
                 fields=("title", "id", "prompt", "tags", "cos_type", "series"),
             )
             page["series_options"] = series_options
+            page["series_counts"] = series_counts
         except Exception as exc:
             raise WebContractError(str(exc), 500) from exc
         if isinstance(data, Mapping):

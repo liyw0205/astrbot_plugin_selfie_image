@@ -12,6 +12,17 @@ from ..nai.prompts import compose_nai_prompt
 MAX_PROMPT_LENGTH = 6000
 _STYLE_NAMES = {"landscape": "风景", "portrait": "人像", "anime": "动漫"}
 _SOURCE_NAMES = {"film": "影视", "anime": "动漫", "game": "游戏", "original": "原创", "unknown": "未知"}
+_PROMPT_FIELD_CHECK = (
+    "\n输出前进行字段一致性自检，逐项对照 style、work、character、outfit 与 prompt。"
+    "已确认的作品名和角色名必须写入正向 prompt，不能只填 work、character 后将正文写成泛指人物；"
+    "不能用少女、人物或服装类型代替已确认的角色名，也不能只写角色名而省略外观与服饰。"
+    "核对发长、发色、刘海、头饰形状及末端装饰、衣装分层、领型袖长、配色纹样、扣件和小配饰；"
+    "说明中已确认且本次要求保留的信息遗漏时补齐 prompt，不把说明整段硬拼到正文或重复堆砌同一细节。"
+    "作品和角色可使用可靠的译名或罗马字，服饰细节可使用准确的同义描述，不要求照抄中文说明。"
+    "未知、无法确认、被裁切或遮挡的部分不补写，本次要求明确排除的内容不补回；"
+    "说明字段与本次要求修改后的正文保持一致，不为避免补齐而把已确认的信息改成未知。"
+    "自检仅在本次输出前完成，不输出检查过程，最终仍只返回规定的 JSON 对象。"
+)
 
 
 def read_nai_prompt_from_references(refs) -> tuple[bytes | None, dict]:
@@ -74,7 +85,8 @@ def reverse_prompt_instruction(*, nai: bool = False, requirements: str = "") -> 
     if nai:
         contract += (
             "另加 negative_prompt（英文负向标签，可为空）。prompt 和 negative_prompt 使用英文逗号分隔的"
-            "简洁英文标签，作品及角色名使用可靠的英文名或罗马字；不输出中文、解释或自然语言长段落。"
+            "简洁英文标签，不输出中文、解释或自然语言长段落。"
+            "作品与角色采用可靠的英文名或罗马字标签，与具体外观衣装标签共同保留，不把中文说明拼进标签。"
             "单个标签简洁不等于整体细节少，标签集合必须覆盖上述可见信息；"
             "将 outfit 中已确认的细节逐项转换为英文标签，不要把中文说明直接拼进标签，"
             "也不要仅用服装类别标签代替领口、袖口、纹样、配色、分层和鞋袜细节。"
@@ -89,7 +101,8 @@ def reverse_prompt_instruction(*, nai: bool = False, requirements: str = "") -> 
             "中文 prompt 不是几句图片简介：将上述可见细节自然融入中文正文，"
             "按媒介与主体、外观与服饰、动作与表情、机位与构图、场景与物件、光影与色彩组织。"
             "细节丰富的画面应充分展开，而不是只保留几个概括词；不重复堆砌泛化画质词。"
-            "不要在正文中重复编号、来源判断或说明字段标题。"
+            "不要在正文中输出编号、免责声明或说明字段标题；"
+            "这不表示省略已确认的作品名、角色名和服饰细节，作品与角色应自然融入主体描述。"
         )
     requirements = str(requirements or "").strip()
     if requirements:
@@ -98,7 +111,7 @@ def reverse_prompt_instruction(*, nai: bool = False, requirements: str = "") -> 
             + "\n\n按本次要求调整关注重点、描述范围和提示词内容；未指定的部分沿用上述规则。"
             "仍按上述 JSON 字段和中文或 NAI 英文标签格式输出，无法确认的信息不编造。"
         )
-    return intro + contract
+    return intro + contract + _PROMPT_FIELD_CHECK
 
 
 def text_prompt_instruction(source_text: str, *, nai: bool = False, requirements: str = "") -> str:
@@ -111,7 +124,8 @@ def text_prompt_instruction(source_text: str, *, nai: bool = False, requirements
         "保留材料中明确的主体、人数、角色来源、发型与头饰、服装颜色材质、领型袖型、分层纹样、"
         "扣件、袜鞋、配饰与穿着关系，以及实际姿势、手脚位置、视角构图、背景物件、光影和画风。"
         "只整理材料与额外要求，不编造未提供的角色、作品、服饰、身体或场景细节；"
-        "不把无法确认来源当成原创。已提供的明确作品和角色可保留，不根据普通发色或衣装猜来源。"
+        "不把无法确认来源当成原创。已提供的明确作品和角色应保留，除非本次额外要求明确排除；"
+        "不根据普通发色或衣装猜来源。"
         "说明字段仅提炼输入与修改后的提示词，未知写未知或无法确认，非人物服饰写不适用。"
         "只输出一个 JSON 对象，不要 Markdown 或额外说明。字段为："
         "prompt（完整提示词正文）、style（风景/人像/动漫/未确定）、source_type（影视/动漫/游戏/原创/未知）、"
@@ -121,12 +135,13 @@ def text_prompt_instruction(source_text: str, *, nai: bool = False, requirements
         contract += (
             "另加 negative_prompt（英文负向标签，可为空）；材料中已有正向和负向时分别保留并整理，不混入同一方向。"
             "prompt 和 negative_prompt 为英文逗号分隔的标签，中文细节逐项转成英文标签，不输出自然语言段落。"
+            "作品与角色采用可靠的英文名或罗马字标签，与具体外观衣装标签共同保留，不把中文说明拼进标签。"
             "保留 NAI 权重语法 {tag}、[tag]、1.2::tag::，不使用 (tag:1.2) 或 LoRA 语法，"
             "不自动添加画师串；材料已有的画师标签可保留。负向不排除正向要求保留的服装、角色或风格。"
         )
     else:
         contract += "prompt 使用中文自然正文，保留具体细节，不用几句概括替代完整画面，不重复说明标题或编号。"
-    return contract + "\n输入材料 JSON：\n" + json.dumps({
+    return contract + _PROMPT_FIELD_CHECK + "\n输入材料 JSON：\n" + json.dumps({
         "source_text": str(source_text or "").strip(),
         "requirements": str(requirements or "").strip(),
     }, ensure_ascii=False)

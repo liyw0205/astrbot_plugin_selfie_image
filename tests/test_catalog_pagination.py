@@ -18,6 +18,7 @@ def test_cos_paged_catalog_skips_full_compatibility_and_keeps_legacy_contract():
         assert len(page["items"]) == 30
         assert page["total"] > 1000
         assert page["series_options"]
+        assert sum(page["series_counts"].values()) == page["total"]
         assert all(set(row["compatibility"]) == {"variation_enabled", "mode"} for row in page["items"])
         assert all(row["prompt"] and row["source"] == "builtin" for row in page["items"])
     full = controller.list_cos_pools({}).data
@@ -51,15 +52,37 @@ def test_cos_fast_catalog_refreshes_favorites_custom_rows_and_revision(tmp_path)
     assert page["items"][0]["favorite"] is True
     assert page["items"][1]["id"] == "custom-paged"
     assert "Custom Series" in page["series_options"]
+    assert page["series_counts"]["Custom Series"] == 1
     selected = controller.list_cos_pools({"limit": "1", "series": "Custom Series", "search": "unique"}).data
     assert selected["total"] == 1
     assert selected["items"][0]["prompt"] == "unique prompt"
+    assert selected["series_counts"] == page["series_counts"]
     plugin.cos_pool.set_favorite(builtin_id, False)
     updated = controller.list_cos_pools({"limit": "30"}).data
     assert updated["items"][0]["id"] == "custom-paged"
     assert updated["revision"] > page["revision"]
+    assert updated["series_counts"] == page["series_counts"]
     plugin.cos_pool.delete_custom("custom-paged")
-    assert controller.list_cos_pools({"limit": "1", "series": "Custom Series"}).data["total"] == 0
+    removed = controller.list_cos_pools({"limit": "1", "series": "Custom Series"}).data
+    assert removed["total"] == 0
+    assert "Custom Series" not in removed["series_counts"]
+
+
+def test_cos_series_counts_trim_names_and_allow_empty_catalog():
+    source = {"builtin": [], "custom": []}
+    controller = PromptCatalogController(types.SimpleNamespace(list_cos_pools_for_web=lambda: source))
+    empty = controller.list_cos_pools({"limit": "1"}).data
+    assert empty["series_options"] == []
+    assert empty["series_counts"] == {}
+    source["builtin"] = [
+        {"id": "one", "prompt": "match", "cos_type": " Series A "},
+        {"id": "two", "prompt": "match", "series": "Series A"},
+        {"id": "three", "prompt": "match", "series": " "},
+    ]
+    page = controller.list_cos_pools({"limit": "1", "series": "series a", "search": "no-match"}).data
+    assert page["total"] == 0
+    assert page["series_options"] == ["Series A"]
+    assert page["series_counts"] == {"Series A": 2}
 
 
 def test_catalog_page_filters_before_slicing_and_caps_payload_size():

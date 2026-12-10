@@ -243,19 +243,62 @@ def image_geometry_error(
     return ""
 
 
-def normalize_aspect_ratio_value(value: str) -> str:
-    """Normalize a numeric ratio or pixel size to reduced width:height."""
-    raw = str(value or "").strip().replace("：", ":").replace("／", "/")
-    match = re.fullmatch(r"(\d{1,5})\s*[:/]\s*(\d{1,5})", raw)
+_CANVAS_ASPECT_ALIASES = {
+    **dict.fromkeys(("竖屏", "竖图", "窄图", "纵向", "人像构图", "portrait", "vertical"), "9:16"),
+    **dict.fromkeys(("横屏", "横图", "宽图", "横向", "landscape", "horizontal"), "16:9"),
+    **dict.fromkeys(("方图", "防图", "小方图", "方形", "正方形", "square"), "1:1"),
+}
+_IMAGE_DIGIT_TRANS = str.maketrans("０１２３４５６７８９", "0123456789")
+
+
+def parse_image_dimensions(value: str) -> Optional[Tuple[int, int]]:
+    raw = str(value or "").strip().translate(_IMAGE_DIGIT_TRANS)
+    match = re.fullmatch(r"(\d{2,5})\s*[x×✕Ｘ]\s*(\d{2,5})", raw, flags=re.I)
     if not match:
-        match = re.fullmatch(r"(\d{2,5})\s*[x×✕Ｘ]\s*(\d{2,5})", raw, flags=re.I)
-    if not match:
-        return ""
+        return None
     width, height = map(int, match.groups())
+    return (width, height) if width and height else None
+
+
+def normalize_aspect_ratio_value(value: str) -> str:
+    """Normalize a ratio, pixel size, or explicit canvas orientation."""
+    raw = str(value or "").strip().translate(_IMAGE_DIGIT_TRANS).replace("：", ":").replace("／", "/")
+    if raw.lower() in _CANVAS_ASPECT_ALIASES:
+        return _CANVAS_ASPECT_ALIASES[raw.lower()]
+    match = re.fullmatch(r"(\d{1,5})\s*[:/]\s*(\d{1,5})", raw)
+    dimensions = tuple(map(int, match.groups())) if match else parse_image_dimensions(raw)
+    if not dimensions:
+        return ""
+    width, height = dimensions
     if not width or not height:
         return ""
     divisor = math.gcd(width, height)
     return f"{width // divisor}:{height // divisor}"
+
+
+def normalize_image_aspect_value(value: str) -> str:
+    raw = str(value or "").strip()
+    if raw.lower() in {"自动", "自动比例", "auto", "automatic"}:
+        return "自动"
+    if raw.lower() in {"原比例", "original"}:
+        return "原比例"
+    ratio = normalize_aspect_ratio_value(raw)
+    return "21:9" if ratio == "7:3" else ratio or raw
+
+
+def normalize_image_resolution_value(value: str) -> str:
+    raw = str(value or "").strip().rstrip("。；;，,.")
+    if raw.lower() in {"自动", "自动画质", "自动清晰度", "自动分辨率", "auto", "automatic"}:
+        return "自动"
+    if raw.upper() in {"1K", "2K", "4K", "8K"}:
+        return raw.upper()
+    dimensions = parse_image_dimensions(raw)
+    if dimensions:
+        longest = max(dimensions)
+        for tier in (1, 2, 4, 8):
+            if longest <= tier * 1024:
+                return f"{tier}K"
+    return raw
 
 
 def reference_image_aspect_ratio(data: bytes) -> str:

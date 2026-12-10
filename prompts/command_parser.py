@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any, Iterable, List, Tuple
 
-from ..core.utils import normalize_aspect_ratio_value
+from ..core.utils import normalize_aspect_ratio_value, normalize_image_aspect_value, normalize_image_resolution_value, parse_image_dimensions
 from ..core.gif_animation import GIF_FRAME_HINT_RE, clamp_gif_frame_hints, gif_frames_from_prompt
 
 FULLWIDTH_DIGIT_TRANS = str.maketrans("０１２３４５６７８９", "0123456789")
@@ -59,14 +59,14 @@ TEMPLATE_OPTION_ALIASES = {
 # deliberately separate from ``--ar`` parsing so templates such as COS looks
 # can provide a ratio without requiring a command option.
 _NUMERIC_ASPECT_RATIO_RE = re.compile(
-    r"(?<![\dA-Za-z])(?P<width>\d{1,2})\s*[:：/]\s*(?P<height>\d{1,2})(?![\dA-Za-z])"
+    r"(?<![\dA-Za-z])(?P<width>\d{1,5})\s*[:：/／]\s*(?P<height>\d{1,5})(?![\dA-Za-z])"
 )
 _DIMENSION_ASPECT_RATIO_RE = re.compile(
     r"(?<![\dA-Za-z])(?P<width>\d{2,5})\s*[x×✕Ｘ]\s*(?P<height>\d{2,5})(?![\dA-Za-z])",
     re.IGNORECASE,
 )
 _ORIENTATION_ASPECT_RE = re.compile(
-    r"(?P<orientation>竖屏|竖图|纵向|人像构图|横屏|横图|横向|方图|正方形|方形|"
+    r"(?P<orientation>竖屏|竖图|窄图|纵向|人像构图|横屏|横图|宽图|横向|小方图|方图|防图|正方形|方形|"
     r"(?<![A-Za-z0-9_])(?:portrait|vertical|landscape|horizontal|square)(?![A-Za-z0-9_]))",
     re.IGNORECASE,
 )
@@ -90,17 +90,14 @@ REFERENCE_ASPECT = "原比例"
 _REFERENCE_ASPECT_FIELD_RE = re.compile(
     r"(?<!\w)(?:(?:(?:画面|画幅|画布|图片)?比例|宽高比)[ \t]*[:：=][ \t]*)?原比例(?!\w)"
 )
-
-
-def _orientation_aspect_ratio(value: str) -> str:
-    lowered = str(value or "").strip().lower()
-    if lowered in {"竖屏", "竖图", "纵向", "人像构图", "portrait", "vertical"}:
-        return "9:16"
-    if lowered in {"横屏", "横图", "横向", "landscape", "horizontal"}:
-        return "16:9"
-    if lowered in {"方图", "方形", "正方形", "square"}:
-        return "1:1"
-    return ""
+_AUTOMATIC_ASPECT_FIELD_RE = re.compile(
+    r"(?<!\w)(?:自动比例|(?:(?:画面|画幅|画布|图片)?比例|宽高比)[ \t]*[:：=][ \t]*(?:自动|auto|automatic))(?!\w)", re.I,
+)
+_PROMPT_ASPECT_FIELD_RE = re.compile(
+    r"(?<![\w-])(?:(?:画面|画幅|画布|图片)?比例|宽高比)\s*[:：=]\s*"
+    r"(?P<value>\d{1,5}\s*[:：/／]\s*\d{1,5}|\d{2,5}\s*[x×✕Ｘ]\s*\d{2,5}|"
+    r"小方图|横图|竖图|方图|防图|宽图|窄图|横屏|竖屏|原比例|自动比例|自动|auto|automatic)(?!\w)", re.I,
+)
 
 
 def _aspect_search_scope(text: str) -> str:
@@ -119,7 +116,7 @@ def _is_negated_aspect(text: str, start: int) -> bool:
 
 def _is_canvas_orientation(text: str, match: re.Match[str]) -> bool:
     orientation = match.group("orientation").lower()
-    if orientation in {"竖屏", "竖图", "人像构图", "横屏", "横图", "方图"}:
+    if orientation in {"竖屏", "竖图", "窄图", "人像构图", "横屏", "横图", "宽图", "方图", "防图", "小方图"}:
         return True
     # Ambiguous words also describe clothes, props, or their layout. Accept
     # them only as a standalone request or next to a canvas/framing term.
@@ -131,11 +128,11 @@ def _is_canvas_orientation(text: str, match: re.Match[str]) -> bool:
     )
 
 
-def extract_prompt_aspect_ratio(text: str) -> str:
+def _extract_prompt_aspect_value(text: str) -> str:
     """Extract a prompt-provided aspect ratio, preferring explicit supplements.
 
-    Numeric forms (``9:16``, ``9/16``, ``1024x1536``) win over orientation
-    words.  A negated hint such as ``不要横屏`` is ignored.  When an action
+    Explicit width:height wins over orientation words, which win over pixel
+    sizes. A negated hint such as ``不要横屏`` is ignored. When an action
     contains a ``用户补充要求优先：`` section, only that section is considered
     first so the user's extra request can override a template's framing.
     """
@@ -145,30 +142,49 @@ def extract_prompt_aspect_ratio(text: str) -> str:
         return ""
 
     def find_in(scope: str) -> str:
-        if _REFERENCE_ASPECT_FIELD_RE.search(scope):
-            return REFERENCE_ASPECT
+        fields = [match for match in _PROMPT_ASPECT_FIELD_RE.finditer(scope)
+            if not _is_negated_aspect(scope, match.start())]
+        if fields:
+            return fields[-1].group("value")
+        modes = [
+            (match.start(), value)
+            for pattern, value in ((_REFERENCE_ASPECT_FIELD_RE, REFERENCE_ASPECT), (_AUTOMATIC_ASPECT_FIELD_RE, "自动"))
+            for match in pattern.finditer(scope)
+            if not _is_negated_aspect(scope, match.start())
+        ]
+        if modes:
+            return max(modes)[1]
         numeric_matches = [
             match
             for pattern in (_DIMENSION_ASPECT_RATIO_RE, _NUMERIC_ASPECT_RATIO_RE)
             for match in pattern.finditer(scope)
             if not _is_negated_aspect(scope, match.start())
         ]
-        if numeric_matches:
-            match = max(numeric_matches, key=lambda item: item.start())
-            ratio = normalize_aspect_ratio_value(match.group(0))
-            if ratio:
-                return ratio
+        # Explicit width:height is stronger than a fallback pixel size.
+        ratios = [match for match in numeric_matches if _NUMERIC_ASPECT_RATIO_RE.fullmatch(match.group(0))]
+        if ratios:
+            match = max(ratios, key=lambda item: item.start())
+            if normalize_aspect_ratio_value(match.group(0)):
+                return match.group(0)
         orientation_matches = [
             match
             for match in _ORIENTATION_ASPECT_RE.finditer(scope)
             if not _is_negated_aspect(scope, match.start()) and _is_canvas_orientation(scope, match)
         ]
         if orientation_matches:
-            return _orientation_aspect_ratio(max(orientation_matches, key=lambda item: item.start()).group("orientation"))
+            return max(orientation_matches, key=lambda item: item.start()).group("orientation")
+        if numeric_matches:
+            match = max(numeric_matches, key=lambda item: item.start())
+            if normalize_aspect_ratio_value(match.group(0)):
+                return match.group(0)
         return ""
 
     scoped = _aspect_search_scope(raw)
     return find_in(scoped) or (find_in(raw) if scoped != raw else "")
+
+
+def extract_prompt_aspect_ratio(text: str) -> str:
+    return normalize_image_aspect_value(_extract_prompt_aspect_value(text))
 
 
 def extract_template_options(text: str) -> Tuple[str, dict[str, str], bool]:
@@ -359,13 +375,16 @@ def extract_command_count(
     return " ".join(tokens).strip(), 1
 
 
-_PROMPT_OPTION_RE = re.compile(r"--([a-zA-Z0-9_\-]+)(?:[=\s]+([^\s]+))?")
-_COMMAND_RESOLUTION_RE = re.compile(r"(?<![\w-])(?:--res|-res)(?:\s+|=)([^\s]+)", re.IGNORECASE)
+_OPTION_VALUE = r"(?:\d{2,5}\s*[x×✕Ｘ]\s*\d{2,5}|\d{1,5}\s*[:：/／]\s*\d{1,5}|[^\s]+)"
+_PROMPT_OPTION_RE = re.compile(rf"--([a-zA-Z0-9_\-]+)(?:[=\s]+({_OPTION_VALUE}))?", re.I)
+_COMMAND_RESOLUTION_RE = re.compile(rf"(?<![\w-])(?:--res|-res)(?:\s+|=)({_OPTION_VALUE})", re.I)
 _PROMPT_RESOLUTION_FIELD_RE = re.compile(
-    r"(?<![\w-])(分辨率|清晰度|resolution|quality|size)\s*[:：=]\s*([^\s，,；;。]+)",
+    r"(?<![\w-])(分辨率|清晰度|画质|尺寸|resolution|quality|size)\s*[:：=]\s*"
+    r"(\d{2,5}\s*[x×✕Ｘ]\s*\d{2,5}|[^\s，,；;。]+)",
     re.IGNORECASE,
 )
 _PROMPT_RESOLUTION_TIER_RE = re.compile(r"(?<![a-z0-9_-])([1248]k)(?![a-z0-9_])", re.IGNORECASE)
+_AUTOMATIC_RESOLUTION_RE = re.compile(r"(?<!\w)自动(?:画质|清晰度|分辨率)(?!\w)")
 _ASPECT_OPTIONS = {"ar", "aspect", "aspect_ratio", "ratio"}
 _RESOLUTION_OPTIONS = {"resolution", "res", "quality", "size"}
 # Preserve prose delimiters, but do not accept an invalid value such as gif.png.
@@ -426,38 +445,48 @@ def _has_aspect_option(text: str) -> bool:
     )
 
 
-def _resolution_option_value(value: str, *, size: bool = False) -> str:
-    text = str(value or "").strip().rstrip("。；;，,.")
-    upper = text.upper()
-    if upper in {"1K", "2K", "4K", "8K"}:
-        return upper
-    if size:
-        if "4096" in upper:
-            return "4K"
-        if "2048" in upper:
-            return "2K"
-        if "1024" in upper:
-            return "1K"
+def extract_requested_aspect_value(text: str) -> str:
+    options = [match for match in _PROMPT_OPTION_RE.finditer(str(text or ""))
+        if match.group(1).lower().replace("-", "_") in _ASPECT_OPTIONS and match.group(2)]
+    if options:
+        return options[-1].group(2).rstrip("。；;，,.")
+    return _extract_prompt_aspect_value(text)
+
+
+def extract_requested_aspect_ratio(text: str) -> str:
+    return normalize_image_aspect_value(extract_requested_aspect_value(text))
+
+
+def _strip_aspect_modes(text: str) -> str:
+    for pattern in (_PROMPT_ASPECT_FIELD_RE, _REFERENCE_ASPECT_FIELD_RE, _AUTOMATIC_ASPECT_FIELD_RE):
+        original = text
+        text = pattern.sub(lambda match: match.group(0) if _is_negated_aspect(original, match.start()) else " ", text)
     return text
 
 
 def _prompt_resolution_value(text: str) -> str:
-    command_matches = list(_COMMAND_RESOLUTION_RE.finditer(text))
-    if command_matches:
-        return _resolution_option_value(command_matches[-1].group(1))
-    candidates = [
-        (match.start(), _resolution_option_value(match.group(2), size=match.group(1).lower() == "size"))
-        for match in _PROMPT_RESOLUTION_FIELD_RE.finditer(text)
-    ]
-    candidates.extend(
-        (match.start(), _resolution_option_value(match.group(1)))
-        for match in _PROMPT_RESOLUTION_TIER_RE.finditer(text)
-    )
+    candidates = []
+
+    def add(start: int, value: str, command: bool = False) -> None:
+        raw = value.rstrip("。；;，,.")
+        # A quality tier (including automatic) beats a fallback pixel size;
+        # --res/-res retain precedence among quality controls.
+        priority = 0 if parse_image_dimensions(raw) else 2 if command else 1
+        candidates.append((priority, start, normalize_image_resolution_value(raw)))
+
+    for match in _COMMAND_RESOLUTION_RE.finditer(text):
+        add(match.start(), match.group(1), command=True)
+    for match in _PROMPT_RESOLUTION_FIELD_RE.finditer(text):
+        add(match.start(), match.group(2))
+    for pattern in (_PROMPT_RESOLUTION_TIER_RE, _AUTOMATIC_RESOLUTION_RE):
+        for match in pattern.finditer(text):
+            if not _is_negated_aspect(text, match.start()):
+                add(match.start(), match.group(0))
     for match in _PROMPT_OPTION_RE.finditer(text):
         key = match.group(1).lower().replace("-", "_")
         if key in {"resolution", "quality", "size"} and match.group(2):
-            candidates.append((match.start(), _resolution_option_value(match.group(2), size=key == "size")))
-    return max(candidates, key=lambda item: item[0])[1] if candidates else ""
+            add(match.start(), match.group(2))
+    return max(candidates)[2] if candidates else ""
 
 
 def merge_quoted_prompt(inline: str, quoted: str, *, allow_attached_count: bool = False) -> str:
@@ -476,6 +505,12 @@ def merge_quoted_prompt(inline: str, quoted: str, *, allow_attached_count: bool 
     except ValueError:
         return inline
     body, _, _ = extract_template_options(without_options)
+    requested_aspect = extract_requested_aspect_ratio(inline)
+    if requested_aspect:
+        body = _strip_aspect_modes(body)
+        for pattern in (_ORIENTATION_ASPECT_RE, _NUMERIC_ASPECT_RATIO_RE, _DIMENSION_ASPECT_RATIO_RE):
+            body = pattern.sub(" ", body)
+        body = re.sub(r"(?:画面|画幅|画布|图片)?比例\s*[:：=]", " ", body).strip(" \t\r\n。；;，,.!?！？")
     if body:
         return inline
 
@@ -484,6 +519,11 @@ def merge_quoted_prompt(inline: str, quoted: str, *, allow_attached_count: bool 
         # The current count moves past the quoted body; make it explicit so
         # downstream parsing never needs to scan that body for a bare number.
         inline = f"{without_count} -c {inline_count}".strip()
+    if requested_aspect and not _has_aspect_option(inline):
+        # Preserve quality/count/format controls and the original NAI alias.
+        value = extract_requested_aspect_value(without_count)
+        inline = _ORIENTATION_ASPECT_RE.sub(" ", _strip_aspect_modes(inline))
+        inline = f"{inline.strip(' 。；;，,.!?！？')} --ar {value}".strip()
     overridden = set()
     for match in _PROMPT_OPTION_RE.finditer(inline):
         key = match.group(1).lower().replace("-", "_")
@@ -525,9 +565,9 @@ def parse_prompt_options(
     preserve_whitespace: bool = False,
 ) -> Tuple[str, str, str]:
     prompt = str(text or "").strip()
-    aspect = str(aspect_ratio or default_aspect_ratio or "9:16").strip() or "9:16"
-    resol = str(resolution or default_resolution or "自动").strip() or "自动"
-    option_aspect = ""
+    aspect = normalize_image_aspect_value(aspect_ratio or default_aspect_ratio or "9:16")
+    resol = normalize_image_resolution_value(resolution or default_resolution or "自动")
+    detected_aspect = extract_requested_aspect_ratio(prompt)
 
     resol = _prompt_resolution_value(prompt) or resol
     prompt = _COMMAND_RESOLUTION_RE.sub(" ", prompt)
@@ -538,22 +578,18 @@ def parse_prompt_options(
         key = match.group(1).lower().replace("-", "_")
         value = str(match.group(2) or "").strip()
         if key in _ASPECT_OPTIONS and value:
-            value = value.rstrip("。；;，,.")
-            option_aspect = normalize_aspect_ratio_value(value) or value
-            aspect = option_aspect
             prompt = prompt[: match.start()] + prompt[match.end() :]
         elif key in {"resolution", "quality", "size"} and value:
             prompt = prompt[: match.start()] + prompt[match.end() :]
         elif key == "res" and value:
             prompt = prompt[: match.start()] + prompt[match.end() :]
     prompt = _PROMPT_RESOLUTION_TIER_RE.sub(" ", prompt)
+    prompt = _AUTOMATIC_RESOLUTION_RE.sub(" ", prompt)
     # Template and natural-language framing is more specific than the global
     # setting (or a preset fallback). An explicit ``--ar`` remains strongest.
-    if not option_aspect:
-        detected_aspect = extract_prompt_aspect_ratio(prompt)
-        if detected_aspect:
-            aspect = detected_aspect
-    prompt = _REFERENCE_ASPECT_FIELD_RE.sub(" ", prompt)
+    if detected_aspect:
+        aspect = detected_aspect
+    prompt = _strip_aspect_modes(prompt)
     cleaned_prompt = prompt.strip() if preserve_whitespace else re.sub(r"\s+", " ", prompt).strip()
     return cleaned_prompt, aspect, resol
 
@@ -577,7 +613,7 @@ def resolve_image_preset(
     )
     input_aspect = aspect if (
         str(aspect_ratio or "").strip() or aspect == REFERENCE_ASPECT
-        or _has_aspect_option(prompt) or extract_prompt_aspect_ratio(cleaned_prompt)
+        or extract_requested_aspect_ratio(prompt)
     ) else ""
     resolved = presets.resolve(cleaned_prompt)
     preset_name = str(resolved.get("preset_name") or "").strip()
@@ -654,7 +690,7 @@ def expand_user_text_with_preset(
         return cleaned, aspect, resolution, ""
     preset_aspect = next((item["aspect_ratio"] for item in resolved_presets if item.get("aspect_ratio")), "")
     preset_resolution = next((item["resolution"] for item in resolved_presets if item.get("resolution")), "")
-    has_input_aspect = aspect == REFERENCE_ASPECT or extract_prompt_aspect_ratio(cleaned) or _has_aspect_option(text)
+    has_input_aspect = extract_requested_aspect_ratio(text)
     input_aspect = aspect if has_input_aspect else ""
     expanded, aspect, resolution = parse_prompt_options(
         expanded, preset_aspect or aspect, preset_resolution or resolution,

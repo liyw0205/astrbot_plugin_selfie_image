@@ -22,12 +22,14 @@ from ..core.error_classify import classify_generation_error
 from ..core.providers import ImageGenerateRequest, ImageReference, is_gpt_image_model, nai_size_dimensions
 from ..features.access_policy import audit_enabled_for_event
 from ..prompts.command_parser import REFERENCE_ASPECT, extract_gif_options, extract_output_format
+from ..nai.size import resolve_nai_prompt_size
 from ..core.gif_animation import GIF_FRAME_DURATION_MS
 from ..prompts.group_prompt_pool import group_outfit_record_context
 from ..core.utils import (
     detect_mime_by_bytes,
     image_geometry_error,
     image_validation_limits,
+    normalize_image_aspect_value,
     reference_image_aspect_ratio,
     redact_sensitive_text,
 )
@@ -238,10 +240,15 @@ async def run_image_generation_workflow(
     selected_targets, cooldown_attempts = self._select_healthy_generation_targets(
         candidate_targets
     )
-    nai_size = normalize_nai_size(
-        (record_context.get("nai_size") if isinstance(record_context, Mapping) else None)
-        or getattr(getattr(self, "config", None), "image_nai_size", None)
-    )
+    aspect_ratio = normalize_image_aspect_value(aspect_ratio)
+    saved_nai_size = record_context.get("nai_size") if isinstance(record_context, Mapping) else None
+    nai_size = normalize_nai_size(saved_nai_size or getattr(getattr(self, "config", None), "image_nai_size", None))
+    if not saved_nai_size and any(getattr(target, "provider_type", "") == "novelai" for target in candidate_targets):
+        reference_aspect = ""
+        if aspect_ratio == REFERENCE_ASPECT and refs:
+            canvas = next((ref for ref in refs if ref.is_action_template), refs[0])
+            reference_aspect = await asyncio.to_thread(reference_image_aspect_ratio, canvas.data)
+        nai_size = resolve_nai_prompt_size(original_prompt or prompt, nai_size, reference_aspect=reference_aspect)
     nai_width, nai_height = nai_size_dimensions(nai_size)
     nai_aspect = f"{nai_width}:{nai_height}"
     if candidate_targets and all(getattr(target, "provider_type", "") == "novelai" for target in candidate_targets):
