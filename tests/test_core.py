@@ -1364,7 +1364,12 @@ class ConfigModelTests(unittest.TestCase):
             plugin._register_inflight_media = lambda _paths: None
 
             stable = ImageReference(data=PNG_BYTES, mime_type="image/png", source_url=str(persona_path))
-            self.assertEqual(plugin._save_reference_images_to_cache([stable]), [])
+            # Persona images are snapshotted into the request cache too: record
+            # details must show the identity used at generation time, not the
+            # currently selected persona.
+            stable_paths = plugin._save_reference_images_to_cache([stable])
+            self.assertEqual(len(stable_paths), 1)
+            self.assertTrue((cache_dir / stable_paths[0]).is_file())
 
             first = plugin._save_reference_images_to_cache(
                 [ImageReference(data=PNG_BYTES, mime_type="image/png", source_url="https://example.test/ref.png")]
@@ -1373,6 +1378,7 @@ class ConfigModelTests(unittest.TestCase):
                 [ImageReference(data=PNG_BYTES, mime_type="image/jpeg", source_url="https://example.test/ref.png")]
             )
             self.assertEqual(first, second)
+            self.assertEqual(first, stable_paths)
             self.assertEqual(len(list(cache_dir.glob("request_*"))), 1)
 
     def test_reference_cache_reuses_legacy_request_file(self) -> None:

@@ -169,7 +169,6 @@ def test_versions_reject_missing_mismatched_or_ambiguous_current_version(tmp_pat
     ("data/common/selfie_snapshots.json", {"version": 1, "items": []}),
     ("data/group/compositions.json", {"version": 1, "items": [{"id": "x", "title": "x"}]}),
     ("data/nai/reference.json", {"version": 1, "control_tags": ["safe"]}),
-    ("data/nai/random_nai5_1.json", {"version": 1, "model": "nai5", "count": 1, "items": []}),
     ("data/studio/builtin_prompts.json", {"version": 1, "items": [{"id": "x", "title": "x", "prompt": "x", "templates": "all"}]}),
     ("data/legs/views.json", {"version": True, "views": []}),
     ("pages/dashboard/_page.json", {"title": {"zh-CN": "x"}, "description": {"zh-CN": "x", "en-US": "x"}}),
@@ -230,20 +229,11 @@ def test_json_reader_rejects_duplicate_keys_and_nonfinite_numbers(tmp_path, cont
         checks.validate_json_files(tmp_path, tracked=[name])
 
 
-def test_catalog_file_reference_must_be_tracked_and_count_must_match(tmp_path):
-    index = "data/cos/looks/index.json"
-    name = "data/cos/looks/demo.json"
-    row = {"id": "demo", "title": "Demo", "prompt": "Demo prompt", "cos_type": "Demo"}
-    write(tmp_path, index, json.dumps({"schema_version": 1, "files": [{"file": "demo.json", "cos_type": "Demo", "count": 1}], "order": ["demo"]}))
-    write(tmp_path, name, json.dumps({"schema_version": 1, "cos_type": "Demo", "items": [row]}))
-    with pytest.raises(checks.ReleaseCheckError, match="untracked catalog file"):
-        checks.validate_json_files(tmp_path, tracked=[index])
-    assert checks.validate_json_files(tmp_path, tracked=[index, name]) == 2
-    payload = json.loads((tmp_path / index).read_text())
-    payload["files"][0]["count"] = 2
-    write(tmp_path, index, json.dumps(payload))
-    with pytest.raises(checks.ReleaseCheckError, match="count/cos_type mismatch"):
-        checks.validate_json_files(tmp_path, tracked=[index, name])
+def test_external_catalog_files_are_not_release_required(tmp_path):
+    assert "data/cos/looks/index.json" not in checks.REQUIRED_FILES
+    assert not checks.runtime_path("data/cos/looks/index.json")
+    assert not checks.runtime_path("data/random_image/index.json")
+    assert not checks.runtime_path("data/nai/random_nai5_1.json")
 
 
 def test_release_selection_excludes_research_runtime_data_and_arbitrary_untracked_sources(tmp_path, monkeypatch):

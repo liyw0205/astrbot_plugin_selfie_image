@@ -67,6 +67,16 @@ QUICK_SECTIONS = [
     ]),
 ]
 
+def _random_prompt_category_rows() -> list[tuple[str, str]]:
+    try:
+        return [
+            (category.title, "可用名称：" + "、".join(dict.fromkeys(category.aliases)) + f"；{category.count} 条。")
+            for category in random_image_categories()
+        ]
+    except Exception:
+        return [("按需数据包", "首次使用 /随机提示词 或 /随机生图 时自动下载，也可在 Web 预设管理手动下载。")]
+
+
 FULL_SECTIONS = [
     ("常用生图", [
         ("/画 /生图", "自动判断文生图、图生图或自拍/COS/合影；我的头像读取用户头像，引用表情包作模板；普通生图不会自动塞形象图。"),
@@ -84,10 +94,7 @@ FULL_SECTIONS = [
         ("/随机提示词 [类别] [数量]", "发送中英文标题、作者和完整提示词，不显示内部编号；默认 1 条，上限 5，不下载图片、不生图、不消耗生图额度。"),
         ("抽取规则", "类别可省略或写 全部；全库或指定类内等概率，同批不重复。支持 摄影 3、3 摄影、摄影3 和 -c 3；未知类别报错。"),
     ]),
-    ("随机提示词类别", [
-        (category.title, "可用名称：" + "、".join(dict.fromkeys(category.aliases)) + f"；{category.count} 条。")
-        for category in random_image_categories()
-    ]),
+    ("随机提示词类别", _random_prompt_category_rows()),
     ("参数与参考图", [
         ("数量 -c 3", "指定本条总张数，可放在提示词任意位置；旧的 /画 3 仍可用。年龄如 20 岁不会当作数量。"),
         ("--ar / --res / -res", "如 --ar 1:1、--res 2K；清晰度按 --res/-res、提示词参数、出图设置的顺序取值。"),

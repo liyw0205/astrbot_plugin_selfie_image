@@ -96,6 +96,7 @@ async function main() {
   const nodeWrites=[];
   let fixtureCanvas=null;
   const testWrites=[];
+  const previewWrites=[];
   const auxiliaryProbes=[];
   let failAuxiliaryProbe=false;
   const groupWrites=[];
@@ -198,10 +199,18 @@ async function main() {
       naiArtists.set(payload.name,payload.enabled);naiRevision++;
       response.end(JSON.stringify({success:true,data:{revision:naiRevision}}));return;
     }
+    if(url.pathname==='/api/prompt-packs') {
+      response.setHeader('Content-Type','application/json');
+      response.end(JSON.stringify({success:true,data:{packs:{
+        cos:{pack:'cos',label:'COS 池',installed:true,bundled_fallback:false,release:'prompt-packs-v1',files:68,command_hint:'/看看COS',download_task:null},
+        random_image:{pack:'random_image',label:'随机提示词',installed:true,bundled_fallback:false,release:'prompt-packs-v1',files:18,command_hint:'/随机提示词、/随机生图',download_task:null},
+        random_nai_sfw:{pack:'random_nai_sfw',label:'NAI 常规提示词',installed:true,bundled_fallback:false,release:'prompt-packs-v1',files:6,command_hint:'/随机nai提示词',download_task:null},
+      }}}));return;
+    }
     if(url.pathname==='/api/nai-prompts/nsfw/status') {
       response.setHeader('Content-Type','application/json');
       response.end(JSON.stringify({success:true,data:{installed:false,active:false,release:'',installed_at:'',
-        total_bytes:0,counts:{},files:0,error:'',download_url:'',tag:'nai-nsfw-v1'}}));return;
+        total_bytes:0,counts:{},files:0,error:'',download_url:'',tag:'nai-prompt-pack-v1'}}));return;
     }
     if(url.pathname.startsWith('/api/nai-prompts')) {
       naiPromptCalls.push(url.pathname+url.search);
@@ -285,6 +294,12 @@ async function main() {
       response.setHeader('Content-Type','application/json');response.end(JSON.stringify({success:true,data:imagePath.startsWith('missing-')
         ? {available:false,message:'图片已清理'}
         : {available:true,mime_type:'image/png',data_url:galleryPreviews[imagePath]||'data:image/png;base64,'+previewData}}));return;
+    }
+    if(url.pathname==='/api/test-image-channel/preview') {
+      const chunks=[];for await(const chunk of request)chunks.push(chunk);
+      previewWrites.push(JSON.parse(Buffer.concat(chunks)));
+      response.setHeader('Content-Type','application/json');
+      response.end(JSON.stringify({success:true,data:{preview:true,prompt:'composed preview prompt',reference_count:0,variation_enabled:false,variations:[],request:{}}}));return;
     }
     if(url.pathname==='/api/test-image-channel/tasks') {
       const chunks=[];for await(const chunk of request)chunks.push(chunk);
@@ -463,6 +478,12 @@ async function main() {
           await until(loaded);
           await check(label+' stable preset navigation '+kind,"[...document.querySelectorAll('#presetManagerTabs button,.preset-manager-file-actions button')].every((button,index)=>{const r=button.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height].every((v,j)=>Math.abs(v-presetButtonPositions[index][j])<1);})");
           await check(label+' preset tab selection '+kind,tabsMatch('#presetManagerTabs'));
+          const packKey={Cos:'Cos',Random:'Random',NaiPrompts:'NaiSfw'}[kind];
+          if(packKey) {
+            await until(`$('promptPack${packKey}Status').textContent.includes('已安装')`);
+            await check(label+' prompt pack status visible '+kind,`!$('promptPack${packKey}Download').hidden===false`);
+            await check(label+' installed prompt pack hides download '+kind,`$('promptPack${packKey}Download').hidden&&$('promptPack${packKey}Cancel').hidden&&$('promptPack${packKey}Delete').hidden`);
+          }
           if(kind==='Cos') {
             const cosLabelsFit="[...$('presetCosManagerSeries').options].slice(1).every(option=>option.text===option.value+'（37）')";
             await check(label+' COS series labels include full catalog counts',cosLabelsFit);
@@ -1220,6 +1241,15 @@ async function main() {
       await click('#referenceGalleryBody .studio-gallery-item');
       await click('#referenceGalleryBody [data-ref-confirm]');
       await until("TEST_EXTRA_REFS[0]?.image_path==='gallery-original.png'&&!$('referenceGalleryModal').classList.contains('show')");
+      const previewWritesBefore=previewWrites.length;
+      await evaluate("$('testPrompt').value='Fixture prompt {场景}';previewTestRequest();");
+      for (let waited = 0; previewWrites.length === previewWritesBefore && waited < 100; waited += 1) {
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+      assert.equal(previewWrites.length,previewWritesBefore+1,'preview should send one compose request');
+      assert.equal(previewWrites.at(-1).prompt,'Fixture prompt {场景}');
+      assert.equal(previewWrites.at(-1).images.length,0,'preview must not upload reference bytes');
+      await check(label+' prompt preview renders composed result',"$('testStatus').textContent.includes('不会调用生图渠道')&&$('testResponseData').textContent.includes('composed preview prompt')");
       const testWritesBefore=testWrites.length;
       await evaluate("$('testPrompt').value='Fixture prompt {场景}';runImageTest();");
       await check(label+' quick test submission succeeds',"!$('testStatus').textContent.includes('失败')");
@@ -1440,6 +1470,10 @@ async function main() {
       await evaluate("(async()=>{clearTimeout(TASK_LOAD_TIMER);clearRecordPageCache();await loadRecords(false);})()");
       recordRows.unshift(recordFixture('record-new',{time:'2026-11-27 08:09:10',source:'command',user_id:'54321'}));
       await evaluate("navigateToTab('image');navigateToTab('monitor');");
+      await until("TASK_LOAD_TIMER!==null");
+      await evaluate("navigateToTab('assets');");
+      await check(label+' leaving monitor stops task polling',"TASK_LOAD_TIMER===null");
+      await evaluate("navigateToTab('monitor');");
       await until("RECORDS[0]?.id==='record-new'");
       await check(label+' records group dates and stack elapsed and clock under code',`(()=>{
         const headings=[...$('recordTable').querySelectorAll('thead th')].map(th=>th.textContent),row=$('recordTable').querySelector('[data-record-id="record-new"]'),code=row.cells[1].querySelector('.mono'),elapsed=row.cells[1].querySelector('.record-elapsed'),clock=row.cells[1].querySelector('.record-clock');

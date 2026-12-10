@@ -342,8 +342,11 @@ class CreativeFeaturesMixin:
         return self._list_cos_pools_for_web(include_compatibility=True)
 
     def _list_cos_pools_for_web(self, *, include_compatibility: bool) -> Dict[str, Any]:
+        from ..core import prompt_pack
         from ..cos.cos_looks import list_cos_look_sets
+        from ..cos import cos_looks_loader
 
+        cos_looks_loader.ensure_catalog(str(getattr(self, "data_dir", "") or ""))
         pool = getattr(self, "cos_pool", None)
         if pool is not None and callable(getattr(pool, "load", None)):
             pool.load()

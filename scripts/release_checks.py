@@ -19,7 +19,7 @@ MAX_FILE_BYTES = 2 * 1024 * 1024
 MAX_UNCOMPRESSED_BYTES = 20 * 1024 * 1024
 MAX_ARCHIVE_BYTES = 6 * 1024 * 1024
 MODULE_DIRS = frozenset({"core", "cos", "features", "generation", "nai", "prompts", "studio", "tasks", "webui"})
-DATA_DIRS = frozenset({"common", "cos", "group", "legs", "nai", "persona", "schedule", "studio", "random_image"})
+DATA_DIRS = frozenset({"common", "group", "legs", "nai", "persona", "schedule", "studio"})
 RANDOM_IMAGE_DATA_FILES = frozenset({
     "data/random_image/README.md", "data/random_image/index.json", "data/random_image/curation.json",
     *(f"data/random_image/{category}.json" for category in (
@@ -27,8 +27,7 @@ RANDOM_IMAGE_DATA_FILES = frozenset({
         "3d", "poster", "infographic", "product", "brand", "architecture", "ui", "document", "other",
     )),
 })
-RANDOM_NAI_DATA_FILES = frozenset(f"data/nai/random_{model}_{part}.json"
-    for model in ("nai45", "nai5") for part in (1, 2))
+RANDOM_NAI_DATA_FILES = frozenset()
 ROOT_FILES = frozenset({
     "__init__.py", "main.py", "metadata.yaml", "_conf_schema.json", "requirements.txt",
     "README.md", "CHANGELOG.md", "LICENSE", "LICENSE.md", "LICENSE.txt", "logo.png",
@@ -46,11 +45,10 @@ DOCUMENTATION_FILES = frozenset({
 # No other untracked file is eligible for a release archive.
 APPROVED_RUNTIME_ADDITIONS = frozenset({
     "core/media_memory.py",
+    "core/prompt_pack.py",
     "generation/record_cache.py",
     *CHANGELOG_ARCHIVES,
     *DOCUMENTATION_FILES,
-    *RANDOM_IMAGE_DATA_FILES,
-    *RANDOM_NAI_DATA_FILES,
     "nai/random_prompts.py",
     "nai/nsfw_pack.py",
     "nai/size.py",
@@ -99,7 +97,7 @@ REQUIRED_FILES = frozenset({
     "__init__.py", "main.py", "metadata.yaml", "_conf_schema.json", "requirements.txt",
     "README.md", "CHANGELOG.md", "logo.png",
     *CHANGELOG_ARCHIVES,
-    "webui/index_fallback.py", "core/constants.py", "data/cos/looks/index.json",
+    "webui/index_fallback.py", "core/constants.py",
     "webui/random_prompt_catalog.py",
     "webui/nai_prompt_catalog.py",
     "data/common/selfie_snapshots.json", "data/group/compositions.json",
@@ -111,10 +109,10 @@ REQUIRED_FILES = frozenset({
     "data/legs/hosiery_styles.json", "data/legs/leg_accessories.json",
     "data/legs/random_leg_details.json", "data/legs/combo_presets.json",
     "data/nai/artist_presets.json", "data/nai/reference.json", "data/schedule/prompt_pools.json",
-    "nai/random_prompts.py", "nai/size.py", *RANDOM_NAI_DATA_FILES,
+    "nai/random_prompts.py", "nai/size.py",
     "data/studio/builtin_prompts.json",
     "features/identity_pool.py", "data/persona/builtin_personas.json",
-    "prompts/random_image_pool.py", *RANDOM_IMAGE_DATA_FILES,
+    "prompts/random_image_pool.py",
     *(f"{name}/__init__.py" for name in MODULE_DIRS),
     *PAGE_FILES,
 })
@@ -132,11 +130,19 @@ def git_files(root: Path = ROOT) -> set[str]:
     return {item for item in result.stdout.decode("utf-8").split("\0") if item}
 
 
+EXTERNAL_DATA_PREFIXES = ("data/cos/", "data/random_image/")
+
+
 def runtime_path(name: str) -> bool:
     path = PurePosixPath(name)
     if not path.parts or path.is_absolute() or ".." in path.parts or "\\" in name:
         return False
     if any(part.startswith(".") or part in {"__pycache__", "research", "status-preview"} for part in path.parts):
+        return False
+    if any(name.startswith(prefix) for prefix in EXTERNAL_DATA_PREFIXES):
+        return False
+    if name in {"data/nai/random_nai45_1.json", "data/nai/random_nai45_2.json",
+                "data/nai/random_nai5_1.json", "data/nai/random_nai5_2.json"}:
         return False
     if name in ROOT_FILES or name in PAGE_FILES or name in CHANGELOG_ARCHIVES or name in DOCUMENTATION_FILES:
         return True
@@ -457,30 +463,6 @@ def validate_json_files(root: Path = ROOT, *, tracked: Iterable[str] | None = No
         except (OSError, UnicodeError, ValueError, ReleaseCheckError) as exc:
             raise ReleaseCheckError(f"invalid JSON contract: {name}: {exc}") from exc
         payloads[name] = data
-    index_name = "data/cos/looks/index.json"
-    if index_name in payloads:
-        look_ids: list[str] = []
-        filenames: set[str] = set()
-        for entry in payloads[index_name]["files"]:
-            name = f"data/cos/looks/{entry['file']}"
-            if name in filenames or name not in payloads:
-                raise ReleaseCheckError(f"{index_name}: duplicate or untracked catalog file {name}")
-            filenames.add(name)
-            payload = payloads[name]
-            rows = payload["items"]
-            if len(rows) != entry["count"] or payload["cos_type"] != entry["cos_type"]:
-                raise ReleaseCheckError(f"{index_name}: count/cos_type mismatch for {name}")
-            if any(row["cos_type"] != payload["cos_type"] for row in rows):
-                raise ReleaseCheckError(f"{name}: item cos_type differs from its catalog")
-            look_ids.extend(row["id"] for row in rows)
-        order = payloads[index_name]["order"]
-        # The runtime accepts a partial legacy order and folds duplicate order
-        # entries into a position map; only catalog identities must be unique.
-        if len(set(look_ids)) != len(look_ids) or set(order).difference(look_ids):
-            raise ReleaseCheckError(f"{index_name}: duplicate catalog ids or unknown ordered ids")
-        for name, ids in payloads.get("data/cos/_legacy_groups.json", {}).get("groups", {}).items():
-            if set(ids).difference(look_ids):
-                raise ReleaseCheckError(f"legacy group {name}: unknown catalog id")
     return len(payloads)
 
 

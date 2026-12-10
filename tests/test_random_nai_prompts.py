@@ -104,7 +104,7 @@ def test_prompt_commands_send_positive_negative_together_and_do_not_generate(mon
     assert 'test recipe' in result[0] and item.id not in result[0]
     assert '1.2::blue dress::' in result[1] and 'bad anatomy' in result[1]
     assert 'blue hair' in result[1] and 'red hair' in result[1]
-    sample.assert_called_once_with(model, 1)
+    assert sample.call_args.args[:2] == (model, 1)
     p.start_command_image_task.assert_not_called()
     p._quota_error_message.assert_not_called()
     p._call_text_llm.assert_not_called()
@@ -123,7 +123,7 @@ def test_image_commands_freeze_items_and_preserve_nai_fields(monkeypatch, handle
     monkeypatch.setattr(commands, 'sample_random_nai_prompts', sample)
     result = asyncio.run(consume(getattr(p, handler)(event('/' + command + ' 2 --res 4K --ar 2:3'))))
     assert result
-    sample.assert_called_once_with(model, 2)
+    assert sample.call_args.args[:2] == (model, 2)
     task = p.start_command_image_task.call_args.kwargs
     assert task['source'] == ('command-random-nai5' if model == 'nai5' else 'command-random-nai')
     assert task['summary']['requested_count'] == 2
@@ -212,7 +212,7 @@ def test_prompt_limit_and_fallback_arguments(monkeypatch):
     sample = Mock(return_value=(item,) * 5)
     monkeypatch.setattr(commands, 'sample_random_nai_prompts', sample)
     result = asyncio.run(consume(p.cmd_random_nai5_prompts(event(''), '-c', '10')))
-    sample.assert_called_once_with('nai5', 5)
+    assert sample.call_args.args[:2] == ('nai5', 5)
     assert len(result) == 10
 
 
@@ -226,7 +226,7 @@ def test_random_image_limit_and_default_nai_size(monkeypatch, v5):
     monkeypatch.setattr(commands, 'sample_random_nai_prompts', sample)
     handler = p.cmd_random_nai5_image if v5 else p.cmd_random_nai_image
     asyncio.run(consume(handler(event(''), '-c', '10')))
-    sample.assert_called_once_with(model, 3)
+    assert sample.call_args.args[:2] == (model, 3)
     summary = p.start_command_image_task.call_args.kwargs['summary']
     assert summary['requested_count'] == 3
     assert summary['resolution'] == '832x1216'

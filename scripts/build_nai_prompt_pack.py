@@ -99,7 +99,7 @@ def build(source: Path, out_dir: Path) -> dict:
 
     manifest = {
         "version": PACK_VERSION,
-        "release": "nai-nsfw-v1",
+        "release": "nai-prompt-pack-v1",
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "archive_size": archive.stat().st_size,
         "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),

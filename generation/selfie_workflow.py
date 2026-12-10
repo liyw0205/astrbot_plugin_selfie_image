@@ -390,6 +390,14 @@ class SelfieWorkflowService:
     async def look_cos(self, event: Any, *fallback_parts: str, auto_request: Optional[str] = None) -> AsyncGenerator[Any, None]:
         """Resolve COS set constraints and dynamic presets before dispatch."""
         plugin = self.plugin
+        from ..core import prompt_pack
+        try:
+            prompt_pack.require_or_start(getattr(plugin, "data_dir", ""), "cos")
+            from ..cos.cos_looks_loader import ensure_catalog
+            ensure_catalog(getattr(plugin, "data_dir", ""))
+        except (prompt_pack.PromptPackError, OSError) as exc:
+            yield reply_result(plugin, event, str(exc))
+            return
         fallback_args = " ".join(item for item in fallback_parts if item).strip()
         raw_message = auto_request if auto_request is not None else self.extract_command_message(
             event, "看看COS", fallback_args, include_quote_text=True

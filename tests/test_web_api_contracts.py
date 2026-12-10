@@ -2682,6 +2682,10 @@ def test_shared_canvas_route_contract_matches_both_live_registries(tmp_path):
 
 
 PROMPT_CATALOG_ROUTE_EXPECTATIONS = (
+    ("prompt_pack_status", "/api/prompt-packs", "prompt-packs", ("GET",), "prompt_pack_status", "page_prompt_pack_status"),
+    ("prompt_pack_download", "/api/prompt-packs/download", "prompt-packs/download", ("POST",), "prompt_pack_download", "page_prompt_pack_download"),
+    ("prompt_pack_cancel", "/api/prompt-packs/cancel", "prompt-packs/cancel", ("POST",), "prompt_pack_cancel", "page_prompt_pack_cancel"),
+    ("prompt_pack_delete", "/api/prompt-packs/delete", "prompt-packs/delete", ("POST",), "prompt_pack_delete", "page_prompt_pack_delete"),
     ("nai_prompt_index", "/api/nai-prompts/index", "nai-prompts/index", ("GET",), "nai_prompt_index", "page_nai_prompt_index"),
     ("nai_prompts", "/api/nai-prompts", "nai-prompts", ("GET",), "nai_prompts", "page_nai_prompts"),
     ("nai_prompt_detail", "/api/nai-prompts/detail", "nai-prompts/detail", ("GET",), "nai_prompt_detail", "page_nai_prompt_detail"),
@@ -2689,7 +2693,6 @@ PROMPT_CATALOG_ROUTE_EXPECTATIONS = (
     ("nai_nsfw_download", "/api/nai-prompts/nsfw/download", "nai-prompts/nsfw/download", ("POST",), "nai_nsfw_download", "page_nai_nsfw_download"),
     ("nai_nsfw_download_status", "/api/nai-prompts/nsfw/download/status", "nai-prompts/nsfw/download/status", ("GET",), "nai_nsfw_download_status", "page_nai_nsfw_download_status"),
     ("nai_nsfw_download_cancel", "/api/nai-prompts/nsfw/download/cancel", "nai-prompts/nsfw/download/cancel", ("POST",), "nai_nsfw_download_cancel", "page_nai_nsfw_download_cancel"),
-    ("nai_nsfw_probe", "/api/nai-prompts/nsfw/mirrors", "nai-prompts/nsfw/mirrors", ("GET",), "nai_nsfw_probe", "page_nai_nsfw_probe"),
     ("nai_nsfw_delete", "/api/nai-prompts/nsfw/delete", "nai-prompts/nsfw/delete", ("POST",), "nai_nsfw_delete", "page_nai_nsfw_delete"),
     ("random_prompt_index", "/api/random-prompts/index", "random-prompts/index", ("GET",), "random_prompt_index", "page_random_prompt_index"),
     ("random_prompts", "/api/random-prompts", "random-prompts", ("GET",), "random_prompts", "page_random_prompts"),
@@ -2720,7 +2723,7 @@ def test_prompt_catalog_route_contract_matches_both_live_registries(tmp_path):
         )
         for route in PROMPT_CATALOG_ROUTE_CONTRACTS
     }
-    assert len(PROMPT_CATALOG_ROUTE_CONTRACTS) == 26
+    assert len(PROMPT_CATALOG_ROUTE_CONTRACTS) == 29
     assert actual_contracts == expected
 
     plugin = ContractPlugin(tmp_path)
@@ -2763,6 +2766,7 @@ def test_prompt_catalog_route_contract_matches_both_live_registries(tmp_path):
 
 
 PROMPT_CATALOG_POST_PATHS = (
+    "/api/prompt-packs/download", "/api/prompt-packs/cancel", "/api/prompt-packs/delete",
     "/api/prompt-presets/manage/save", "/api/prompt-presets/manage/delete",
     "/api/prompt-presets/manage/import", "/api/cos-pools/favorite",
     "/api/cos-pools/custom/save", "/api/cos-pools/custom/delete",

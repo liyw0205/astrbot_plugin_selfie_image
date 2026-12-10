@@ -2385,8 +2385,6 @@ class GenerationStoreMixin(PromptLookupMixin):
         for ref in refs:
             if not ref or not ref.data:
                 continue
-            if self._is_stable_reference(ref):
-                continue
             path = self._save_or_reuse_reference_image(ref)
             if path and path not in seen:
                 seen.add(path)

@@ -14,7 +14,36 @@ from .command_parser import extract_command_count
 
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "random_image"
+_BUNDLED_DATA_PATH = DATA_PATH
+_ACTIVE_PATH: Path | None = None
 ITEM_FIELDS = frozenset({"author", "prompt", "title_en", "id", "title"})
+
+
+def configure_data_path(path: Path | str | None) -> None:
+    global _ACTIVE_PATH
+    _ACTIVE_PATH = Path(path) if path else None
+    random_image_categories.cache_clear()
+    load_random_image_prompts.cache_clear()
+
+
+def data_path() -> Path:
+    # Tests and operators may intentionally replace DATA_PATH; an explicit
+    # override wins, otherwise use the installed pack when one is active.
+    if DATA_PATH != _BUNDLED_DATA_PATH:
+        return DATA_PATH
+    return _ACTIVE_PATH or DATA_PATH
+
+
+def ensure_available(data_dir: str) -> Path:
+    from ..core import prompt_pack
+    resolved = prompt_pack.require_or_start(data_dir, "random_image")
+    configure_data_path(resolved)
+    return resolved
+
+
+def clear_random_image_cache() -> None:
+    random_image_categories.cache_clear()
+    load_random_image_prompts.cache_clear()
 
 
 def _alias_key(value: str) -> str:
@@ -42,7 +71,7 @@ class RandomImagePrompt:
 
 @lru_cache(maxsize=1)
 def random_image_categories() -> tuple[PromptCategory, ...]:
-    index = read_versioned_json(DATA_PATH / "index.json", "随机提示词索引")
+    index = read_versioned_json(data_path() / "index.json", "随机提示词索引")
     categories = []
     seen_ids: set[str] = set()
     seen_aliases: dict[str, str] = {}
@@ -95,7 +124,7 @@ def load_random_image_prompts() -> tuple[RandomImagePrompt, ...]:
     prompts = []
     seen: set[str] = set()
     for category in random_image_categories():
-        payload = read_versioned_json(DATA_PATH / category.file, f"随机提示词{category.title}")
+        payload = read_versioned_json(data_path() / category.file, f"随机提示词{category.title}")
         items = read_nonempty_list(payload, "items", "随机提示词")
         if payload.get("category") != category.id or len(items) != category.count:
             raise PromptDataError(f"随机提示词分类或数量不一致: {category.id}")
@@ -114,7 +143,9 @@ def load_random_image_prompts() -> tuple[RandomImagePrompt, ...]:
     return tuple(prompts)
 
 
-def sample_random_image_prompts(category: str, count: int) -> tuple[RandomImagePrompt, ...]:
+def sample_random_image_prompts(category: str, count: int, data_dir: str = "") -> tuple[RandomImagePrompt, ...]:
+    if data_dir and _ACTIVE_PATH is None:
+        ensure_available(data_dir)
     category = resolve_random_category(category)
     candidates = tuple(item for item in load_random_image_prompts() if not category or item.category == category)
     if count > len(candidates):

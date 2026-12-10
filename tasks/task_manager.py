@@ -2201,6 +2201,8 @@ class WebTaskMixin:
                         "duplicate_reference_image_count",
                         "identity_reference_source",
                         "identity_reference_count",
+                        "persona_reference_path",
+                        "persona_reference_sha256",
                         "extra_reference_image_count",
                         "raw_reference_image_count_total",
                         "deduplicated_reference_image_count_total",

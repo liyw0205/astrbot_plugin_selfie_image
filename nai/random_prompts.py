@@ -15,6 +15,8 @@ from ..prompts.command_parser import extract_command_count
 
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "nai"
+_BUNDLED_DATA_PATH = DATA_PATH
+_ACTIVE_PATH: Path | None = None
 MODEL_FILES = {"nai4.5": ("random_nai45_1.json", "random_nai45_2.json"), "nai5": ("random_nai5_1.json", "random_nai5_2.json")}
 MODEL_LABELS = {"nai4.5": "NAI 4.5", "nai5": "NAI 5"}
 POOL_LABELS = {"sfw": "常规", "nsfw": "NSFW"}
@@ -64,7 +66,7 @@ def load_random_nai_prompts(model: str) -> tuple[RandomNaiPrompt, ...]:
     label = MODEL_LABELS[model] + " 随机提示词"
     rows: list[dict] = []
     for file in MODEL_FILES[model]:
-        payload = read_versioned_json(DATA_PATH / file, label)
+        payload = read_versioned_json(data_path() / file, label)
         part = read_nonempty_list(payload, "items", label)
         if payload.get("model") != model or type(payload.get("count")) is not int or payload["count"] != len(part):
             raise PromptDataError(f"{label}版本或数量不一致")
@@ -91,6 +93,25 @@ def load_random_nai_nsfw_prompts(model: str, data_dir: str = "") -> tuple[Random
     if not rows:
         raise PromptDataError(f"{label}为空")
     return _build_items(rows, model, label)
+
+
+def configure_data_path(path: Path | str | None) -> None:
+    global _ACTIVE_PATH
+    _ACTIVE_PATH = Path(path) if path else None
+    clear_random_nai_cache()
+
+
+def data_path() -> Path:
+    if DATA_PATH != _BUNDLED_DATA_PATH:
+        return DATA_PATH
+    return _ACTIVE_PATH or DATA_PATH
+
+
+def ensure_sfw_available(data_dir: str) -> Path:
+    from ..core import prompt_pack
+    resolved = prompt_pack.require_or_start(data_dir, "random_nai_sfw")
+    configure_data_path(resolved)
+    return resolved
 
 
 def _build_items(rows: list[dict], model: str, label: str) -> tuple[RandomNaiPrompt, ...]:
@@ -138,8 +159,11 @@ def parse_random_nai_count(message: str, maximum: int, command: str) -> int:
 
 def sample_random_nai_prompts(model: str, count: int, pool: str = "sfw", data_dir: str = "") -> tuple[RandomNaiPrompt, ...]:
     if normalize_pool(pool) == "nsfw":
+
         items = load_random_nai_nsfw_prompts(model, data_dir)
     else:
+        if data_dir and _ACTIVE_PATH is None:
+            ensure_sfw_available(data_dir)
         items = load_random_nai_prompts(model)
     if count < 1 or count > len(items):
         raise ValueError(f"该版本仅有 {len(items)} 条提示词，请减少数量。")

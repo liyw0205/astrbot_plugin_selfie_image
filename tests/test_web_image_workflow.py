@@ -272,3 +272,27 @@ def test_coroutine_cancellation_propagates_without_recording_preflight_failure(p
     with pytest.raises(asyncio.CancelledError):
         asyncio.run(plugin.web_test_image({"prompt": "test"}))
     plugin._record_task.assert_not_called()
+
+
+def test_preview_composes_prompt_and_references_without_generating(plugin):
+    plugin._find_web_retry_target.return_value = SimpleNamespace(
+        label="test/model", provider_type="openai", model="test-model",
+    )
+    plugin._build_selfie_prompt_and_refs_for_event = AsyncMock(
+        return_value=("composed prompt", [ImageReference(data=b"x", mime_type="image/png")],
+                      {"enabled": True, "applied": True})
+    )
+    payload = {
+        "prompt": "a portrait", "count": 2, "prompt_enhance": True,
+        "use_selfie_reference": True, "variation_enabled": True,
+        "variation_fields": ["pose"],
+    }
+    result = asyncio.run(plugin.web_preview_image_prompt(payload))
+
+    assert result["preview"] is True
+    assert result["prompt"] == "composed prompt"
+    assert result["variation_enabled"] is True
+    assert len(result["variations"]) == 2
+    assert result["request"]["original_prompt"]
+    plugin._run_image_generation.assert_not_awaited()
+    plugin._set_web_image_task.assert_not_called()

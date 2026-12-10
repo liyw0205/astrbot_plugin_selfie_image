@@ -180,11 +180,17 @@
         root.innerHTML = '<div class="muted">暂无备份</div>';
         return;
       }
-      root.innerHTML = rows.map(row => `<div class="daily-event backup-row" data-backup-id="${escapeHtml(row.id || '')}">
-        <div class="daily-event-heading"><strong>${escapeHtml(row.filename || row.id || '备份')}</strong><span class="daily-event-status">${escapeHtml(formatBackupBytes(row.size))}</span></div>
-        <div class="muted">${escapeHtml(row.created_at || '')} · ${escapeHtml((row.selected || []).map(id => BACKUP_OPTIONS.find(item => item.id === id)?.label || id).join('、'))} · ${Number(row.file_count || 0)} 个文件</div>
-        <div class="actions" style="margin-top:8px"><button class="secondary backup-download" type="button">下载</button><button class="secondary backup-restore" type="button">恢复</button><button class="danger backup-delete" type="button">删除</button></div>
-      </div>`).join('');
+      root.innerHTML = rows.map(row => {
+        const invalid = row.invalid === true;
+        const meta = invalid
+          ? '归档校验失败，无法下载或恢复，只能删除'
+          : `${escapeHtml(row.created_at || '')} · ${escapeHtml((row.selected || []).map(id => BACKUP_OPTIONS.find(item => item.id === id)?.label || id).join('、'))} · ${Number(row.file_count || 0)} 个文件`;
+        return `<div class="daily-event backup-row" data-backup-id="${escapeHtml(row.id || '')}">
+        <div class="daily-event-heading"><strong>${escapeHtml(row.filename || row.id || '备份')}${invalid ? '（损坏）' : ''}</strong><span class="daily-event-status">${escapeHtml(formatBackupBytes(row.size))}</span></div>
+        <div class="muted">${meta}</div>
+        <div class="actions" style="margin-top:8px">${invalid ? '' : '<button class="secondary backup-download" type="button">下载</button><button class="secondary backup-restore" type="button">恢复</button>'}<button class="danger backup-delete" type="button">删除</button></div>
+      </div>`;
+      }).join('');
       root.querySelectorAll('.backup-download').forEach(button => button.onclick = () => downloadBackup(button.closest('[data-backup-id]')?.dataset.backupId));
       root.querySelectorAll('.backup-restore').forEach(button => button.onclick = () => openBackupRestore(button.closest('[data-backup-id]')?.dataset.backupId));
       root.querySelectorAll('.backup-delete').forEach(button => button.onclick = () => deleteBackup(button.closest('[data-backup-id]')?.dataset.backupId));

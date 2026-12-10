@@ -3566,6 +3566,16 @@ class SelfieImagePlugin(
             appearance_type_for_request=_appearance_type_for_request,
         ).run()
 
+    async def web_preview_image_prompt(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Compose the real quick-draw request without spending a generation."""
+        body = dict(payload) if isinstance(payload, Mapping) else {}
+        body["_preview_only"] = True
+        return await WebTestImageWorkflow(
+            self,
+            body,
+            appearance_type_for_request=_appearance_type_for_request,
+        ).run()
+
     async def web_refresh_image_models(self, payload: Dict[str, Any]) -> List[str]:
         raw_payload = payload if isinstance(payload, dict) else {}
         channel_payload = raw_payload.get("channel") if isinstance(raw_payload.get("channel"), dict) else raw_payload

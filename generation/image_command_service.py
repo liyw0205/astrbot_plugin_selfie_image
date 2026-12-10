@@ -35,7 +35,7 @@ class ImageCommandService:
             if error:
                 yield reply_result(plugin, event, error)
                 return
-            items = sample_random_image_prompts(category, count)
+            items = sample_random_image_prompts(category, count, getattr(plugin, "data_dir", ""))
         except (ValueError, PromptDataError) as exc:
             yield reply_result(plugin, event, str(exc))
             return
@@ -92,7 +92,7 @@ class ImageCommandService:
         message = extract_command_message(event, "随机提示词", fallback)
         try:
             category, count = parse_random_request(message, 5)
-            items = sample_random_image_prompts(category, count)
+            items = sample_random_image_prompts(category, count, getattr(plugin, "data_dir", ""))
         except (ValueError, PromptDataError) as exc:
             yield reply_result(plugin, event, str(exc))
             return

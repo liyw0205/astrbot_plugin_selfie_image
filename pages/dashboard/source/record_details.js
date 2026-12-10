@@ -528,7 +528,6 @@
         openTaskDetail(taskId);
       });
       loadProtectedImages($('recordDetailBody'));
-      loadPersonaReferenceThumbs($('recordDetailBody')).catch(() => {});
     }
     function closeRecordDetail() {
       RECORD_DETAIL_SEQ += 1;

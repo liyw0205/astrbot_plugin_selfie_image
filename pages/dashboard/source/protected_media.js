@@ -647,11 +647,17 @@
     }
     function recordRequestReferences(record) {
       const parts = [];
+      const personaSnapshot = String(record?.persona_reference_path || '').trim();
       if (recordUsesPersonaReference(record)) {
-        parts.push(`<div class="detail-title"><h3>形象图</h3></div><div class="images">${personaReferenceThumb()}</div>`);
+        if (personaSnapshot) {
+          parts.push(imageThumbs([personaSnapshot], '形象图'));
+        } else {
+          parts.push(`<div class="detail-title"><h3>形象图</h3></div><div class="muted">未记录当时的形象图</div>`);
+        }
       }
       const paths = Array.isArray(record?.request_image_paths) ? record.request_image_paths : [];
-      if (paths.length) parts.push(imageThumbs(paths, '请求图'));
+      const extraPaths = personaSnapshot ? paths.filter(path => path !== personaSnapshot) : paths;
+      if (extraPaths.length) parts.push(imageThumbs(extraPaths, '请求图'));
       if (!parts.length) parts.push(imageThumbs([], '请求图'));
       return parts.join('');
     }

@@ -324,6 +324,11 @@ IMAGE_CHANNEL_ROUTE_CONTRACTS = (
         "page_test_image_task_start", "Selfie Image start channel test task",
     ),
     ImageChannelRouteContract(
+        "preview_image_prompt", "/api/test-image-channel/preview",
+        "test-image-channel/preview", ("POST",), "preview_image_prompt",
+        "page_preview_image_prompt", "Selfie Image preview composed prompt without generating",
+    ),
+    ImageChannelRouteContract(
         "test_image_channel_task_status", "/api/test-image-channel/tasks/<task_id>",
         "test-image-channel/tasks/<task_id>", ("GET",),
         "test_image_channel_task_status", "page_test_image_task_status",
@@ -686,12 +691,27 @@ PROMPT_CATALOG_ROUTE_CONTRACTS = (
         "Selfie Image cancel NSFW pack download",
     ),
     PromptCatalogRouteContract(
-        "nai_nsfw_probe", "/api/nai-prompts/nsfw/mirrors", "nai-prompts/nsfw/mirrors", ("GET",),
-        "nai_nsfw_probe", "page_nai_nsfw_probe", "Selfie Image NSFW pack mirror speed test",
-    ),
-    PromptCatalogRouteContract(
         "nai_nsfw_delete", "/api/nai-prompts/nsfw/delete", "nai-prompts/nsfw/delete", ("POST",),
         "nai_nsfw_delete", "page_nai_nsfw_delete", "Selfie Image delete NSFW pack",
+    ),
+    PromptCatalogRouteContract(
+        "prompt_pack_status", "/api/prompt-packs", "prompt-packs", ("GET",),
+        "prompt_pack_status", "page_prompt_pack_status", "Selfie Image optional prompt pack status",
+    ),
+    PromptCatalogRouteContract(
+        "prompt_pack_download", "/api/prompt-packs/download", "prompt-packs/download",
+        ("POST",), "prompt_pack_download", "page_prompt_pack_download",
+        "Selfie Image start optional prompt pack download",
+    ),
+    PromptCatalogRouteContract(
+        "prompt_pack_cancel", "/api/prompt-packs/cancel", "prompt-packs/cancel",
+        ("POST",), "prompt_pack_cancel", "page_prompt_pack_cancel",
+        "Selfie Image cancel optional prompt pack download",
+    ),
+    PromptCatalogRouteContract(
+        "prompt_pack_delete", "/api/prompt-packs/delete", "prompt-packs/delete",
+        ("POST",), "prompt_pack_delete", "page_prompt_pack_delete",
+        "Selfie Image delete optional prompt pack",
     ),
     PromptCatalogRouteContract(
         "random_prompt_index", "/api/random-prompts/index", "random-prompts/index", ("GET",),

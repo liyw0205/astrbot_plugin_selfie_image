@@ -25,7 +25,13 @@ pages/dashboard/logo.png
 
 .venv/
 
-# Downloaded NSFW NAI prompt pack (install from Web preset manager, never commit).
+# Optional prompt packs are Release assets, never committed.
+/data/cos/looks/
+/data/random_image/
+/data/nai/random_nai45_1.json
+/data/nai/random_nai45_2.json
+/data/nai/random_nai5_1.json
+/data/nai/random_nai5_2.json
 /data/nai/random_nai45_nsfw_*.json
 /data/nai/random_nai5_nsfw_*.json
 

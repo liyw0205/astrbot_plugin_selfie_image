@@ -297,11 +297,26 @@ async def run_image_generation_workflow(
         if math.isfinite(candidate_strength) and 0 <= candidate_strength <= 1:
             img2img_strength = candidate_strength
     stable_reference_checker = getattr(self, "_is_stable_reference", None)
-    persona_reference_count = sum(
-        1
-        for ref in refs
-        if callable(stable_reference_checker) and stable_reference_checker(ref)
-    )
+    persona_reference_count = 0
+    if isinstance(reference_selection, Mapping):
+        try:
+            persona_reference_count = max(0, int(reference_selection.get("identity_reference_count") or 0))
+        except (TypeError, ValueError):
+            persona_reference_count = 0
+        if not persona_reference_count and (
+            reference_selection.get("used_persona")
+            or (isinstance(reference_selection.get("roles"), Mapping)
+                and int((reference_selection.get("roles") or {}).get("persona") or 0) > 0)
+        ):
+            persona_reference_count = 1
+    if not persona_reference_count:
+        # Older call sites do not pass a selection summary; fall back to the
+        # stable-file check only when no explicit identity metadata exists.
+        persona_reference_count = sum(
+            1
+            for ref in refs
+            if callable(stable_reference_checker) and stable_reference_checker(ref)
+        )
     # Leg-focus actions are normalized into a neutral outfit prompt before generation.
     # Audit that effective prompt so command labels do not create false positives.
     is_leg_focus_request = (
@@ -418,6 +433,30 @@ async def run_image_generation_workflow(
 
     if persona_reference_count:
         source_meta["persona_reference_count"] = persona_reference_count
+    request_image_paths: List[str] = []
+    persona_reference_path = ""
+    persona_sha256 = ""
+    if selected_targets:
+        try:
+            request_image_paths = list(
+                await asyncio.to_thread(self._save_reference_images_to_cache, refs)
+            )
+        except Exception:
+            # A cache write failure must not abort generation; the request still
+            # carries the image bytes and the record will show no snapshot.
+            request_image_paths = []
+        if persona_reference_count and request_image_paths:
+            persona_reference_path = request_image_paths[0]
+            try:
+                persona_info = self.get_cached_image_info(persona_reference_path)
+                with open(persona_info["absolute_path"], "rb") as handle:
+                    persona_sha256 = hashlib.sha256(handle.read()).hexdigest()
+            except Exception:
+                persona_sha256 = ""
+    if persona_reference_path:
+        source_meta["persona_reference_path"] = persona_reference_path
+    if persona_sha256:
+        source_meta["persona_reference_sha256"] = persona_sha256
     selection_roles = (
         reference_selection.get("roles")
         if isinstance(reference_selection, Mapping)
@@ -561,7 +600,6 @@ async def run_image_generation_workflow(
             "request_data": request_data,
             "response_data": response_data,
         }
-    request_image_paths = await asyncio.to_thread(self._save_reference_images_to_cache, refs)
     task_id = str(record_context.get("task_id") or "").strip() if isinstance(record_context, Mapping) else ""
     if task_id:
         task_setter = getattr(self, "_set_web_image_task", None)

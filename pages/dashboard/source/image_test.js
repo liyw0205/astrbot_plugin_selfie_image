@@ -287,6 +287,49 @@
       safeStorageRemove('selfieImageLastTestMode');
       }
     }
+    async function collectTestRequestPayload() {
+      if (!$('testChannel').value) throw new Error('还没有可用渠道，先去「渠道」里启用');
+      if (!$('testModel').value) throw new Error('这个渠道还没有可用模型，先启用模型');
+      const images = [];
+      for (const reference of TEST_EXTRA_REFS) {
+        if (reference.image) images.push(reference.image);
+        else if (reference.image_path) images.push((await getProtectedMedia(reference.image_path)).dataUrl);
+      }
+      return {
+        media_type: 'image',
+        channel: $('testChannel').value,
+        model: $('testModel').value,
+        prompt: $('testPrompt').value.trim(),
+        ...(testUsesNai()
+          ? {nai_size: $('testNaiSize').value || CONFIG.image?.nai_size || '832x1216'}
+          : {aspect_ratio: $('testAspect').value, resolution: $('testResolution').value}),
+        count: Number($('testCount')?.value || 1),
+        prompt_enhance: false,
+        use_selfie_reference: $('useSelfie').checked,
+        images
+      };
+    }
+    async function previewTestRequest() {
+      const button = $('testPreviewBtn');
+      if (button) button.disabled = true;
+      $('testStatus').textContent = '正在组装提示词…';
+      try {
+        collectForms();
+        const payload = await collectTestRequestPayload();
+        const res = await api('/api/test-image-channel/preview', {
+          method:'POST', body: JSON.stringify({...payload, images: []})
+        });
+        $('testResponseData').textContent = JSON.stringify(res.data || {}, null, 2);
+        showTestPanel('response', false);
+        $('testStatus').textContent = '已按实际请求组装，不会调用生图渠道。';
+      } catch (e) {
+        $('testStatus').textContent = e.message;
+        $('testResponseData').textContent = JSON.stringify({success:false, error:e.message}, null, 2);
+        showTestPanel('response', false);
+      } finally {
+        if (button) button.disabled = false;
+      }
+    }
     async function runMediaTest() {
       TEST_MODE = 'image';
       if (TEST_TASK_ID && !(await prepareActiveTestTask('开始新任务'))) return;
@@ -295,26 +338,8 @@
       setTestBusy(true);
       $('testStatus').textContent = '正在提交试画…';
       try {
-        if (!$('testChannel').value) throw new Error('还没有可用渠道，先去「渠道」里启用');
-        if (!$('testModel').value) throw new Error('这个渠道还没有可用模型，先启用模型');
-        const images = [];
-        for (const reference of TEST_EXTRA_REFS) {
-          if (reference.image) images.push(reference.image);
-          else if (reference.image_path) images.push((await getProtectedMedia(reference.image_path)).dataUrl);
-        }
-        const payload = {
-          media_type: 'image',
-          channel: $('testChannel').value,
-          model: $('testModel').value,
-          prompt: $('testPrompt').value.trim(),
-          ...(testUsesNai()
-            ? {nai_size: $('testNaiSize').value || CONFIG.image?.nai_size || '832x1216'}
-            : {aspect_ratio: $('testAspect').value, resolution: $('testResolution').value}),
-          count: Number($('testCount')?.value || 1),
-          prompt_enhance: false,
-          use_selfie_reference: $('useSelfie').checked,
-          images
-        };
+        const payload = await collectTestRequestPayload();
+        const images = payload.images;
         $('testRequestData').textContent = JSON.stringify({...payload, images: `[${images.length} images]`}, null, 2);
         showTestPanel('request', false);
         const res = await api('/api/test-image-channel/tasks', {method:'POST', body: JSON.stringify(payload)});

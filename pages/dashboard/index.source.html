@@ -472,6 +472,14 @@
           <div id="presetManagerPager" class="catalog-pager"></div>
         </div>
         <div id="presetCosManager" class="preset-manager-view" hidden>
+          <div id="promptPackCosBar" class="nai-pool-bar prompt-pack-bar">
+            <div><strong>COS 数据包</strong><div id="promptPackCosStatus" class="muted">正在读取状态…</div></div>
+            <div class="nai-pool-actions">
+              <button class="secondary mini" id="promptPackCosDownload" type="button">下载数据包</button>
+              <button class="secondary mini" id="promptPackCosCancel" type="button" hidden>取消下载</button>
+              <button class="secondary mini" id="promptPackCosDelete" type="button" hidden>删除数据包</button>
+            </div>
+          </div>
           <div class="card soft" style="margin-top:14px">
             <div class="between">
               <div>
@@ -493,6 +501,14 @@
           <div id="presetCosManagerPager" class="catalog-pager"></div>
         </div>
         <div id="presetRandomManager" class="preset-manager-view" hidden>
+          <div id="promptPackRandomBar" class="nai-pool-bar prompt-pack-bar">
+            <div><strong>随机提示词数据包</strong><div id="promptPackRandomStatus" class="muted">正在读取状态…</div></div>
+            <div class="nai-pool-actions">
+              <button class="secondary mini" id="promptPackRandomDownload" type="button">下载数据包</button>
+              <button class="secondary mini" id="promptPackRandomCancel" type="button" hidden>取消下载</button>
+              <button class="secondary mini" id="promptPackRandomDelete" type="button" hidden>删除数据包</button>
+            </div>
+          </div>
           <div class="random-prompt-controls">
             <input id="presetRandomManagerSearch" type="search" maxlength="200" placeholder="搜索标题、作者或提示词" aria-label="搜索随机提示词">
             <div><label for="presetRandomManagerSeries">提示词系列</label>
@@ -503,6 +519,14 @@
           <div id="presetRandomManagerPager" class="catalog-pager"></div>
         </div>
         <div id="presetNaiPromptManager" class="preset-manager-view" hidden>
+          <div id="promptPackNaiSfwBar" class="nai-pool-bar prompt-pack-bar">
+            <div><strong>常规 NAI 提示词数据包</strong><div id="promptPackNaiSfwStatus" class="muted">正在读取状态…</div></div>
+            <div class="nai-pool-actions">
+              <button class="secondary mini" id="promptPackNaiSfwDownload" type="button">下载数据包</button>
+              <button class="secondary mini" id="promptPackNaiSfwCancel" type="button" hidden>取消下载</button>
+              <button class="secondary mini" id="promptPackNaiSfwDelete" type="button" hidden>删除数据包</button>
+            </div>
+          </div>
           <div class="nai-prompt-controls">
             <input id="presetNaiPromptSearch" type="search" maxlength="200" placeholder="搜索标题、作者或提示词" aria-label="搜索 NAI 提示词">
             <div><label for="presetNaiPromptModel">NAI 版本</label>
@@ -564,6 +588,7 @@
       <div id="testExtraReferences"></div>
       <div class="actions">
         <button class="ok" id="testImageBtn">开始试画</button>
+        <button class="secondary" id="testPreviewBtn" type="button">预览组装</button>
         <button class="danger" id="testCancelBtn" type="button" style="display:none">取消任务</button>
         <button class="secondary" id="testRetryStatusBtn" type="button" style="display:none">重新查询</button>
         <button class="secondary" onclick="showTestPanel('request')">看请求</button>
@@ -1192,6 +1217,7 @@
 <!-- dashboard-source: image_test.js -->
 <!-- dashboard-source: selfie_auth.js -->
 <!-- dashboard-source: backup_manager.js -->
+<!-- dashboard-source: prompt_packs.js -->
 <!-- dashboard-source: prompt_catalogs.js -->
 <!-- dashboard-source: random_prompts.js -->
 <!-- dashboard-source: nai_prompt_catalog.js -->

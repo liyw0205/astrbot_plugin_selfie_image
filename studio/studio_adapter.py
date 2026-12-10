@@ -392,8 +392,11 @@ class StudioMixin:
         }
 
     def list_cos_look_sets_for_web(self) -> List[Dict[str, Any]]:
+        from ..cos import cos_looks_loader
+        cos_looks_loader.ensure_catalog(str(getattr(self, "data_dir", "") or ""))
+        from ..cos.cos_looks import list_cos_look_sets
         """Expose the command COS pool to the canvas and quick-test pickers."""
-        return list_cos_look_sets()
+        return list_cos_look_sets(include_compatibility=False)
 
     def studio_get(self, session_id: str, store=None) -> Dict[str, Any]:
         return (store or self.studio).get(session_id)

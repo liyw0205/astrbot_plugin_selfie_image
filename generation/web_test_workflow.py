@@ -44,6 +44,8 @@ class WebTestImageWorkflow:
         # Preserve the boundary: malformed request/template options fail before
         # the inspectable preflight record, just as at the public entrypoint.
         await asyncio.to_thread(self._prepare_request)
+        if self.payload.get("_preview_only"):
+            return await self.preview()
         try:
             await self._prepare_generation()
             await self._run_shots()
@@ -164,6 +166,70 @@ class WebTestImageWorkflow:
         self.retry_record_id = str(payload.get("_retry_record_id") or payload.get("retry_record_id") or "").strip()
         if self.retry_record_id:
             self.request_summary["retry_record_id"] = self.retry_record_id[:128]
+
+    async def preview(self) -> Dict[str, Any]:
+        """Compose the real request without calling an upstream image model."""
+        plugin = self.plugin
+        plugin._validate_web_test_selection(self.payload)
+        target = plugin._find_web_retry_target(self.payload, media_type="image")
+        if not target:
+            raise RuntimeError("未找到指定生图模型")
+        if getattr(target, "provider_type", "") == "novelai":
+            nai_size = normalize_nai_size(self.payload.get("nai_size") or getattr(plugin.config, "image_nai_size", None))
+            width, height = nai_size_dimensions(nai_size)
+            self.aspect, self.resolution = f"{width}:{height}", nai_size
+        max_bytes = plugin.config.image_max_image_size_mb * 1024 * 1024
+        max_dimension, max_pixels, max_frames = image_validation_limits(plugin.config)
+        self.extra_refs = []
+        for raw in self.raw_images:
+            data, mime = await asyncio.to_thread(
+                data_url_to_bytes, str(raw or ""), max_dimension=max_dimension,
+                max_pixels=max_pixels, max_frames=max_frames,
+            )
+            if not data:
+                continue
+            if len(data) > max_bytes:
+                raise RuntimeError(f"参考图过大，最大允许 {plugin.config.image_max_image_size_mb}MB")
+            self.extra_refs.append(ImageReference(
+                data=data, mime_type=normalize_image_mime(mime or detect_mime_by_bytes(data)),
+            ))
+        original_prompt = finalize_cos_prompt_for_request(
+            self.original_prompt,
+            appearance_type=self.appearance_type_for_request(getattr(plugin, "persona", None), self.raw_prompt),
+            has_refs=bool(self.extra_refs) or bool(self.payload.get("use_selfie_reference")),
+        )
+        prompt, refs, prompt_en_meta = await self._compose_prompt(original_prompt)
+        variations = []
+        if self.variation_enabled:
+            variations = plugin.build_creative_variations(
+                original_prompt, self.requested_count,
+                {"variation_fields": self.variation_fields},
+            )
+        return {
+            "preview": True,
+            "prompt": prompt,
+            "original_prompt": original_prompt,
+            "user_prompt": self.raw_prompt,
+            "channel": self.channel_name,
+            "model": self.model_name,
+            "provider_type": str(getattr(target, "provider_type", "") or ""),
+            "aspect_ratio": self.aspect,
+            "resolution": self.resolution,
+            "prompt_enhance": self.prompt_enhance,
+            "prompt_en": prompt_en_meta or {},
+            "reference_count": len(refs),
+            "reference_sources": [
+                {"source": str(getattr(ref, "source_url", "") or ""),
+                 "bytes": len(bytes(getattr(ref, "data", b"") or b"")),
+                 "mime_type": str(getattr(ref, "mime_type", "") or "")}
+                for ref in refs
+            ],
+            "use_selfie_reference": bool(self.payload.get("use_selfie_reference")),
+            "variation_enabled": self.variation_enabled,
+            "variation_fields": self.variation_fields,
+            "variations": variations,
+            "request": self.request_summary,
+        }
 
     async def _prepare_generation(self) -> None:
         plugin = self.plugin

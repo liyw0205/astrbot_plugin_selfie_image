@@ -130,6 +130,9 @@ def nai_prompt_catalog() -> NaiPromptCatalog:
 def nai_prompt_catalog_for(pool: str = "sfw", data_dir: str = "") -> NaiPromptCatalog:
     with _CATALOG_LOCK:
         if pool != "nsfw":
+            if data_dir:
+                from ..nai.random_prompts import ensure_sfw_available
+                ensure_sfw_available(data_dir)
             return _load_catalog()
         return _load_catalog_for("nsfw", str(data_dir or ""))
 

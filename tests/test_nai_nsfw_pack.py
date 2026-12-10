@@ -47,7 +47,7 @@ def build_pack(directory, *, tamper_archive=False, manifest_override=None):
         broken[60] ^= 0xFF
         archive = bytes(broken)
     manifest = {
-        "version": 1, "release": "nai-nsfw-v1", "generated_at": "2026-12-10T00:00:00+00:00",
+        "version": 1, "release": "nai-prompt-pack-v1", "generated_at": "2026-12-10T00:00:00+00:00",
         "archive_size": len(archive), "archive_sha256": clean_sha,
         "counts": {"nai4.5": 3, "nai5": 2}, "files": files,
     }
@@ -77,6 +77,7 @@ def fake_stream(archive, manifest, *, fail_first=0):
 def prepare(monkeypatch, archive, manifest, *, fail_first=0):
     stream, calls = fake_stream(archive, manifest, fail_first=fail_first)
     monkeypatch.setattr(nsfw_pack, "_stream_to_file", stream)
+    monkeypatch.setattr(nsfw_pack, "probe_mirrors", lambda timeout=0: [])
     nsfw_pack._preferred_mirrors = []
     nsfw_pack._task = None
     return calls
@@ -161,6 +162,7 @@ def test_cancel_background_task(tmp_path, monkeypatch):
         raise nsfw_pack.NsfwPackError("should have been cancelled")
 
     monkeypatch.setattr(nsfw_pack, "_stream_to_file", slow_stream)
+    monkeypatch.setattr(nsfw_pack, "probe_mirrors", lambda timeout=0: [])
     nsfw_pack._preferred_mirrors = []
     nsfw_pack._task = None
     started = nsfw_pack.start_download_task(tmp_path)

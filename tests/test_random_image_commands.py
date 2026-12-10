@@ -62,7 +62,7 @@ def test_random_image_freezes_distinct_prompts_before_task_and_preserves_body(mo
     monkeypatch.setattr(commands, "sample_random_image_prompts", sample)
     event = make_event("/随机生图 摄影 2 --ar 4:3 --res 2K")
     assert asyncio.run(consume(plugin.cmd_random_image(event))) == ["progress"]
-    sample.assert_called_once_with("photography", 2)
+    assert sample.call_args.args[:2] == ("photography", 2)
     plugin._quota_error_message.assert_called_once_with(event, 2)
     task = plugin.start_command_image_task.call_args.kwargs
     assert task["source"] == "command-random-image"
@@ -175,7 +175,7 @@ def test_random_prompt_output_keeps_full_body_and_hides_internal_id_without_gene
     sample = Mock(return_value=(item,) * 5)
     monkeypatch.setattr(commands, "sample_random_image_prompts", sample)
     result = asyncio.run(consume(plugin.cmd_random_prompts(make_event("/随机提示词 摄影 -c 10"))))
-    sample.assert_called_once_with("photography", 5)
+    assert sample.call_args.args[:2] == ("photography", 5)
     assert len(result) == 10
     assert result[1::2] == [item.prompt] * 5
     for header in result[0::2]:

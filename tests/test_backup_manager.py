@@ -219,7 +219,15 @@ def test_tampered_backup_is_rejected(tmp_path):
                 data += b"tampered"
             output.writestr(item, data)
     temporary.replace(archive)
-    assert manager.list_backups()["count"] == 0
+    listing = manager.list_backups()
+    assert listing["count"] == 1
+    assert listing["items"][0]["invalid"] is True
+    assert listing["invalid_count"] == 1
+
+    deleted = manager.delete_backup(archive.stem)
+    assert deleted["count"] == 0
+    assert not archive.exists()
+    manager.close()
 
 
 def test_web_backup_listing_can_skip_full_checksum_scan(tmp_path):
@@ -560,7 +568,9 @@ def test_repeated_listing_reuses_checksum_validation_but_revalidates_changed_fil
     with zipfile.ZipFile(archive, "w") as output:
         for item, data in entries:
             output.writestr(item, b"[]" if item.filename.startswith("data/") else data)
-    assert manager.list_backups()["count"] == 0
+    listing = manager.list_backups()
+    assert listing["count"] == 1
+    assert listing["items"][0]["invalid"] is True
     assert len(calls) == 2
 
 

@@ -51,7 +51,11 @@ class NaiCommandMixin:
             if pool == "nsfw":
                 items = sample_random_nai_prompts(model, count, pool, getattr(self, "data_dir", ""))
             else:
-                items = sample_random_nai_prompts(model, count)
+                from . import random_prompts
+                if random_prompts.data_path().is_dir():
+                    items = sample_random_nai_prompts(model, count, pool, getattr(self, "data_dir", ""))
+                else:
+                    items = sample_random_nai_prompts(model, count)
         except (ValueError, PromptDataError) as exc:
             yield reply_result(self, event, str(exc))
             return

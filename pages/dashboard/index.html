@@ -1837,6 +1837,14 @@
           <div id="presetManagerPager" class="catalog-pager"></div>
         </div>
         <div id="presetCosManager" class="preset-manager-view" hidden>
+          <div id="promptPackCosBar" class="nai-pool-bar prompt-pack-bar">
+            <div><strong>COS 数据包</strong><div id="promptPackCosStatus" class="muted">正在读取状态…</div></div>
+            <div class="nai-pool-actions">
+              <button class="secondary mini" id="promptPackCosDownload" type="button">下载数据包</button>
+              <button class="secondary mini" id="promptPackCosCancel" type="button" hidden>取消下载</button>
+              <button class="secondary mini" id="promptPackCosDelete" type="button" hidden>删除数据包</button>
+            </div>
+          </div>
           <div class="card soft" style="margin-top:14px">
             <div class="between">
               <div>
@@ -1858,6 +1866,14 @@
           <div id="presetCosManagerPager" class="catalog-pager"></div>
         </div>
         <div id="presetRandomManager" class="preset-manager-view" hidden>
+          <div id="promptPackRandomBar" class="nai-pool-bar prompt-pack-bar">
+            <div><strong>随机提示词数据包</strong><div id="promptPackRandomStatus" class="muted">正在读取状态…</div></div>
+            <div class="nai-pool-actions">
+              <button class="secondary mini" id="promptPackRandomDownload" type="button">下载数据包</button>
+              <button class="secondary mini" id="promptPackRandomCancel" type="button" hidden>取消下载</button>
+              <button class="secondary mini" id="promptPackRandomDelete" type="button" hidden>删除数据包</button>
+            </div>
+          </div>
           <div class="random-prompt-controls">
             <input id="presetRandomManagerSearch" type="search" maxlength="200" placeholder="搜索标题、作者或提示词" aria-label="搜索随机提示词">
             <div><label for="presetRandomManagerSeries">提示词系列</label>
@@ -1868,6 +1884,14 @@
           <div id="presetRandomManagerPager" class="catalog-pager"></div>
         </div>
         <div id="presetNaiPromptManager" class="preset-manager-view" hidden>
+          <div id="promptPackNaiSfwBar" class="nai-pool-bar prompt-pack-bar">
+            <div><strong>常规 NAI 提示词数据包</strong><div id="promptPackNaiSfwStatus" class="muted">正在读取状态…</div></div>
+            <div class="nai-pool-actions">
+              <button class="secondary mini" id="promptPackNaiSfwDownload" type="button">下载数据包</button>
+              <button class="secondary mini" id="promptPackNaiSfwCancel" type="button" hidden>取消下载</button>
+              <button class="secondary mini" id="promptPackNaiSfwDelete" type="button" hidden>删除数据包</button>
+            </div>
+          </div>
           <div class="nai-prompt-controls">
             <input id="presetNaiPromptSearch" type="search" maxlength="200" placeholder="搜索标题、作者或提示词" aria-label="搜索 NAI 提示词">
             <div><label for="presetNaiPromptModel">NAI 版本</label>
@@ -1929,6 +1953,7 @@
       <div id="testExtraReferences"></div>
       <div class="actions">
         <button class="ok" id="testImageBtn">开始试画</button>
+        <button class="secondary" id="testPreviewBtn" type="button">预览组装</button>
         <button class="danger" id="testCancelBtn" type="button" style="display:none">取消任务</button>
         <button class="secondary" id="testRetryStatusBtn" type="button" style="display:none">重新查询</button>
         <button class="secondary" onclick="showTestPanel('request')">看请求</button>
@@ -6614,8 +6639,11 @@ Source prompt:
         const task = res.data || {};
         const params = task.parameters || {};
         const requestImagePaths = Array.isArray(task.request_image_paths) ? task.request_image_paths : [];
+        const personaSnapshot = String(task.persona_reference_path || '').trim();
         const personaReference = taskUsesPersonaReference(task)
-          ? `<div style="margin-top:14px"><div class="detail-title"><h3>形象图</h3></div><div class="images">${personaReferenceThumb()}</div></div>`
+          ? (personaSnapshot
+            ? `<div style="margin-top:14px">${imageThumbs([personaSnapshot], '形象图')}</div>`
+            : `<div style="margin-top:14px"><div class="detail-title"><h3>形象图</h3></div><div class="muted">未记录当时的形象图</div></div>`)
           : '';
         const attempts = Array.isArray(task.attempts) ? task.attempts : [];
         const imageResultsMarkup = typeof taskImageResultsMarkup === 'function'
@@ -6657,7 +6685,6 @@ Source prompt:
         body.querySelector('.task-record-retry')?.addEventListener('click', () => retryTaskFromRecord(recordId, String($('taskRetryStrategy')?.value || 'full')));
         body.querySelector('.task-copy-request')?.addEventListener('click', () => copyTaskRequest(task));
         loadProtectedImages(body);
-        loadPersonaReferenceThumbs(body);
       } catch (e) {
         if (requestSeq !== TASK_DETAIL_REQUEST_SEQ || !modal.classList.contains('show')) return;
         body.innerHTML = `<div class="status">${escapeHtml(e.message || '任务详情读取失败')}</div>`;
@@ -6728,7 +6755,7 @@ Source prompt:
       } catch (e) {
         if (loadSeq === TASK_LOAD_SEQ && $('taskQueueSummary')) $('taskQueueSummary').textContent = e.message || '任务队列读取失败';
       } finally {
-        if (schedule && loadSeq === TASK_LOAD_SEQ) {
+        if (schedule && loadSeq === TASK_LOAD_SEQ && taskPollingAllowed()) {
           clearTimeout(TASK_LOAD_TIMER);
           TASK_LOAD_TIMER = setTimeout(() => loadTasks(true), 4000);
         }
@@ -6744,6 +6771,26 @@ Source prompt:
       });
       TASK_REQUESTS.set(key, request);
       return request;
+    }
+    function stopTaskPolling() {
+      clearTimeout(TASK_LOAD_TIMER);
+      TASK_LOAD_TIMER = null;
+    }
+    function taskPollingAllowed() {
+      if (typeof document === 'undefined' || !document.body) return false;
+      return document.body.classList.contains('authed')
+        && !document.hidden
+        && Boolean($('monitor')?.classList.contains('active'));
+    }
+    function syncTaskPolling() {
+      if (taskPollingAllowed()) {
+        if (!TASK_LOAD_TIMER && !TASK_REQUESTS.size) void loadTasks(true);
+        return;
+      }
+      stopTaskPolling();
+    }
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      document.addEventListener('visibilitychange', syncTaskPolling);
     }
     function setPagerLoading(id, loading) {
       const pager = $(id);
@@ -8489,11 +8536,17 @@ Source prompt:
     }
     function recordRequestReferences(record) {
       const parts = [];
+      const personaSnapshot = String(record?.persona_reference_path || '').trim();
       if (recordUsesPersonaReference(record)) {
-        parts.push(`<div class="detail-title"><h3>形象图</h3></div><div class="images">${personaReferenceThumb()}</div>`);
+        if (personaSnapshot) {
+          parts.push(imageThumbs([personaSnapshot], '形象图'));
+        } else {
+          parts.push(`<div class="detail-title"><h3>形象图</h3></div><div class="muted">未记录当时的形象图</div>`);
+        }
       }
       const paths = Array.isArray(record?.request_image_paths) ? record.request_image_paths : [];
-      if (paths.length) parts.push(imageThumbs(paths, '请求图'));
+      const extraPaths = personaSnapshot ? paths.filter(path => path !== personaSnapshot) : paths;
+      if (extraPaths.length) parts.push(imageThumbs(extraPaths, '请求图'));
       if (!parts.length) parts.push(imageThumbs([], '请求图'));
       return parts.join('');
     }
@@ -9091,7 +9144,6 @@ Source prompt:
         openTaskDetail(taskId);
       });
       loadProtectedImages($('recordDetailBody'));
-      loadPersonaReferenceThumbs($('recordDetailBody')).catch(() => {});
     }
     function closeRecordDetail() {
       RECORD_DETAIL_SEQ += 1;
@@ -9557,6 +9609,49 @@ Source prompt:
       safeStorageRemove('selfieImageLastTestMode');
       }
     }
+    async function collectTestRequestPayload() {
+      if (!$('testChannel').value) throw new Error('还没有可用渠道，先去「渠道」里启用');
+      if (!$('testModel').value) throw new Error('这个渠道还没有可用模型，先启用模型');
+      const images = [];
+      for (const reference of TEST_EXTRA_REFS) {
+        if (reference.image) images.push(reference.image);
+        else if (reference.image_path) images.push((await getProtectedMedia(reference.image_path)).dataUrl);
+      }
+      return {
+        media_type: 'image',
+        channel: $('testChannel').value,
+        model: $('testModel').value,
+        prompt: $('testPrompt').value.trim(),
+        ...(testUsesNai()
+          ? {nai_size: $('testNaiSize').value || CONFIG.image?.nai_size || '832x1216'}
+          : {aspect_ratio: $('testAspect').value, resolution: $('testResolution').value}),
+        count: Number($('testCount')?.value || 1),
+        prompt_enhance: false,
+        use_selfie_reference: $('useSelfie').checked,
+        images
+      };
+    }
+    async function previewTestRequest() {
+      const button = $('testPreviewBtn');
+      if (button) button.disabled = true;
+      $('testStatus').textContent = '正在组装提示词…';
+      try {
+        collectForms();
+        const payload = await collectTestRequestPayload();
+        const res = await api('/api/test-image-channel/preview', {
+          method:'POST', body: JSON.stringify({...payload, images: []})
+        });
+        $('testResponseData').textContent = JSON.stringify(res.data || {}, null, 2);
+        showTestPanel('response', false);
+        $('testStatus').textContent = '已按实际请求组装，不会调用生图渠道。';
+      } catch (e) {
+        $('testStatus').textContent = e.message;
+        $('testResponseData').textContent = JSON.stringify({success:false, error:e.message}, null, 2);
+        showTestPanel('response', false);
+      } finally {
+        if (button) button.disabled = false;
+      }
+    }
     async function runMediaTest() {
       TEST_MODE = 'image';
       if (TEST_TASK_ID && !(await prepareActiveTestTask('开始新任务'))) return;
@@ -9565,26 +9660,8 @@ Source prompt:
       setTestBusy(true);
       $('testStatus').textContent = '正在提交试画…';
       try {
-        if (!$('testChannel').value) throw new Error('还没有可用渠道，先去「渠道」里启用');
-        if (!$('testModel').value) throw new Error('这个渠道还没有可用模型，先启用模型');
-        const images = [];
-        for (const reference of TEST_EXTRA_REFS) {
-          if (reference.image) images.push(reference.image);
-          else if (reference.image_path) images.push((await getProtectedMedia(reference.image_path)).dataUrl);
-        }
-        const payload = {
-          media_type: 'image',
-          channel: $('testChannel').value,
-          model: $('testModel').value,
-          prompt: $('testPrompt').value.trim(),
-          ...(testUsesNai()
-            ? {nai_size: $('testNaiSize').value || CONFIG.image?.nai_size || '832x1216'}
-            : {aspect_ratio: $('testAspect').value, resolution: $('testResolution').value}),
-          count: Number($('testCount')?.value || 1),
-          prompt_enhance: false,
-          use_selfie_reference: $('useSelfie').checked,
-          images
-        };
+        const payload = await collectTestRequestPayload();
+        const images = payload.images;
         $('testRequestData').textContent = JSON.stringify({...payload, images: `[${images.length} images]`}, null, 2);
         showTestPanel('request', false);
         const res = await api('/api/test-image-channel/tasks', {method:'POST', body: JSON.stringify(payload)});
@@ -10792,11 +10869,17 @@ Source prompt:
         root.innerHTML = '<div class="muted">暂无备份</div>';
         return;
       }
-      root.innerHTML = rows.map(row => `<div class="daily-event backup-row" data-backup-id="${escapeHtml(row.id || '')}">
-        <div class="daily-event-heading"><strong>${escapeHtml(row.filename || row.id || '备份')}</strong><span class="daily-event-status">${escapeHtml(formatBackupBytes(row.size))}</span></div>
-        <div class="muted">${escapeHtml(row.created_at || '')} · ${escapeHtml((row.selected || []).map(id => BACKUP_OPTIONS.find(item => item.id === id)?.label || id).join('、'))} · ${Number(row.file_count || 0)} 个文件</div>
-        <div class="actions" style="margin-top:8px"><button class="secondary backup-download" type="button">下载</button><button class="secondary backup-restore" type="button">恢复</button><button class="danger backup-delete" type="button">删除</button></div>
-      </div>`).join('');
+      root.innerHTML = rows.map(row => {
+        const invalid = row.invalid === true;
+        const meta = invalid
+          ? '归档校验失败，无法下载或恢复，只能删除'
+          : `${escapeHtml(row.created_at || '')} · ${escapeHtml((row.selected || []).map(id => BACKUP_OPTIONS.find(item => item.id === id)?.label || id).join('、'))} · ${Number(row.file_count || 0)} 个文件`;
+        return `<div class="daily-event backup-row" data-backup-id="${escapeHtml(row.id || '')}">
+        <div class="daily-event-heading"><strong>${escapeHtml(row.filename || row.id || '备份')}${invalid ? '（损坏）' : ''}</strong><span class="daily-event-status">${escapeHtml(formatBackupBytes(row.size))}</span></div>
+        <div class="muted">${meta}</div>
+        <div class="actions" style="margin-top:8px">${invalid ? '' : '<button class="secondary backup-download" type="button">下载</button><button class="secondary backup-restore" type="button">恢复</button>'}<button class="danger backup-delete" type="button">删除</button></div>
+      </div>`;
+      }).join('');
       root.querySelectorAll('.backup-download').forEach(button => button.onclick = () => downloadBackup(button.closest('[data-backup-id]')?.dataset.backupId));
       root.querySelectorAll('.backup-restore').forEach(button => button.onclick = () => openBackupRestore(button.closest('[data-backup-id]')?.dataset.backupId));
       root.querySelectorAll('.backup-delete').forEach(button => button.onclick = () => deleteBackup(button.closest('[data-backup-id]')?.dataset.backupId));
@@ -11170,6 +11253,136 @@ Source prompt:
     $('importWardrobeFile')?.addEventListener('change', event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) importWardrobeFile(file); });
     $('backupCancelUpload')?.addEventListener('click', cancelArchiveUpload);
     $('wardrobeArchiveCancelUpload')?.addEventListener('click', cancelArchiveUpload);
+let PROMPT_PACK_STATUS = {};
+    let PROMPT_PACK_POLL_TIMER = null;
+    const PROMPT_PACK_UI = {
+      cos: {id:'Cos', packet:'cos', label:'COS 数据包'},
+      random_image: {id:'Random', packet:'random_image', label:'随机提示词数据包'},
+      random_nai_sfw: {id:'NaiSfw', packet:'random_nai_sfw', label:'常规 NAI 提示词数据包'}
+    };
+    function promptPackUi(key) {
+      return PROMPT_PACK_UI[key] || null;
+    }
+    function promptPackFormatBytes(value) {
+      let size = Math.max(0, Number(value || 0));
+      const units = ['B', 'KB', 'MB', 'GB'];
+      let index = 0;
+      while (size >= 1024 && index < units.length - 1) { size /= 1024; index += 1; }
+      return `${size.toFixed(index ? 1 : 0)} ${units[index]}`;
+    }
+    function promptPackTaskActive(task) {
+      return task && (task.status === 'queued' || task.status === 'running');
+    }
+    function promptPackStatusText(pack) {
+      if (!pack) return '状态不可用';
+      const task = pack.download_task || {};
+      if (promptPackTaskActive(task)) {
+        const percent = Math.max(0, Math.min(100, Number(task.percent || 0)));
+        const speed = Number(task.speed_bps || 0);
+        return `${task.message || '正在下载'} ${percent}%${speed ? ` · ${promptPackFormatBytes(speed)}/s` : ''}`;
+      }
+      if (task.status === 'failed') return `下载失败：${task.error || task.message || '未知错误'}`;
+      if (pack.installed) {
+        const suffix = pack.bundled_fallback ? '（使用随包数据）' : '';
+        return `已安装${suffix}${pack.release ? ` · ${pack.release}` : ''}`;
+      }
+      return `未安装 · 首次使用 ${pack.command_hint || ''} 会自动下载`;
+    }
+    function renderPromptPackStatus() {
+      for (const [key, ui] of Object.entries(PROMPT_PACK_UI)) {
+        const pack = PROMPT_PACK_STATUS?.[ui.packet] || null;
+        const task = pack?.download_task || {};
+        const active = promptPackTaskActive(task);
+        const status = $(`promptPack${ui.id}Status`);
+        if (status) {
+          status.textContent = promptPackStatusText(pack);
+          status.classList.toggle('progress-text', active);
+        }
+        const download = $(`promptPack${ui.id}Download`);
+        if (download) {
+          download.hidden = active || pack?.installed === true;
+          download.disabled = active;
+        }
+        const cancel = $(`promptPack${ui.id}Cancel`);
+        if (cancel) cancel.hidden = !active;
+        const remove = $(`promptPack${ui.id}Delete`);
+        if (remove) remove.hidden = active || pack?.installed !== true || pack?.bundled_fallback === true;
+      }
+    }
+    async function loadPromptPackStatus() {
+      try {
+        const response = await api('/api/prompt-packs');
+        PROMPT_PACK_STATUS = response.data?.packs || {};
+        renderPromptPackStatus();
+        schedulePromptPackPoll();
+      } catch (error) {
+        for (const ui of Object.values(PROMPT_PACK_UI)) {
+          const status = $(`promptPack${ui.id}Status`);
+          if (status) status.textContent = error.message || '状态读取失败';
+        }
+      }
+      return PROMPT_PACK_STATUS;
+    }
+    function schedulePromptPackPoll() {
+      clearTimeout(PROMPT_PACK_POLL_TIMER);
+      PROMPT_PACK_POLL_TIMER = null;
+      const active = Object.values(PROMPT_PACK_STATUS || {}).some(pack => promptPackTaskActive(pack?.download_task));
+      if (!active) return;
+      PROMPT_PACK_POLL_TIMER = setTimeout(async () => {
+        if ($('presets')?.classList.contains('active') && document.visibilityState !== 'hidden') {
+          await loadPromptPackStatus();
+        } else {
+          schedulePromptPackPoll();
+        }
+      }, 1500);
+    }
+    async function downloadPromptPack(key) {
+      const ui = promptPackUi(key);
+      if (!ui) return;
+      const button = $(`promptPack${ui.id}Download`);
+      if (button) button.disabled = true;
+      try {
+        const response = await api('/api/prompt-packs/download', {method:'POST', body: JSON.stringify({pack: ui.packet})});
+        PROMPT_PACK_STATUS[ui.packet] = {...(PROMPT_PACK_STATUS[ui.packet] || {}), download_task: response.data || null};
+        renderPromptPackStatus();
+        schedulePromptPackPoll();
+        showToast(`${ui.label}开始下载`, 'ok');
+      } catch (error) {
+        showToast(error.message || '下载启动失败', 'bad');
+        if (button) button.disabled = false;
+      }
+    }
+    async function cancelPromptPack(key) {
+      const ui = promptPackUi(key);
+      if (!ui) return;
+      try {
+        await api('/api/prompt-packs/cancel', {method:'POST', body: JSON.stringify({pack: ui.packet})});
+        await loadPromptPackStatus();
+      } catch (error) {
+        showToast(error.message || '取消失败', 'bad');
+      }
+    }
+    async function deletePromptPack(key) {
+      const ui = promptPackUi(key);
+      if (!ui) return;
+      if (!await confirmAction(`删除${ui.label}？删除后需要重新下载才能使用。`, {title:'确认删除数据包', confirmText:'确认删除'})) return;
+      try {
+        const response = await api('/api/prompt-packs/delete', {method:'POST', body: JSON.stringify({pack: ui.packet})});
+        PROMPT_PACK_STATUS[ui.packet] = response.data || {};
+        renderPromptPackStatus();
+        clearPickerCache();
+        showToast(response.message || `${ui.label}已删除`, 'ok');
+      } catch (error) {
+        showToast(error.message || '删除失败', 'bad');
+      }
+    }
+    function bindPromptPackControls() {
+      for (const [key, ui] of Object.entries(PROMPT_PACK_UI)) {
+        $(`promptPack${ui.id}Download`)?.addEventListener('click', () => void downloadPromptPack(key));
+        $(`promptPack${ui.id}Cancel`)?.addEventListener('click', () => void cancelPromptPack(key));
+        $(`promptPack${ui.id}Delete`)?.addEventListener('click', () => void deletePromptPack(key));
+      }
+    }
     const SPECIAL_PRESET_GROUP_LABELS = {action:'动作预设', upper:'上身预设', lower:'下身预设'};
     const SPECIAL_PRESET_GROUP_ORDER = {action:0, upper:1, lower:2};
     let CATALOG_PICKER = null;
@@ -11913,6 +12126,7 @@ Source prompt:
       if ($('presetAddBtn')) $('presetAddBtn').style.display = isCos || isRandom || isNaiPrompts ? 'none' : '';
       for (const id of ['presetImportBtn', 'presetExportBtn']) if ($(id)) $(id).style.visibility = isRandom || isNaiPrompts ? 'hidden' : '';
       presetManagerStatus(isCos ? 'COS 池管理' : '正在读取预设…');
+      void loadPromptPackStatus();
       if (isCos) await loadManagedCosPool();
       else await loadManagedPromptPresets(PRESET_KIND);
     }
@@ -14363,6 +14577,7 @@ Source prompt:
         item.tabIndex = active ? 0 : -1;
       });
       document.querySelectorAll('main.app-shell > section').forEach(item => item.classList.toggle('active', item === section));
+      if (target !== 'monitor' && typeof stopTaskPolling === 'function') stopTaskPolling();
       tickSelfieDailyClock();
       scrollTabIntoView(configButton);
       if (configButton && currentNav !== navTarget) window.scrollTo(0, 0);
@@ -14496,6 +14711,8 @@ Source prompt:
       };
     }
     $('presetAddBtn').onclick = () => openPresetEditor();
+    bindPromptPackControls();
+    loadPromptPackStatus().catch(() => {});
     $('presetKindImage').onclick = () => switchPresetKind('image');
     $('presetKindCos').onclick = () => switchPresetKind('cos');
     $('presetKindRandom').onclick = () => switchPresetKind('random');
@@ -14605,6 +14822,7 @@ Source prompt:
       el.addEventListener(eventName, () => { if (isChannelModalOpen()) CHANNEL_MODAL_DIRTY = true; });
     });
     $('testImageBtn').onclick = runImageTest;
+    if ($('testPreviewBtn')) $('testPreviewBtn').onclick = previewTestRequest;
     renderTestExtraReferences();
     document.querySelectorAll('[data-identity-mode]').forEach(button => {
       button.onclick = () => {

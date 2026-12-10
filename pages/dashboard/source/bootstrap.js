@@ -56,6 +56,7 @@
         item.tabIndex = active ? 0 : -1;
       });
       document.querySelectorAll('main.app-shell > section').forEach(item => item.classList.toggle('active', item === section));
+      if (target !== 'monitor' && typeof stopTaskPolling === 'function') stopTaskPolling();
       tickSelfieDailyClock();
       scrollTabIntoView(configButton);
       if (configButton && currentNav !== navTarget) window.scrollTo(0, 0);
@@ -189,6 +190,8 @@
       };
     }
     $('presetAddBtn').onclick = () => openPresetEditor();
+    bindPromptPackControls();
+    loadPromptPackStatus().catch(() => {});
     $('presetKindImage').onclick = () => switchPresetKind('image');
     $('presetKindCos').onclick = () => switchPresetKind('cos');
     $('presetKindRandom').onclick = () => switchPresetKind('random');
@@ -298,6 +301,7 @@
       el.addEventListener(eventName, () => { if (isChannelModalOpen()) CHANNEL_MODAL_DIRTY = true; });
     });
     $('testImageBtn').onclick = runImageTest;
+    if ($('testPreviewBtn')) $('testPreviewBtn').onclick = previewTestRequest;
     renderTestExtraReferences();
     document.querySelectorAll('[data-identity-mode]').forEach(button => {
       button.onclick = () => {

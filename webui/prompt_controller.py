@@ -153,14 +153,68 @@ class PromptCatalogController:
 
     def list_cos_look_sets(self) -> PromptCatalogControllerResult:
         try:
-            data = self.plugin.list_cos_look_sets_for_web()
-            count = len(data)
+            from ..core import prompt_pack
+            data_dir = str(getattr(self.plugin, "data_dir", "") or "")
+            try:
+                prompt_pack.require_or_start(data_dir, "cos")
+                from ..cos.cos_looks_loader import ensure_catalog
+                ensure_catalog(data_dir)
+            except prompt_pack.PromptPackError as exc:
+                raise WebContractError(str(exc), 503) from exc
+            getter = getattr(self.plugin, "list_cos_look_sets_for_web", None)
+            data = getter() if callable(getter) else []
+            count = len(data) if isinstance(data, (list, tuple, dict)) else 0
+        except WebContractError:
+            raise
         except Exception as exc:
             raise WebContractError(str(exc), 500) from exc
         return PromptCatalogControllerResult(data, {"count": count})
 
-    def random_prompt_index(self) -> PromptCatalogControllerResult:
+    def prompt_pack_status(self) -> PromptCatalogControllerResult:
+        from ..core import prompt_pack
+        data_dir = str(getattr(self.plugin, "data_dir", "") or "")
+        if not data_dir:
+            raise WebContractError("插件数据目录不可用", 500)
+        return PromptCatalogControllerResult(prompt_pack.statuses(data_dir))
+
+    def prompt_pack_download(self, payload: Any) -> PromptCatalogControllerResult:
+        from ..core import prompt_pack
+        body = payload if isinstance(payload, dict) else {}
+        data_dir = str(getattr(self.plugin, "data_dir", "") or "")
         try:
+            task = prompt_pack.start_download_task(data_dir, str(body.get("pack") or ""))
+        except prompt_pack.PromptPackError as exc:
+            raise WebContractError(str(exc), 400) from exc
+        return PromptCatalogControllerResult(task, {"message": "下载任务已启动", "async": True})
+
+    def prompt_pack_cancel(self, payload: Any) -> PromptCatalogControllerResult:
+        from ..core import prompt_pack
+        body = payload if isinstance(payload, dict) else {}
+        try:
+            task = prompt_pack.cancel_download_task(str(body.get("pack") or ""))
+        except prompt_pack.PromptPackError as exc:
+            raise WebContractError(str(exc), 400) from exc
+        return PromptCatalogControllerResult(task or {})
+
+    def prompt_pack_delete(self, payload: Any) -> PromptCatalogControllerResult:
+        from ..core import prompt_pack
+        body = payload if isinstance(payload, dict) else {}
+        data_dir = str(getattr(self.plugin, "data_dir", "") or "")
+        try:
+            pack = prompt_pack.normalize_pack(str(body.get("pack") or ""))
+        except prompt_pack.PromptPackError as exc:
+            raise WebContractError(str(exc), 400) from exc
+        prompt_pack.remove(data_dir, pack)
+        prompt_pack.clear_data_caches()
+        return PromptCatalogControllerResult(
+            prompt_pack.status(data_dir, pack), {"message": f"{prompt_pack.pack_label(pack)}已删除"},
+        )
+
+    def random_prompt_index(self) -> PromptCatalogControllerResult:
+        data_dir = str(getattr(self.plugin, "data_dir", "") or "")
+        try:
+            from .random_prompt_catalog import ensure_available
+            ensure_available(data_dir)
             return PromptCatalogControllerResult(catalog_metadata())
         except Exception as exc:
             raise WebContractError(str(exc), 500) from exc
@@ -172,7 +226,10 @@ class PromptCatalogController:
         search = query_value(query, "search").strip()
         if len(search) > 200:
             raise WebContractError("搜索词不能超过 200 字", 400)
+        data_dir = str(getattr(self.plugin, "data_dir", "") or "")
         try:
+            from .random_prompt_catalog import ensure_available
+            ensure_available(data_dir)
             data = catalog_page(
                 series=query_value(query, "series"), query=search, offset=offset, limit=limit,
                 revision=query_value(query, "revision"),
@@ -188,7 +245,10 @@ class PromptCatalogController:
         prompt_id = query_value(query, "id").strip()
         if not prompt_id or len(prompt_id) > 200:
             raise WebContractError("缺少有效的随机提示词编号", 400)
+        data_dir = str(getattr(self.plugin, "data_dir", "") or "")
         try:
+            from .random_prompt_catalog import ensure_available
+            ensure_available(data_dir)
             data = catalog_detail(prompt_id, revision=query_value(query, "revision"))
         except WebContractError:
             raise
@@ -279,10 +339,6 @@ class PromptCatalogController:
         from ..nai import nsfw_pack
         return PromptCatalogControllerResult(nsfw_pack.cancel_download_task())
 
-    def nai_nsfw_probe(self) -> PromptCatalogControllerResult:
-        from ..nai import nsfw_pack
-        return PromptCatalogControllerResult({"mirrors": nsfw_pack.probe_mirrors()})
-
     def nai_nsfw_delete(self) -> PromptCatalogControllerResult:
         from ..nai import nsfw_pack
         from .nai_prompt_catalog import clear_nai_prompt_catalog_cache
@@ -300,8 +356,18 @@ class PromptCatalogController:
             limit = parse_bounded_int(query, "limit", CATALOG_PAGE_SIZE, 1, MAX_CATALOG_PAGE_SIZE)
             offset = parse_bounded_int(query, "offset", 0, 0, 1_000_000)
         try:
+            from ..core import prompt_pack
+            data_dir = str(getattr(self.plugin, "data_dir", "") or "")
+            try:
+                prompt_pack.require_or_start(data_dir, "cos")
+                from ..cos.cos_looks_loader import ensure_catalog
+                ensure_catalog(data_dir)
+            except prompt_pack.PromptPackError as exc:
+                raise WebContractError(str(exc), 503) from exc
             getter = getattr(self.plugin, "list_cos_catalog_for_web", None) if paged else None
             data = getter() if callable(getter) else self.plugin.list_cos_pools_for_web()
+        except WebContractError:
+            raise
         except Exception as exc:
             raise WebContractError(str(exc), 500) from exc
         if not paged:

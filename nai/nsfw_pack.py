@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 REPO = "liyw0205/astrbot_plugin_selfie_image"
-RELEASE_TAG = "nai-nsfw-v1"
+RELEASE_TAG = "nai-prompt-pack-v1"
 ASSET_NAME = "nai_nsfw_prompts.zip"
 MANIFEST_NAME = "nai_nsfw_manifest.json"
 PACK_VERSION = 1
@@ -41,7 +41,6 @@ MIRRORS: tuple[tuple[str, str], ...] = (
 )
 PROBE_TIMEOUT = 8
 PROBE_BYTES = 64 * 1024
-MIN_SPEED_BPS = 24 * 1024
 STALL_SECONDS = 12
 
 INSTALL_DIRNAME = "nai_nsfw"
@@ -94,28 +93,6 @@ def install_dir(data_dir: str | os.PathLike[str]) -> Path:
 
 def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
-
-
-def _download(url: str, timeout: int = 120) -> bytes:
-    request = urllib.request.Request(url, headers={
-        "User-Agent": USER_AGENT,
-        "Accept": "application/octet-stream,application/json;q=0.9,*/*;q=0.8",
-    })
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            length = int(response.headers.get("Content-Length") or 0)
-            if length > MAX_ARCHIVE_BYTES:
-                raise NsfwPackError(f"资源体积异常（{length} 字节）")
-            body = response.read(MAX_ARCHIVE_BYTES + 1)
-    except urllib.error.HTTPError as exc:
-        if exc.code == 404:
-            raise NsfwPackError("发行版资源不存在，请确认 GitHub Release 已发布") from exc
-        raise NsfwPackError(f"下载失败：HTTP {exc.code}") from exc
-    except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        raise NsfwPackError(f"下载失败：{exc}") from exc
-    if len(body) > MAX_ARCHIVE_BYTES:
-        raise NsfwPackError("资源体积超过上限")
-    return body
 
 
 def _url_for(base: str, asset: str) -> str:
@@ -258,16 +235,28 @@ def _extract(archive: bytes, manifest: Mapping[str, Any], target: Path) -> dict[
             "installed_at": str(manifest.get("generated_at") or ""),
             "counts": counts,
             "files": len(expected),
+            "total_bytes": sum(int(entry["size"]) for entry in expected.values()),
         }
         (staging / "install.json").write_text(
             json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8"
         )
-        final = target
-        if final.exists():
-            shutil.rmtree(final, ignore_errors=True)
-        staging.replace(final)
+        # Swap in the new directory before removing the old one so a crash
+        # between the two steps can still recover the previous install.
+        backup = target.with_name(f"{target.name}.old")
+        if backup.exists():
+            shutil.rmtree(backup, ignore_errors=True)
+        if target.exists():
+            target.replace(backup)
+        try:
+            staging.replace(target)
+        except Exception:
+            if backup.exists() and not target.exists():
+                backup.replace(target)
+            raise
+        shutil.rmtree(backup, ignore_errors=True)
     finally:
         shutil.rmtree(temp_root, ignore_errors=True)
+    _STATUS_CACHE.pop(str(target), None)
     return counts
 
 
@@ -281,23 +270,39 @@ def install(
     """Download through the fastest working mirror, verify, and install."""
     target = install_dir(data_dir)
     target.parent.mkdir(parents=True, exist_ok=True)
+    cleanup_stale_workdirs(target.parent)
     report = progress or (lambda _state: None)
-    manifest_bytes, manifest_mirror = _download_with_fallback(
-        MANIFEST_NAME, timeout=timeout, report=report, should_stop=should_stop,
-        phase="清单",
-    )
-    manifest = _validate_manifest(json.loads(manifest_bytes.decode("utf-8")))
-    archive, archive_mirror = _download_with_fallback(
-        ASSET_NAME, timeout=timeout, report=report, should_stop=should_stop,
-        phase="数据包", expected_bytes=manifest.get("archive_size"),
-    )
-    expected_digest = str(manifest.get("archive_sha256") or "")
-    if expected_digest and _sha256(archive) != expected_digest:
-        raise NsfwPackError("数据包整体哈希校验失败，请重试")
-    report({"phase": "install", "message": "正在校验并安装…", "mirror": archive_mirror,
-            "mirror_label": _mirror_label(archive_mirror), "downloaded": len(archive),
-            "total": len(archive), "percent": 100})
-    _extract(archive, manifest, target)
+    if not _preferred_mirrors:
+        # Rank mirrors once per process so the first download already starts
+        # from the fastest source instead of discovering failures serially.
+        try:
+            probe_mirrors(timeout=min(timeout, PROBE_TIMEOUT))
+        except Exception:
+            pass
+    workdir = Path(tempfile.mkdtemp(prefix=".nai-nsfw-dl-", dir=target.parent))
+    try:
+        manifest_path = workdir / MANIFEST_NAME
+        archive_path = workdir / ASSET_NAME
+        _download_with_fallback(
+            MANIFEST_NAME, destination=manifest_path, timeout=timeout, report=report,
+            should_stop=should_stop, phase="清单",
+        )
+        manifest = _validate_manifest(json.loads(manifest_path.read_text(encoding="utf-8")))
+        _download_with_fallback(
+            ASSET_NAME, destination=archive_path, timeout=timeout, report=report,
+            should_stop=should_stop, phase="数据包", expected_bytes=manifest.get("archive_size"),
+        )
+        expected_digest = str(manifest.get("archive_sha256") or "")
+        if expected_digest and _sha256(archive_path.read_bytes()) != expected_digest:
+            raise NsfwPackError("数据包整体哈希校验失败，请重试")
+        size = archive_path.stat().st_size
+        mirror = _preferred_mirrors[0][0] if _preferred_mirrors else "github"
+        report({"phase": "install", "message": "正在校验并安装…", "mirror": mirror,
+                "mirror_label": _mirror_label(mirror), "downloaded": size,
+                "total": size, "percent": 100})
+        _extract(archive_path.read_bytes(), manifest, target)
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
     return status(data_dir, active=False)
 
 
@@ -311,12 +316,14 @@ def _mirror_label(name: str) -> str:
 def _download_with_fallback(
     asset: str,
     *,
+    destination: Path,
     timeout: int,
     report: Callable[[dict[str, Any]], None],
     should_stop: Callable[[], bool] | None,
     phase: str,
     expected_bytes: Any = None,
-) -> tuple[bytes, str]:
+) -> tuple[int, str]:
+    """Stream one asset to ``destination``, trying mirrors until one succeeds."""
     errors: list[str] = []
     # Probe only the tiny manifest; the archive reuses the winning mirror first.
     mirror_order = MIRRORS if asset == MANIFEST_NAME else _preferred_mirrors
@@ -329,7 +336,6 @@ def _download_with_fallback(
         report({"phase": "download", "asset": asset, "mirror": label,
                 "mirror_label": _mirror_label(label), "message": f"正在通过 {_mirror_label(label)} 下载{phase}…",
                 "downloaded": 0, "total": int(expected_bytes or 0), "percent": 0})
-        temp = Path(tempfile.mkstemp(prefix=f".{asset}.", suffix=".part")[1])
         started = time.monotonic()
         last_emit = 0.0
         try:
@@ -350,19 +356,18 @@ def _download_with_fallback(
                 })
 
             written = _stream_to_file(
-                url, temp, timeout=timeout, progress=on_progress, should_stop=should_stop,
+                url, destination, timeout=timeout, progress=on_progress, should_stop=should_stop,
             )
             if asset == MANIFEST_NAME:
                 globals()["_preferred_mirrors"] = [(label, base)] + [
                     (other, base2) for other, base2 in MIRRORS if other != label
                 ]
-            return temp.read_bytes(), label
+            return written, label
         except DownloadCancelled:
             raise
         except NsfwPackError as exc:
             errors.append(f"{_mirror_label(label)}：{exc}")
-        finally:
-            temp.unlink(missing_ok=True)
+            destination.unlink(missing_ok=True)
     raise NsfwPackError("所有加速源均失败：" + "；".join(errors))
 
 
@@ -391,6 +396,9 @@ class _DownloadState:
 _task_lock = threading.RLock()
 _task: _DownloadState | None = None
 _task_thread: threading.Thread | None = None
+
+# counts are derived from 14 JSON shards; cache them until any shard changes.
+_STATUS_CACHE: dict[str, tuple[tuple[tuple[str, int, int], ...], str, dict[str, int], int]] = {}
 
 
 def _now() -> float:
@@ -482,34 +490,42 @@ def cancel_download_task(task_id: str = "") -> dict[str, Any]:
         return task_snapshot() or {}
 
 
+def _probe_candidate(label: str, base: str, timeout: int) -> int | None:
+    """Return elapsed milliseconds when a mirror answers, else ``None``."""
+    url = _url_for(base, MANIFEST_NAME)
+    started = time.monotonic()
+    for headers in (
+        {"User-Agent": USER_AGENT, "Range": f"bytes=0-{PROBE_BYTES - 1}"},
+        {"User-Agent": USER_AGENT},
+    ):
+        try:
+            request = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                if response.read(PROBE_BYTES):
+                    return max(1, int((time.monotonic() - started) * 1000))
+        except Exception:
+            continue
+    return None
+
+
 def probe_mirrors(timeout: int = PROBE_TIMEOUT) -> list[dict[str, Any]]:
-    """Measure each mirror against the manifest so the UI can show live status."""
-    results: list[dict[str, Any]] = []
-    for label, base in MIRRORS:
-        url = _url_for(base, MANIFEST_NAME)
+    """Probe mirrors concurrently so a dead source cannot delay the others."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def measure(item: tuple[str, str]) -> dict[str, Any]:
+        label, base = item
         started = time.monotonic()
-        status_text = "unreachable"
-        size = 0
-        speed = 0.0
-        # Some mirrors reject Range requests, so fall back to a plain GET probe.
-        for headers in (
-            {"User-Agent": USER_AGENT, "Range": f"bytes=0-{PROBE_BYTES - 1}"},
-            {"User-Agent": USER_AGENT},
-        ):
-            try:
-                request = urllib.request.Request(url, headers=headers)
-                with urllib.request.urlopen(request, timeout=timeout) as response:
-                    chunk = response.read(PROBE_BYTES)
-                size = len(chunk)
-                status_text = "ok" if chunk else "empty"
-                break
-            except Exception:
-                status_text = "unreachable"
+        elapsed_ms = _probe_candidate(label, base, timeout)
         elapsed = max(0.001, time.monotonic() - started)
-        speed = size / elapsed
-        results.append({"mirror": label, "label": _mirror_label(label),
-                        "status": status_text, "bytes": size,
-                        "elapsed_ms": int(elapsed * 1000), "speed_bps": int(speed)})
+        if elapsed_ms is None:
+            return {"mirror": label, "label": _mirror_label(label), "status": "unreachable",
+                    "bytes": 0, "elapsed_ms": int(elapsed * 1000), "speed_bps": 0}
+        size = PROBE_BYTES
+        return {"mirror": label, "label": _mirror_label(label), "status": "ok",
+                "bytes": size, "elapsed_ms": elapsed_ms, "speed_bps": int(size / elapsed)}
+
+    with ThreadPoolExecutor(max_workers=max(1, len(MIRRORS)), thread_name_prefix="nai-mirror-probe") as pool:
+        results = list(pool.map(measure, MIRRORS))
     ranked = sorted((row for row in results if row["status"] == "ok"),
                     key=lambda row: row["elapsed_ms"])
     if ranked:
@@ -521,7 +537,34 @@ def probe_mirrors(timeout: int = PROBE_TIMEOUT) -> list[dict[str, Any]]:
 
 
 def remove(data_dir: str | os.PathLike[str]) -> None:
-    shutil.rmtree(install_dir(data_dir), ignore_errors=True)
+    target = install_dir(data_dir)
+    shutil.rmtree(target, ignore_errors=True)
+    shutil.rmtree(target.with_name(f"{target.name}.old"), ignore_errors=True)
+    cleanup_stale_workdirs(target.parent)
+    _STATUS_CACHE.pop(str(target), None)
+
+
+def cleanup_stale_workdirs(parent: str | os.PathLike[str], *, max_age: float = 3600.0) -> int:
+    """Remove leftover temp/staging directories from crashed downloads or swaps."""
+    root = Path(parent)
+    if not root.is_dir():
+        return 0
+    now = time.time()
+    removed = 0
+    for path in root.iterdir():
+        if not path.is_dir():
+            continue
+        name = path.name
+        if not (name.startswith(".nai-nsfw-") or name == f"{INSTALL_DIRNAME}.old"):
+            continue
+        try:
+            if now - path.stat().st_mtime < max_age:
+                continue
+            shutil.rmtree(path, ignore_errors=True)
+            removed += 1
+        except OSError:
+            continue
+    return removed
 
 
 def _read_install_meta(target: Path) -> dict[str, Any]:
@@ -540,11 +583,24 @@ def status(data_dir: str | os.PathLike[str], *, active: bool = False) -> PackSta
     if not files:
         return PackStatus(False, active, "", "", 0, {}, 0, "安装目录缺少数据文件")
     meta = _read_install_meta(target)
-    counts: dict[str, int] = {}
     total_bytes = 0
+    signature: list[tuple[str, int, int]] = []
+    for path in files:
+        try:
+            info = path.stat()
+        except OSError as exc:
+            return PackStatus(False, active, "", "", 0, {}, len(files), f"{path.name}: {exc}")
+        total_bytes += int(info.st_size)
+        signature.append((path.name, int(info.st_size), int(info.st_mtime_ns)))
+    cached = _STATUS_CACHE.get(str(target))
+    if cached and cached[0] == tuple(signature) and cached[1] == str(meta.get("installed_at") or ""):
+        return PackStatus(
+            True, active, str(meta.get("release") or ""), str(meta.get("installed_at") or ""),
+            total_bytes, dict(cached[2]), len(files), "",
+        )
+    counts: dict[str, int] = {}
     error = ""
     for path in files:
-        total_bytes += path.stat().st_size
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
             model = str(payload.get("model") or "")
@@ -554,6 +610,10 @@ def status(data_dir: str | os.PathLike[str], *, active: bool = False) -> PackSta
         except (OSError, ValueError, NsfwPackError, TypeError) as exc:
             error = f"{path.name}: {exc}"
             break
+    if not error:
+        _STATUS_CACHE[str(target)] = (
+            tuple(signature), str(meta.get("installed_at") or ""), dict(counts), total_bytes,
+        )
     return PackStatus(
         installed=not error,
         active=active,

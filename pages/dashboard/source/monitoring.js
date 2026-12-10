@@ -493,8 +493,11 @@
         const task = res.data || {};
         const params = task.parameters || {};
         const requestImagePaths = Array.isArray(task.request_image_paths) ? task.request_image_paths : [];
+        const personaSnapshot = String(task.persona_reference_path || '').trim();
         const personaReference = taskUsesPersonaReference(task)
-          ? `<div style="margin-top:14px"><div class="detail-title"><h3>形象图</h3></div><div class="images">${personaReferenceThumb()}</div></div>`
+          ? (personaSnapshot
+            ? `<div style="margin-top:14px">${imageThumbs([personaSnapshot], '形象图')}</div>`
+            : `<div style="margin-top:14px"><div class="detail-title"><h3>形象图</h3></div><div class="muted">未记录当时的形象图</div></div>`)
           : '';
         const attempts = Array.isArray(task.attempts) ? task.attempts : [];
         const imageResultsMarkup = typeof taskImageResultsMarkup === 'function'
@@ -536,7 +539,6 @@
         body.querySelector('.task-record-retry')?.addEventListener('click', () => retryTaskFromRecord(recordId, String($('taskRetryStrategy')?.value || 'full')));
         body.querySelector('.task-copy-request')?.addEventListener('click', () => copyTaskRequest(task));
         loadProtectedImages(body);
-        loadPersonaReferenceThumbs(body);
       } catch (e) {
         if (requestSeq !== TASK_DETAIL_REQUEST_SEQ || !modal.classList.contains('show')) return;
         body.innerHTML = `<div class="status">${escapeHtml(e.message || '任务详情读取失败')}</div>`;
@@ -607,7 +609,7 @@
       } catch (e) {
         if (loadSeq === TASK_LOAD_SEQ && $('taskQueueSummary')) $('taskQueueSummary').textContent = e.message || '任务队列读取失败';
       } finally {
-        if (schedule && loadSeq === TASK_LOAD_SEQ) {
+        if (schedule && loadSeq === TASK_LOAD_SEQ && taskPollingAllowed()) {
           clearTimeout(TASK_LOAD_TIMER);
           TASK_LOAD_TIMER = setTimeout(() => loadTasks(true), 4000);
         }
@@ -623,4 +625,24 @@
       });
       TASK_REQUESTS.set(key, request);
       return request;
+    }
+    function stopTaskPolling() {
+      clearTimeout(TASK_LOAD_TIMER);
+      TASK_LOAD_TIMER = null;
+    }
+    function taskPollingAllowed() {
+      if (typeof document === 'undefined' || !document.body) return false;
+      return document.body.classList.contains('authed')
+        && !document.hidden
+        && Boolean($('monitor')?.classList.contains('active'));
+    }
+    function syncTaskPolling() {
+      if (taskPollingAllowed()) {
+        if (!TASK_LOAD_TIMER && !TASK_REQUESTS.size) void loadTasks(true);
+        return;
+      }
+      stopTaskPolling();
+    }
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      document.addEventListener('visibilitychange', syncTaskPolling);
     }

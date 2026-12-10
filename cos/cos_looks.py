@@ -1197,6 +1197,35 @@ def cos_look_compatibility(cos_id: str) -> Dict[str, Any]:
     }
 
 
+def _sync_loader_state() -> None:
+    from . import cos_looks_loader as loader
+    previous_ids = tuple(str(item.get("id") or "") for item in COS_LOOK_SETS)
+    for name in (
+        "COS_JSON_LOOK_SETS", "COS_JSON_LOOKS_BY_ID", "COS_JSON_STYLES",
+        "COS_JSON_EXPRESSIONS", "COS_JSON_POSES", "COS_JSON_SCENES",
+        "COS_JSON_FRAMINGS", "COS_JSON_REAR_HAIR_REQUEST_TERMS", "COS_JSON_MAKEUPS",
+        "COS_JSON_LIGHTINGS", "COS_JSON_LIGHTING_RULES", "COS_JSON_CONTACT_SHADOW_PROMPTS",
+        "COS_JSON_LIGHTING_REQUEST_TERMS", "COS_JSON_COMPOSITIONS", "COS_JSON_COMBINATIONS",
+        "COS_JSON_POSE_REQUEST_ALIASES", "COS_JSON_POSE_CLASSIFICATION_TERMS",
+        "COS_JSON_POSE_REQUEST_SYNTAX_TERMS", "COS_JSON_POSE_CUSTOM_REQUEST_TERMS",
+        "COS_JSON_SCENE_REQUEST_TERMS", "COS_JSON_SCENE_REQUEST_SYNTAX_TERMS",
+        "COS_JSON_LOOK_THEME_MARKERS", "COS_JSON_LOOK_THEME_CONFLICTS",
+        "COS_JSON_FACE_RISK_PROMPTS", "COS_JSON_STYLE_REQUEST_TERMS",
+        "COS_JSON_FRAMING_REQUEST_TERMS", "COS_JSON_FRAMING_OPTION_TERMS",
+        "COS_JSON_FRAMING_OPTION_SUFFIX_TERMS", "COS_JSON_CAMERA_REQUEST_TERMS",
+        "COS_JSON_COMPOSITION_REQUEST_TERMS", "COS_JSON_LEGACY_GROUPS",
+    ):
+        globals()[name] = getattr(loader, name)
+    current_ids = tuple(str(item.get("id") or "") for item in COS_JSON_LOOK_SETS)
+    if COS_JSON_LOOK_SETS and current_ids != previous_ids:
+        COS_LOOK_SETS[:] = [
+            {key: item[key] for key in ("id", "title", "cos_type", "prompt") if key in item}
+            for item in COS_JSON_LOOK_SETS
+        ]
+        _populate_cos_type_fields()
+        _sort_cos_look_sets()
+
+
 def get_cos_look_by_id(cos_id: str) -> Dict[str, Any]:
     look_id = str(cos_id or "").strip()
     return next((dict(item) for item in COS_LOOK_SETS if str(item.get("id") or "") == look_id), {})
@@ -2670,6 +2699,7 @@ def format_cos_look_list(page: int = 1, page_size: int = 20) -> str:
 
 
 def list_cos_look_sets(*, include_compatibility: bool = True) -> List[Dict[str, Any]]:
+    _sync_loader_state()
     """Return validated copies for dashboard and quick-test pickers."""
     # Normalize series aliases once per snapshot, not twice per outfit.
     alias_index: Dict[str, str] = {}

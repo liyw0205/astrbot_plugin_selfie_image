@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
@@ -120,44 +121,110 @@ def _load_legacy_groups() -> Dict[str, List[str]]:
     }
 
 
-COS_JSON_LOOK_SETS, COS_JSON_LOOKS_BY_ID = _load_catalog()
-COS_JSON_STYLES = _load_vocab("_styles.json")
-COS_JSON_EXPRESSIONS = _load_vocab("_expressions.json")
-COS_JSON_POSES = _load_vocab("_poses.json")
-COS_JSON_SCENES = _load_vocab("_scenes.json")
-COS_JSON_FRAMINGS = _load_vocab("_framings.json")
+COS_JSON_LOOK_SETS, COS_JSON_LOOKS_BY_ID = [], {}
+COS_JSON_STYLES: Dict[str, Dict[str, Any]] = {}
+COS_JSON_EXPRESSIONS: Dict[str, Dict[str, Any]] = {}
+COS_JSON_POSES: Dict[str, Dict[str, Any]] = {}
+COS_JSON_SCENES: Dict[str, Dict[str, Any]] = {}
+COS_JSON_FRAMINGS: Dict[str, Dict[str, Any]] = {}
 COS_JSON_REAR_HAIR_REQUEST_TERMS = tuple(
     str(value).strip()
     for value in (COS_JSON_FRAMINGS.get("rear_hair_close", {}).get("request_aliases") or [])
     if str(value).strip()
 )
-COS_JSON_MAKEUPS = _load_vocab("_makeups.json")
-COS_JSON_LIGHTINGS = _load_vocab("_lightings.json")
-COS_JSON_LIGHTING_RULES = _load_object("_lightings.json", "rules")
-COS_JSON_CONTACT_SHADOW_PROMPTS = _load_object("_lightings.json", "contact_shadow_prompts")
-COS_JSON_LIGHTING_REQUEST_TERMS = _load_terms("_lightings.json", "request_terms")
-COS_JSON_COMPOSITIONS = _load_vocab("_compositions.json")
-COS_JSON_COMBINATIONS = _load_vocab("_combinations.json")
-COS_JSON_POSE_REQUEST_ALIASES = _load_alias_map("_poses.json", "request_aliases")
-COS_JSON_POSE_CLASSIFICATION_TERMS = _load_alias_map("_poses.json", "classification_terms")
-COS_JSON_POSE_REQUEST_SYNTAX_TERMS = _load_alias_map("_poses.json", "request_syntax_terms")
-COS_JSON_POSE_CUSTOM_REQUEST_TERMS = _load_terms("_poses.json", "custom_request_terms")
-COS_JSON_SCENE_REQUEST_TERMS = _load_terms("_scenes.json", "request_terms")
-COS_JSON_SCENE_REQUEST_SYNTAX_TERMS = _load_alias_map("_scenes.json", "request_syntax_terms")
-COS_JSON_LOOK_THEME_MARKERS = _load_alias_map("_scenes.json", "look_theme_markers")
-COS_JSON_LOOK_THEME_CONFLICTS = _load_alias_map("_scenes.json", "look_theme_conflicts")
-COS_JSON_FACE_RISK_PROMPTS = _read_json(COS_DATA_DIR / "_scenes.json").get("face_risk_prompts") or {}
-COS_JSON_STYLE_REQUEST_TERMS = _load_terms("_styles.json", "request_terms")
-COS_JSON_FRAMING_REQUEST_TERMS = _load_terms("_framings.json", "request_terms")
-COS_JSON_FRAMING_OPTION_TERMS = _load_terms("_framings.json", "option_terms")
-COS_JSON_FRAMING_OPTION_SUFFIX_TERMS = _load_terms("_framings.json", "option_suffix_terms")
-COS_JSON_CAMERA_REQUEST_TERMS = _load_alias_map("_framings.json", "camera_request_terms")
-COS_JSON_COMPOSITION_REQUEST_TERMS = _load_terms("_compositions.json", "request_terms")
-COS_JSON_LEGACY_GROUPS = _load_legacy_groups()
+COS_JSON_MAKEUPS: Dict[str, Dict[str, Any]] = {}
+COS_JSON_LIGHTING_RULES: Dict[str, Any] = {}
+COS_JSON_CONTACT_SHADOW_PROMPTS: Dict[str, Any] = {}
+COS_JSON_LIGHTING_REQUEST_TERMS: Tuple[str, ...] = ()
+COS_JSON_LIGHTINGS: Dict[str, Dict[str, Any]] = {}
+COS_JSON_COMPOSITIONS: Dict[str, Dict[str, Any]] = {}
+COS_JSON_COMBINATIONS: Dict[str, Dict[str, Any]] = {}
+COS_JSON_POSE_REQUEST_ALIASES: Dict[str, List[str]] = {}
+COS_JSON_POSE_CLASSIFICATION_TERMS: Dict[str, List[str]] = {}
+COS_JSON_POSE_REQUEST_SYNTAX_TERMS: Dict[str, List[str]] = {}
+COS_JSON_POSE_CUSTOM_REQUEST_TERMS: Tuple[str, ...] = ()
+COS_JSON_SCENE_REQUEST_TERMS: Tuple[str, ...] = ()
+COS_JSON_SCENE_REQUEST_SYNTAX_TERMS: Dict[str, List[str]] = {}
+COS_JSON_LOOK_THEME_MARKERS: Dict[str, List[str]] = {}
+COS_JSON_LOOK_THEME_CONFLICTS: Dict[str, List[str]] = {}
+COS_JSON_FACE_RISK_PROMPTS: Dict[str, Any] = {}
+COS_JSON_STYLE_REQUEST_TERMS: Tuple[str, ...] = ()
+COS_JSON_FRAMING_REQUEST_TERMS: Tuple[str, ...] = ()
+COS_JSON_FRAMING_OPTION_TERMS: Tuple[str, ...] = ()
+COS_JSON_FRAMING_OPTION_SUFFIX_TERMS: Tuple[str, ...] = ()
+COS_JSON_CAMERA_REQUEST_TERMS: Dict[str, List[str]] = {}
+COS_JSON_COMPOSITION_REQUEST_TERMS: Tuple[str, ...] = ()
+COS_JSON_LEGACY_GROUPS: Dict[str, List[str]] = {}
 
-for pose_id, aliases in COS_JSON_POSE_REQUEST_ALIASES.items():
-    if pose_id in COS_JSON_POSES:
-        COS_JSON_POSES[pose_id]["aliases"] = aliases
+def reload_catalog(data_dir: str | None = None) -> None:
+    """Load COS data from an installed pack, or bundled data during development."""
+    global COS_DATA_DIR, LOOKS_DIR, COS_JSON_LOOK_SETS, COS_JSON_LOOKS_BY_ID
+    global COS_JSON_REAR_HAIR_REQUEST_TERMS, COS_JSON_LIGHTING_RULES
+    global COS_JSON_CONTACT_SHADOW_PROMPTS, COS_JSON_LIGHTING_REQUEST_TERMS
+    global COS_JSON_POSE_CUSTOM_REQUEST_TERMS, COS_JSON_SCENE_REQUEST_TERMS
+    global COS_JSON_STYLE_REQUEST_TERMS, COS_JSON_FRAMING_REQUEST_TERMS
+    global COS_JSON_FRAMING_OPTION_TERMS, COS_JSON_FRAMING_OPTION_SUFFIX_TERMS
+    global COS_JSON_COMPOSITION_REQUEST_TERMS, COS_JSON_FACE_RISK_PROMPTS
+    if data_dir:
+        COS_DATA_DIR = Path(data_dir)
+        LOOKS_DIR = COS_DATA_DIR / "looks"
+    COS_JSON_LOOK_SETS, COS_JSON_LOOKS_BY_ID = _load_catalog()
+    COS_JSON_STYLES.update(_load_vocab("_styles.json"))
+    COS_JSON_EXPRESSIONS.update(_load_vocab("_expressions.json"))
+    COS_JSON_POSES.update(_load_vocab("_poses.json"))
+    COS_JSON_SCENES.update(_load_vocab("_scenes.json"))
+    COS_JSON_FRAMINGS.update(_load_vocab("_framings.json"))
+    COS_JSON_MAKEUPS.update(_load_vocab("_makeups.json"))
+    COS_JSON_LIGHTINGS.update(_load_vocab("_lightings.json"))
+    COS_JSON_COMPOSITIONS.update(_load_vocab("_compositions.json"))
+    COS_JSON_COMBINATIONS.update(_load_vocab("_combinations.json"))
+    COS_JSON_POSE_REQUEST_ALIASES.update(_load_alias_map("_poses.json", "request_aliases"))
+    COS_JSON_POSE_CLASSIFICATION_TERMS.update(_load_alias_map("_poses.json", "classification_terms"))
+    COS_JSON_POSE_REQUEST_SYNTAX_TERMS.update(_load_alias_map("_poses.json", "request_syntax_terms"))
+    COS_JSON_POSE_CUSTOM_REQUEST_TERMS = _load_terms("_poses.json", "custom_request_terms")
+    COS_JSON_SCENE_REQUEST_TERMS = _load_terms("_scenes.json", "request_terms")
+    COS_JSON_SCENE_REQUEST_SYNTAX_TERMS.update(_load_alias_map("_scenes.json", "request_syntax_terms"))
+    COS_JSON_LOOK_THEME_MARKERS.update(_load_alias_map("_scenes.json", "look_theme_markers"))
+    COS_JSON_LOOK_THEME_CONFLICTS.update(_load_alias_map("_scenes.json", "look_theme_conflicts"))
+    COS_JSON_FACE_RISK_PROMPTS.update(_read_json(COS_DATA_DIR / "_scenes.json").get("face_risk_prompts") or {})
+    COS_JSON_STYLE_REQUEST_TERMS = _load_terms("_styles.json", "request_terms")
+    COS_JSON_FRAMING_REQUEST_TERMS = _load_terms("_framings.json", "request_terms")
+    COS_JSON_FRAMING_OPTION_TERMS = _load_terms("_framings.json", "option_terms")
+    COS_JSON_FRAMING_OPTION_SUFFIX_TERMS = _load_terms("_framings.json", "option_suffix_terms")
+    COS_JSON_CAMERA_REQUEST_TERMS.update(_load_alias_map("_framings.json", "camera_request_terms"))
+    COS_JSON_COMPOSITION_REQUEST_TERMS = _load_terms("_compositions.json", "request_terms")
+    COS_JSON_LEGACY_GROUPS.update(_load_legacy_groups())
+    COS_JSON_REAR_HAIR_REQUEST_TERMS = tuple(
+        str(value).strip()
+        for value in (COS_JSON_FRAMINGS.get("rear_hair_close", {}).get("request_aliases") or [])
+        if str(value).strip()
+    )
+    COS_JSON_LIGHTING_RULES = _load_object("_lightings.json", "rules")
+    COS_JSON_CONTACT_SHADOW_PROMPTS = _load_object("_lightings.json", "contact_shadow_prompts")
+    COS_JSON_LIGHTING_REQUEST_TERMS = _load_terms("_lightings.json", "request_terms")
+    for pose_id, aliases in COS_JSON_POSE_REQUEST_ALIASES.items():
+        if pose_id in COS_JSON_POSES:
+            COS_JSON_POSES[pose_id]["aliases"] = aliases
+    global _JSON_CATALOG_ISSUES
+    _JSON_CATALOG_ISSUES = validate_json_catalog()
+    if _JSON_CATALOG_ISSUES:
+        raise CosLooksDataError("COS JSON catalog 校验失败: " + "; ".join(_JSON_CATALOG_ISSUES[:8]))
+
+
+def ensure_catalog(data_dir: str | os.PathLike[str]) -> None:
+    """Load the installed COS pack once; begin its download if missing."""
+    from ..core import prompt_pack
+    if COS_JSON_LOOK_SETS:
+        return
+    resolved = prompt_pack.require_or_start(data_dir, "cos")
+    if COS_DATA_DIR != resolved:
+        reload_catalog(str(resolved))
+
+
+def ensure_bundled_catalog() -> None:
+    """Development/test compatibility: load the repository copy on demand."""
+    if not COS_JSON_LOOK_SETS:
+        reload_catalog(None)
 
 
 def get_json_cos_look(look_id: str) -> Dict[str, Any]:
@@ -471,6 +538,10 @@ def validate_json_catalog() -> List[str]:
     return issues
 
 
-_JSON_CATALOG_ISSUES = validate_json_catalog()
-if _JSON_CATALOG_ISSUES:
-    raise CosLooksDataError("COS JSON catalog 校验失败: " + "; ".join(_JSON_CATALOG_ISSUES[:8]))
+_JSON_CATALOG_ISSUES: List[str] = []
+
+# Development installs keep the repository catalog working on import. Release
+# archives omit data/cos, so this branch is false and the pack loader owns
+# activation on first /看看COS.
+if (COS_DATA_DIR / "looks" / "index.json").is_file():
+    reload_catalog(None)

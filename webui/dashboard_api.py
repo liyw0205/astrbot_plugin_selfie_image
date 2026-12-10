@@ -817,6 +817,22 @@ class SelfieImageDashboardAPI:
             return self._fail(str(exc), 500)
         return self._ok(result.data, **result.extra)
 
+    async def page_preview_image_prompt(self) -> Any:
+        payload, error = await self._json_object_payload()
+        if error:
+            return error
+        assert payload is not None
+        hook = getattr(self.plugin, "web_preview_image_prompt", None)
+        if not callable(hook):
+            return self._fail("当前版本不支持提示词预览", 501)
+        try:
+            data = hook(payload)
+            if inspect.isawaitable(data):
+                data = await data
+        except Exception as exc:
+            return self._fail(str(exc), 400)
+        return self._ok(data)
+
     async def page_test_image_task_status(self, task_id: str) -> Any:
         return await self._task_status(task_id)
 
@@ -1234,9 +1250,6 @@ class SelfieImageDashboardAPI:
     async def page_nai_nsfw_download_cancel(self) -> Any:
         return await self._threaded_result(self._prompt_catalog_controller.nai_nsfw_download_cancel)
 
-    async def page_nai_nsfw_probe(self) -> Any:
-        return await self._threaded_result(self._prompt_catalog_controller.nai_nsfw_probe)
-
     async def page_nai_nsfw_delete(self) -> Any:
         return await self._threaded_result(self._prompt_catalog_controller.nai_nsfw_delete)
 
@@ -1254,6 +1267,42 @@ class SelfieImageDashboardAPI:
 
     async def page_random_prompt_index(self) -> Any:
         return await self._threaded_result(self._prompt_catalog_controller.random_prompt_index)
+
+    async def page_prompt_pack_status(self) -> Any:
+        return await self._threaded_result(self._prompt_catalog_controller.prompt_pack_status)
+
+    async def page_prompt_pack_download(self) -> Any:
+        payload, error = await self._json_object_payload()
+        if error:
+            return error
+        assert payload is not None
+        try:
+            result: PromptCatalogControllerResult = await asyncio.to_thread(
+                self._prompt_catalog_controller.prompt_pack_download, payload
+            )
+        except WebContractError as exc:
+            return self._fail(str(exc), exc.status_code)
+        except Exception as exc:
+            return self._fail(str(exc), 500)
+        return self._ok(result.data, **result.extra)
+
+    async def page_prompt_pack_cancel(self) -> Any:
+        payload, error = await self._json_object_payload()
+        if error:
+            return error
+        assert payload is not None
+        return await self._threaded_result(
+            lambda: self._prompt_catalog_controller.prompt_pack_cancel(payload)
+        )
+
+    async def page_prompt_pack_delete(self) -> Any:
+        payload, error = await self._json_object_payload()
+        if error:
+            return error
+        assert payload is not None
+        return await self._threaded_result(
+            lambda: self._prompt_catalog_controller.prompt_pack_delete(payload)
+        )
 
     async def page_random_prompts(self) -> Any:
         query = dict(getattr(request, "query", {}) or {})

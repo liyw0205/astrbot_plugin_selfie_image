@@ -497,13 +497,12 @@ def test_prompt_metadata_shows_retained_fields_but_not_internal_id():
     assert all(label not in text for label in ("编号：", "来源：", "备注：", "示例图："))
 
 
-def test_release_manifest_includes_entire_bundled_library():
+def test_release_manifest_excludes_optional_prompt_catalogs():
     from astrbot_plugin_selfie_image.scripts import release_checks as checks
 
     files = set(checks.release_files())
     assert "prompts/random_image_pool.py" in files
-    assert "data/random_image/index.json" in files
-    assert "data/random_image/curation.json" in files
-    assert "data/random_image/curation.json" in checks.APPROVED_RUNTIME_ADDITIONS
-    assert "data/random_image/curation.json" in checks.REQUIRED_FILES
-    assert all(f"data/random_image/{category.file}" in files for category in pool.random_image_categories())
+    assert "core/prompt_pack.py" in files
+    assert "data/random_image/index.json" not in files
+    assert "data/cos/looks/index.json" not in files
+    assert "data/nai/random_nai5_1.json" not in files

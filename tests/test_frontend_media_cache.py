@@ -427,12 +427,12 @@ def test_record_source_buttons_copy_and_response_base64_opens():
     assert "Base64（点击打开）" in PAGE
 
 
-def test_record_persona_reference_is_loaded_after_markup_without_inline_html_data():
-    assert "function loadPersonaReferenceThumbs(root = document)" in PAGE
-    assert "api('/api/selfie-reference?view=preview')" in PAGE
-    assert "img.src = src;" in PAGE
-    assert "loadPersonaReferenceThumbs($('recordDetailBody'))" in PAGE
-    assert 'src="${escapeHtml(src)}" alt="形象图"' not in PAGE
+def test_record_persona_reference_uses_snapshot_instead_of_current_state():
+    assert "const personaSnapshot = String(record?.persona_reference_path || '').trim();" in PAGE
+    assert "imageThumbs([personaSnapshot], '形象图')" in PAGE
+    assert "未记录当时的形象图" in PAGE
+    assert "const extraPaths = personaSnapshot ? paths.filter(path => path !== personaSnapshot) : paths;" in PAGE
+    assert "api('/api/selfie-reference?view=preview')" not in PAGE[PAGE.index('function recordRequestReferences'):PAGE.index('function downloadIconSvg')]
 
 
 def test_selfie_controls_only_offer_local_daily_outfit_refresh():
@@ -516,9 +516,10 @@ def test_task_queue_defers_request_image_loading_until_detail_modal():
     assert "const requestImagePaths = Array.isArray(task.request_image_paths)" in detail
     assert "imageThumbs(requestImagePaths, '请求图')" in detail
     assert "function taskUsesPersonaReference(task)" in PAGE
-    assert 'personaReferenceThumb()' in detail
+    assert "const personaSnapshot = String(task.persona_reference_path || '').trim();" in detail
+    assert "imageThumbs([personaSnapshot], '形象图')" in detail
     assert 'loadProtectedImages(body);' in detail
-    assert 'loadPersonaReferenceThumbs(body);' in detail
+    assert 'loadPersonaReferenceThumbs(body);' not in detail
 
 
 def test_task_queue_renders_wait_and_running_timing():

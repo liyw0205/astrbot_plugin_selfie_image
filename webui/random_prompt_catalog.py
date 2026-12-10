@@ -61,6 +61,16 @@ def random_prompt_catalog() -> RandomPromptCatalog:
         return _load_catalog()
 
 
+def clear_random_prompt_catalog_cache() -> None:
+    _load_catalog.cache_clear()
+    _matching_indexes.cache_clear()
+
+
+def ensure_available(data_dir: str) -> None:
+    from ..core import prompt_pack
+    prompt_pack.ensure_available(data_dir, "random_image")
+
+
 @lru_cache(maxsize=64)
 def _matching_indexes(revision: str, category: str, query: str) -> tuple[int, ...]:
     catalog = random_prompt_catalog()

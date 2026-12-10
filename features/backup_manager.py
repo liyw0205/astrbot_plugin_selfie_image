@@ -482,14 +482,35 @@ class BackupManager:
                 # remove/lock an entry between glob and stat.
                 continue
         archives.sort(key=lambda item: item[1], reverse=True)
-        for archive, _mtime_ns in archives:
+        invalid = 0
+        for archive, mtime_ns in archives:
             try:
                 manifest = self._read_manifest(archive, verify=verify)
                 rows.append(self._summary(manifest, archive))
             except Exception:
-                continue
+                # A corrupt archive still occupies a retention slot. Surface it
+                # so the dashboard can offer a delete action instead of leaving
+                # the user stuck at the limit with no visible row.
+                invalid += 1
+                try:
+                    size = int(archive.stat().st_size)
+                except OSError:
+                    size = 0
+                rows.append({
+                    "id": archive.stem,
+                    "filename": archive.name,
+                    "created_at": datetime.fromtimestamp(mtime_ns / 1e9, tz=timezone.utc).isoformat(timespec="seconds"),
+                    "size": size,
+                    "selected": [],
+                    "file_count": 0,
+                    "kind": "backup",
+                    "invalid": True,
+                })
         count = self._backup_count()
-        return {"items": rows[:MAX_BACKUPS], "count": len(rows[:MAX_BACKUPS]), "max": MAX_BACKUPS, "can_create": count < MAX_BACKUPS and not self.restore_pending, "restore_pending": self.restore_pending, "invalid_count": max(0, count - len(rows))}
+        visible = rows[:MAX_BACKUPS]
+        return {"items": visible, "count": len(visible), "max": MAX_BACKUPS,
+                "can_create": count < MAX_BACKUPS and not self.restore_pending,
+                "restore_pending": self.restore_pending, "invalid_count": invalid}
 
     def _summary(self, manifest: dict[str, Any], archive: Path | None = None) -> dict[str, Any]:
         archive = archive or self.backup_root / f"{manifest.get('id')}.zip"

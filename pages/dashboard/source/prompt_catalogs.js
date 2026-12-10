@@ -741,6 +741,7 @@
       if ($('presetAddBtn')) $('presetAddBtn').style.display = isCos || isRandom || isNaiPrompts ? 'none' : '';
       for (const id of ['presetImportBtn', 'presetExportBtn']) if ($(id)) $(id).style.visibility = isRandom || isNaiPrompts ? 'hidden' : '';
       presetManagerStatus(isCos ? 'COS 池管理' : '正在读取预设…');
+      void loadPromptPackStatus();
       if (isCos) await loadManagedCosPool();
       else await loadManagedPromptPresets(PRESET_KIND);
     }

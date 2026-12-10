@@ -943,6 +943,21 @@ class FlaskWebServer:
                 lambda: image_channel_controller.start_task(payload)
             )
 
+        def preview_image_prompt() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            payload, error_response = json_object_payload()
+            if error_response:
+                return error_response
+            hook = getattr(self.plugin, "web_preview_image_prompt", None)
+            if not callable(hook):
+                return fail("当前版本不支持提示词预览", 501)
+            try:
+                data = self._run_async(hook(payload), timeout=60)
+            except Exception as exc:
+                return fail(str(exc), 400)
+            return ok(data)
+
         def test_image_channel_task_status(task_id: str) -> Any:
             if not check_auth():
                 return fail("Unauthorized: Token 不正确", 401)
@@ -962,6 +977,7 @@ class FlaskWebServer:
             "test_auxiliary_model": test_auxiliary_model,
             "test_image_channel": test_image_channel,
             "test_image_channel_task_start": test_image_channel_task_start,
+            "preview_image_prompt": preview_image_prompt,
             "test_image_channel_task_status": test_image_channel_task_status,
             "refresh_image_models": refresh_image_models,
         }
@@ -1551,11 +1567,6 @@ class FlaskWebServer:
                 return fail("Unauthorized: Token 不正确", 401)
             return prompt_catalog_result(prompt_catalog_controller.nai_nsfw_download_cancel)
 
-        def nai_nsfw_probe() -> Any:
-            if not check_auth():
-                return fail("Unauthorized: Token 不正确", 401)
-            return prompt_catalog_result(prompt_catalog_controller.nai_nsfw_probe)
-
         def nai_nsfw_delete() -> Any:
             if not check_auth():
                 return fail("Unauthorized: Token 不正确", 401)
@@ -1573,6 +1584,44 @@ class FlaskWebServer:
                 return fail("Unauthorized: Token 不正确", 401)
             return prompt_catalog_result(
                 lambda: prompt_catalog_controller.nai_prompt_detail(request.args)
+            )
+
+        def prompt_pack_status() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            return prompt_catalog_result(prompt_catalog_controller.prompt_pack_status)
+
+        def prompt_pack_download() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            payload, error_response = json_object_payload()
+            if error_response:
+                return error_response
+            try:
+                return prompt_catalog_result(
+                    lambda: prompt_catalog_controller.prompt_pack_download(payload)
+                )
+            except WebContractError as exc:
+                return fail(str(exc), exc.status_code)
+
+        def prompt_pack_cancel() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            payload, error_response = json_object_payload()
+            if error_response:
+                return error_response
+            return prompt_catalog_result(
+                lambda: prompt_catalog_controller.prompt_pack_cancel(payload)
+            )
+
+        def prompt_pack_delete() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            payload, error_response = json_object_payload()
+            if error_response:
+                return error_response
+            return prompt_catalog_result(
+                lambda: prompt_catalog_controller.prompt_pack_delete(payload)
             )
 
         def random_prompt_index() -> Any:
@@ -1676,6 +1725,10 @@ class FlaskWebServer:
 
         prompt_handlers = {
             "random_prompt_index": random_prompt_index,
+            "prompt_pack_status": prompt_pack_status,
+            "prompt_pack_download": prompt_pack_download,
+            "prompt_pack_cancel": prompt_pack_cancel,
+            "prompt_pack_delete": prompt_pack_delete,
             "nai_prompt_index": nai_prompt_index,
             "nai_prompts": nai_prompts,
             "nai_prompt_detail": nai_prompt_detail,
@@ -1683,7 +1736,6 @@ class FlaskWebServer:
             "nai_nsfw_download": nai_nsfw_download,
             "nai_nsfw_download_status": nai_nsfw_download_status,
             "nai_nsfw_download_cancel": nai_nsfw_download_cancel,
-            "nai_nsfw_probe": nai_nsfw_probe,
             "nai_nsfw_delete": nai_nsfw_delete,
             "random_prompts": random_prompts,
             "random_prompt_detail": random_prompt_detail,

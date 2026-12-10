@@ -1166,6 +1166,8 @@ def compact_generation_record(record: Dict[str, Any]) -> Dict[str, Any]:
             "prompt_enhance",
             "use_selfie_reference",
             "persona_reference_count",
+            "persona_reference_path",
+            "persona_reference_sha256",
             "identity_reference_source",
             "identity_reference_count",
             "extra_reference_image_count",
@@ -1216,6 +1218,8 @@ def compact_generation_record(record: Dict[str, Any]) -> Dict[str, Any]:
         for key in (
             "identity_reference_source",
             "identity_reference_count",
+            "persona_reference_path",
+            "persona_reference_sha256",
             "extra_reference_image_count",
             "raw_reference_image_count_total",
             "deduplicated_reference_image_count_total",
