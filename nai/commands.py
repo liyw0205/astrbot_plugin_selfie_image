@@ -11,6 +11,7 @@ from astrbot.api import logger
 
 from ..core.prompt_data import PromptDataError
 from ..core.prompt_pack import PromptPackError
+from ..core.nai_seed import normalize_nai_seed
 from ..core.providers import nai_size_dimensions, novelai_model_family
 from ..core.utils import event_user_id, extract_command_message, load_json_file, reference_image_aspect_ratio, save_json_file
 from ..features.access_policy import simple_mode_enabled_for_event
@@ -23,6 +24,36 @@ from .random_prompts import (
 )
 from .reference import resolve_reference_prompt
 from .size import resolve_nai_prompt_size, strip_nai_size_hint
+
+
+_NAI_SEED_VALUE_RE = re.compile(
+    r"(?<![\w-])--seed(?:\s*=\s*|\s+)(?P<option>[^\s,，;；。]+)"
+    r"|(?<![\w])种子\s*[:：=]\s*(?P<label>[^\s,，;；。]+)",
+    re.IGNORECASE,
+)
+_NAI_SEED_MARKER_RE = re.compile(
+    r"(?<![\w-])--seed(?![\w-])|(?<![\w])种子\s*[:：=]",
+    re.IGNORECASE,
+)
+
+
+def extract_nai_seed(text: str) -> tuple[str, int | None]:
+    """Remove an explicit NAI seed option and return the last value."""
+    values: list[int] = []
+
+    def replace_option(match: re.Match[str]) -> str:
+        raw_value = match.group("option") or match.group("label") or ""
+        seed = normalize_nai_seed(raw_value.strip(" \t\r\n。；;，,."))
+        if seed is None:
+            raise ValueError("种子参数缺少整数值。")
+        values.append(seed)
+        return " "
+
+    cleaned = _NAI_SEED_VALUE_RE.sub(replace_option, str(text or ""))
+    if _NAI_SEED_MARKER_RE.search(cleaned):
+        raise ValueError("种子参数缺少整数值。")
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned).strip()
+    return cleaned, values[-1] if values else None
 
 
 class NaiCommandMixin:
@@ -39,7 +70,10 @@ class NaiCommandMixin:
             yield reply_result(self, event, denied)
             return
         message = extract_command_message(event, (command, command.replace("nai", "NAI")), fallback)
+        seed = None
         try:
+            if generate:
+                message, seed = extract_nai_seed(message)
             controls, _, _ = self._parse_prompt_options(message) if generate else (message, "", "")
             if generate:
                 controls = strip_nai_size_hint(controls)
@@ -84,13 +118,16 @@ class NaiCommandMixin:
         async def runner(task_id):
             async def run_one(index):
                 item = items[index]
+                record_context = {"task_id": task_id, "requested_count": count, "nai_size": size,
+                    "negative_prompt": item.negative, "nai_character_prompts": item.character_data(),
+                    "random_nai_prompt_id": item.id, "random_nai_model": model}
+                if seed is not None:
+                    record_context["seed"] = seed
                 return await self._run_image_generation(
                     item.positive, aspect, size, [], targets=targets, source=source, event=event,
                     audit_user_id=event_user_id(event), original_prompt=item.positive,
                     prompt_en_meta={"enabled": False, "applied": False, "scope": "random_nai"},
-                    record_context={"task_id": task_id, "requested_count": count, "nai_size": size,
-                        "negative_prompt": item.negative, "nai_character_prompts": item.character_data(),
-                        "random_nai_prompt_id": item.id, "random_nai_model": model},
+                    record_context=record_context,
                 )
 
             return await self._run_counted_generation_shots(task_id=task_id, event=event, total=count,
@@ -98,11 +135,14 @@ class NaiCommandMixin:
 
         progress = (f"正在准备 {count} 张图片。" if simple_mode_enabled_for_event(self.config, event)
             else f"随机 {label} {pool_label} 正在生成 {count} 张图片，模型：{targets[0].model}。")
+        if seed is not None:
+            progress += f"种子：{seed}。"
         await start_command_task_async(self, event, source=source, summary={
             "original_prompt": items[0].positive, "raw_original_prompt": message,
             "aspect_ratio": aspect, "resolution": size, "nai_size": size,
             "requested_count": count, "generation_mode": "text2img", "reference_image_count": 0,
             "random_nai_model": model, "random_nai_pool": pool,
+            **({"seed": seed} if seed is not None else {}),
             "models": [target.label for target in targets],
             "random_prompt_items": [{"id": item.id, "title": item.title, "model": model} for item in items],
         }, runner=runner)
@@ -132,6 +172,11 @@ class NaiCommandMixin:
         self._claim_media_command_event(event)
         command = "nai5" if v5_only else "nai"
         message = extract_command_message(event, (command, command.upper()), fallback, include_quote_text=True)
+        try:
+            message, seed = extract_nai_seed(message)
+        except ValueError as exc:
+            yield reply_result(self, event, str(exc))
+            return
         message, requested_count = self._extract_command_count(message, allow_trailing=True)
         error = self._quota_error_message(event, requested_count) or self._rate_limit_error_message(event)
         if error:
@@ -206,6 +251,8 @@ class NaiCommandMixin:
             user_prompt = prompt
             translation = {"enabled": False, "applied": False, "scope": "nai_user_tags"}
             record_context = {"task_id": task_id, "requested_count": requested_count, "nai_size": size}
+            if seed is not None:
+                record_context["seed"] = seed
             if refs:
                 self._set_generation_stage(record_context, "image_to_text", "反推 NAI 参考图并合并修改")
                 user_prompt, reference_meta = await resolve_reference_prompt(
@@ -256,6 +303,8 @@ class NaiCommandMixin:
                 progress = f"NAI 正在反推参考图并准备生成 {requested_count} 张图片，模型：{targets[0].model}"
             if selected_artist:
                 progress += f"，画师串：{selected_artist}"
+            if seed is not None:
+                progress += f"，种子：{seed}"
             progress += "。"
 
         self.start_command_image_task(
@@ -266,6 +315,7 @@ class NaiCommandMixin:
                 "aspect_ratio": aspect, "resolution": resolution, "nai_size": size,
                 "requested_count": requested_count, "reference_image_count": len(refs),
                 "nai_artist": selected_artist, "models": [target.label for target in targets],
+                **({"seed": seed} if seed is not None else {}),
             },
             runner=runner,
         )

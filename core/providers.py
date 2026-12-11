@@ -19,6 +19,7 @@ from astrbot.api import logger
 
 from .models import ImageModelTarget, normalize_nai_size
 from .media_memory import media_to_thread
+from .nai_seed import normalize_nai_seed, random_nai_seed
 from .constants import MAX_GENERATED_IMAGE_BYTES, MAX_GENERATED_RESPONSE_BYTES, NAI_DEFAULT_SIZE
 from .provider_parser import (
     add_html_image_candidate,
@@ -76,6 +77,7 @@ class ImageGenerateRequest:
     frame_count: int = 0
     nai_size: str = NAI_DEFAULT_SIZE
     nai_character_prompts: List[Dict[str, str]] = field(default_factory=list)
+    seed: Optional[int] = None
 
 
 @dataclass
@@ -1199,12 +1201,13 @@ class NovelAIImageAdapter(BaseImageAdapter):
 
     def build_relay_payload(self, req: ImageGenerateRequest) -> Dict[str, Any]:
         """Build the full NAI dialect expected inside a relay chat request."""
-        import random
-
         width, height = nai_size_dimensions(req.nai_size)
         prompt = str(req.prompt or "").strip()
         model = self.target.model or self.default_model
         family = novelai_model_family(model)
+        seed = normalize_nai_seed(req.seed)
+        if seed is None:
+            seed = random_nai_seed()
         user_payload: Dict[str, Any] = {
             "prompt": prompt,
             "size": [width, height],
@@ -1218,7 +1221,7 @@ class NovelAIImageAdapter(BaseImageAdapter):
             "image_format": "png",
             "n_samples": 1,
             "negative_prompt": _nai_negative_prompt(self.target, req),
-            "seed": random.randint(1, 2**31 - 1),
+            "seed": seed,
         }
         # Preserve the family decision in diagnostics without adding an
         # unknown provider field to the upstream payload.
@@ -1258,6 +1261,9 @@ class NovelAIImageAdapter(BaseImageAdapter):
     def build_relay_fallback_payload(self, req: ImageGenerateRequest) -> Dict[str, Any]:
         """Build the minimal images/generations fallback for old relays."""
         width, height = nai_size_dimensions(req.nai_size)
+        seed = normalize_nai_seed(req.seed)
+        if seed is None:
+            seed = random_nai_seed()
         return {
             "model": self.target.model or self.default_model,
             "prompt": "\n".join([str(req.prompt or "").strip(),
@@ -1265,17 +1271,18 @@ class NovelAIImageAdapter(BaseImageAdapter):
             "negative_prompt": ", ".join(part for part in [_nai_negative_prompt(self.target, req),
                 *(str(c.get("negative") or "") for c in req.nai_character_prompts)] if part),
             "size": f"{width}x{height}",
+            "seed": seed,
             "n": 1,
             "response_format": "b64_json",
         }
 
     def build_official_payload(self, req: ImageGenerateRequest) -> Dict[str, Any]:
-        import random
-
         width, height = nai_size_dimensions(req.nai_size)
         prompt = str(req.prompt or "").strip()
         negative = _nai_negative_prompt(self.target, req)
-        seed = random.randint(1, 2**31 - 1)
+        seed = normalize_nai_seed(req.seed)
+        if seed is None:
+            seed = random_nai_seed()
         model = self.target.model or self.default_model
         parameters: Dict[str, Any] = {
             "params_version": 3,
@@ -1340,6 +1347,9 @@ class NovelAIImageAdapter(BaseImageAdapter):
 
     def build_gateway_params(self, req: ImageGenerateRequest) -> Dict[str, str]:
         width, height = nai_size_dimensions(req.nai_size)
+        seed = normalize_nai_seed(req.seed)
+        if seed is None:
+            seed = random_nai_seed()
         params = {
             "token": str(self.target.api_key or "").strip(),
             "tag": "\n".join([str(req.prompt or "").strip(),
@@ -1351,6 +1361,7 @@ class NovelAIImageAdapter(BaseImageAdapter):
             "steps": "28",
             "scale": "6",
             "cfg": "0",
+            "seed": str(seed),
             "sampler": "k_dpmpp_2m_sde",
             "noise_schedule": "karras",
             "nocache": "1",

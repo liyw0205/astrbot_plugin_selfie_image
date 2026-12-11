@@ -332,6 +332,31 @@ def reference_animation_frame_index(data: bytes, mime: str) -> Optional[int]:
     return None
 
 
+def prompt_reference_image_data(data: bytes) -> bytes:
+    """Return the frame used for prompt lookup and vision.
+
+    GIF references use their first frame, while APNG references use the second
+    frame. Static images are returned byte-for-byte unchanged.
+    """
+    if not data:
+        return data
+    mime = detect_mime_by_bytes(data)
+    frame_index = reference_animation_frame_index(data, mime)
+    if frame_index is None:
+        return data
+    try:
+        from PIL import Image
+
+        with Image.open(BytesIO(data)) as image:
+            image.seek(frame_index)
+            with image.convert("RGBA") as frame:
+                output = BytesIO()
+                frame.save(output, format="PNG")
+                return output.getvalue()
+    except Exception:
+        return data
+
+
 def normalize_image_mime(mime: str, fallback: str = "image/png") -> str:
     text = str(mime or "").split(";", 1)[0].strip().lower()
     if text in {"image/jpg", "image/pjpeg"}:
@@ -1154,6 +1179,8 @@ def compact_generation_record(record: Dict[str, Any]) -> Dict[str, Any]:
             "timeout_seconds",
             "size",
             "nai_size",
+            "seed",
+            "seed_source",
             "negative_prompt",
             "random_nai_prompt_id",
             "random_nai_model",

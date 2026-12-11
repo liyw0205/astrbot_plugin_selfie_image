@@ -292,6 +292,26 @@ def test_empty_description_with_reference_still_generates(tmp_path):
     assert plugin._run_image_generation.call_args.args[3] == []
 
 
+def test_nai_command_forwards_fixed_seed_without_leaking_option_into_prompt(tmp_path):
+    plugin, captured = plugin_for_nai(tmp_path)
+    run_command(plugin, captured, "/nai portrait --seed=123456789 -c 2")
+
+    assert captured["summary"]["seed"] == 123456789
+    assert captured["shots"] == 2
+    for call in plugin._run_image_generation.call_args_list:
+        assert call.kwargs["record_context"]["seed"] == 123456789
+        assert "seed" not in call.args[0].lower()
+
+
+def test_nai_command_rejects_invalid_seed_before_starting_task(tmp_path):
+    plugin, captured = plugin_for_nai(tmp_path)
+    messages = run_command(plugin, captured, "/nai portrait --seed nope")
+
+    assert messages == ["种子参数必须是 0 到 4294967295 之间的整数。"]
+    assert not captured
+    plugin._run_image_generation.assert_not_awaited()
+
+
 def test_reference_edits_replace_old_attributes_and_batch_resolves_once(tmp_path):
     from io import BytesIO
     import json

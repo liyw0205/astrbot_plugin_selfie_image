@@ -16,11 +16,15 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, PngImagePlugin
 
 from astrbot_plugin_selfie_image.core.models import AICatConfig
 from astrbot_plugin_selfie_image.core.providers import ImageReference
-from astrbot_plugin_selfie_image.core.utils import save_json_file, summarize_record_for_list
+from astrbot_plugin_selfie_image.core.utils import (
+    prompt_reference_image_data,
+    save_json_file,
+    summarize_record_for_list,
+)
 from astrbot_plugin_selfie_image.features.reference_media import _generated_image_info_text
 from astrbot_plugin_selfie_image.generation.prompt_lookup import (
     CODE_PATTERN, fingerprint_distance, image_fingerprint, new_image_code, record_final_prompt,
@@ -104,6 +108,40 @@ def sample_image(seed=1):
     output = BytesIO()
     image.save(output, "PNG")
     return output.getvalue()
+
+
+def sample_apng(*, with_metadata=False):
+    with Image.new("RGBA", (240, 400), (255, 0, 0, 255)) as first, Image.open(
+        BytesIO(sample_image(7))
+    ).convert("RGBA") as second:
+        info = PngImagePlugin.PngInfo()
+        if with_metadata:
+            info.add_text("Software", "NovelAI")
+            info.add_text("Comment", json.dumps({
+                "prompt": "1girl, silver hair, blue eyes",
+                "uc": "lowres, bad anatomy",
+                "seed": 42,
+                "steps": 28,
+                "sampler": "k_euler",
+                "scale": 5,
+            }))
+        output = BytesIO()
+        first.save(
+            output,
+            "PNG",
+            save_all=True,
+            append_images=[second],
+            duration=100,
+            loop=0,
+            pnginfo=info,
+        )
+        return output.getvalue()
+
+
+def assert_selected_frame(data, expected):
+    with Image.open(BytesIO(data)) as image, Image.open(BytesIO(expected)) as wanted:
+        assert getattr(image, "n_frames", 1) == 1
+        assert image.convert("RGBA").tobytes() == wanted.convert("RGBA").tobytes()
 
 
 def compress(data):
@@ -428,6 +466,114 @@ def test_unknown_image_does_not_silently_reverse_or_use_recent(plugin):
     result = asyncio.run(run())
     assert len(result) == 1 and "未找到" in result[0]
     plugin._reverse_image_prompt_with_llm.assert_not_awaited()
+
+
+def test_prompt_reference_uses_second_apng_frame():
+    animation = sample_apng()
+    selected = prompt_reference_image_data(animation)
+
+    with Image.open(BytesIO(animation)) as source, Image.open(BytesIO(selected)) as result:
+        assert getattr(source, "n_frames", 1) == 2
+        source.seek(1)
+        assert getattr(result, "n_frames", 1) == 1
+        assert result.format == "PNG"
+        assert result.convert("RGBA").tobytes() == source.convert("RGBA").tobytes()
+    assert image_fingerprint(animation) == image_fingerprint(selected)
+
+
+def test_prompt_reference_keeps_static_and_uses_first_gif_frame():
+    static = sample_image()
+    assert prompt_reference_image_data(static) == static
+
+    first = Image.new("RGB", (12, 9), (255, 0, 0))
+    second = Image.new("RGB", (12, 9), (0, 255, 0))
+    output = BytesIO()
+    first.save(output, "GIF", save_all=True, append_images=[second], duration=40)
+    selected = prompt_reference_image_data(output.getvalue())
+
+    with Image.open(BytesIO(output.getvalue())) as source, Image.open(BytesIO(selected)) as result:
+        assert getattr(source, "n_frames", 1) == 2
+        assert result.convert("RGBA").tobytes() == source.convert("RGBA").tobytes()
+
+
+def test_view_prompt_matches_apng_second_frame(plugin):
+    animation = sample_apng()
+    second_frame = prompt_reference_image_data(animation)
+    row = commit(
+        plugin,
+        data=second_frame,
+        original_prompt="prompt from second frame",
+        final_prompt="prompt from second frame",
+        request_prompt="",
+        request_data={},
+    )
+    plugin._event_reference_images.return_value = [
+        ImageReference(data=animation, mime_type="image/png")
+    ]
+
+    async def run():
+        return [value async for value in plugin.cmd_view_prompt(Event())]
+
+    metadata, prompt = asyncio.run(run())
+    assert f"生图编号：{row['image_code']}" in metadata
+    assert prompt == "prompt from second frame"
+
+
+def test_plain_reverse_uses_apng_second_frame(plugin):
+    animation = sample_apng()
+    expected = prompt_reference_image_data(animation)
+    plugin._event_reference_images.return_value = [
+        ImageReference(data=animation, mime_type="image/png")
+    ]
+
+    async def run():
+        return [value async for value in plugin.cmd_reverse_image_prompt(Event())]
+
+    results = asyncio.run(run())
+    assert results[-1] == "reversed prompt"
+    image = plugin._reverse_image_prompt_with_llm.await_args.args[1]
+    assert image != animation
+    assert_selected_frame(image, expected)
+
+
+def test_nai_reverse_falls_back_with_apng_second_frame(plugin):
+    animation = sample_apng()
+    expected = prompt_reference_image_data(animation)
+    plugin._event_reference_images.return_value = [
+        ImageReference(data=animation, mime_type="image/png")
+    ]
+    plugin._reverse_nai_image_prompt_with_llm = AsyncMock(return_value={
+        "style": "动漫", "source_type": "未知", "work": "", "character": "",
+        "outfit": "无法确认", "prompt": "1girl, solo", "negative_prompt": "lowres",
+    })
+
+    async def run():
+        return [value async for value in plugin.cmd_view_nai_prompt(Event())]
+
+    asyncio.run(run())
+    image = plugin._reverse_nai_image_prompt_with_llm.await_args.args[1]
+    assert image != animation
+    assert_selected_frame(image, expected)
+
+
+def test_nai_metadata_and_saved_image_use_apng_second_frame(plugin):
+    animation = sample_apng(with_metadata=True)
+    expected = prompt_reference_image_data(animation)
+    plugin._event_reference_images.return_value = [
+        ImageReference(data=animation, mime_type="image/png")
+    ]
+    plugin._reverse_nai_image_prompt_with_llm = AsyncMock()
+
+    async def run():
+        return [value async for value in plugin.cmd_view_nai_prompt(Event())]
+
+    results = asyncio.run(run())
+    assert "图片元数据读取结果" in results[1]
+    assert results[2] == "1girl, silver hair, blue eyes\n\nlowres, bad anatomy"
+    plugin._reverse_nai_image_prompt_with_llm.assert_not_awaited()
+    saved = plugin._prompt_reverse_records[0]
+    assert saved["md5"] != hashlib.md5(animation).hexdigest()
+    assert saved["md5"] == hashlib.md5(expected).hexdigest()
 
 
 def test_reverse_codes_are_separate_and_persistent(plugin):

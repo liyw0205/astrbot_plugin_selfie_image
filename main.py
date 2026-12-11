@@ -4122,6 +4122,7 @@ class SelfieImagePlugin(
         if denied:
             yield reply_result(self, event, denied)
             return
+        from .core.utils import prompt_reference_image_data
         from .generation.reverse_prompt import read_nai_prompt_from_references, reverse_prompt_reply_parts
 
         command = "查看nai提示词" if nai else "查看生图提示词"
@@ -4165,6 +4166,7 @@ class SelfieImagePlugin(
                 else:
                     result = await self._reverse_nai_image_prompt_with_llm(event, image, requirements=requirements)
             else:
+                image = prompt_reference_image_data(image)
                 result = await self._reverse_image_prompt_with_llm(event, image, requirements=requirements)
             details = result if isinstance(result, Mapping) else None
             prompt = details["prompt"] if details is not None else result

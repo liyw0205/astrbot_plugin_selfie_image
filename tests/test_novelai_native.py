@@ -136,7 +136,7 @@ def test_novelai_payload_settings_come_from_channel_extra():
         "extra": {"novelai_negative_prompt": "custom negative", "novelai_img2img_strength": 0.28},
     }]})
     adapter = NovelAIImageAdapter(config.get_enabled_image_targets()[0], None)
-    request = ImageGenerateRequest(prompt="portrait", images=[ImageReference(data=PNG)])
+    request = ImageGenerateRequest(prompt="portrait", seed=123456789, images=[ImageReference(data=PNG)])
 
     official = adapter.build_official_payload(request)["parameters"]
     relay = json.loads(adapter.build_relay_payload(request)["messages"][1]["content"])
@@ -151,6 +151,8 @@ def test_novelai_payload_settings_come_from_channel_extra():
     assert relay["noise"] == 0
     assert gateway["negative"] == "custom negative"
     assert fallback["negative_prompt"] == "custom negative"
+    assert official["seed"] == relay["seed"] == fallback["seed"] == 123456789
+    assert gateway["seed"] == "123456789"
 
     retry_request = ImageGenerateRequest(
         prompt="portrait",
@@ -164,6 +166,23 @@ def test_novelai_payload_settings_come_from_channel_extra():
     relay_retry = json.loads(adapter.build_relay_payload(retry_request)["messages"][1]["content"])
     assert relay_retry["strength"] == 0.48
     assert relay_retry["negative_prompt"] == "custom negative, elongated legs, plastic skin"
+
+
+def test_novelai_payload_generates_random_seed_when_missing(monkeypatch):
+    import astrbot_plugin_selfie_image.core.providers as providers_module
+
+    config = channel_config("https://api.novelai.net", provider="novelai")
+    adapter = NovelAIImageAdapter(config.get_enabled_image_targets()[0], None)
+    monkeypatch.setattr(providers_module, "random_nai_seed", lambda: 314159265)
+    request = ImageGenerateRequest(prompt="portrait")
+
+    official = adapter.build_official_payload(request)["parameters"]
+    relay = json.loads(adapter.build_relay_payload(request)["messages"][1]["content"])
+    gateway = adapter.build_gateway_params(request)
+    fallback = adapter.build_relay_fallback_payload(request)
+
+    assert official["seed"] == relay["seed"] == fallback["seed"] == 314159265
+    assert gateway["seed"] == "314159265"
 
 
 def test_novelai_img2img_stops_instead_of_falling_back_to_text_generation():

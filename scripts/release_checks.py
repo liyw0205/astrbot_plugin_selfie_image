@@ -45,6 +45,7 @@ DOCUMENTATION_FILES = frozenset({
 # No other untracked file is eligible for a release archive.
 APPROVED_RUNTIME_ADDITIONS = frozenset({
     "core/media_memory.py",
+    "core/nai_seed.py",
     "core/prompt_pack.py",
     "generation/record_cache.py",
     *CHANGELOG_ARCHIVES,

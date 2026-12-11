@@ -6,6 +6,7 @@ import json
 import re
 from collections.abc import Mapping
 
+from ..core.utils import prompt_reference_image_data
 from ..nai.prompts import compose_nai_prompt
 
 
@@ -30,12 +31,13 @@ def read_nai_prompt_from_references(refs) -> tuple[bytes | None, dict]:
 
     if not refs:
         return None, {}
-    first = refs[0].data
+    first = prompt_reference_image_data(refs[0].data)
     first_fingerprint = None
     for index, ref in enumerate(refs):
         details = read_nai_prompt_metadata(ref.data)
         if not details:
             continue
+        image = prompt_reference_image_data(ref.data)
         if index:
             # Alternative transport representations must match the first image,
             # not an unrelated attachment that happens to carry metadata.
@@ -43,9 +45,9 @@ def read_nai_prompt_from_references(refs) -> tuple[bytes | None, dict]:
 
             if first_fingerprint is None:
                 first_fingerprint = image_fingerprint(first)
-            if fingerprint_distance(first_fingerprint, image_fingerprint(ref.data)) is None:
+            if fingerprint_distance(first_fingerprint, image_fingerprint(image)) is None:
                 continue
-        return ref.data, details
+        return image, details
     return first, {}
 
 

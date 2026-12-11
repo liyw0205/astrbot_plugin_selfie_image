@@ -264,7 +264,7 @@ def test_character_prompts_reach_actual_request_factory_and_records():
     records = []
     target = p.config.get_enabled_image_targets()[-1]
     characters = [{'label': 'char1', 'prompt': 'blue hair, blue dress', 'negative': 'red hair'}]
-    context = {'nai_character_prompts': characters, 'negative_prompt': 'bad hands', 'random_nai_prompt_id': 'fixture', 'random_nai_model': 'nai5'}
+    context = {'nai_character_prompts': characters, 'negative_prompt': 'bad hands', 'random_nai_prompt_id': 'fixture', 'random_nai_model': 'nai5', 'seed': 123456789}
     p._select_healthy_generation_targets = lambda targets: (targets, [])
     p._source_context = lambda *_: {}
     p._record_task = records.append
@@ -280,9 +280,11 @@ def test_character_prompts_reach_actual_request_factory_and_records():
 
     async def generate(targets, request, _session, **kwargs):
         assert request.nai_character_prompts == characters
+        assert request.seed == 123456789
         for target in targets:
             prepared = kwargs['request_factory'](target)
             assert prepared.nai_character_prompts == characters
+            assert prepared.seed == 123456789
             assert prepared.negative_prompt == 'bad hands'
         return ImageGenerateResult(images=[b'\x89PNG\r\n\x1a\n' + b'0' * 128], used_model=target.label)
 
@@ -291,14 +293,53 @@ def test_character_prompts_reach_actual_request_factory_and_records():
     assert result['success']
     assert 'blue hair, blue dress' in p._audit_prompt.call_args.args[0]
     assert result['request_data']['nai_character_prompts'] == records[-1]['request_data']['nai_character_prompts'] == characters
+    assert result['request_data']['seed'] == records[-1]['request_data']['seed'] == 123456789
+    assert result['request_data']['seed_source'] == 'user'
     record = compact_generation_record(records[-1])
     assert record['request_data']['nai_character_prompts'] == characters
+    assert record['request_data']['seed'] == 123456789
+    assert record['request_data']['seed_source'] == 'user'
     assert record['request_data']['negative_prompt'] == 'bad hands'
     p.get_record_for_web = lambda _id: record
     p._record_retry_reference_data_urls = lambda _record: []
     retry = p.build_record_retry_payload('fixture')
     assert retry['nai_character_prompts'] == characters
     assert retry['negative_prompt'] == 'bad hands'
+
+
+def test_nai_workflow_uses_fresh_random_seed_per_shot(monkeypatch):
+    p = plugin()
+    records = []
+    target = p.config.get_enabled_image_targets()[-1]
+    p._select_healthy_generation_targets = lambda targets: (targets, [])
+    p._source_context = lambda *_: {}
+    p._record_task = records.append
+    p._set_generation_stage = Mock()
+    p._save_reference_images_to_cache = lambda _refs: []
+    p._composition_metadata = lambda *_: {}
+    p._cleanup_image_cache_if_needed = lambda *_: {}
+    p._prompt_en_needed = lambda *_, **__: False
+    p._audit_prompt = AsyncMock(return_value=(True, ''))
+    p._audit_output_images = AsyncMock(return_value=(True, ''))
+    p._save_cache_image = lambda *_: 'output.png'
+    p._cache_absolute_path = lambda path: path
+    seeds = iter((101, 202))
+    monkeypatch.setattr(image_workflow, 'random_nai_seed', lambda: next(seeds))
+    seen = []
+
+    async def generate(targets, request, _session, **kwargs):
+        seen.append(request.seed)
+        assert kwargs['request_factory'](targets[0]).seed == request.seed
+        return ImageGenerateResult(images=[b'\x89PNG\r\n\x1a\n' + b'0' * 128], used_model=targets[0].label)
+
+    for _ in range(2):
+        result = asyncio.run(image_workflow.run_image_generation_workflow(p, '1girl, garden', '2:3', '4K', [],
+            targets=[target], source='command-random-nai5', record_context={}, generate_images=generate))
+        assert result['success']
+        assert result['request_data']['seed_source'] == 'random'
+
+    assert seen == [101, 202]
+    assert [record['request_data']['seed'] for record in records] == [101, 202]
 
 
 def test_random_commands_use_same_pool_without_reference_or_persona_loading(monkeypatch):
@@ -315,3 +356,31 @@ def test_random_commands_use_same_pool_without_reference_or_persona_loading(monk
     assert p._run_image_generation.call_args.args[0] == item.positive
     p._event_reference_images_with_stats.assert_not_called()
     p._call_text_llm.assert_not_called()
+
+
+def test_random_nai_command_forwards_fixed_seed_to_every_shot(monkeypatch):
+    p = plugin()
+    item = replace(pools.load_random_nai_prompts('nai4.5')[0], positive='1girl, blue dress, garden', negative='bad hands', character_prompts=())
+    monkeypatch.setattr(commands, 'sample_random_nai_prompts', Mock(return_value=(item, item)))
+    e = event('/随机NAI生图 -c 2 --seed=987654321')
+    e.message_obj.quote.message = []
+    asyncio.run(consume(p.cmd_random_nai_image(e)))
+
+    task = p.start_command_image_task.call_args.kwargs
+    assert task['summary']['seed'] == 987654321
+    assert task['summary']['requested_count'] == 2
+    asyncio.run(task['runner']('task-id'))
+    assert p._run_image_generation.await_count == 2
+    for call in p._run_image_generation.call_args_list:
+        assert call.kwargs['record_context']['seed'] == 987654321
+
+
+def test_random_nai_command_rejects_invalid_seed(monkeypatch):
+    p = plugin()
+    monkeypatch.setattr(commands, 'sample_random_nai_prompts', Mock(side_effect=AssertionError('must not sample')))
+    e = event('/随机NAI生图 portrait --seed nope')
+    e.message_obj.quote.message = []
+    messages = asyncio.run(consume(p.cmd_random_nai_image(e)))
+
+    assert messages == ['种子参数必须是 0 到 4294967295 之间的整数。']
+    p.start_command_image_task.assert_not_called()

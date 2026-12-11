@@ -17,6 +17,7 @@ from astrbot.api import logger
 from ..core.async_compat import to_thread_complete
 from ..core.media_memory import media_to_thread
 from ..core.models import ImageModelTarget, normalize_nai_size
+from ..core.nai_seed import normalize_nai_seed, random_nai_seed
 from ..core.constants import GENERATION_TIMING_STAGES, PROVIDER_TYPES
 from ..core.error_classify import classify_generation_error
 from ..core.providers import ImageGenerateRequest, ImageReference, is_gpt_image_model, nai_size_dimensions
@@ -332,6 +333,17 @@ async def run_image_generation_workflow(
     audit_prompt_text = request_prompt if is_leg_focus_request else (original_prompt or request_prompt)
     source_meta = self._source_context(event, source, audit_user_id)
     source_meta.update(group_outfit_record_context(original_prompt))
+    nai_seed: Optional[int] = None
+    if any(getattr(target, "provider_type", "") == "novelai" for target in selected_targets):
+        saved_seed = record_context.get("seed") if isinstance(record_context, Mapping) else None
+        try:
+            nai_seed = normalize_nai_seed(saved_seed)
+        except ValueError:
+            nai_seed = None
+        source_meta["seed_source"] = "user" if nai_seed is not None else "random"
+        if nai_seed is None:
+            nai_seed = random_nai_seed()
+        source_meta["seed"] = nai_seed
     trace_id = str(record_context.get("trace_id") or "").strip() if isinstance(record_context, Mapping) else ""
     if not trace_id and isinstance(record_context, Mapping):
         task_id_hint = str(record_context.get("task_id") or "").strip()
@@ -743,6 +755,8 @@ async def run_image_generation_workflow(
     }
     if any(getattr(target, "provider_type", "") == "novelai" for target in selected_targets):
         request_data["nai_size"] = nai_size
+        request_data["seed"] = nai_seed
+        request_data["seed_source"] = source_meta.get("seed_source", "")
         request_data["image_settings_by_model"] = {
             redact_sensitive_text(target.label): {
                 "aspect_ratio": nai_aspect if getattr(target, "provider_type", "") == "novelai" else aspect_ratio,
@@ -880,6 +894,7 @@ async def run_image_generation_workflow(
         resolution=resolution,
         nai_size=nai_size,
         nai_character_prompts=nai_characters,
+        seed=nai_seed,
         images=refs,
         allow_compat_retry=allow_compat_retry,
         reference_fidelity=reference_fidelity,
@@ -935,6 +950,7 @@ async def run_image_generation_workflow(
             resolution=nai_size if getattr(target, "provider_type", "") == "novelai" else base_resolution,
             nai_size=nai_size,
             nai_character_prompts=nai_characters if getattr(target, "provider_type", "") == "novelai" else [],
+            seed=nai_seed,
             images=[] if use_text_description else refs,
             allow_compat_retry=allow_compat_retry,
             reference_fidelity=reference_fidelity if not use_text_description else "",

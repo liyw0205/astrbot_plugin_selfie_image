@@ -15,7 +15,15 @@ from typing import Any, Iterable, Mapping
 from PIL import Image, ImageOps, ImageStat
 from ..core.media_memory import MEDIA_DECODE_SLOTS
 
-from ..core.utils import event_group_id, event_user_id, extract_quote_text, load_json_file, normalize_cache_path, save_json_file
+from ..core.utils import (
+    event_group_id,
+    event_user_id,
+    extract_quote_text,
+    load_json_file,
+    normalize_cache_path,
+    prompt_reference_image_data,
+    save_json_file,
+)
 
 
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -33,7 +41,8 @@ def image_fingerprint(data: bytes) -> dict[str, Any]:
     try:
         with MEDIA_DECODE_SLOTS, ExitStack() as resources:
             opened = resources.enter_context(Image.open(BytesIO(data)))
-            if opened.info.get("default_image"):
+            is_apng = opened.format == "PNG" and bool(getattr(opened, "is_animated", False))
+            if (is_apng or opened.info.get("default_image")) and getattr(opened, "n_frames", 1) > 1:
                 opened.seek(1)
             transposed = ImageOps.exif_transpose(opened)
             resources.callback(transposed.close)
@@ -56,6 +65,14 @@ def image_fingerprint(data: bytes) -> dict[str, Any]:
             }
     except Exception:
         return {}
+
+
+def prompt_reference_md5s(data: bytes) -> list[str]:
+    """Return raw and selected-frame digests for prompt record matching."""
+    if not data:
+        return []
+    selected = prompt_reference_image_data(data)
+    return list(dict.fromkeys(hashlib.md5(value).hexdigest() for value in (data, selected)))
 
 
 def fingerprint_distance(left: Mapping[str, Any], right: Mapping[str, Any]) -> float | None:
@@ -344,7 +361,7 @@ class PromptLookupMixin:
             return None, "引用消息包含多个编号，请确认", quoted[:3]
         if not refs:
             return None, "", []
-        digests = {hashlib.md5(ref.data).hexdigest() for ref in refs}
+        digests = {digest for ref in refs for digest in prompt_reference_md5s(ref.data)}
         exact = [r for r in records if digests.intersection([r.get("md5"), *(r.get("image_alias_md5s") or [])])]
         if len(exact) == 1:
             return exact[0], "图片校验", []
@@ -387,8 +404,9 @@ class PromptLookupMixin:
                 fingerprint = current.get("image_fingerprint") or {}
                 # A quote can also contain an unrelated attachment. Only learn
                 # aliases whose visual content agrees with the selected record.
-                digests = [hashlib.md5(ref.data).hexdigest() for ref in refs
-                           if fingerprint_distance(image_fingerprint(ref.data), fingerprint) is not None]
+                digests = [digest for ref in refs
+                           if fingerprint_distance(image_fingerprint(ref.data), fingerprint) is not None
+                           for digest in prompt_reference_md5s(ref.data)]
                 if not digests:
                     return
                 values = [*(current.get("image_alias_md5s") or []), *digests]
@@ -403,10 +421,11 @@ class PromptLookupMixin:
             pending = {k: v for k, v in pending.items() if now - v["created"] < 600}
             key = (self._context_session_key(event), event_user_id(event))
             pending.pop(key, None)
-            fingerprints = [(hashlib.md5(ref.data).hexdigest(), image_fingerprint(ref.data)) for ref in refs]
+            fingerprints = [(prompt_reference_md5s(ref.data), image_fingerprint(ref.data)) for ref in refs]
             aliases = {
-                str(row["id"]): [digest for digest, fp in fingerprints
-                                 if fingerprint_distance(fp, row.get("image_fingerprint") or {}) is not None]
+                str(row["id"]): [digest for digests, fp in fingerprints
+                                 if fingerprint_distance(fp, row.get("image_fingerprint") or {}) is not None
+                                 for digest in digests]
                 for row in candidates
             }
             pending[key] = {"created": now, "aliases": aliases}
