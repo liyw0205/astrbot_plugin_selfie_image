@@ -22,6 +22,7 @@ BUNDLES = (
     ("blue_pool_upper_body_float_ancient_style_close_portrait", "clear_blue_portrait_pool", "blue_pool_chest_waterline_close"),
     ("shallow_water_standing_both_hands_hem_lift_low_waist_leg_crop", "golden_shallow_water", "shallow_water_low_waist_to_legs"),
     ("ancient_hot_spring_seated_lean_forward_overlapped_hands", "misty_petals_hot_spring", "hot_spring_chest_waterline_overlapped_hands"),
+    ("living_room_wet_marble_hem_cover_barefoot", "black_marble_living_room_water", "wet_marble_barefoot_full_body_telemid"),
 )
 
 
@@ -108,7 +109,7 @@ def test_inverted_table_portrait_keeps_closed_eyes_in_expression_layer():
     assert "视线稳定" not in prompt
 
 
-@pytest.mark.parametrize("pose_id", [BUNDLES[1][0], BUNDLES[2][0], BUNDLES[10][0]])
+@pytest.mark.parametrize("pose_id", [BUNDLES[1][0], BUNDLES[2][0], BUNDLES[10][0], BUNDLES[12][0]])
 @pytest.mark.parametrize("request_kind", ["random", "explicit"])
 def test_hem_actions_support_a_costume_without_a_loose_hem(monkeypatch, pose_id, request_kind):
     original = cos.get_cos_look_by_id
@@ -154,8 +155,31 @@ def test_all_ordinary_outfits_share_the_complete_random_pose_pool():
         assert set(profile["recommended_pose_ids"]) == expected, look["id"]
 
 
-@pytest.mark.parametrize("index", [6, 9, 10])
+@pytest.mark.parametrize("index", [6, 9, 10, 12])
 def test_compound_does_not_replace_cos_hair_or_costume(index):
     pose = cos.COS_RANDOM_POSE_CLASSES[BUNDLES[index][0]]["prompt"]
     assert "当前 COS" in pose
     assert not any(term in pose for term in ("黑色蓬松古风发型", "碎钻额饰", "白花发饰", "浅灰古风薄纱长裙"))
+
+
+def test_wet_marble_pose_keeps_requested_staging_and_camera_compression():
+    pose_id, scene_id, framing_id = BUNDLES[12]
+    request = cos.COS_POSE_REQUEST_ALIASES[pose_id][0]
+    action = cos.build_cos_look_action(
+        request,
+        force_id="roxy_cream",
+        camera="third",
+        has_refs=True,
+        avoid_poses=list(cos.COS_RANDOM_POSE_CLASSES),
+        avoid_scenes=list(cos.COS_RANDOM_SCENE_CLASSES),
+        avoid_framings=list(cos.COS_FRAMING_CLASSES),
+    )
+    assert_bundle(action, pose_id, scene_id, framing_id)
+    assert "赤足" in action
+    assert "小腿向中线轻轻内扣" in action
+    assert "向下轻拉并向身前收拢" in action
+    assert "9:16竖幅全身立绘构图" in action
+    assert "中长焦拍摄" in action
+    assert "黑色高光大理石" in action
+    assert "透明水渍" in action
+    assert "深紫色茄子" in action

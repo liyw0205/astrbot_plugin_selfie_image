@@ -1556,6 +1556,38 @@
       "tags": ["indoor", "bathroom", "mirror", "seated"],
       "makeup_ids": ["natural_clean", "soft_feminine"]
     },
+    "black_marble_living_room_water": {
+      "title": "黑大理石客厅水渍",
+      "aliases": [
+        "黑大理石客厅水渍",
+        "黑色高光大理石客厅",
+        "现代风格室内客厅",
+        "黑大理石客厅",
+        "客厅湿大理石"
+      ],
+      "prompt": "现代风格室内客厅，地面为连续平整的黑色高光大理石瓷砖，砖缝细窄，人物与家具的倒影清楚但不形成第二人物；后方摆放布艺沙发、大理石茶几和插有花束的透明玻璃花瓶，角落放一盆绿植。人物脚边只有一小滩透明水渍，沿瓷砖表面向四周自然扩散成薄水迹，不形成漫过脚踝的水面；身后地面横放一根完整的大号深紫色茄子，周围散落少量水迹，茄子与地面接触稳定，不悬空、不变形、不重复。柔和均匀的室内光落在空间与人物身上，背景轻微虚化，不出现其他人物或摄影设备。",
+      "detail_prompt": "黑色大理石砖面保留清晰的镜面高光与真实倒影，水渍边缘薄而透明，赤足与地面接触处有少量水珠和自然压痕；布艺沙发、大理石茶几、玻璃花瓶、花束与角落绿植保持前后空间层次，茄子轮廓完整、颜色稳定、只出现一根。",
+      "style_prompt": "黑色高光石材与暖灰布艺形成克制的明暗层次，人物服装和肤色保持自身色彩，不被环境反射染成单一深色。",
+      "lighting_ids": ["room_diffuse"],
+      "style_weights": {"natural_snapshot": 5, "soft_creator_static": 2},
+      "style_family": "domestic_snapshot",
+      "style_ids": [
+        "natural_snapshot",
+        "warm_daily_snapshot",
+        "soft_creator_static"
+      ],
+      "pose_ids": ["living_room_wet_marble_hem_cover_barefoot"],
+      "tags": [
+        "domestic",
+        "indoor",
+        "stone",
+        "detail"
+      ],
+      "makeup_ids": [
+        "natural_clean",
+        "soft_feminine"
+      ]
+    },
     "theater_dressing_room": {
       "title": "剧院后台换装间",
       "aliases": [

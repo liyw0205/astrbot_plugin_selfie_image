@@ -83,7 +83,8 @@
     "stone_floor_kneel_high_oblique_crop": ["灰石地面·跪坐斜俯", "灰石地面跪坐斜俯", "stone_floor_kneel_high_oblique_crop"],
     "bathroom_mirror_seated_knees_together": ["卫浴镜前·并膝坐姿", "卫浴镜前并膝坐姿", "bathroom_mirror_seated_knees_together"],
     "soft_seat_upright_upward_gaze": ["软座坐姿抬眼", "扶手椅坐姿抬眼", "斜俯坐姿抬眼", "soft_seat_upright_upward_gaze"],
-    "armchair_crossed_leg_mirror_selfie": ["扶手椅搭膝对镜自拍", "软包椅搭膝自拍", "对镜自拍交叠腿", "armchair_crossed_leg_mirror_selfie"]
+    "armchair_crossed_leg_mirror_selfie": ["扶手椅搭膝对镜自拍", "软包椅搭膝自拍", "对镜自拍交叠腿", "armchair_crossed_leg_mirror_selfie"],
+    "living_room_wet_marble_hem_cover_barefoot": ["客厅湿大理石·赤足抓摆遮挡", "客厅黑大理石赤足内扣抓摆", "赤足内扣抓摆遮挡", "双手抓握身前衣摆", "living_room_wet_marble_hem_cover_barefoot"]
   },
   "classification_terms": {
     "edge": ["侧边", "边缘", "门框边", "门框侧", "墙角", "墙边", "柱子侧面", "柱边", "侧板"],
@@ -1658,6 +1659,19 @@
       "expression_ids": ["gentle", "playful", "confident"],
       "camera_ids": ["selfie"],
       "random_camera_ids": ["selfie"]
+    },
+    "living_room_wet_marble_hem_cover_barefoot": {
+      "title": "客厅黑大理石·赤足内扣抓摆遮挡",
+      "compound": true,
+      "scene_ids": ["black_marble_living_room_water"],
+      "prompt": "人物站在黑色高光大理石地面上，双脚赤足稳定踩地，脚掌、脚背与脚趾完整自然，不生成鞋袜；双腿自大腿至膝部自然靠拢，小腿向中线轻轻内扣并并拢，双膝保持自然贴合，重心落在前脚。仅在当前 COS 套装正前方有可活动衣摆时，双手分别抓握衣摆两侧边缘，向下轻拉并向身前收拢，衣料形成自然褶皱并保持不透明；若当前服装没有可活动的衣摆，双手改在腰腹前下方轻轻交叠，不凭空生成新裙子，也不拉扯裤装或连体衣。身体略微侧向镜头，头部低垂，脸侧朝向镜头并露出一侧眉眼，神态局促害羞。地面少量透明水渍被赤足自然压实，腿部与脚背带克制水珠光泽；沿用当前 COS 服装结构、覆盖、发型与配饰，不增加开口或缩短衣长。",
+      "pose_family": "standing_detail",
+      "contact_shadow_id": "default",
+      "random_weight": 1,
+      "framing_ids": ["wet_marble_barefoot_full_body_telemid"],
+      "expression_ids": ["gentle"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
     }
   }
 }
