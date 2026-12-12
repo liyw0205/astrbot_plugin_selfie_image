@@ -137,6 +137,32 @@ def test_release_tag_must_match_current_version(tmp_path):
     assert checks.validate_tag_version(tmp_path, "v1.2.3") == "1.2.3"
 
 
+def test_release_tag_requires_clean_checkout_and_tagged_head(tmp_path, monkeypatch):
+    version_fixture(tmp_path)
+    state = {"dirty": "", "tag": "a" * 40, "head": "a" * 40}
+
+    def git_output(_root, *args):
+        if args[:2] == ("status", "--porcelain"):
+            return state["dirty"]
+        if args[:2] == ("rev-parse", "--verify"):
+            return state["tag"]
+        if args == ("rev-parse", "HEAD"):
+            return state["head"]
+        raise AssertionError(f"unexpected git query: {args}")
+
+    monkeypatch.setattr(checks, "_git_output", git_output)
+    assert checks.validate_tag_checkout(tmp_path, "v1.2.3") == "1.2.3"
+
+    state["dirty"] = " M core/constants.py"
+    with pytest.raises(checks.ReleaseCheckError, match="clean worktree"):
+        checks.validate_tag_checkout(tmp_path, "v1.2.3")
+
+    state["dirty"] = ""
+    state["head"] = "b" * 40
+    with pytest.raises(checks.ReleaseCheckError, match="points to a{12}, but HEAD is b{12}"):
+        checks.validate_tag_checkout(tmp_path, "v1.2.3")
+
+
 def test_release_tag_check_includes_metadata_version(tmp_path):
     version_fixture(tmp_path)
     write(tmp_path, "metadata.yaml", "name: astrbot_plugin_selfie_image\nversion: 1.2.4\n")

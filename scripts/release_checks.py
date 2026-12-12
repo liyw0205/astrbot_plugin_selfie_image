@@ -131,6 +131,39 @@ def git_files(root: Path = ROOT) -> set[str]:
     return {item for item in result.stdout.decode("utf-8").split("\0") if item}
 
 
+def _git_output(root: Path, *args: str) -> str:
+    """Return one trimmed git query result or a release-facing error."""
+
+    try:
+        result = subprocess.run(
+            ["git", *args], cwd=root, check=True, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+    except subprocess.CalledProcessError as exc:
+        detail = exc.stderr.decode("utf-8", errors="replace").strip()
+        raise ReleaseCheckError(f"git {' '.join(args)} failed: {detail or exc.returncode}") from exc
+    return result.stdout.decode("utf-8", errors="replace").strip()
+
+
+def validate_tag_checkout(root: Path = ROOT, tag: str = "") -> str:
+    """Require a clean checkout whose HEAD is exactly the tagged commit."""
+
+    version = validate_tag_version(root, tag)
+    dirty = _git_output(root, "status", "--porcelain", "--untracked-files=normal")
+    if dirty:
+        first_line = dirty.splitlines()[0]
+        raise ReleaseCheckError(
+            f"release tag {tag!r} requires a clean worktree: {first_line}"
+        )
+    tag_commit = _git_output(root, "rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}")
+    head_commit = _git_output(root, "rev-parse", "HEAD")
+    if tag_commit != head_commit:
+        raise ReleaseCheckError(
+            f"release tag {tag!r} points to {tag_commit[:12]}, but HEAD is {head_commit[:12]}"
+        )
+    return version
+
+
 EXTERNAL_DATA_PREFIXES = ("data/cos/", "data/random_image/")
 
 

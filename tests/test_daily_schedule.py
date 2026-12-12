@@ -1,4 +1,5 @@
 import datetime
+import random
 import sys
 from pathlib import Path
 from unittest.mock import patch
@@ -17,6 +18,8 @@ from astrbot_plugin_selfie_image.features.daily_schedule import (
     timeline_from_period_route,
 )
 from astrbot_plugin_selfie_image.prompts.selfie_actions import (
+    _DAILY_GESTURE_POOLS,
+    _scheduled_daily_action,
     build_selfie_look_action,
     build_third_person_look_action,
 )
@@ -238,8 +241,86 @@ def test_daily_back_action_uses_existing_scene_without_inventing_support() -> No
     )
     assert "【shot:back_three_quarter】" in action
     assert "场景倾向：卧室窗边" in action
-    assert "小动作：背后三分之四，抬手整理发丝" in action
+    assert "小动作：" in action
+    assert "小动作：背后三分之四，抬手整理发丝" not in action
     assert "不凭空增加栏杆" in action
+
+
+def test_daily_event_activity_is_kept_but_pose_rotates() -> None:
+    random.seed(20261212)
+    gestures = set()
+    for _ in range(30):
+        action = build_selfie_look_action(
+            scene_light_provider=lambda _kind: (["默认场景"], ["窗光"]),
+            preferred_scene="明亮餐桌旁，桌上有杯子和餐盘",
+            preferred_gesture="坐在餐桌旁自然用餐，手边放着水杯",
+            preferred_activity="在厨房做一份简单午餐，坐下来慢慢吃",
+        )
+        assert "当前活动：在厨房做一份简单午餐，坐下来慢慢吃" in action
+        gestures.add(action.split("小动作：", 1)[1].split("。", 1)[0])
+    assert len(gestures) >= 2
+
+
+def test_outfit_override_does_not_reuse_daily_pose_or_activity() -> None:
+    with patch("astrbot_plugin_selfie_image.prompts.selfie_actions.random.choice", side_effect=lambda values: values[0]):
+        scheduled = build_selfie_look_action(
+            scene_light_provider=lambda _kind: (["默认场景"], ["窗光"]),
+            preferred_scene="卧室窗边",
+            preferred_gesture="背后三分之四，抬手整理发丝",
+            preferred_activity="在卧室窗边收拾睡前物品",
+            preferred_tags=("supports_back_pose", "indoor"),
+        )
+        overridden = build_selfie_look_action(
+            "穿黑色连衣裙",
+            scene_light_provider=lambda _kind: (["默认场景"], ["窗光"]),
+            preferred_scene="卧室窗边",
+            preferred_gesture="背后三分之四，抬手整理发丝",
+            preferred_activity="在卧室窗边收拾睡前物品",
+            preferred_tags=("supports_back_pose", "indoor"),
+        )
+    assert "当前活动：在卧室窗边收拾睡前物品" in scheduled
+    assert "小动作：背后三分之四，抬手整理发丝" not in scheduled
+    assert "当前活动：在卧室窗边收拾睡前物品" in overridden
+    assert "小动作：背后三分之四，抬手整理发丝" not in overridden
+    assert "用户指定穿搭" in overridden
+
+
+def test_daily_allowed_pose_pool_is_preferred_over_generated_variants() -> None:
+    action = build_third_person_look_action(
+        scene_light_provider=lambda _kind: (["默认场景"], ["窗光"]),
+        preferred_scene="书桌旁有摊开的书和笔记本",
+        preferred_action="低头翻过一页书，拿起笔做简短记录",
+        preferred_activity="安静读一会儿书，把想到的内容记在本子上",
+        preferred_pose_pool=("手肘轻靠桌面，笔尖停在刚写完的一行旁",),
+    )
+    assert "当前活动：安静读一会儿书，把想到的内容记在本子上" in action
+    assert "动作瞬间：手肘轻靠桌面，笔尖停在刚写完的一行旁" in action
+    assert "动作瞬间：低头翻过一页书，拿起笔做简短记录" not in action
+
+
+def test_daily_forbidden_pose_is_removed_from_explicit_pool() -> None:
+    action = _scheduled_daily_action(
+        "站立等待",
+        "安静卧室",
+        "half_front",
+        selfie=True,
+        allowed_pose=("双手捧脸凑近镜头", "自然站立，双手垂在身侧"),
+        forbidden_pose=("双手捧脸",),
+    )
+    assert action == "自然站立，双手垂在身侧"
+
+
+def test_daily_forbidden_pose_is_removed_from_generated_variants() -> None:
+    forbidden = _DAILY_GESTURE_POOLS["standing"]
+    action = _scheduled_daily_action(
+        "站立等待",
+        "安静卧室",
+        "half_front",
+        selfie=True,
+        forbidden_pose=forbidden,
+    )
+    assert all(term not in action for term in forbidden)
+    assert action
 
 
 def test_daily_back_orientation_survives_a_mirror_scene_filter() -> None:

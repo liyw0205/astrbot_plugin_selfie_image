@@ -154,6 +154,18 @@ renderSelfieIdentity({...identity('image'), has_image:true, active_image_slot:2,
 assert.equal(context.SELFIE_REFERENCE_DATA_URL, '');
 assert.equal(el('selfiePreview').style.display, 'none');
 """,
+    "wardrobe_name_drafts_survive_refresh": r"""
+rememberWardrobeNameDraft('a', '未保存的新名称A');
+rememberWardrobeNameDraft('b', '未保存的新名称B');
+renderWardrobe({items:[{id:'a', name:'已保存旧名称A', enabled:true}, {id:'b', name:'已保存旧名称B', enabled:true}]});
+assert.ok(el('selfieWardrobeList').innerHTML.includes('未保存的新名称A'));
+assert.ok(el('selfieWardrobeList').innerHTML.includes('未保存的新名称B'));
+forgetWardrobeNameDraft('a', '未保存的新名称A');
+renderWardrobe({items:[{id:'a', name:'已保存新名称A', enabled:true}, {id:'b', name:'已保存旧名称B', enabled:true}]});
+assert.ok(el('selfieWardrobeList').innerHTML.includes('已保存新名称A'));
+assert.ok(!el('selfieWardrobeList').innerHTML.includes('未保存的新名称A'));
+assert.ok(el('selfieWardrobeList').innerHTML.includes('未保存的新名称B'));
+""",
     "startup_readiness_refreshes_open_selfie_page": r"""
 DASHBOARD_VISITED_TABS.add('selfie');
 const ready = refreshDashboardAfterStartupReady();
@@ -242,7 +254,8 @@ function respond(path, data) { take(path).resolve({data}); }
 const flush = () => new Promise(resolve => setImmediate(resolve));
 for (const name of ['refreshSelfie', 'refreshSelfieIdentity', 'renderSelfieIdentity',
   'refreshSelfieDailySchedule', 'retrySelfieDailySchedule', 'saveSelfieIdentityMode',
-  'beginSelfieMutation', 'enterApp', 'refreshDashboardAfterStartupReady', 'saveAppearanceType']) {
+  'beginSelfieMutation', 'enterApp', 'refreshDashboardAfterStartupReady', 'saveAppearanceType',
+  'rememberWardrobeNameDraft', 'forgetWardrobeNameDraft', 'renderWardrobe']) {
   globalThis[name] = vm.runInContext(name, context);
 }
 globalThis.DASHBOARD_VISITED_TABS = context.DASHBOARD_VISITED_TABS;

@@ -14,14 +14,14 @@ if __package__:
     from .release_checks import (
         ROOT, MAX_ARCHIVE_BYTES, MAX_FILE_BYTES, MAX_UNCOMPRESSED_BYTES,
         ReleaseCheckError, build_artifact, git_files, release_files,
-        validate_tag_version,
+        validate_tag_checkout,
         validate_json_files, validate_versions,
     )
 else:
     from release_checks import (
         ROOT, MAX_ARCHIVE_BYTES, MAX_FILE_BYTES, MAX_UNCOMPRESSED_BYTES,
         ReleaseCheckError, build_artifact, git_files, release_files,
-        validate_tag_version,
+        validate_tag_checkout,
         validate_json_files, validate_versions,
     )
 
@@ -41,7 +41,7 @@ def main() -> int:
     try:
         tracked = git_files(ROOT)
         version = (
-            validate_tag_version(ROOT, args.expected_tag)
+            validate_tag_checkout(ROOT, args.expected_tag)
             if args.expected_tag is not None
             else validate_versions(ROOT)
         )

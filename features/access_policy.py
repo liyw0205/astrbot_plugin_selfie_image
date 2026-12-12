@@ -94,6 +94,7 @@ def quota_error_message(
     enabled: bool,
     limit: int,
     requested_count: int = 1,
+    reserved_count: int = 0,
 ) -> str:
     permission_error = permission_denied_message(status)
     if permission_error:
@@ -104,9 +105,11 @@ def quota_error_message(
     users = usage_stats.get("users") if isinstance(usage_stats.get("users"), Mapping) else {}
     row = users.get(user_id) if isinstance(users.get(user_id), Mapping) else {}
     used = int(row.get("count", 0))
-    if used + max(1, requested_count) <= limit:
+    reserved = max(0, int(reserved_count or 0))
+    if used + max(1, requested_count) + reserved <= limit:
         return ""
-    return f"今日生图次数已用完：{used}/{limit}。"
+    active_suffix = f"（{reserved}张生成中）" if reserved else ""
+    return f"今日生图次数已用完：{used}/{limit}{active_suffix}。"
 
 
 def blocked_prompt_word(prompt: str, blocked_words: Iterable[str]) -> str:

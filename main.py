@@ -1652,6 +1652,9 @@ class SelfieImagePlugin(
             scene_light_provider=scene_provider,
             preferred_scene=(str(getattr(daily_event, "scene", "") or "").strip() or str(getattr(daily, "scene_by_period", {}).get(period) or "")) if daily else "",
             preferred_gesture=(str(getattr(daily_event, "action", "") or "").strip() or str(getattr(daily, "action_by_period", {}).get(period) or "")) if daily else "",
+            preferred_activity=(str(getattr(daily_event, "activity", "") or "").strip()) if daily_event else "",
+            preferred_pose_pool=getattr(daily_event, "allowed_pose", ()) if daily_event else (),
+            forbidden_pose_pool=getattr(daily_event, "forbidden_pose", ()) if daily_event else (),
             preferred_tags=getattr(daily_event, "tags", ()) if daily_event else (),
         )
 
@@ -1700,6 +1703,9 @@ class SelfieImagePlugin(
             scene_light_provider=scene_provider,
             preferred_scene=(str(getattr(daily_event, "scene", "") or "").strip() or str(getattr(daily, "scene_by_period", {}).get(period) or "")) if daily else "",
             preferred_action=(str(getattr(daily_event, "action", "") or "").strip() or str(getattr(daily, "action_by_period", {}).get(period) or "")) if daily else "",
+            preferred_activity=(str(getattr(daily_event, "activity", "") or "").strip()) if daily_event else "",
+            preferred_pose_pool=getattr(daily_event, "allowed_pose", ()) if daily_event else (),
+            forbidden_pose_pool=getattr(daily_event, "forbidden_pose", ()) if daily_event else (),
             preferred_tags=getattr(daily_event, "tags", ()) if daily_event else (),
         )
 

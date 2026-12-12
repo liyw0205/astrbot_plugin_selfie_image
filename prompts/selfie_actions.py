@@ -67,7 +67,56 @@ SELFIE_GESTURES = (
     "一只手比很小的 OK 手势",
     "双手捧杯刚抬眼",
     "刚坐好整理袖口",
+    "重心落在一条腿上，肩膀自然放松",
+    "手指轻碰耳侧，侧头听人说话",
+    "双手自然交叠在身前，动作停住",
+    "一侧手肘轻轻收在腰侧，视线自然停留",
+    "抬手把发尾拢到肩后，另一只手放松",
+    "下巴微收，手臂自然垂落",
 )
+
+_DAILY_GESTURE_POOLS = {
+    "support": (
+        "一手轻扶场景已有的支撑物，另一手自然整理衣摆，身体保持当前朝向",
+        "手肘轻搭在场景已有的支撑边缘，头部转向光线方向，肩背放松",
+        "手指轻扶支撑处，重心落在一条腿上，动作自然停住",
+    ),
+    "drink": (
+        "单手轻扶杯身，视线从杯沿自然抬起",
+        "双手捧着杯子，手指自然收拢，肩膀放松",
+        "放下杯子后手指轻搭在杯沿旁，微微侧头",
+    ),
+    "reading": (
+        "低头翻页后手指压住书页，肩背自然放松",
+        "合上书时指尖夹住书签，抬眼看向光落下的方向",
+        "手肘轻靠桌面，笔尖停在刚写完的一行旁",
+    ),
+    "meal": (
+        "坐在桌边自然用餐，一只手轻扶餐具，另一只手放松",
+        "用餐后把餐巾或手边小物整理好，肩背放松",
+        "端起杯子抿一口，随后把杯子放回桌面",
+    ),
+    "grooming": (
+        "抬手把发丝拢到耳后，另一只手整理衣领",
+        "手指轻碰耳饰，随后低头整理袖口",
+        "低头理顺衣摆，重心落在一条腿上",
+    ),
+    "walking": (
+        "迈步后自然停住，一脚在前，手臂随步伐放松",
+        "脚步放缓，侧头看向光线方向，肩膀不耸起",
+        "走到画面边缘时停步，一手轻碰随身衣物或包带",
+    ),
+    "seated": (
+        "坐稳后一手搭在膝上，另一手轻托脸侧",
+        "身体微微前倾，前臂搭在桌边，视线沿活动方向停留",
+        "靠回椅背，双手自然放在身前，肩膀放松",
+    ),
+    "standing": (
+        "双脚自然错开，重心落在一条腿上，手指轻碰耳侧",
+        "肩膀微侧，双手在身前自然交叠，动作停住",
+        "抬手整理发尾，另一只手自然垂落",
+    ),
+}
 
 SELFIE_CANDID_FINISHES = (
     "手机自动曝光略偏亮，局部高光稍微发白，但脸和服装颜色仍清楚",
@@ -456,32 +505,139 @@ def _daily_action_compatible(action: str, scene: str, shot: str) -> bool:
     return True
 
 
-def _safe_daily_action(scene: str, shot: str, *, selfie: bool) -> str:
+def _daily_gesture_variants(action: str, scene: str, shot: str, *, selfie: bool) -> List[str]:
+    """Turn one schedule pose into a small compatible pool instead of a fixed line."""
+    compact = re.sub(r"\s+", "", str(action or ""))
+    if not compact:
+        return []
+    if any(
+        token in compact
+        for token in ("栏杆", "窗台", "门框", "扶手", "扶住", "轻扶", "搭在", "靠墙", "靠坐", "倚靠", "靠在")
+    ):
+        key = "support"
+    elif any(token in compact for token in ("书", "笔记", "书签", "地图", "唱片", "目录")):
+        key = "reading"
+    elif any(token in compact for token in ("用餐", "早餐", "午餐", "晚餐", "茶点", "简餐", "吃")):
+        key = "meal"
+    elif any(token in compact for token in ("杯", "饮品", "咖啡", "茶", "温水")):
+        key = "drink"
+    elif any(token in compact for token in ("发丝", "头发", "发尾", "耳饰", "衣领", "袖口", "衣袖", "衣摆", "外套", "围巾", "包带")):
+        key = "grooming"
+    elif any(token in compact for token in ("走", "散步", "步道", "停步", "经过", "迈步", "站台")):
+        key = "walking"
+    elif any(token in compact for token in ("坐", "沙发", "床沿", "床边", "椅")):
+        key = "seated"
+    elif any(token in compact for token in ("站", "停住", "等待", "看向远处")):
+        key = "standing"
+    else:
+        key = ""
+    candidates = list(_DAILY_GESTURE_POOLS.get(key, SELFIE_GESTURES))
+    compatible = [item for item in candidates if _daily_action_compatible(item, scene, shot)]
+    if compatible:
+        return compatible
+    fallback = _selfie_gestures_for_scene(scene, shot) if selfie else _third_person_actions_for_scene(scene, shot)
+    return [item for item in fallback if _daily_action_compatible(item, scene, shot)] or fallback
+
+
+def _normalized_pose_text(value: str) -> str:
+    return re.sub(r"\s+", " ", str(value or "")).strip(" 。.,，；;")
+
+
+def _pose_is_forbidden(value: str, forbidden_pose: Iterable[str]) -> bool:
+    text = _normalized_pose_text(value)
+    if not text:
+        return False
+    return any(term and term in text for term in map(_normalized_pose_text, forbidden_pose))
+
+
+def _filter_forbidden_poses(values: Iterable[str], forbidden_pose: Iterable[str]) -> List[str]:
+    return [item for item in values if not _pose_is_forbidden(item, forbidden_pose)]
+
+
+def _neutral_daily_action(shot: str) -> str:
+    if shot in {"back_view", "back_three_quarter"}:
+        direction = "背后三分之四角度" if shot == "back_three_quarter" else "背部朝向镜头"
+        return f"肩颈自然放松，双手留在画外，身体保持{direction}，头部顺着身体方向"
+    if shot == "side_profile":
+        return "身体和头部保持同一朝向，手臂放松"
+    if shot == "walk_candid":
+        return "脚步停在原地，手臂随身体自然放松"
+    if shot in {"desk_sit", "sofa_casual"}:
+        return "保持当前坐姿，手臂放在身体附近，动作停住"
+    return "身体保持自然站姿，双手放松，动作刚好停住"
+
+
+def _scheduled_daily_action(
+    action: str,
+    scene: str,
+    shot: str,
+    *,
+    selfie: bool,
+    allowed_pose: Iterable[str] = (),
+    forbidden_pose: Iterable[str] = (),
+) -> str:
+    """Prefer a schedule's explicit pose pool; otherwise vary a compatible pose."""
+    forbidden = [
+        item for item in map(_normalized_pose_text, forbidden_pose)
+        if item
+    ]
+    allowed = [
+        re.sub(r"\s+", " ", str(item or "")).strip(" 。")
+        for item in allowed_pose
+        if str(item or "").strip()
+    ]
+    allowed = [
+        item for item in allowed
+        if _daily_action_compatible(item, scene, shot) and not _pose_is_forbidden(item, forbidden)
+    ]
+    if allowed:
+        return random.choice(allowed)
+    candidates = _filter_forbidden_poses(
+        _daily_gesture_variants(action, scene, shot, selfie=selfie), forbidden,
+    )
+    if candidates:
+        return random.choice(candidates)
+    return _safe_daily_action(scene, shot, selfie=selfie, forbidden_pose=forbidden)
+
+
+def _safe_daily_action(
+    scene: str,
+    shot: str,
+    *,
+    selfie: bool,
+    forbidden_pose: Iterable[str] = (),
+) -> str:
+    forbidden = [item for item in map(_normalized_pose_text, forbidden_pose) if item]
+
+    def choice(values: Iterable[str]) -> str:
+        allowed = _filter_forbidden_poses(values, forbidden)
+        return random.choice(allowed) if allowed else _neutral_daily_action(shot)
+
     if shot in {"back_view", "back_three_quarter"}:
         three_quarter = shot == "back_three_quarter"
         direction = "背后三分之四角度" if three_quarter else "背部朝向镜头"
         if _scene_has_support(scene):
-            return f"一手轻扶场景中已有的支撑物，另一手自然整理衣摆，身体保持{direction}，头部顺着身体方向"
+            return choice((f"一手轻扶场景中已有的支撑物，另一手自然整理衣摆，身体保持{direction}，头部顺着身体方向",))
         if _scene_contains(scene, "床沿", "床边", "椅", "座位", "沙发", "bed", "chair", "sofa"):
-            return f"在场景中已有的床沿或座位边自然坐下，一手搭在腿上，身体保持{direction}，头部顺着身体方向"
+            return choice((f"在场景中已有的床沿或座位边自然坐下，一手搭在腿上，身体保持{direction}，头部顺着身体方向",))
         if _scene_contains(scene, "走", "步道", "街", "走廊", "户外", "公园", "天台", "海边", "河边"):
-            return f"迈步后自然停顿，一脚向前、手臂随步伐放松，身体保持{direction}，头部顺着行进方向"
+            return choice((f"迈步后自然停顿，一脚向前，手臂随步伐放松，身体保持{direction}，头部顺着行进方向",))
         actions = (
             f"一只手抬到后脑自然整理发丝，另一只手放松，身体保持{direction}，头部顺着身体方向",
             f"双手在身前自然整理袖口，重心落在一条腿上，身体保持{direction}，头部顺着身体方向",
             f"若发型和发量允许，双手在后脑轻轻拢发，双肘自然展开；否则改为一手整理发丝，身体保持{direction}，不做夸张拉伸",
             f"一腿自然承重，另一脚轻轻错后，一手整理腰侧衣摆，身体保持{direction}，头部顺着身体方向",
         )
-        return random.choice(actions)
+        return choice(actions)
     if shot == "side_profile":
-        return "身体和头部自然朝向同一侧，手臂放松，不回头硬露正脸"
+        return choice(("身体和头部自然朝向同一侧，手臂放松，不回头硬露正脸",))
     if shot == "walk_candid":
-        return "行走中自然停步，头部顺着行进方向，手臂放松"
+        return choice(("行走中自然停步，头部顺着行进方向，手臂放松",))
     if shot in {"desk_sit", "sofa_casual"}:
-        return "在已有座位上自然坐好，手臂放松，动作刚好停住"
+        return choice(("在已有座位上自然坐好，手臂放松，动作刚好停住",))
     if selfie:
-        return random.choice(_selfie_gestures_for_scene(scene, shot))
-    return random.choice(_third_person_actions_for_scene(scene, shot))
+        return choice(_selfie_gestures_for_scene(scene, shot))
+    return choice(_third_person_actions_for_scene(scene, shot))
 
 
 def _requested_back_action(text: str, scene: str) -> str:
@@ -508,7 +664,7 @@ def _requested_back_action(text: str, scene: str) -> str:
 
 
 def _selfie_gestures_for_scene(scene: str, shot: str) -> List[str]:
-    gestures = list(SELFIE_GESTURES)
+    gestures = [str(gesture) for gesture in SELFIE_GESTURES]
     if not _scene_contains(scene, "杯", "咖啡馆", "咖啡店", "厨房", "cup", "cafe"):
         gestures = [gesture for gesture in gestures if "捧杯" not in gesture]
     if shot in {"mirror_half", "mirror_full"}:
@@ -646,10 +802,14 @@ def build_selfie_look_action(
     scene_light_provider: Callable[[str], Tuple[List[str], List[str]]] = period_scene_light_pools,
     preferred_scene: str = "",
     preferred_gesture: str = "",
+    preferred_activity: str = "",
+    preferred_pose_pool: Iterable[str] = (),
+    forbidden_pose_pool: Iterable[str] = (),
     preferred_tags: Iterable[str] = (),
 ) -> str:
     extra = re.sub(r"\s+", " ", str(extra_request or "")).strip(" 。")
     appearance_type = resolve_appearance_type(appearance_type, extra)
+    preferred_activity = re.sub(r"\s+", " ", str(preferred_activity or "")).strip(" 。")
     if looks_like_crop_waist_request(extra):
         return build_crop_waist_selfie_action(
             extra,
@@ -661,19 +821,28 @@ def build_selfie_look_action(
     action_intent = classify_action_camera_intent(extra, is_work=work_request)
     scenes, lights = scene_light_provider("selfie")
     explicit_scene = _has_explicit_staging_scene(extra)
-    event_context_enabled = bool(
+    requested_orientation = _requested_staging_orientation(extra)
+    outfit_override = extra_overrides_outfit(extra)
+    scene_context_enabled = bool(
         preferred_scene
         and not explicit_scene
-        and not _requested_staging_orientation(extra)
+        and not requested_orientation
+    )
+    activity_context_enabled = bool(
+        scene_context_enabled
         and not _has_explicit_action_override(extra)
     )
+    schedule_context_enabled = bool(
+        activity_context_enabled
+        and not outfit_override
+    )
     heart_pose = _requested_heart_pose(extra) or (
-        _requested_heart_pose(preferred_gesture) if event_context_enabled else ""
+        _requested_heart_pose(preferred_gesture) if schedule_context_enabled else ""
     )
     shot_pool = [item for item in SELFIE_SHOT_POOL if item[0] != avoid_shot]
     if not shot_pool:
         shot_pool = list(SELFIE_SHOT_POOL)
-    scene_source = [preferred_scene] if event_context_enabled else scenes
+    scene_source = [preferred_scene] if scene_context_enabled else scenes
     shot_pool = _shots_supported_by_scenes(
         shot_pool,
         scene_source,
@@ -681,11 +850,11 @@ def build_selfie_look_action(
     )
     shot_pool = _event_shot_pool(
         shot_pool,
-        scene=preferred_scene if event_context_enabled else "",
-        action=preferred_gesture if event_context_enabled else "",
-        tags=preferred_tags if event_context_enabled else (),
+        scene=preferred_scene if scene_context_enabled else "",
+        action=preferred_gesture if activity_context_enabled else "",
+        tags=preferred_tags if activity_context_enabled else (),
     )
-    orientation = _requested_staging_orientation(extra)
+    orientation = requested_orientation
     offscreen_camera = action_intent.requires_offscreen_camera or action_intent.explicit_camera == "offscreen"
     rear_hair_close_request = any(
         _has_positive_staging_term(extra, term) for term in COS_JSON_REAR_HAIR_REQUEST_TERMS
@@ -715,7 +884,7 @@ def build_selfie_look_action(
     )
     explicit_light = _has_explicit_staging_light(extra) or action_intent.needs_action_framing
     if shot in {"back_view", "back_three_quarter", "back_lookback"}:
-        preferred_compatible = event_context_enabled and _scene_supports_shot(preferred_scene, shot)
+        preferred_compatible = scene_context_enabled and _scene_supports_shot(preferred_scene, shot)
         scene = work_scene or ("" if explicit_scene else (preferred_scene if preferred_compatible else _pick_staging_scene(scenes, "back", shot)))
         requested_gesture = _requested_back_action(extra, extra if explicit_scene else scene)
         gesture = (
@@ -725,13 +894,20 @@ def build_selfie_look_action(
             if requested_gesture
             else work_action
             if work_request
-            else preferred_gesture
-            if event_context_enabled and preferred_gesture and _daily_action_compatible(preferred_gesture, scene, shot)
+            else _scheduled_daily_action(
+                preferred_gesture,
+                scene,
+                shot,
+                selfie=True,
+                allowed_pose=preferred_pose_pool,
+                forbidden_pose=forbidden_pose_pool,
+            )
+            if schedule_context_enabled
             else _safe_daily_action(scene, shot, selfie=True)
         )
         light = "" if explicit_light else random.choice(lights)
     else:
-        preferred_compatible = event_context_enabled and _scene_supports_shot(preferred_scene, shot)
+        preferred_compatible = scene_context_enabled and _scene_supports_shot(preferred_scene, shot)
         scene = work_scene or ("" if explicit_scene else (preferred_scene if preferred_compatible else _pick_staging_scene(scenes, orientation, shot)))
         gesture_scene = scene or next(
             (item for item in scenes if _scene_supports_shot(item, shot)),
@@ -745,8 +921,15 @@ def build_selfie_look_action(
             gesture = work_action
         else:
             gesture = (
-                preferred_gesture
-                if event_context_enabled and preferred_gesture and _daily_action_compatible(preferred_gesture, scene, shot)
+                _scheduled_daily_action(
+                    preferred_gesture,
+                    gesture_scene,
+                    shot,
+                    selfie=True,
+                    allowed_pose=preferred_pose_pool,
+                    forbidden_pose=forbidden_pose_pool,
+                )
+                if schedule_context_enabled
                 else _safe_daily_action(gesture_scene, shot, selfie=True)
             )
         light = "" if explicit_light else random.choice(lights)
@@ -787,6 +970,7 @@ def build_selfie_look_action(
             else f"本次机位：{SELFIE_SHOT_LINES.get(shot, SELFIE_SHOT_LINES['arm_half'])}"
         )
         + (f"场景倾向：{scene}。" if scene else "")
+        + (f"当前活动：{preferred_activity}。" if activity_context_enabled and preferred_activity else "")
         + (f"小动作：{gesture}。" if gesture else "")
         + (f"光线：{light}。" if light else "")
         + (f"手机随手拍质感：{capture_finish}。" if capture_finish else "")
@@ -815,24 +999,37 @@ def build_third_person_look_action(
     scene_light_provider: Callable[[str], Tuple[List[str], List[str]]] = period_scene_light_pools,
     preferred_scene: str = "",
     preferred_action: str = "",
+    preferred_activity: str = "",
+    preferred_pose_pool: Iterable[str] = (),
+    forbidden_pose_pool: Iterable[str] = (),
     preferred_tags: Iterable[str] = (),
 ) -> str:
     extra_request = re.sub(r"\s+", " ", str(extra_request or "")).strip(" 。")
+    preferred_activity = re.sub(r"\s+", " ", str(preferred_activity or "")).strip(" 。")
     scenes, lights = scene_light_provider("look_you")
     work_scene, work_action = _work_staging_hints(extra_request)
     work_request = bool(work_action)
     action_intent = classify_action_camera_intent(extra_request, is_work=work_request)
     explicit_scene = _has_explicit_staging_scene(extra_request)
+    requested_orientation = _requested_staging_orientation(extra_request)
+    outfit_override = extra_overrides_outfit(extra_request)
     shot_pool = [item for item in THIRD_PERSON_SHOT_POOL if item[0] != avoid_shot]
     if not shot_pool:
         shot_pool = list(THIRD_PERSON_SHOT_POOL)
-    event_context_enabled = bool(
+    scene_context_enabled = bool(
         preferred_scene
         and not explicit_scene
-        and not _requested_staging_orientation(extra_request)
+        and not requested_orientation
+    )
+    activity_context_enabled = bool(
+        scene_context_enabled
         and not _has_explicit_action_override(extra_request)
     )
-    scene_source = [preferred_scene] if event_context_enabled else scenes
+    schedule_context_enabled = bool(
+        activity_context_enabled
+        and not outfit_override
+    )
+    scene_source = [preferred_scene] if scene_context_enabled else scenes
     shot_pool = _shots_supported_by_scenes(
         shot_pool,
         scene_source,
@@ -840,11 +1037,11 @@ def build_third_person_look_action(
     )
     shot_pool = _event_shot_pool(
         shot_pool,
-        scene=preferred_scene if event_context_enabled else "",
-        action=preferred_action if event_context_enabled else "",
-        tags=preferred_tags if event_context_enabled else (),
+        scene=preferred_scene if scene_context_enabled else "",
+        action=preferred_action if activity_context_enabled else "",
+        tags=preferred_tags if activity_context_enabled else (),
     )
-    orientation = _requested_staging_orientation(extra_request)
+    orientation = requested_orientation
     shot = (
         "activity" if action_intent.requires_offscreen_camera
         else "back_lookback" if orientation in {"back", "back_three_quarter"} and _has_explicit_lookback(extra_request)
@@ -860,7 +1057,7 @@ def build_third_person_look_action(
     )
     explicit_light = _has_explicit_staging_light(extra_request) or action_intent.needs_action_framing
     if shot in {"back_view", "back_three_quarter", "back_lookback"}:
-        preferred_compatible = event_context_enabled and _scene_supports_shot(preferred_scene, shot)
+        preferred_compatible = scene_context_enabled and _scene_supports_shot(preferred_scene, shot)
         scene = work_scene or ("" if explicit_scene else (preferred_scene if preferred_compatible else _pick_staging_scene(scenes, "back", shot)))
         requested_action = _requested_back_action(extra_request, extra_request if explicit_scene else scene)
         action = (
@@ -868,13 +1065,20 @@ def build_third_person_look_action(
             if requested_action
             else work_action
             if work_request
-            else preferred_action
-            if event_context_enabled and preferred_action and _daily_action_compatible(preferred_action, scene, shot)
+            else _scheduled_daily_action(
+                preferred_action,
+                scene,
+                shot,
+                selfie=False,
+                allowed_pose=preferred_pose_pool,
+                forbidden_pose=forbidden_pose_pool,
+            )
+            if schedule_context_enabled
             else _safe_daily_action(scene, shot, selfie=False)
         )
         light = "" if explicit_light else random.choice(lights)
     else:
-        preferred_compatible = event_context_enabled and _scene_supports_shot(preferred_scene, shot)
+        preferred_compatible = scene_context_enabled and _scene_supports_shot(preferred_scene, shot)
         scene = work_scene or ("" if explicit_scene else (preferred_scene if preferred_compatible else _pick_staging_scene(scenes, orientation, shot)))
         action_scene = scene or next(
             (item for item in scenes if _scene_supports_shot(item, shot)),
@@ -883,8 +1087,15 @@ def build_third_person_look_action(
         action = (
             work_action
             if work_request
-            else preferred_action
-            if event_context_enabled and preferred_action and _daily_action_compatible(preferred_action, scene, shot)
+            else _scheduled_daily_action(
+                preferred_action,
+                action_scene,
+                shot,
+                selfie=False,
+                allowed_pose=preferred_pose_pool,
+                forbidden_pose=forbidden_pose_pool,
+            )
+            if schedule_context_enabled
             else _safe_daily_action(action_scene, shot, selfie=False)
         )
         light = "" if explicit_light else random.choice(lights)
@@ -902,6 +1113,7 @@ def build_third_person_look_action(
         + "保持 AI 当前形象、今日穿搭和生活状态一致。"
         + f"本次机位：{THIRD_PERSON_SHOT_LINES.get(shot, THIRD_PERSON_SHOT_LINES['half_front'])}"
         + (f"场景倾向：{scene}。" if scene else "")
+        + (f"当前活动：{preferred_activity}。" if activity_context_enabled and preferred_activity else "")
         + (f"动作瞬间：{action}。" if action else "")
         + (f"光线：{light}。" if light else "")
         + "生活化随手记录感，不要影楼硬摆。"

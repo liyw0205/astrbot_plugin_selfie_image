@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+import threading
+from types import SimpleNamespace
 
 from astrbot_plugin_selfie_image import main as main_module
 from astrbot_plugin_selfie_image.generation.image_command_service import ImageCommandService
@@ -113,3 +115,34 @@ def test_image_prompt_adapter_is_reused_and_preserves_plugin_parser_contract():
     assert plugin._get_image_prompt_service() is service
     assert plugin._image_parser_defaults() == ("3:4", "2K")
     assert plugin._extract_command_count("2 测试", allow_trailing=True) == ("测试", 2)
+
+
+def _quota_plugin(used: int, reservations: dict) -> SimpleNamespace:
+    return SimpleNamespace(
+        config=SimpleNamespace(image_enable_daily_limit=True, image_daily_limit_count=10),
+        _usage_lock=threading.RLock(),
+        _quota_reservation_lock=threading.RLock(),
+        _quota_reservations=reservations,
+        _permission_denied_message=lambda _event: "",
+        _access_status=lambda _event: {"user_id": "user-1", "allowed": True, "unlimited": False},
+        _current_usage_stats=lambda: {"users": {"user-1": {"count": used}}},
+    )
+
+
+def test_quota_error_reports_images_already_generating():
+    plugin = _quota_plugin(8, {"active-task": {"user_id": "user-1", "count": 2}})
+    service = GenerationTaskService(plugin)
+
+    message = service.quota_error_message(SimpleNamespace(user_id="user-1"), 1)
+
+    assert message == "今日生图次数已用完：8/10（2张生成中）。"
+
+
+def test_reserve_quota_error_reports_images_already_generating():
+    plugin = _quota_plugin(8, {"active-task": {"user_id": "user-1", "count": 2}})
+    service = GenerationTaskService(plugin)
+
+    message = service.reserve_quota_for_task("new-task", SimpleNamespace(user_id="user-1"), 1)
+
+    assert message == "今日生图次数已用完：8/10（2张生成中）。"
+    assert "new-task" not in plugin._quota_reservations

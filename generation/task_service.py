@@ -66,7 +66,8 @@ class GenerationTaskService:
             plugin._current_usage_stats(),
             enabled=plugin.config.image_enable_daily_limit,
             limit=plugin.config.image_daily_limit_count,
-            requested_count=max(1, int(requested_count or 1)) + reserved,
+            requested_count=max(1, int(requested_count or 1)),
+            reserved_count=reserved,
         )
 
     def reserve_quota_for_task(
@@ -99,17 +100,22 @@ class GenerationTaskService:
             plugin._usage_lock = usage_lock
         with reservation_lock, usage_lock:
             stats = plugin._current_usage_stats()
-            users = stats.get("users") if isinstance(stats.get("users"), dict) else {}
-            row = users.get(user_id) if isinstance(users.get(user_id), dict) else {}
-            used = int(row.get("count") or 0)
             reserved = sum(
                 int(item.get("count") or 0)
                 for item in reservations.values()
                 if str(item.get("user_id") or "") == user_id
             )
             limit = int(getattr(plugin.config, "image_daily_limit_count", 0) or 0)
-            if used + reserved + count > limit:
-                return f"今日生图次数已用完：{used + reserved}/{limit}。"
+            error = quota_error_message(
+                status,
+                stats,
+                enabled=True,
+                limit=limit,
+                requested_count=count,
+                reserved_count=reserved,
+            )
+            if error:
+                return error
             reservations[str(task_id)] = {
                 "user_id": user_id,
                 "count": count,
