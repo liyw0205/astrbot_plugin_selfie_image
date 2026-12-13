@@ -155,13 +155,15 @@ async function main() {
       const readsAfterLoad = calls.length;
       await evaluate("navigateToTab('base'); navigateToTab('selfie');");
       assert.equal(calls.length, readsAfterLoad, 'quick tab switches refetched fresh state');
-      assert.deepEqual(await evaluate("Array.from($('selfieAppearanceType').options, option => option.value)"), ['auto', 'real', 'real_emoji', 'real_white_circle', 'anime']);
+      assert.deepEqual(await evaluate("Array.from($('selfieAppearanceType').options, option => option.value)"), ['auto', 'real', 'real_emoji', 'real_white_circle', 'anime', 'anime_cel']);
       const dailyReads = calls.filter(call => call.path === '/api/selfie-profile/ensure-today').length;
       const poolBeforeAppearance = JSON.stringify(state.image_pool);
-      for (const kind of ['real_emoji', 'real', 'real_white_circle']) {
+      const appearanceLabels = {real_emoji:'真人-emoji', real:'真人', real_white_circle:'真人-白色圆块', anime:'动漫-偏柔光京阿尼', anime_cel:'动漫-赛璐璐'};
+      for (const kind of ['anime', 'anime_cel', 'real_emoji', 'real', 'real_white_circle']) {
         await evaluate(`$('selfieAppearanceType').value = ${JSON.stringify(kind)}; $('selfieAppearanceType').dispatchEvent(new Event('change', {bubbles:true}));`);
         await until(`SELFIE_IDENTITY_DATA.appearance_type === ${JSON.stringify(kind)}`);
         assert.equal(state.appearance_type, kind);
+        assert.equal(await evaluate(`$('selfieStatus').textContent.includes(${JSON.stringify(appearanceLabels[kind])})`), true);
         const mutation = calls.filter(call => call.path === '/api/selfie-appearance-type').at(-1);
         assert.deepEqual(mutation.body, {appearance_type:kind});
       }

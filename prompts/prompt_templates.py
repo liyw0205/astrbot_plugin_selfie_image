@@ -16,7 +16,10 @@ from ..cos.leg_focus import (
     leg_focus_appearance_prompt,
 )
 from ..cos.cos_looks import finalize_cos_prompt_for_request
-from ..prompts.appearance_medium import adapt_authored_prompt_for_medium
+from .appearance_medium import (
+    ANIME_APPEARANCE_TYPES, ANIME_CEL_STYLE_EN, ANIME_CEL_STYLE_ZH,
+    adapt_authored_prompt_for_medium,
+)
 from .group_prompt_pool import (
     group_outfit_prompt, group_scene_prompt, has_group_composition_contract, strip_group_outfit_contract,
 )
@@ -74,6 +77,7 @@ COS_HAIR_OVERRIDE_CONTRACT_EN = (
 APPEARANCE_OUTPUT_PROMPTS_ZH = {
     "real": "最终画面统一为写实真人照片；如提示词提到动漫或游戏角色，只保留其服装、配色和造型，不生成插画或混合画风。",
     "anime": "最终画面统一为 2D 柔光京阿尼风格动漫插画；自拍、手机、照片、摄影和 COS 仅控制构图与内容，不生成真人摄影或混合画风。",
+    "anime_cel": "最终画面统一为" + ANIME_CEL_STYLE_ZH + "自拍、手机、照片、摄影和 COS 仅控制构图与内容。",
 }
 
 
@@ -185,8 +189,11 @@ def resolve_appearance_type(appearance_type: str, user_text: str = "") -> str:
         "动漫": "anime",
         "动画": "anime",
         "二次元": "anime",
+        "动漫-偏柔光京阿尼": "anime",
+        "动漫-赛璐璐": "anime_cel",
+        "赛璐璐": "anime_cel",
     }.get(configured, configured)
-    if configured not in {"auto", "real", "real_emoji", "real_white_circle", "anime"}:
+    if configured not in {"auto", "real", "real_emoji", "real_white_circle", *ANIME_APPEARANCE_TYPES}:
         configured = "auto"
 
     text = str(user_text or "")
@@ -205,6 +212,10 @@ def resolve_appearance_type(appearance_type: str, user_text: str = "") -> str:
             r"动画(?:风格|插画|画风)|漫画风格|插画风格",
             r"\b(?:anime\s+(?:style|illustration|art|look)|2d\s+anime|cartoon\s+illustration)\b",
         ),
+        "anime_cel": (
+            r"赛璐璐(?:动漫|动画|风格|画风|插画)?",
+            r"\bcel[- ]shad(?:ed|ing)(?:\s+anime)?\b",
+        ),
     }
     negation = re.compile(
         r"(?:不要|不想(?:要)?|避免|禁止|拒绝|不(?:使用|需要|生成|绘制|画成|做成|采用|是)?|别(?:用|画成|做成)?)"
@@ -213,14 +224,28 @@ def resolve_appearance_type(appearance_type: str, user_text: str = "") -> str:
         re.I,
     )
     matches = []
-    opposite = {"real": "anime", "anime": "real"}
+    opposite = {"real": "anime", "anime": "real", "anime_cel": "anime"}
     for kind, patterns in explicit_patterns.items():
         for pattern in patterns:
             for match in re.finditer(pattern, text, re.I):
                 prefix = text[max(0, match.start() - 32) : match.start()]
-                matches.append(
-                    (match.start(), opposite[kind] if negation.search(prefix) else kind)
+                if kind == "anime" and re.search(
+                    r"(?:赛璐璐(?:动漫|动画)?(?:风格|画风|插画)?|cel[- ]shad(?:ed|ing)(?:\s+anime)?)\s*(?:的)?$",
+                    prefix,
+                    re.I,
+                ):
+                    continue
+                resolved_kind = (
+                    opposite[kind]
+                    if negation.search(prefix)
+                    else configured if kind == "anime" and configured == "anime_cel"
+                    else kind
                 )
+                matches.append((match.start(), resolved_kind))
+    for match in re.finditer(r"(?:偏)?柔光京阿尼|Kyoto\s+Animation", text, re.I):
+        prefix = text[max(0, match.start() - 32):match.start()]
+        if not negation.search(prefix):
+            matches.append((match.start(), "anime"))
     cover_matches = []
     cover_negation = re.compile(
         r"(?:取消|去掉|移除|不用|不加|不需要)\s*$|\b(?:without|remove)\s+(?:the\s+)?$", re.I,
@@ -303,7 +328,7 @@ def photographic_realism_prompt(
 ) -> str:
     """Apply one shared photographic finish without changing shot or medium."""
     kind = resolve_appearance_type(appearance_type)
-    if kind == "anime":
+    if kind in ANIME_APPEARANCE_TYPES:
         return ""
     existing = re.sub(r"\s+", " ", str(existing_text or ""))
     if language == "en":
@@ -626,6 +651,10 @@ def build_selfie_builtin_prompt(
         face_cover = face_cover_prompt(
             effective_appearance_type, language=language, existing_text=prompt,
         )
+        if effective_appearance_type == "anime_cel":
+            final_style = ANIME_CEL_STYLE_EN if language == "en" else APPEARANCE_OUTPUT_PROMPTS_ZH["anime_cel"]
+            if final_style in prompt:
+                final_style = ""
         return _join(prompt, realism, face_cover, final_style)
 
     is_cos = raw_is_cos
@@ -660,9 +689,10 @@ def build_selfie_builtin_prompt(
         style = {
             "real": "realistic photographic",
             "anime": "soft Kyoto Animation-like anime with a finer face and ethereal atmosphere",
+            "anime_cel": "Japanese 2D cel-shaded anime with crisp line art and clean flat colors",
             "auto": "the primary identity reference's visual medium",
         }.get(effective_medium, "the primary reference's visual medium")
-        if effective_appearance_type == "anime":
+        if effective_appearance_type in ANIME_APPEARANCE_TYPES:
             opening = (
                 "Create one cohesive soft Kyoto Animation-like anime illustration with a natural vertical legwear-focused outfit composition."
                 if is_legs and feet_cropped
@@ -674,6 +704,8 @@ def build_selfie_builtin_prompt(
                 if is_group_contract
                 else "Create one cohesive soft Kyoto Animation-like anime illustration in vertical smartphone selfie composition."
             )
+            if effective_appearance_type == "anime_cel":
+                opening = opening.replace("soft Kyoto Animation-like", "Japanese 2D cel-shaded")
         elif is_legs:
             opening = (
                 f"Create one natural {style} vertical legwear-focused outfit photograph."

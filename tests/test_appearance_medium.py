@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sys
+import random
 import tempfile
 from pathlib import Path
 
@@ -20,10 +21,12 @@ from astrbot_plugin_selfie_image.cos.cos_looks import (
     get_cos_look_by_id,
     normalize_cos_prompt_negatives,
 )
+from astrbot_plugin_selfie_image.cos.leg_focus import build_leg_focus_action
 from astrbot_plugin_selfie_image.features.persona import (
     PersonaManager,
     appearance_type_output_instruction,
     extract_user_action_text,
+    normalize_appearance_type,
 )
 from astrbot_plugin_selfie_image.prompts.selfie_actions import (
     build_selfie_look_action,
@@ -44,6 +47,66 @@ def test_explicit_request_medium_overrides_saved_setting():
     assert resolve_appearance_type("anime", "不要生成动漫风格") == "real"
     assert resolve_appearance_type("anime", "自然自拍") == "anime"
     assert resolve_appearance_type("invalid", "自然自拍") == "auto"
+
+
+def test_cel_anime_type_aliases_persist_and_resolve_without_losing_soft_anime():
+    assert normalize_appearance_type("动漫-偏柔光京阿尼") == "anime"
+    assert normalize_appearance_type("动漫-赛璐璐") == "anime_cel"
+    assert resolve_appearance_type("anime_cel", "自拍") == "anime_cel"
+    assert resolve_appearance_type("anime_cel", "动漫风格") == "anime_cel"
+    assert resolve_appearance_type("anime_cel", "不要赛璐璐") == "anime"
+    assert resolve_appearance_type("real", "赛璐璐动漫风格") == "anime_cel"
+    assert resolve_appearance_type("real", "赛璐璐风格的动漫插画") == "anime_cel"
+    assert resolve_appearance_type("anime_cel", "偏柔光京阿尼") == "anime"
+
+    with tempfile.TemporaryDirectory() as tmp:
+        persona = PersonaManager(tmp)
+        persona.set_appearance_type("动漫-赛璐璐")
+        reloaded = PersonaManager(tmp)
+
+    assert reloaded.get_appearance_type() == "anime_cel"
+    assert reloaded.appearance_type_label() == "动漫-赛璐璐"
+
+
+def test_cel_anime_type_reaches_selfie_cos_legs_group_and_english_prompts():
+    random_state = random.getstate()
+    try:
+        random.seed(1)
+        cel_terms = ("赛璐璐", "清晰线稿", "干净平涂")
+        cos_action = build_cos_look_action(
+            "",
+            camera="third",
+            appearance_type="anime_cel",
+            picker=lambda **_: {
+                "id": "cel_medium_test",
+                "title": "赛璐璐媒介测试",
+                "cos_type": "测试",
+                "prompt": "换装为测试角色 COS：真人摄影效果，自然皮肤纹理。",
+            },
+        )
+        actions = (
+            "自拍",
+            cos_action,
+            build_leg_focus_action("", appearance_type="anime_cel"),
+            build_group_selfie_action(appearance_type="anime_cel"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            persona = PersonaManager(tmp)
+            persona.set_appearance_type("anime_cel")
+            prompts = [persona.build_selfie_prompt(action, "", "", True) for action in actions]
+    finally:
+        random.setstate(random_state)
+
+    for prompt in prompts:
+        assert all(term in prompt for term in cel_terms)
+        assert "最终成像媒介保持写实真人摄影" not in prompt
+        assert "柔光京阿尼风格动漫插画" not in prompt
+    assert _COS_ANIME_NEGATIVE_PROMPT in cos_action
+
+    english = build_selfie_builtin_prompt("自拍", language="en", appearance_type="anime_cel")
+    assert english.startswith("Create one cohesive Japanese 2D cel-shaded anime illustration")
+    assert "crisp line art" in english
+    assert "soft Kyoto Animation-like anime illustration" not in english
 
 
 @pytest.mark.parametrize("configured,user_text,expected", [

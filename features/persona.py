@@ -68,7 +68,9 @@ from .daily_prompt_pools import (
 )
 from .identity_pool import IdentityPoolMixin
 from ..prompts.body_identity import build_body_identity_prompt
-from ..prompts.appearance_medium import adapt_authored_prompt_for_medium
+from ..prompts.appearance_medium import (
+    ANIME_APPEARANCE_TYPES, ANIME_CEL_STYLE_ZH, adapt_authored_prompt_for_medium,
+)
 from ..prompts.prompt_templates import (
     APPEARANCE_OUTPUT_PROMPTS_ZH,
     COS_COVERED_EYES_IDENTITY_CONTRACT_ZH,
@@ -94,13 +96,14 @@ from ..prompts.group_identity import (
 )
 
 
-APPEARANCE_TYPES = ("auto", "real", "real_emoji", "real_white_circle", "anime")
+APPEARANCE_TYPES = ("auto", "real", "real_emoji", "real_white_circle", "anime", "anime_cel")
 APPEARANCE_TYPE_LABELS = {
     "auto": "自动",
     "real": "真人",
     "real_emoji": "真人-emoji",
     "real_white_circle": "真人-白色圆块",
-    "anime": "动漫",
+    "anime": "动漫-偏柔光京阿尼",
+    "anime_cel": "动漫-赛璐璐",
 }
 
 DAILY_PERIOD_KEYS = ("morning", "noon", "afternoon", "evening", "night", "late_night")
@@ -136,6 +139,9 @@ def normalize_appearance_type(value: Any) -> str:
         "动漫": "anime",
         "二次元": "anime",
         "动画": "anime",
+        "动漫-偏柔光京阿尼": "anime",
+        "动漫-赛璐璐": "anime_cel",
+        "赛璐璐": "anime_cel",
     }
     if raw in aliases:
         return aliases[raw]
@@ -162,10 +168,15 @@ def appearance_type_instruction(
             + ("COS 池中的角色和服装描述照常执行。" if is_cos else "")
             + gender_lock
         )
-    if kind == "anime":
+    if kind in ANIME_APPEARANCE_TYPES:
+        style = (
+            f"形象类型：{APPEARANCE_TYPE_LABELS[kind]}。主角形象是动漫人物；" + ANIME_CEL_STYLE_ZH
+            if kind == "anime_cel" else
+            "形象类型：动漫-偏柔光京阿尼。主角形象是动漫人物；最终成像媒介保持统一的 2D 柔光京阿尼风格动漫插画与动漫五官体态；脸更细，气质更仙风；"
+        )
         return (
-            "形象类型：动漫。主角形象是动漫人物；最终成像媒介保持统一的 2D 柔光京阿尼风格动漫插画与动漫五官体态；自拍、照片、摄影和 COS 只描述镜头构图、动作、服装与场景，不代表真人摄影；"
-            "脸更细，气质更仙风；"
+            style
+            + "自拍、照片、摄影和 COS 只描述镜头构图、动作、服装与场景，不代表真人摄影；"
             "即使参考图偏写实，也只保留同一人的身份特征并改画成动漫版，不要换成另一个角色；不得混合真人照片与动漫画风。"
             + ("COS 池中的真人 COSER 只表示角色扮演内容，按动漫人物绘制。" if is_cos else "")
             + gender_lock
@@ -186,6 +197,13 @@ def appearance_type_output_instruction(appearance_type: str) -> str:
 
 def group_style_lines(appearance_type: str) -> list[str]:
     kind = normalize_appearance_type(appearance_type)
+    if kind == "anime_cel":
+        return [
+            "整张合影统一为" + ANIME_CEL_STYLE_ZH
+            + "真人参考保留各自身份线索并改画为同一赛璐璐动漫风格，各人体型比例独立。",
+            group_scene_prompt(),
+            build_group_companion_identity_prompt(appearance_type=kind),
+        ]
     if kind == "anime":
         return [
             "整张合影统一为柔光京阿尼动漫，柔和散射光、细腻线条、清秀精致面容与清透仙气；真人参考保留身份线索并改画为同一动漫风格，各人体型比例独立，不混入真人摄影、粗线厚涂或夸张漫画造型。",
@@ -2501,8 +2519,8 @@ class PersonaManager(IdentityPoolMixin):
                 mode_lines.extend(("【合影 / 同框模式】", act))
             else:
                 mode_lines.append("【合影 / 同框模式】")
-                if appearance_type == "anime":
-                    mode_lines.append("先确定你自己的柔光京阿尼动漫形象，再把每张额外参考图落实为独立的同框动漫人物。")
+                if appearance_type in ANIME_APPEARANCE_TYPES:
+                    mode_lines.append(f"先确定你自己的{APPEARANCE_TYPE_LABELS[appearance_type]}形象，再把每张额外参考图落实为独立的同框动漫人物。")
                 elif appearance_type == "real" or appearance_type in FACE_COVER_PROMPTS:
                     mode_lines.append("先确定你自己的写实形象，再把每张额外参考图落实为独立的同框写实人物。")
                 else:
@@ -2877,17 +2895,17 @@ class PersonaManager(IdentityPoolMixin):
                 )
         elif intent.is_cos_look:
             subject_photo_label = {
-                "third": "动漫风格他拍画面" if appearance_type == "anime" else "日常他拍照片",
-                "first": "第一视角动漫画面" if appearance_type == "anime" else "第一视角照片",
-                "selfie": "自拍动漫画面" if appearance_type == "anime" else "自拍照片",
+                "third": "动漫风格他拍画面" if appearance_type in ANIME_APPEARANCE_TYPES else "日常他拍照片",
+                "first": "第一视角动漫画面" if appearance_type in ANIME_APPEARANCE_TYPES else "第一视角照片",
+                "selfie": "自拍动漫画面" if appearance_type in ANIME_APPEARANCE_TYPES else "自拍照片",
             }.get(
                 intent.camera_kind or ("third" if intent.is_third_person_photo else "selfie"),
-                "自拍动漫画面" if appearance_type == "anime" else "自拍照片",
+                "自拍动漫画面" if appearance_type in ANIME_APPEARANCE_TYPES else "自拍照片",
             )
         elif intent.is_group_photo:
-            subject_photo_label = "动漫合影画面" if appearance_type == "anime" else "合影照片"
+            subject_photo_label = "动漫合影画面" if appearance_type in ANIME_APPEARANCE_TYPES else "合影照片"
         else:
-            if appearance_type == "anime":
+            if appearance_type in ANIME_APPEARANCE_TYPES:
                 subject_photo_label = "日常他拍动漫画面" if intent.is_third_person_photo and not intent.is_group_photo else "动漫自拍画面"
             else:
                 subject_photo_label = "日常他拍照片" if intent.is_third_person_photo and not intent.is_group_photo else "自拍照片"
@@ -2912,7 +2930,7 @@ class PersonaManager(IdentityPoolMixin):
             output_lines = [
                 (
                     "【生成要求】按以上身份、场景和动作生成一张完整自然的竖屏动漫插画。"
-                    if appearance_type == "anime"
+                    if appearance_type in ANIME_APPEARANCE_TYPES
                     else "【生成要求】按以上身份、场景和动作生成一张完整自然的竖屏照片。"
                 ),
                 *anatomy_constraint_lines(style="general"),

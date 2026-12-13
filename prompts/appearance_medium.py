@@ -4,6 +4,23 @@ from __future__ import annotations
 
 import re
 
+ANIME_APPEARANCE_TYPES = frozenset({"anime", "anime_cel"})
+ANIME_TYPE_ALIASES = frozenset({
+    *ANIME_APPEARANCE_TYPES, "cartoon", "2d", "动漫", "动画", "二次元",
+    "动漫-偏柔光京阿尼", "动漫-赛璐璐", "赛璐璐",
+})
+ANIME_CEL_STYLE_ZH = (
+    "纯正日系 2D 赛璐璐动漫插画，清晰线稿、干净平涂与分层色块阴影；"
+    "复古动漫截图质感，色彩通透，光线方向遵循当前场景；"
+    "不混入厚涂、3D 感、塑料光泽或真人摄影质感。"
+)
+ANIME_CEL_STYLE_EN = (
+    "Pure Japanese 2D cel-shaded anime illustration with crisp line art, clean flat colors, "
+    "and discrete layered shadow shapes. Retro anime screenshot texture, clear colors, "
+    "and lighting consistent with the selected scene. Do not mix in painterly rendering, "
+    "3D rendering, plastic gloss, or live-action photography."
+)
+
 
 _NEGATIVE_STYLE_CONTEXT = re.compile(
     r"(?:不要|不想要|避免|禁止|不得|不(?:生成|出现|添加|绘制|使用|是|想|需要)?|"
@@ -83,6 +100,14 @@ _REFERENCE_REPLACEMENTS = (
     ),
 )
 
+_CEL_REPLACEMENTS = tuple(
+    (pattern, replacement.replace("柔光动漫插画", "赛璐璐动漫插画")
+     .replace("柔和明暗", "分层色块明暗")
+     .replace("soft anime illustration", "cel-shaded anime illustration")
+     .replace("softly shaded skin tones", "cel-shaded skin tones"))
+    for pattern, replacement in _ANIME_REPLACEMENTS
+)
+
 
 def adapt_authored_prompt_for_medium(
     text: str,
@@ -93,7 +118,9 @@ def adapt_authored_prompt_for_medium(
     """Keep camera and lighting cues while removing authored medium conflicts."""
     raw = str(text or "")
     kind = str(appearance_type or "auto").strip().lower()
-    if kind in {"anime", "cartoon", "2d", "动漫", "动画", "二次元"}:
+    if kind in {"anime_cel", "动漫-赛璐璐", "赛璐璐"}:
+        replacements = _CEL_REPLACEMENTS
+    elif kind in ANIME_TYPE_ALIASES:
         replacements = _ANIME_REPLACEMENTS
     elif kind in {"auto", "automatic", "自动", ""} and has_reference_image:
         replacements = _REFERENCE_REPLACEMENTS

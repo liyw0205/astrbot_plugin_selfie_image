@@ -9,7 +9,7 @@ from collections.abc import Callable, Iterable, Mapping
 from itertools import product
 from typing import Any, Dict, List, Optional, Tuple
 
-from ..prompts.appearance_medium import adapt_authored_prompt_for_medium
+from ..prompts.appearance_medium import ANIME_TYPE_ALIASES, adapt_authored_prompt_for_medium
 from .cos_looks_loader import (
     COS_JSON_COMBINATIONS,
     COS_JSON_COMPOSITIONS,
@@ -94,7 +94,7 @@ def normalize_cos_prompt_negatives(
 ) -> str:
     """Normalize shared COS exclusions for the selected visual medium."""
     kind = str(appearance_type or "").strip().lower()
-    anime_medium = kind in {"anime", "cartoon", "2d", "动漫", "动画", "二次元"}
+    anime_medium = kind in ANIME_TYPE_ALIASES
     reference_medium = kind in {"auto", "automatic", "自动", ""} and preserve_reference_medium
     text = str(prompt or "").strip()
     if not text:
@@ -134,8 +134,7 @@ def adapt_cos_prompt_for_appearance(
 ) -> str:
     """Treat pool cosplayer wording as role semantics, not a forced medium."""
     text = str(prompt or "")
-    anime_kinds = {"anime", "cartoon", "2d", "动漫", "动画", "二次元"}
-    if str(appearance_type or "").strip().lower() in anime_kinds:
+    if str(appearance_type or "").strip().lower() in ANIME_TYPE_ALIASES:
         text = re.sub(r"真人\s*COSER", "动漫风格 COS 人物", text, flags=re.I)
     return adapt_authored_prompt_for_medium(
         text,
@@ -2885,7 +2884,7 @@ def finalize_cos_prompt_for_request(
         for item in COS_SPECIAL_LOOK_SETS
     )
     kind = str(appearance_type or "auto").strip().lower()
-    medium_specific = kind in {"anime", "cartoon", "2d", "动漫", "动画", "二次元"}
+    medium_specific = kind in ANIME_TYPE_ALIASES
     medium_specific = medium_specific or (kind in {"", "auto", "automatic", "自动"} and has_refs)
     if special and not medium_specific:
         return raw

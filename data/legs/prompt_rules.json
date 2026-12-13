@@ -33,6 +33,10 @@
     "anime": {
       "zh": "成片采用统一的 2D 柔光京阿尼风格动漫插画；光线方向与场景一致，用连贯明暗表现衣料褶皱和支撑接触阴影，不混入真人皮肤纹理。",
       "en": "Render a cohesive 2D anime illustration in a soft Kyoto Animation-like style. Use lighting consistent with the scene and coherent shading for fabric folds and contact shadows, without photorealistic skin texture."
+    },
+    "anime_cel": {
+      "zh": "成片采用统一的日系 2D 赛璐璐动漫插画，使用清晰线稿、干净平涂与分层色块阴影；光线方向与场景一致，不混入厚涂、3D 感、塑料光泽或真人摄影质感。",
+      "en": "Render a cohesive Japanese 2D cel-shaded anime illustration with crisp line art, clean flat colors, and discrete layered shadow shapes. Keep lighting consistent with the scene and avoid painterly rendering, 3D gloss, or live-action photography."
     }
   }
 }
