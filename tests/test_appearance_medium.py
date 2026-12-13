@@ -28,6 +28,11 @@ from astrbot_plugin_selfie_image.features.persona import (
     extract_user_action_text,
     normalize_appearance_type,
 )
+from astrbot_plugin_selfie_image.prompts.appearance_medium import (
+    ANIME_STYLE_LABELS,
+    ANIME_STYLE_OPENING_EN,
+    ANIME_STYLE_PROMPTS_ZH,
+)
 from astrbot_plugin_selfie_image.prompts.selfie_actions import (
     build_selfie_look_action,
     build_group_selfie_action,
@@ -66,6 +71,49 @@ def test_cel_anime_type_aliases_persist_and_resolve_without_losing_soft_anime():
 
     assert reloaded.get_appearance_type() == "anime_cel"
     assert reloaded.appearance_type_label() == "动漫-赛璐璐"
+
+
+@pytest.mark.parametrize("kind,label", ANIME_STYLE_LABELS.items())
+def test_anime_style_aliases_and_single_request_selection(kind, label):
+    assert normalize_appearance_type(label) == kind
+    assert normalize_appearance_type(label.removeprefix("动漫-")) == kind
+    assert resolve_appearance_type("real", label) == kind
+    assert resolve_appearance_type(kind, "自拍") == kind
+    assert ANIME_STYLE_PROMPTS_ZH[kind] in appearance_type_output_instruction(kind)
+
+
+@pytest.mark.parametrize(
+    "kind", [kind for kind in ANIME_STYLE_LABELS if kind not in {"anime", "anime_cel"}],
+)
+def test_added_anime_styles_reach_selfie_cos_legs_group_and_english(kind):
+    cos_action = build_cos_look_action(
+        "",
+        camera="third",
+        appearance_type=kind,
+        picker=lambda **_: {
+            "id": f"{kind}_medium_test",
+            "title": "画风媒介测试",
+            "cos_type": "测试",
+            "prompt": "换装为测试角色 COS：真人摄影效果，自然皮肤纹理。",
+        },
+    )
+    actions = (
+        "自拍",
+        cos_action,
+        build_leg_focus_action("", appearance_type=kind),
+        build_group_selfie_action(appearance_type=kind),
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        persona = PersonaManager(tmp)
+        persona.set_appearance_type(kind)
+        prompts = [persona.build_selfie_prompt(action, "", "", True) for action in actions]
+
+    style = ANIME_STYLE_PROMPTS_ZH[kind]
+    assert all(style in prompt for prompt in prompts)
+    assert _COS_ANIME_NEGATIVE_PROMPT in cos_action
+    english = build_selfie_builtin_prompt("自拍", language="en", appearance_type=kind)
+    assert english.startswith(f"Create one cohesive {ANIME_STYLE_OPENING_EN[kind]} illustration")
+    assert "live-action" in english
 
 
 def test_cel_anime_type_reaches_selfie_cos_legs_group_and_english_prompts():

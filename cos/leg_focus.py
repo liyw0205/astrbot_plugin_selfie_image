@@ -11,7 +11,8 @@ from typing import Any, Dict, List, Tuple
 
 from ..core.prompt_data import PromptDataError, read_nonempty_list, read_versioned_json
 from ..prompts.appearance_medium import (
-    ANIME_CEL_STYLE_EN, ANIME_CEL_STYLE_ZH, adapt_authored_prompt_for_medium,
+    ANIME_APPEARANCE_TYPES, ANIME_GENERAL_TYPE_ALIASES, ANIME_STYLE_ALIASES, anime_style_prompt,
+    adapt_authored_prompt_for_medium,
 )
 
 LEGWEAR_CATEGORIES = frozenset({
@@ -784,10 +785,12 @@ LEG_FACE_ACTIONS: Dict[str, str] = {}
 
 
 def leg_focus_appearance_prompt(appearance_type: str, language: str = "zh", existing_text: str = "") -> str:
-    if appearance_type in {"anime_cel", "动漫-赛璐璐", "赛璐璐"}:
-        prompt = ANIME_CEL_STYLE_EN if language == "en" else ANIME_CEL_STYLE_ZH
+    raw_type = str(appearance_type or "").strip().lower()
+    kind = ANIME_STYLE_ALIASES.get(raw_type, ANIME_GENERAL_TYPE_ALIASES.get(raw_type, raw_type))
+    if kind in ANIME_APPEARANCE_TYPES and kind != "anime":
+        prompt = anime_style_prompt(kind, language)
         return "" if prompt in existing_text else prompt
-    appearance_type = "real" if appearance_type in {"real_emoji", "real_white_circle"} else appearance_type
+    appearance_type = "real" if kind in {"real_emoji", "real_white_circle"} else kind
     prompts = LEGFOCUS_APPEARANCE_PROMPTS.get(appearance_type, LEGFOCUS_APPEARANCE_PROMPTS["auto"])
     prompt = prompts["en" if language == "en" else "zh"]
     return "" if prompt in existing_text else prompt

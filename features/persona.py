@@ -69,7 +69,8 @@ from .daily_prompt_pools import (
 from .identity_pool import IdentityPoolMixin
 from ..prompts.body_identity import build_body_identity_prompt
 from ..prompts.appearance_medium import (
-    ANIME_APPEARANCE_TYPES, ANIME_CEL_STYLE_ZH, adapt_authored_prompt_for_medium,
+    ANIME_APPEARANCE_TYPES, ANIME_GENERAL_TYPE_ALIASES, ANIME_STYLE_ALIASES,
+    ANIME_STYLE_LABELS, anime_style_prompt, adapt_authored_prompt_for_medium,
 )
 from ..prompts.prompt_templates import (
     APPEARANCE_OUTPUT_PROMPTS_ZH,
@@ -96,14 +97,15 @@ from ..prompts.group_identity import (
 )
 
 
-APPEARANCE_TYPES = ("auto", "real", "real_emoji", "real_white_circle", "anime", "anime_cel")
+APPEARANCE_TYPES = (
+    "auto", "real", "real_emoji", "real_white_circle", *ANIME_STYLE_LABELS,
+)
 APPEARANCE_TYPE_LABELS = {
     "auto": "自动",
     "real": "真人",
     "real_emoji": "真人-emoji",
     "real_white_circle": "真人-白色圆块",
-    "anime": "动漫-偏柔光京阿尼",
-    "anime_cel": "动漫-赛璐璐",
+    **ANIME_STYLE_LABELS,
 }
 
 DAILY_PERIOD_KEYS = ("morning", "noon", "afternoon", "evening", "night", "late_night")
@@ -133,16 +135,11 @@ def normalize_appearance_type(value: Any) -> str:
         "真人-马赛克遮脸": "real_white_circle",
         "真人马赛克遮脸": "real_white_circle",
         "马赛克遮脸": "real_white_circle",
-        "anime": "anime",
-        "cartoon": "anime",
-        "2d": "anime",
-        "动漫": "anime",
-        "二次元": "anime",
-        "动画": "anime",
-        "动漫-偏柔光京阿尼": "anime",
-        "动漫-赛璐璐": "anime_cel",
-        "赛璐璐": "anime_cel",
     }
+    if raw in ANIME_STYLE_ALIASES:
+        return ANIME_STYLE_ALIASES[raw]
+    if raw in ANIME_GENERAL_TYPE_ALIASES:
+        return ANIME_GENERAL_TYPE_ALIASES[raw]
     if raw in aliases:
         return aliases[raw]
     return raw if raw in APPEARANCE_TYPES else "auto"
@@ -169,13 +166,10 @@ def appearance_type_instruction(
             + gender_lock
         )
     if kind in ANIME_APPEARANCE_TYPES:
-        style = (
-            f"形象类型：{APPEARANCE_TYPE_LABELS[kind]}。主角形象是动漫人物；" + ANIME_CEL_STYLE_ZH
-            if kind == "anime_cel" else
-            "形象类型：动漫-偏柔光京阿尼。主角形象是动漫人物；最终成像媒介保持统一的 2D 柔光京阿尼风格动漫插画与动漫五官体态；脸更细，气质更仙风；"
-        )
         return (
-            style
+            f"形象类型：{APPEARANCE_TYPE_LABELS[kind]}。主角形象是动漫人物；"
+            + anime_style_prompt(kind)
+            + ("脸更细，气质更仙风；" if kind == "anime" else "")
             + "自拍、照片、摄影和 COS 只描述镜头构图、动作、服装与场景，不代表真人摄影；"
             "即使参考图偏写实，也只保留同一人的身份特征并改画成动漫版，不要换成另一个角色；不得混合真人照片与动漫画风。"
             + ("COS 池中的真人 COSER 只表示角色扮演内容，按动漫人物绘制。" if is_cos else "")
@@ -197,18 +191,22 @@ def appearance_type_output_instruction(appearance_type: str) -> str:
 
 def group_style_lines(appearance_type: str) -> list[str]:
     kind = normalize_appearance_type(appearance_type)
-    if kind == "anime_cel":
+    if kind in ANIME_APPEARANCE_TYPES:
+        if kind == "anime":
+            style_text = "柔光京阿尼动漫，柔和散射光、细腻线条、清秀精致面容与清透仙气"
+            identity = (
+                "真人参考保留身份线索并改画为同一动漫画风，各人体型比例独立，不混入真人摄影、粗线厚涂或夸张漫画造型。"
+            )
+        elif kind == "anime_cel":
+            style_text = anime_style_prompt(kind)
+            identity = "真人参考保留各自身份线索并改画为同一赛璐璐动漫风格，各人体型比例独立。"
+        else:
+            style_text = anime_style_prompt(kind)
+            identity = "真人参考保留各自身份线索并改画为同一动漫画风，各人体型比例独立，不混入真人摄影。"
         return [
-            "整张合影统一为" + ANIME_CEL_STYLE_ZH
-            + "真人参考保留各自身份线索并改画为同一赛璐璐动漫风格，各人体型比例独立。",
+            f"整张合影统一为{style_text}；{identity}",
             group_scene_prompt(),
             build_group_companion_identity_prompt(appearance_type=kind),
-        ]
-    if kind == "anime":
-        return [
-            "整张合影统一为柔光京阿尼动漫，柔和散射光、细腻线条、清秀精致面容与清透仙气；真人参考保留身份线索并改画为同一动漫风格，各人体型比例独立，不混入真人摄影、粗线厚涂或夸张漫画造型。",
-            group_scene_prompt(),
-            build_group_companion_identity_prompt(),
         ]
     if kind == "real" or kind in FACE_COVER_PROMPTS:
         return [

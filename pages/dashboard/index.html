@@ -2033,6 +2033,12 @@
               <option value="real_white_circle">真人-白色圆块</option>
               <option value="anime">动漫-偏柔光京阿尼</option>
               <option value="anime_cel">动漫-赛璐璐</option>
+              <option value="anime_retro_cel">动漫-复古赛璐璐</option>
+              <option value="anime_clean_line">动漫-现代清线</option>
+              <option value="anime_watercolor">动漫-水彩淡彩</option>
+              <option value="anime_dreamy">动漫-少女梦幻</option>
+              <option value="anime_manga_ink">动漫-漫画墨线</option>
+              <option value="anime_painterly">动漫-厚涂电影感</option>
             </select>
           </div>
         </div>
@@ -10123,7 +10129,7 @@ Source prompt:
         preview.removeAttribute('src');
         preview.style.display = 'none';
       }
-      const appearanceLabel = ({auto:'自动', real:'真人', real_emoji:'真人-emoji', real_white_circle:'真人-白色圆块', anime:'动漫-偏柔光京阿尼', anime_cel:'动漫-赛璐璐'})[data.appearance_type || 'auto'] || '自动';
+      const appearanceLabel = ({auto:'自动', real:'真人', real_emoji:'真人-emoji', real_white_circle:'真人-白色圆块', anime:'动漫-偏柔光京阿尼', anime_cel:'动漫-赛璐璐', anime_retro_cel:'动漫-复古赛璐璐', anime_clean_line:'动漫-现代清线', anime_watercolor:'动漫-水彩淡彩', anime_dreamy:'动漫-少女梦幻', anime_manga_ink:'动漫-漫画墨线', anime_painterly:'动漫-厚涂电影感'})[data.appearance_type || 'auto'] || '自动';
       if ($('selfieStatus')) $('selfieStatus').textContent = `${mode === 'persona' ? '使用形象人设池' : (data.has_image ? '形象参考图已设置' : '尚未设置形象参考图')} · 类型：${appearanceLabel}`;
       if (mode === 'image' && data.has_image && !image) void loadSelfiePreview();
     }
@@ -10528,7 +10534,7 @@ Source prompt:
         if (hasIdentity) renderSelfieIdentity(data);
         if ($('selfieAppearanceType')) $('selfieAppearanceType').value = data.appearance_type || appearance_type;
         if (!hasIdentity) {
-          const appearanceLabel = ({auto:'自动', real:'真人', real_emoji:'真人-emoji', real_white_circle:'真人-白色圆块', anime:'动漫-偏柔光京阿尼', anime_cel:'动漫-赛璐璐'})[data.appearance_type || appearance_type] || '自动';
+          const appearanceLabel = ({auto:'自动', real:'真人', real_emoji:'真人-emoji', real_white_circle:'真人-白色圆块', anime:'动漫-偏柔光京阿尼', anime_cel:'动漫-赛璐璐', anime_retro_cel:'动漫-复古赛璐璐', anime_clean_line:'动漫-现代清线', anime_watercolor:'动漫-水彩淡彩', anime_dreamy:'动漫-少女梦幻', anime_manga_ink:'动漫-漫画墨线', anime_painterly:'动漫-厚涂电影感'})[data.appearance_type || appearance_type] || '自动';
           $('selfieStatus').textContent = `${data.has_image ? '形象参考图已设置' : '尚未设置形象参考图'} · 类型：${appearanceLabel}`;
         }
         showToast('形象类型已保存', 'ok');

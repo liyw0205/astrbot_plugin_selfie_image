@@ -4914,7 +4914,7 @@ class SelfieImagePlugin(
 
     @filter.command("形象设置")
     async def cmd_persona_set(self, event: AstrMessageEvent) -> AsyncGenerator[Any, None]:
-        """设置形象参考图，按编号切换形象图；也可改类型：自动 / 真人 / 真人-emoji / 真人-白色圆块 / 动漫-偏柔光京阿尼 / 动漫-赛璐璐。"""
+        """设置形象参考图，按编号切换形象图；也可改类型：自动 / 真人 / 真人-emoji / 真人-白色圆块 / 动漫（含多种动漫画风）。"""
         sources = extract_image_sources_from_event(event, include_at_avatar=False)
         text = extract_event_text(event)
         sources.extend(extract_image_urls(text))
@@ -4936,6 +4936,12 @@ class SelfieImagePlugin(
             ("真人emoji", "real_emoji"),
             ("emoji遮脸", "real_emoji"),
             ("白色圆块", "real_white_circle"),
+            ("复古赛璐璐", "anime_retro_cel"),
+            ("现代清线", "anime_clean_line"),
+            ("水彩淡彩", "anime_watercolor"),
+            ("少女梦幻", "anime_dreamy"),
+            ("漫画墨线", "anime_manga_ink"),
+            ("厚涂电影感", "anime_painterly"),
             ("赛璐璐", "anime_cel"),
             ("偏柔光京阿尼", "anime"),
             ("二次元", "anime"),
@@ -4957,7 +4963,8 @@ class SelfieImagePlugin(
                 return
             yield reply_result(self, event,
                 "请发送图片、引用图片，或在指令后附带图片链接。\n"
-                "也可：形象设置 自动 / 形象设置 真人 / 形象设置 真人-emoji / 形象设置 真人-白色圆块 / 形象设置 动漫-偏柔光京阿尼 / 形象设置 动漫-赛璐璐"
+                "类型可设为：自动、真人、真人-emoji、真人-白色圆块、动漫-偏柔光京阿尼、动漫-赛璐璐、"
+                "动漫-复古赛璐璐、动漫-现代清线、动漫-水彩淡彩、动漫-少女梦幻、动漫-漫画墨线、动漫-厚涂电影感。"
             )
             return
         max_bytes = self.config.image_max_image_size_mb * 1024 * 1024
