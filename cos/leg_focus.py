@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 from ..core.prompt_data import PromptDataError, read_nonempty_list, read_versioned_json
+from ..prompts.appearance_medium import adapt_authored_prompt_for_medium
 
 LEGWEAR_CATEGORIES = frozenset({
     "bare_legs", "sheer", "opaque", "fishnet", "knee_high", "ankle_sock", "thigh_high",
@@ -2241,6 +2242,7 @@ def build_leg_focus_action(
     extra_request: str = "",
     has_refs: bool = False,
     *,
+    appearance_type: str = "auto",
     avoid_pose: str = "",
     force_legwear: str = "",
     force_legwear_category: str = "",
@@ -3031,6 +3033,11 @@ def build_leg_focus_action(
         f"本张拍摄质感：{capture_style['prompt']}",
         outfit_line,
     ) if line)
+    base = adapt_authored_prompt_for_medium(
+        base,
+        appearance_type,
+        has_reference_image=has_refs,
+    )
     extra = _clean_extra_request(raw_extra)
     if extra:
         base += f"\n用户补充要求优先：{extra}。"
@@ -3166,7 +3173,12 @@ def has_leg_focus_contract(text: str) -> bool:
     )
 
 
-def ensure_leg_focus_action(text: str, has_refs: bool = False) -> str:
+def ensure_leg_focus_action(
+    text: str,
+    has_refs: bool = False,
+    *,
+    appearance_type: str = "auto",
+) -> str:
     raw = str(text or "").strip()
     if not raw or has_leg_focus_contract(raw):
         return raw
@@ -3206,6 +3218,7 @@ def ensure_leg_focus_action(text: str, has_refs: bool = False) -> str:
     return build_leg_focus_action(
         extra,
         has_refs,
+        appearance_type=appearance_type,
         force_pose=pose_id,
         force_pose_detail=force_detail,
         force_camera=camera,

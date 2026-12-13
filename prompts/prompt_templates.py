@@ -15,6 +15,8 @@ from ..cos.leg_focus import (
     is_leg_calf_crop_action,
     leg_focus_appearance_prompt,
 )
+from ..cos.cos_looks import finalize_cos_prompt_for_request
+from ..prompts.appearance_medium import adapt_authored_prompt_for_medium
 from .group_prompt_pool import (
     group_outfit_prompt, group_scene_prompt, has_group_composition_contract, strip_group_outfit_contract,
 )
@@ -530,8 +532,6 @@ def build_selfie_builtin_prompt(
         marker in raw_action
         for marker in ("看看腿", "腿部", "下半身穿搭", "穿搭展示", "【legs:outfit】", "【pose:")
     ))
-    if raw_is_legs and not has_leg_focus_contract(raw_action):
-        action = ensure_leg_focus_action(raw_action, has_reference_image)
     translated_user = str(user_text or "").strip()
     viewpoint_change = has_viewpoint_change_request(
         _join(raw_action, str(action_content or ""), translated_user)
@@ -540,6 +540,49 @@ def build_selfie_builtin_prompt(
         appearance_type,
         _join(extract_user_prompt(raw_action), translated_user),
     )
+    if raw_is_legs and not has_leg_focus_contract(raw_action):
+        action = ensure_leg_focus_action(
+            raw_action,
+            has_reference_image,
+            appearance_type=effective_appearance_type,
+        )
+    if raw_is_cos:
+        raw_action = finalize_cos_prompt_for_request(
+            raw_action,
+            appearance_type=effective_appearance_type,
+            has_refs=has_reference_image,
+        )
+        action = finalize_cos_prompt_for_request(
+            str(action or ""),
+            appearance_type=effective_appearance_type,
+            has_refs=has_reference_image,
+        )
+        action_content = finalize_cos_prompt_for_request(
+            str(action_content or ""),
+            appearance_type=effective_appearance_type,
+            has_refs=has_reference_image,
+        )
+        action_content = adapt_authored_prompt_for_medium(
+            action_content,
+            effective_appearance_type,
+            has_reference_image=has_reference_image,
+        )
+    elif raw_is_legs:
+        raw_action = adapt_authored_prompt_for_medium(
+            raw_action,
+            effective_appearance_type,
+            has_reference_image=has_reference_image,
+        )
+        action = adapt_authored_prompt_for_medium(
+            str(action or ""),
+            effective_appearance_type,
+            has_reference_image=has_reference_image,
+        )
+        action_content = adapt_authored_prompt_for_medium(
+            str(action_content or ""),
+            effective_appearance_type,
+            has_reference_image=has_reference_image,
+        )
     effective_medium = "real" if effective_appearance_type in FACE_COVER_PROMPTS else effective_appearance_type
     rendered_action = str(action_content or action or "").strip()
 

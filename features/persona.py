@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Optional
 
 from ..cos.cos_looks import (
-    adapt_cos_prompt_for_appearance,
+    finalize_cos_prompt_for_request,
     parse_requested_cos_camera,
     requests_rear_hair_close,
     requests_phone_face_cover,
@@ -68,6 +68,7 @@ from .daily_prompt_pools import (
 )
 from .identity_pool import IdentityPoolMixin
 from ..prompts.body_identity import build_body_identity_prompt
+from ..prompts.appearance_medium import adapt_authored_prompt_for_medium
 from ..prompts.prompt_templates import (
     APPEARANCE_OUTPUT_PROMPTS_ZH,
     COS_COVERED_EYES_IDENTITY_CONTRACT_ZH,
@@ -2234,7 +2235,17 @@ class PersonaManager(IdentityPoolMixin):
             if appearance_type in FACE_COVER_PROMPTS else "面部清晰自然"
         )
         if intent.is_cos_look:
-            act = adapt_cos_prompt_for_appearance(act, appearance_type)
+            act = finalize_cos_prompt_for_request(
+                act,
+                appearance_type=appearance_type,
+                has_refs=has_reference_image,
+            )
+        elif intent.is_legs_only:
+            act = adapt_authored_prompt_for_medium(
+                act,
+                appearance_type,
+                has_reference_image=has_reference_image,
+            )
         cos_contract = bool(
             intent.is_cos_look and re.search(r"【cam:(?:selfie|first|third)】", act, re.I)
         )

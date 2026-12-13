@@ -1588,6 +1588,10 @@ class SelfieImagePlugin(
         return build_leg_focus_action(
             extra_request,
             has_refs,
+            appearance_type=_appearance_type_for_request(
+                getattr(self, "persona", None),
+                extra_request,
+            ),
             avoid_pose=avoid_pose,
             force_legwear=force_legwear,
             force_legwear_category=force_legwear_category,

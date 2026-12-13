@@ -9,6 +9,7 @@ from collections.abc import Callable, Iterable, Mapping
 from itertools import product
 from typing import Any, Dict, List, Optional, Tuple
 
+from ..prompts.appearance_medium import adapt_authored_prompt_for_medium
 from .cos_looks_loader import (
     COS_JSON_COMBINATIONS,
     COS_JSON_COMPOSITIONS,
@@ -94,7 +95,7 @@ def normalize_cos_prompt_negatives(
     """Normalize shared COS exclusions for the selected visual medium."""
     kind = str(appearance_type or "").strip().lower()
     anime_medium = kind in {"anime", "cartoon", "2d", "动漫", "动画", "二次元"}
-    reference_medium = kind == "auto" and preserve_reference_medium
+    reference_medium = kind in {"auto", "automatic", "自动", ""} and preserve_reference_medium
     text = str(prompt or "").strip()
     if not text:
         if anime_medium:
@@ -125,13 +126,22 @@ def normalize_cos_prompt_negatives(
     return text
 
 
-def adapt_cos_prompt_for_appearance(prompt: str, appearance_type: str = "auto") -> str:
+def adapt_cos_prompt_for_appearance(
+    prompt: str,
+    appearance_type: str = "auto",
+    *,
+    has_reference_image: bool = False,
+) -> str:
     """Treat pool cosplayer wording as role semantics, not a forced medium."""
     text = str(prompt or "")
     anime_kinds = {"anime", "cartoon", "2d", "动漫", "动画", "二次元"}
     if str(appearance_type or "").strip().lower() in anime_kinds:
         text = re.sub(r"真人\s*COSER", "动漫风格 COS 人物", text, flags=re.I)
-    return text
+    return adapt_authored_prompt_for_medium(
+        text,
+        appearance_type,
+        has_reference_image=has_reference_image,
+    )
 
 
 def is_special_cos_look(item_or_id: Any) -> bool:
@@ -2868,12 +2878,23 @@ def finalize_cos_prompt_for_request(
 ) -> str:
     """Apply shared exclusions once actual request references are known."""
     raw = str(text or "")
-    if not looks_like_cos_prompt(raw) or "【cos_mode:special】" in raw.lower():
+    if not looks_like_cos_prompt(raw):
         return raw
-    if any(str(item.get("prompt") or "").strip() == raw.strip() for item in COS_SPECIAL_LOOK_SETS):
+    special = "【cos_mode:special】" in raw.lower() or any(
+        str(item.get("prompt") or "").strip() == raw.strip()
+        for item in COS_SPECIAL_LOOK_SETS
+    )
+    kind = str(appearance_type or "auto").strip().lower()
+    medium_specific = kind in {"anime", "cartoon", "2d", "动漫", "动画", "二次元"}
+    medium_specific = medium_specific or (kind in {"", "auto", "automatic", "自动"} and has_refs)
+    if special and not medium_specific:
         return raw
     return normalize_cos_prompt_negatives(
-        adapt_cos_prompt_for_appearance(raw, appearance_type),
+        adapt_cos_prompt_for_appearance(
+            raw,
+            appearance_type,
+            has_reference_image=has_refs,
+        ),
         appearance_type,
         preserve_reference_medium=has_refs,
     )
@@ -3075,7 +3096,12 @@ def build_special_cos_look_action(
     prompt = str(item.get("special_prompt") or item.get("prompt") or "").strip()
     if not prompt:
         return ""
-    # Keep the authored special prompt verbatim and append user changes separately.
+    prompt = adapt_cos_prompt_for_appearance(
+        prompt,
+        appearance_type,
+        has_reference_image=has_refs,
+    )
+    # Keep the adapted special prompt intact and append user changes separately.
     medium = {
         "third": "【他拍 / 看看COS模式】",
         "selfie": "【自拍 / 看看COS模式】",
@@ -3087,7 +3113,7 @@ def build_special_cos_look_action(
         coherence_line = "未明确的部分保持连贯，不额外改写。"
     extra = re.sub(r"\s+", " ", str(extra_request or "")).strip(" 。")
     supplement = f" 用户补充要求优先：{extra}。" if extra and extra not in prompt and extra not in title else ""
-    return (
+    action = (
         "【特殊 COS / 固定成片模式】"
         + medium
         + "本次特殊 COS 自带完整的服装、场景、影像风格、姿势和镜头构图规则；"
@@ -3098,6 +3124,11 @@ def build_special_cos_look_action(
         + "不要把本条改写成普通随机 COS。"
         + f" 【cos:{look_id}】 【cos_mode:special】 【cam:{camera}】"
         + supplement
+    )
+    return finalize_cos_prompt_for_request(
+        action,
+        appearance_type=appearance_type,
+        has_refs=has_refs,
     )
 
 
@@ -3153,7 +3184,11 @@ def build_cos_look_action(
     if preset_staging:
         outfit = adapt_cos_outfit_for_camera(str(chosen.get("prompt") or "").strip(), "third")
         outfit = normalize_cos_eye_contract(outfit, cos_id)
-        outfit = adapt_cos_prompt_for_appearance(outfit, appearance_type)
+        outfit = adapt_cos_prompt_for_appearance(
+            outfit,
+            appearance_type,
+            has_reference_image=has_refs,
+        )
         outfit = normalize_cos_prompt_negatives(
             outfit, appearance_type=appearance_type, preserve_reference_medium=has_refs,
         )
@@ -3223,7 +3258,11 @@ def build_cos_look_action(
         str(chosen.get("prompt") or "").strip(), camera_kind
     )
     outfit = normalize_cos_eye_contract(outfit, cos_id)
-    outfit = adapt_cos_prompt_for_appearance(outfit, appearance_type)
+    outfit = adapt_cos_prompt_for_appearance(
+        outfit,
+        appearance_type,
+        has_reference_image=has_refs,
+    )
     outfit = normalize_cos_prompt_negatives(
         outfit,
         appearance_type=appearance_type,
@@ -3388,6 +3427,16 @@ def build_cos_look_action(
         )
     if has_refs:
         base = "用户提供的引用图片作为本次主角身份来源，服装、场景和构图按本次已锁定的 COS 规则执行；" + base
+    base = adapt_cos_prompt_for_appearance(
+        base,
+        appearance_type,
+        has_reference_image=has_refs,
+    )
+    base = normalize_cos_prompt_negatives(
+        base,
+        appearance_type=appearance_type,
+        preserve_reference_medium=has_refs,
+    )
     extra = _strip_parsed_cos_request_terms(
         re.sub(r"\s+", " ", str(extra_request or "")).strip(" 。"),
         requested_camera=requested_camera,
