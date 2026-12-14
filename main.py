@@ -4213,7 +4213,11 @@ class SelfieImagePlugin(
                 if not count:
                     yield reply_result(self, event, "没有可查看的生图记录，图片可能已清理或未通过审核。")
                     return
-                await event.send(event.image_result(path))
+                if self._preview_hidden_enabled_for_event(event):
+                    component = await self._generated_image_component(path, None, event=event)
+                    await event.send(event.chain_result([component]))
+                else:
+                    await event.send(event.image_result(path))
         except Exception as exc:
             logger.warning("[SelfieImage] 最近生图记录拼图或发送失败: %s", redact_sensitive_text(str(exc)))
             yield reply_result(self, event, "最近生图记录暂时无法发送，请稍后再试。")
