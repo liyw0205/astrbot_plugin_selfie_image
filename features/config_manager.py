@@ -816,7 +816,7 @@ class ConfigurationMixin:
         normalized_persisted = normalize_legacy_keys(normalize_config_tree(persisted))
         permission_source = normalized_persisted.get("permission") if isinstance(normalized_persisted.get("permission"), dict) else {}
         legacy_usable_list = (
-            bool(split_values(permission_source.get("usable_users")))
+            bool(split_values(permission_source.get("usable_users")) or split_values(permission_source.get("usable_groups")))
             and "usable_users_enabled" not in permission_source
         )
         source = strip_channel_timeouts(

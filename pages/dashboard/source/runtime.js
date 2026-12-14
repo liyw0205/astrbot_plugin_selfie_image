@@ -1104,6 +1104,7 @@ Source prompt:
         }
         syncMetricAlertForm(true);
         setTextList('groupUsableUsers', p.usable_users);
+        setTextList('groupUsableGroups', p.usable_groups);
         $('groupUsableEnabled').checked = !!p.usable_users_enabled;
         setTextList('groupBlockedUsers', p.blocked_users);
         setTextList('groupWhitelistUsers', p.whitelist_users);

@@ -2,7 +2,8 @@
       return String(QQ_GROUP_ROWS[index]?.config?.[field] || (field === 'chat_type' ? 'none' : field === 'fixed_model' ? '' : 'default'));
     }
     function globalUsableGateActive() {
-      return !!$('groupUsableEnabled')?.checked && textList('groupUsableUsers').length > 0;
+      return !!$('groupUsableEnabled')?.checked
+        && (textList('groupUsableUsers').length > 0 || textList('groupUsableGroups').length > 0);
     }
     function updateGlobalUsableGateUi() {
       const active = globalUsableGateActive();
@@ -31,6 +32,7 @@
       const groups = [
         QQ_BOT_IDS.map(id => `${id}(机器人)`),
         format(textList('groupUsableUsers'), '可用'),
+        format(textList('groupUsableGroups'), '可用群聊'),
         format(textList('groupBlockedUsers'), '黑名单', permission.blocked_user_reasons),
         format(textList('groupWhitelistUsers'), '白名单', permission.whitelist_user_reasons),
       ].filter(items => items.length).map(items => items.join(','));
@@ -139,7 +141,7 @@
           const previous = CONFIG.permission || {};
           const list = value => (Array.isArray(value) ? value : String(value || '').split(/[\n,|]+/)).map(String).map(value => value.trim()).filter(Boolean);
           // Apply local additions/removals to the latest shared command lists.
-          for (const [id, key] of [['groupUsableUsers', 'usable_users'], ['groupBlockedUsers', 'blocked_users'], ['groupWhitelistUsers', 'whitelist_users']]) {
+          for (const [id, key] of [['groupUsableUsers', 'usable_users'], ['groupUsableGroups', 'usable_groups'], ['groupBlockedUsers', 'blocked_users'], ['groupWhitelistUsers', 'whitelist_users']]) {
             const before = list(previous[key]), draft = textList(id);
             const removed = new Set(before.filter(value => !draft.includes(value)));
             const merged = uniq([...list(data.permission[key]).filter(value => !removed.has(value)), ...draft.filter(value => !before.includes(value))]);
@@ -181,6 +183,7 @@
         const whitelistReasons = CONFIG.permission?.whitelist_user_reasons || {};
         const permission = {
           usable_users: textList('groupUsableUsers'),
+          usable_groups: textList('groupUsableGroups'),
           usable_users_enabled: $('groupUsableEnabled').checked,
           blocked_users: blockedUsers,
           blocked_user_reasons: Object.fromEntries(Object.entries(blockedReasons).filter(([id]) => blockedUsers.includes(id))),
@@ -218,7 +221,7 @@
               permission: CONFIG.permission,
             });
             updateGlobalUsableGateUi();
-            showToast('群聊配置和用户名单已保存', 'ok');
+            showToast('群聊配置和访问名单已保存', 'ok');
             return true;
           } catch (error) {
             if (mutationSeq === CONFIG_MUTATION_SEQ) {

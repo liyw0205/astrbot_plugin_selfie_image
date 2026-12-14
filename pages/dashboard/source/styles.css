@@ -252,9 +252,18 @@
     .daily-schedule-list { display: grid; gap: 6px; }
     .daily-event { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 12px; padding: 10px; border-left: 3px solid var(--line-strong); background: var(--panel-soft); border-radius: 4px; }
     .daily-event.current { border-left-color: var(--primary); background: var(--primary-weak); }
-    .daily-event.wardrobe-item { grid-template-columns: minmax(0, 1fr); }
+    .daily-event.wardrobe-item { grid-template-columns: 92px minmax(0, 1fr); align-items: start; }
     .wardrobe-item .actions { margin: 0; flex-wrap: wrap; }
     .wardrobe-item .muted, .wardrobe-current, #wardrobeBatchResult { overflow-wrap: anywhere; }
+    .wardrobe-item .daily-event-body { gap: 7px; }
+    .wardrobe-thumb { display: grid; place-items: center; width: 92px; aspect-ratio: 3 / 4; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
+    .wardrobe-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .wardrobe-thumb .muted { padding: 5px; font-size: 10px; text-align: center; }
+    .wardrobe-category { color: var(--text-secondary); font-size: 11px; }
+    .wardrobe-pagination { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; }
+    .wardrobe-pagination[hidden] { display: none; }
+    .selfie-outfit-source-setting { align-items: end; }
+    .selfie-outfit-source-setting > .muted { padding-bottom: 9px; }
     .wardrobe-current { align-self: center; font-size: 12px; line-height: 16px; }
     #wardrobeBatchResult { white-space: pre-line; font-size: 12px; line-height: 16px; }
     #wardrobeBatchProgressLabel { min-width: 0; overflow-wrap: anywhere; }
@@ -296,6 +305,12 @@
     .selfie-identity-row .actions button { white-space: nowrap; }
     .selfie-persona-form textarea { min-height: 76px; }
     @media (max-width: 520px) {
+      .daily-event.wardrobe-item { grid-template-columns: 72px minmax(0, 1fr); gap: 9px; padding: 8px; }
+      .wardrobe-thumb { width: 72px; }
+      .wardrobe-pagination { gap: 8px; }
+      .wardrobe-pagination button { min-height: 34px; padding: 6px 9px; }
+      .selfie-outfit-source-setting { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+      .selfie-outfit-source-setting > .muted { padding: 0; }
       .selfie-identity-row { grid-template-columns: 34px 44px minmax(0, 1fr); }
       .selfie-persona-row { grid-template-columns: 34px minmax(0, 1fr); }
       .selfie-identity-thumb { width: 44px; height: 44px; }

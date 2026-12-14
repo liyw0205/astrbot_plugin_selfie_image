@@ -7,6 +7,7 @@ import base64
 import datetime
 from io import BytesIO
 from pathlib import Path
+import zipfile
 
 import pytest
 from PIL import Image
@@ -104,6 +105,11 @@ def test_wardrobe_hook_aliases_reconcile_schedule_and_reload(plugin, tmp_path):
         "title": "第一套", "description": "衬衫", "tags": "春季,上衣",
     }))
     item_id = first["items"][0]["id"]
+    assert first["outfit_source"] == "built_in"
+    assert first["current_item_id"] == ""
+    plugin.set_wardrobe_settings_from_web({"outfit_source": "wardrobe"})
+    asyncio.run(plugin.refresh_selfie_profile_local_from_web())
+    first = plugin.get_wardrobe_payload()
     assert first["current_item_id"] == item_id
     assert plugin.persona.current_wardrobe_reference().data == _png()
     updated = plugin.update_wardrobe_item_from_web({
@@ -115,8 +121,10 @@ def test_wardrobe_hook_aliases_reconcile_schedule_and_reload(plugin, tmp_path):
     assert plugin.set_wardrobe_settings_from_web({"selection_mode": "sequential"})["selection_mode"] == "sequential"
     for enabled in ("off", "启用"):
         toggled = asyncio.run(plugin.toggle_wardrobe_item_from_web({"item_id": item_id, "enabled": enabled}))
-        assert bool(toggled["current_item_id"]) is (enabled == "启用")
-        assert bool(plugin.persona.get_daily_schedule().wardrobe_item_id) is (enabled == "启用")
+        assert not toggled["current_item_id"]
+        assert not plugin.persona.get_daily_schedule().wardrobe_item_id
+    refreshed = asyncio.run(plugin.refresh_selfie_profile_local_from_web())
+    assert refreshed["wardrobe"]["current_item_id"] == item_id
     selected = asyncio.run(plugin.select_wardrobe_today_from_web({"id": " " + item_id + " "}))
     assert selected["wardrobe"]["manual_today"] is True
     assert selected["daily_schedule"]["schedule"]["wardrobe_item_id"] == item_id
@@ -126,6 +134,58 @@ def test_wardrobe_hook_aliases_reconcile_schedule_and_reload(plugin, tmp_path):
     assert deleted["items"] == []
     assert plugin.persona.current_wardrobe_reference() is None
     assert not plugin.persona.get_daily_schedule().wardrobe_item_id
+
+
+def test_web_wardrobe_zip_import_appends_all_images(plugin):
+    archive = BytesIO()
+    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as output:
+        output.writestr("winter/coat.png", _png(color="blue"))
+        output.writestr("winter/shoes.png", _png(color="green"))
+    encoded = "data:application/zip;base64," + base64.b64encode(archive.getvalue()).decode("ascii")
+
+    result = asyncio.run(plugin.save_wardrobe_item_from_web({"archive": encoded}))
+
+    assert result["archive_import"] == {"added": 2, "skipped": []}
+    assert [item["name"] for item in result["items"]] == ["coat", "shoes"]
+    assert len(plugin.persona.wardrobe.list_items()) == 2
+
+
+def test_wardrobe_source_falls_back_when_no_enabled_images(plugin):
+    item = plugin.persona.add_wardrobe_item(_png(), name="停用服饰")
+    plugin.persona.set_wardrobe_enabled(item.id, False)
+
+    result = plugin.set_wardrobe_settings_from_web({"outfit_source": "wardrobe"})
+
+    assert result["outfit_source"] == "built_in"
+    assert result["outfit_source_fallback"] is True
+    assert plugin.persona.get_selfie_outfit_source() == "built_in"
+
+
+def test_wardrobe_thumbnails_classification_and_category_reset(plugin):
+    first = plugin.persona.add_wardrobe_item(_png(color="red"), name="红色外套")
+    second = plugin.persona.add_wardrobe_item(_png(color="blue"), name="蓝色礼服")
+    plugin.config.image_ocr_model = "vision-model"
+    calls = []
+
+    async def classify(model, prompt, *, images, **kwargs):
+        calls.append((model, prompt, images))
+        return '{"items":[{"index":1,"category":"outdoor"},{"index":2,"category":"formal"}]}'
+
+    plugin._call_auxiliary_model = classify
+    classified = asyncio.run(plugin.classify_wardrobe_from_web({"ids": [first.id, second.id]}))
+    assert calls and calls[0][0] == "vision-model"
+    assert [item["category"] for item in classified["classified"]] == ["outdoor", "formal"]
+    assert plugin.persona.wardrobe.get(first.id).category == "outdoor"
+    assert plugin.persona.wardrobe.get(second.id).category == "formal"
+
+    from astrbot_plugin_selfie_image.features.selfie_profile_web_service import SelfieProfileWebService
+    thumbnails = SelfieProfileWebService(plugin).wardrobe_thumbnails({"ids": first.id + "," + second.id})
+    assert [item["id"] for item in thumbnails["items"]] == [first.id, second.id]
+    assert all(item["data_url"].startswith("data:image/jpeg;base64,") for item in thumbnails["items"])
+
+    reset = plugin.set_wardrobe_settings_from_web({"action": "reset_categories"})
+    assert reset["categories_reset"] == 2
+    assert all(item["category"] == "unclassified" for item in reset["items"])
 
 
 def test_local_refresh_keeps_pin_and_returns_detached_profile(plugin):
@@ -180,7 +240,7 @@ def test_legacy_host_without_cache_attribute_keeps_projection_hooks(plugin):
     assert host.set_selfie_appearance_type_from_web({"type": "动漫"}) == {"custom_projection": "anime"}
     assert host.clear_selfie_reference_from_web() == {"custom_projection": "anime"}
     assert host.calls == 3
-    assert asyncio.run(host.save_wardrobe_item_from_web(_payload(_png())))["current_item_id"]
+    assert asyncio.run(host.save_wardrobe_item_from_web(_payload(_png())))["items"]
     assert not hasattr(host, "_selfie_profile_web_service")
 
 
@@ -207,6 +267,10 @@ def test_cached_service_only_changes_the_replacement_persona(plugin, tmp_path, k
     else:
         result = asyncio.run(plugin.save_wardrobe_item_from_web(_payload(_png()) | {"name": "替换后"}))
         item_id = result["items"][0]["id"]
+        assert result["outfit_source"] == "built_in"
+        assert plugin.persona.current_wardrobe_reference() is None
+        plugin.set_wardrobe_settings_from_web({"outfit_source": "wardrobe"})
+        asyncio.run(plugin.refresh_selfie_profile_local_from_web())
         assert plugin.persona.current_wardrobe_reference().data == _png()
         assert plugin.update_wardrobe_item_from_web({"id": item_id, "name": "新服装"})["current_item_name"] == "新服装"
         assert plugin.set_wardrobe_settings_from_web({"selection_mode": "sequential"})["selection_mode"] == "sequential"

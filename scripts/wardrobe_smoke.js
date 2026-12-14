@@ -38,9 +38,10 @@ const host = `<!doctype html><html><head><meta name="viewport" content="width=de
     const response=await fetch('/api/'+endpoint,op==='POST'?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
     event.source.postMessage({id,result:await response.json()},'*');
   });</script></body></html>`;
-let items, selectionMode, current, calls, failFile, holdUpload, releaseUpload, scheduleReady;
-const wardrobe = () => ({items, selection_mode:selectionMode, current_item_id:current,
-  current_item_name:items.find(item=>item.id===current)?.name || '', manual_today:!!current});
+let items, selectionMode, outfitSource, current, calls, failFile, holdUpload, releaseUpload, scheduleReady;
+const wardrobe = () => ({items, selection_mode:selectionMode, outfit_source:outfitSource,
+  categories:{unclassified:'未分类',daily:'日常',formal:'正式',outdoor:'户外',sports:'运动',home:'居家',sleep:'睡衣',special:'特殊场合'},
+  current_item_id:current, current_item_name:items.find(item=>item.id===current)?.name || '', manual_today:!!current});
 const daily = () => ({schedule:{date:'2026-11-17',source:'local',outfits:{main:items.find(item=>item.id===current)?.name || '日常'},
   events:[{id:'day',start:'08:00',end:'18:00',title:'日间安排',outfit_ref:'main'}]}});
 const missingDaily = () => ({schedule:null,current_event:null,next_event:null});
@@ -58,13 +59,29 @@ async function main() {
     const body=chunks.length?JSON.parse(Buffer.concat(chunks)):{};
     calls.push({path:url.pathname,body});
     let data={},error='';
-    if(url.pathname==='/api/selfie-wardrobe/add') {
+    if(url.pathname==='/api/selfie-wardrobe/thumbnails') {
+      data={items:url.searchParams.get('ids')?.split(',').filter(Boolean).map(id=>({id,data_url:'data:image/png;base64,'+fs.readFileSync(path.join(ROOT,'logo.png')).toString('base64')}))||[]};
+    } else if(url.pathname==='/api/selfie-wardrobe/add') {
       if(holdUpload)await new Promise(resolve=>{releaseUpload=resolve;});
-      if(body.name==='retry'&&failFile)error='fixture upload error';
-      else if(!items.some(item=>item.name===body.name))items.push({id:`wardrobe_${items.length}`,name:body.name,enabled:true,tags:[]});
-      data=wardrobe();
+      if(body.archive) {
+        for(const name of ['zip-one','zip-two'])if(!items.some(item=>item.name===name))items.push({id:`wardrobe_${items.length}`,name,enabled:true,tags:[],category:'unclassified'});
+        data={...wardrobe(),archive_import:{added:2,skipped:['bad.png：图片无效']}};
+      } else if(body.name==='retry'&&failFile)error='fixture upload error';
+      else if(!items.some(item=>item.name===body.name))items.push({id:`wardrobe_${items.length}`,name:body.name,enabled:true,tags:[],category:'unclassified'});
+      if(!body.archive)data=wardrobe();
     } else if(url.pathname==='/api/selfie-wardrobe/settings') {
-      selectionMode=body.selection_mode;data=wardrobe();
+      if(body.selection_mode)selectionMode=body.selection_mode;
+      if(body.outfit_source)outfitSource=body.outfit_source;
+      if(body.action==='reset_categories') {
+        const changed=items.filter(item=>item.category&&item.category!=='unclassified').length;
+        items.forEach(item=>item.category='unclassified');data={...wardrobe(),categories_reset:changed};
+      } else data=wardrobe();
+    } else if(url.pathname==='/api/selfie-wardrobe/classify') {
+      const classified=body.ids.map((id,index)=>{
+        const item=items.find(row=>row.id===id);if(item)item.category=index%2?'formal':'outdoor';
+        return {id,category:item?.category||'daily'};
+      });
+      data={...wardrobe(),classified,unclassified_count:0};
     } else if(url.pathname==='/api/selfie-wardrobe/select') {
       current=body.id;data={wardrobe:wardrobe(),daily_schedule:daily()};
     } else if(url.pathname==='/api/selfie-profile/ensure-today') {
@@ -98,9 +115,9 @@ async function main() {
       throw new Error('Timed out: '+expression+'; '+await evaluate('document.body.innerText.slice(-1500)'));
     };
     const click=selector=>evaluate(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el||!el.getClientRects().length)throw new Error('Not visible: '+${JSON.stringify(selector)});el.click();return true;})()`);
-    const choose=names=>evaluate(`(()=>{const transfer=new DataTransfer();${JSON.stringify(names)}.forEach(name=>transfer.items.add(new File(['fixture '+name],name,{type:'image/png'})));$('wardrobeFile').files=transfer.files;$('wardrobeFile').dispatchEvent(new Event('change'));})()`);
+    const choose=names=>evaluate(`(()=>{const transfer=new DataTransfer();${JSON.stringify(names)}.forEach(name=>transfer.items.add(new File(['fixture '+name],name,{type:name.toLowerCase().endsWith('.zip')?'application/zip':'image/png'})));$('wardrobeFile').files=transfer.files;$('wardrobeFile').dispatchEvent(new Event('change'));})()`);
     for(const embedded of [false,true])for(const width of [1280,390,320]) {
-      items=[{id:'disabled',name:'已停用的服装',enabled:false,tags:[]}];selectionMode='random';current='';calls=[];scheduleReady=false;
+      items=[{id:'disabled',name:'已停用的服装',enabled:false,tags:[],category:'unclassified'}];selectionMode='random';outfitSource='built_in';current='';calls=[];scheduleReady=false;
       failFile=true;holdUpload=false;releaseUpload=null;contextId=undefined;
       const height=width===1280?900:width===320?568:844;
       await cdp.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
@@ -122,6 +139,11 @@ async function main() {
       assert.equal(await evaluate("$('wardrobeBatchResult').textContent.includes('retry.png：fixture upload error')"),true);
       failFile=false;await click('#uploadWardrobe');await until('!WARDROBE_BATCH_BUSY && !WARDROBE_PENDING_UPLOADS');
       assert.deepEqual(calls.filter(call=>call.path.endsWith('/add')).map(call=>call.body.name),['first','retry','third','retry']);
+      await choose(['looks.zip']);await click('#uploadWardrobe');await until("!WARDROBE_BATCH_BUSY && $('wardrobeBatchProgressLabel').textContent.includes('成功 2 张')");
+      const archiveCall=calls.filter(call=>call.path.endsWith('/add')).at(-1);
+      assert(archiveCall.body.archive.startsWith('data:application/zip;base64,'),'ZIP was not sent through the archive field');
+      assert(!('image' in archiveCall.body),'ZIP must not use the single-image upload field');
+      assert.equal(await evaluate("$('wardrobeBatchResult').textContent.includes('bad.png：图片无效')"),true);
       await click('[data-wardrobe-id="wardrobe_2"] .wardrobe-wear');
       await until("$('wardrobeCurrent').textContent.includes('third')");
       assert.equal(current,'wardrobe_2');
@@ -130,7 +152,7 @@ async function main() {
       await click('[onclick="refreshDailySelfieLocal()"]');await until("$('confirmModal').classList.contains('show')");await click('#confirmProceedBtn');
       await until("!$('confirmModal').classList.contains('show') && $('toastWrap').textContent.includes('今日日程已重新生成')");
       assert.equal(await evaluate("$('wardrobeSelectionMode').value"),'sequential');
-      assert.equal(await evaluate("document.querySelectorAll('.wardrobe-item').length"),4);
+      assert.equal(await evaluate("document.querySelectorAll('.wardrobe-item').length"),6);
 
       await click('#selfieViewTabWardrobe');await until("!$('selfieViewWardrobe').hidden");
       await choose(['stop-a.png','stop-b.png','stop-c.png']);holdUpload=true;
@@ -146,6 +168,29 @@ async function main() {
       assert.equal(await evaluate('WARDROBE_PENDING_UPLOADS.length'),2);
       await click('#uploadWardrobe');await until('!WARDROBE_BATCH_BUSY && !WARDROBE_PENDING_UPLOADS');
       assert.deepEqual(calls.filter(call=>call.path.endsWith('/add')).slice(-3).map(call=>call.body.name),['stop-a','stop-b','stop-c']);
+
+      if(!embedded&&width===1280) {
+        const pageFiles=Array.from({length:20},(_,index)=>`page-${String(index).padStart(2,'0')}.png`);
+        await choose(pageFiles);await click('#uploadWardrobe');
+        await until("!WARDROBE_BATCH_BUSY && $('wardrobeBatchProgressLabel').textContent.includes('成功 20 张')");
+        assert.equal(await evaluate("document.querySelectorAll('.wardrobe-item').length"),24);
+        await click('#wardrobePageNext');
+        assert.equal(await evaluate("document.querySelectorAll('.wardrobe-item').length"),5);
+        assert.equal(await evaluate("$('wardrobePageStatus').textContent.includes('2 / 2')"),true);
+        await click('#wardrobePagePrevious');
+        assert.equal(await evaluate("document.querySelectorAll('.wardrobe-item').length"),24);
+        await evaluate("$('selfieOutfitSource').value='wardrobe';$('selfieOutfitSource').dispatchEvent(new Event('change'));");
+        await until("!$('selfieOutfitSource').disabled");
+        assert.equal(outfitSource,'wardrobe');
+        await click('#classifyWardrobe');
+        await until("!$('classifyWardrobe').disabled && $('wardrobeClassifyStatus').textContent.includes('分类完成')");
+        assert.equal(calls.filter(call=>call.path.endsWith('/classify')).length,8);
+        await click('#resetWardrobeCategories');
+        await until("$('confirmModal').classList.contains('show')");
+        await click('#confirmProceedBtn');
+        await until("!$('resetWardrobeCategories').disabled && $('wardrobeClassifyStatus').textContent.includes('已重置')");
+        assert.equal(items.every(item=>item.category==='unclassified'),true);
+      }
 
       await evaluate("$('toastWrap').innerHTML='';$('wardrobeSelectionMode').scrollIntoView({block:'start'});");
       assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'),true);

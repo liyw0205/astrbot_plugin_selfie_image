@@ -263,6 +263,10 @@ SELFIE_PROFILE_ROUTE_CONTRACTS = (
         "selfie_wardrobe_get", "page_selfie_wardrobe_get", "Selfie Image wardrobe list",
     ),
     SelfieProfileRouteContract(
+        "selfie_wardrobe_thumbnails", "/api/selfie-wardrobe/thumbnails", "selfie-wardrobe/thumbnails", ("GET",),
+        "selfie_wardrobe_thumbnails", "page_selfie_wardrobe_thumbnails", "Selfie Image wardrobe thumbnails",
+    ),
+    SelfieProfileRouteContract(
         "selfie_wardrobe_add", "/api/selfie-wardrobe/add", "selfie-wardrobe/add", ("POST",),
         "selfie_wardrobe_add", "page_selfie_wardrobe_add", "Selfie Image add wardrobe item",
     ),
@@ -289,6 +293,10 @@ SELFIE_PROFILE_ROUTE_CONTRACTS = (
     SelfieProfileRouteContract(
         "selfie_wardrobe_settings", "/api/selfie-wardrobe/settings", "selfie-wardrobe/settings", ("POST",),
         "selfie_wardrobe_settings", "page_selfie_wardrobe_settings", "Selfie Image wardrobe rotation settings",
+    ),
+    SelfieProfileRouteContract(
+        "selfie_wardrobe_classify", "/api/selfie-wardrobe/classify", "selfie-wardrobe/classify", ("POST",),
+        "selfie_wardrobe_classify", "page_selfie_wardrobe_classify", "Selfie Image wardrobe classification",
     ),
     SelfieProfileRouteContract(
         "selfie_wardrobe_select", "/api/selfie-wardrobe/select", "selfie-wardrobe/select", ("POST",),

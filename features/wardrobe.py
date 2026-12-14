@@ -10,10 +10,13 @@ from __future__ import annotations
 import datetime as _datetime
 import copy
 import hashlib
+from io import BytesIO
 import json
 import os
+import stat
 import threading
 import time
+import zipfile
 from dataclasses import asdict, dataclass, field
 from functools import wraps
 from pathlib import Path
@@ -24,6 +27,7 @@ from ..core.utils import (
     DEFAULT_MAX_ANIMATION_FRAMES,
     DEFAULT_MAX_IMAGE_DIMENSION,
     DEFAULT_MAX_IMAGE_PIXELS,
+    IMAGE_EXTENSIONS,
     detect_mime_by_bytes,
     ext_from_mime,
     image_geometry_error,
@@ -32,12 +36,26 @@ from ..core.utils import (
 )
 
 
-WARDROBE_SCHEMA_VERSION = 2
+WARDROBE_SCHEMA_VERSION = 3
 DEFAULT_RECENT_DAYS = 7
 MAX_NAME_LENGTH = 120
 MAX_DESCRIPTION_LENGTH = 600
 MAX_TAGS = 16
 MAX_TAG_LENGTH = 80
+MAX_WARDROBE_ARCHIVE_BYTES = 16 * 1024 * 1024
+MAX_WARDROBE_ARCHIVE_FILES = 500
+MAX_WARDROBE_ARCHIVE_IMAGES = 200
+MAX_WARDROBE_ARCHIVE_UNPACKED_BYTES = 128 * 1024 * 1024
+WARDROBE_CATEGORIES = {
+    "unclassified": "未分类",
+    "daily": "日常",
+    "formal": "正式",
+    "outdoor": "户外",
+    "sports": "运动",
+    "home": "居家",
+    "sleep": "睡衣",
+    "special": "特殊场合",
+}
 
 
 def _text(value: Any, limit: int) -> str:
@@ -61,6 +79,11 @@ def _tags(value: Any) -> list[str]:
     return result
 
 
+def normalize_wardrobe_category(value: Any) -> str:
+    category = str(value or "").strip().lower()
+    return category if category in WARDROBE_CATEGORIES else "unclassified"
+
+
 def _now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime())
 
@@ -82,6 +105,7 @@ class WardrobeItem:
     sha256: str
     description: str = ""
     tags: list[str] = field(default_factory=list)
+    category: str = "unclassified"
     enabled: bool = True
     created_at: str = ""
     last_used_date: str = ""
@@ -105,6 +129,7 @@ class WardrobeItem:
             sha256=digest,
             description=_text(value.get("description"), MAX_DESCRIPTION_LENGTH),
             tags=_tags(value.get("tags")),
+            category=normalize_wardrobe_category(value.get("category")),
             enabled=bool(value.get("enabled", True)),
             created_at=_text(value.get("created_at"), 40),
             last_used_date=_text(value.get("last_used_date"), 20),
@@ -348,6 +373,66 @@ class WardrobeStore:
             except OSError:
                 pass
 
+    def add_archive(
+        self,
+        data: bytes,
+        *,
+        name: str = "",
+        description: str = "",
+        tags: Any = None,
+    ) -> tuple[list[WardrobeItem], list[str]]:
+        """Import supported image files from a bounded ZIP without extracting paths."""
+        if not data or len(data) > MAX_WARDROBE_ARCHIVE_BYTES:
+            raise ValueError("衣橱图片压缩包为空或超过 16MB")
+        try:
+            archive = zipfile.ZipFile(BytesIO(data))
+        except (OSError, zipfile.BadZipFile) as exc:
+            raise ValueError("不是有效的 ZIP 压缩包") from exc
+
+        with archive:
+            entries = archive.infolist()
+            if len(entries) > MAX_WARDROBE_ARCHIVE_FILES:
+                raise ValueError(f"压缩包文件数超过限制（最多 {MAX_WARDROBE_ARCHIVE_FILES} 个）")
+            unpacked_size = sum(info.file_size for info in entries if not info.is_dir())
+            if unpacked_size > MAX_WARDROBE_ARCHIVE_UNPACKED_BYTES:
+                raise ValueError("压缩包解压后超过 128MB")
+            image_entries = []
+            for info in entries:
+                filename = info.filename.replace("\\", "/").rsplit("/", 1)[-1]
+                extension = Path(filename).suffix.lower()
+                mode = info.external_attr >> 16
+                if (info.is_dir() or extension not in IMAGE_EXTENSIONS
+                        or stat.S_ISLNK(mode)):
+                    continue
+                image_entries.append((info, filename))
+            if len(image_entries) > MAX_WARDROBE_ARCHIVE_IMAGES:
+                raise ValueError(f"压缩包图片数超过限制（最多 {MAX_WARDROBE_ARCHIVE_IMAGES} 张）")
+            if not image_entries:
+                raise ValueError("压缩包内没有受支持的图片")
+
+            added: list[WardrobeItem] = []
+            skipped: list[str] = []
+            for index, (info, filename) in enumerate(image_entries, 1):
+                display_name = filename[:MAX_NAME_LENGTH] or f"图片 {index}"
+                if info.file_size > self.max_bytes:
+                    skipped.append(f"{display_name}：图片超过大小限制")
+                    continue
+                try:
+                    with archive.open(info) as source:
+                        image = source.read(self.max_bytes + 1)
+                    if len(image) > self.max_bytes:
+                        skipped.append(f"{display_name}：图片超过大小限制")
+                        continue
+                except (OSError, RuntimeError, zipfile.BadZipFile, EOFError) as exc:
+                    skipped.append(f"{display_name}：压缩包条目读取失败（{type(exc).__name__}）")
+                    continue
+                item_name = f"{_text(name, MAX_NAME_LENGTH - 6)} {index}" if name else Path(filename).stem
+                try:
+                    added.append(self.add(image, name=item_name, description=description, tags=tags))
+                except ValueError as exc:
+                    skipped.append(f"{display_name}：{str(exc)[:100]}")
+            return added, skipped
+
     @_synchronized
     def update(
         self,
@@ -356,6 +441,7 @@ class WardrobeStore:
         name: Any = None,
         description: Any = None,
         tags: Any = None,
+        category: Any = None,
         enabled: Any = None,
     ) -> WardrobeItem:
         item = self.get(item_id)
@@ -370,6 +456,8 @@ class WardrobeStore:
             item.description = _text(description, MAX_DESCRIPTION_LENGTH)
         if tags is not None:
             item.tags = _tags(tags)
+        if category is not None:
+            item.category = normalize_wardrobe_category(category)
         if enabled is not None:
             item.enabled = bool(enabled)
         self._commit_or_restore(snapshot)
@@ -377,6 +465,22 @@ class WardrobeStore:
 
     def set_enabled(self, item_id: str, enabled: bool) -> WardrobeItem:
         return self.update(item_id, enabled=bool(enabled))
+
+    @_synchronized
+    def set_category(self, item_id: str, category: str) -> WardrobeItem:
+        return self.update(item_id, category=category)
+
+    @_synchronized
+    def reset_categories(self) -> int:
+        snapshot = self._snapshot_state()
+        changed = 0
+        for item in self.items.values():
+            if item.category != "unclassified":
+                item.category = "unclassified"
+                changed += 1
+        if changed:
+            self._commit_or_restore(snapshot)
+        return changed
 
     @_synchronized
     def remove(self, item_id: str) -> WardrobeItem:
@@ -450,10 +554,15 @@ class WardrobeStore:
         self,
         date: str,
         *,
+        categories: Optional[Iterable[str]] = None,
         avoid_id: str = "",
         force_new: bool = False,
     ) -> Optional[WardrobeItem]:
-        enabled = self.list_items(include_disabled=False)
+        allowed_categories = {normalize_wardrobe_category(item) for item in categories or []}
+        enabled = [
+            item for item in self.list_items(include_disabled=False)
+            if not allowed_categories or item.category in allowed_categories
+        ]
         if not enabled:
             return None
 
@@ -465,7 +574,7 @@ class WardrobeStore:
             return True
 
         available = {item.id: item for item in enabled}
-        manual = available.get(self.manual_id) if self.manual_date == str(date) else None
+        manual = available.get(self.manual_id) if not allowed_categories and self.manual_date == str(date) else None
         if manual and readable(manual):
             return manual
         cached = available.get(self.selection_id) if self.selection_date == str(date) and not force_new else None
@@ -533,6 +642,8 @@ class WardrobeStore:
             "current_item_id": current.id if current else "",
             "current_item_name": current.name if current else "",
             "selection_mode": self.selection_mode,
+            "categories": dict(WARDROBE_CATEGORIES),
             "manual_today": bool(date and self.manual_date == date and current and self.manual_id == current.id),
             "max_image_bytes": self.max_bytes,
+            "max_archive_bytes": MAX_WARDROBE_ARCHIVE_BYTES,
         }

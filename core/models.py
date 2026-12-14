@@ -139,6 +139,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     },
     "permission": {
         "usable_users": "",
+        "usable_groups": "",
         "usable_users_enabled": False,
         "blocked_users": "",
         "blocked_user_reasons": {},
@@ -367,6 +368,7 @@ class AICatConfig:
     image_prompt_en_model: str
     image_image_prompt_en_template: str
     usable_users: List[str]
+    usable_groups: List[str]
     usable_users_enabled: bool
     blocked_users: List[str]
     whitelist_users: List[str]
@@ -553,7 +555,7 @@ class AICatConfig:
         raw.pop("random_image_model", None)
         usable_users_enabled = to_bool(
             permission_source.get("usable_users_enabled"),
-            bool(split_values(permission_source.get("usable_users"))),
+            bool(split_values(permission_source.get("usable_users")) or split_values(permission_source.get("usable_groups"))),
         )
         permission["usable_users_enabled"] = usable_users_enabled
         return cls(
@@ -606,6 +608,7 @@ class AICatConfig:
             image_prompt_en_model=str(image.get("prompt_en_model") or image.get("promptEnModel") or "").strip(),
             image_image_prompt_en_template=str(image.get("image_prompt_en_template") or image.get("imagePromptEnTemplate") or "").strip() or DEFAULT_CONFIG["image"]["image_prompt_en_template"],
             usable_users=split_values(permission.get("usable_users")),
+            usable_groups=split_values(permission.get("usable_groups")),
             usable_users_enabled=usable_users_enabled,
             blocked_users=split_values(permission.get("blocked_users")),
             whitelist_users=split_values(permission.get("whitelist_users")),

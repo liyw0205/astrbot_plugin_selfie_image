@@ -760,6 +760,13 @@ class FlaskWebServer:
                 return fail("Unauthorized: Token 不正确", 401)
             return selfie_profile_result(selfie_profile_controller.wardrobe_get)
 
+        def selfie_wardrobe_thumbnails() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            return selfie_profile_result(
+                lambda: selfie_profile_controller.wardrobe_thumbnails(request.args)
+            )
+
         def selfie_wardrobe_mutation(method: str) -> Any:
             if not check_auth():
                 return fail("Unauthorized: Token 不正确", 401)
@@ -770,7 +777,8 @@ class FlaskWebServer:
                 return error_response
             if method in selfie_profile_controller.ASYNC_WARDROBE_MUTATIONS:
                 return selfie_profile_result(lambda: self._run_async(
-                    getattr(selfie_profile_controller, method)(payload), timeout=20,
+                    getattr(selfie_profile_controller, method)(payload),
+                    timeout=100 if method == "wardrobe_classify" else 20,
                 ))
             return selfie_profile_result(
                 lambda: getattr(selfie_profile_controller, method)(payload)
@@ -791,11 +799,13 @@ class FlaskWebServer:
             "selfie_profile_ensure_today": selfie_profile_ensure_today,
             "selfie_profile_refresh_local": selfie_profile_refresh_local,
             "selfie_wardrobe_get": selfie_wardrobe_get,
+            "selfie_wardrobe_thumbnails": selfie_wardrobe_thumbnails,
             "selfie_wardrobe_add": lambda: selfie_wardrobe_mutation("wardrobe_add"),
             "selfie_wardrobe_update": lambda: selfie_wardrobe_mutation("wardrobe_update"),
             "selfie_wardrobe_delete": lambda: selfie_wardrobe_mutation("wardrobe_delete"),
             "selfie_wardrobe_toggle": lambda: selfie_wardrobe_mutation("wardrobe_toggle"),
             "selfie_wardrobe_settings": lambda: selfie_wardrobe_mutation("wardrobe_settings"),
+            "selfie_wardrobe_classify": lambda: selfie_wardrobe_mutation("wardrobe_classify"),
             "selfie_wardrobe_select": lambda: selfie_wardrobe_mutation("wardrobe_select"),
             "selfie_wardrobe_export": selfie_wardrobe_export,
             "selfie_wardrobe_import": lambda: selfie_wardrobe_mutation("wardrobe_import"),

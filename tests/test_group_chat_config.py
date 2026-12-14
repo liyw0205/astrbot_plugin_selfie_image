@@ -71,13 +71,21 @@ def test_permission_lists_accept_pipe_separators_without_usable_list():
             "blocked_users": "10001|10002,10003",
             "whitelist_users": "20001 | 20002",
             "usable_users": "legacy-user",
+            "usable_groups": "30001|30002",
         }
     })
     assert config.blocked_users == ["10001", "10002", "10003"]
     assert config.whitelist_users == ["20001", "20002"]
     assert config.usable_users == ["legacy-user"]
+    assert config.usable_groups == ["30001", "30002"]
     assert config.usable_users_enabled
     assert config.raw["permission"]["usable_users_enabled"] is True
+
+
+def test_usable_group_list_enables_global_gate_by_default():
+    config = AICatConfig.from_dict({"permission": {"usable_groups": "30001|30002"}})
+    assert config.usable_users_enabled
+    assert config.usable_groups == ["30001", "30002"]
 
 
 def test_legacy_usable_list_defaults_enabled_but_explicit_false_is_kept(tmp_path):
@@ -118,6 +126,30 @@ def test_global_usable_user_gate_overrides_group_and_user_access_lists():
         usable_users_enabled=True,
     )
     assert empty["allowed"] and empty["whitelist"]
+
+
+def test_global_usable_group_gate_allows_every_member_as_group_whitelist():
+    groups = {"300": {"chat_type": "black"}, "400": {"chat_type": "none"}}
+    allowed = access_status(
+        user_id="member", group_id="300", blocked_users=["member"], usable_users=[],
+        usable_groups=["300"], whitelist_users=[], whitelist_groups=[], group_chat_configs=groups,
+        usable_users_enabled=True,
+    )
+    assert allowed["allowed"] and allowed["unlimited"] and allowed["whitelist"]
+
+    denied = access_status(
+        user_id="member", group_id="400", blocked_users=[], usable_users=[],
+        usable_groups=["300"], whitelist_users=["member"], whitelist_groups=[], group_chat_configs=groups,
+        usable_users_enabled=True,
+    )
+    assert not denied["allowed"] and denied["reason"] == "可用名单"
+
+    direct_user = access_status(
+        user_id="member", group_id="400", blocked_users=[], usable_users=["member"],
+        usable_groups=["300"], whitelist_users=[], whitelist_groups=[], group_chat_configs=groups,
+        usable_users_enabled=True,
+    )
+    assert direct_user["allowed"] and not direct_user["unlimited"]
 
 
 def test_group_model_modes_use_enabled_models_and_fixed_selection():

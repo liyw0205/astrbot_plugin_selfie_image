@@ -829,6 +829,7 @@ class SelfieImagePlugin(
             group_id=group_id,
             blocked_users=self.config.blocked_users,
             usable_users=self.config.usable_users,
+            usable_groups=self.config.usable_groups,
             whitelist_users=self.config.whitelist_users,
             whitelist_groups=self.config.whitelist_groups,
             group_chat_configs=self.config.group_chat_configs,
@@ -893,6 +894,7 @@ class SelfieImagePlugin(
                 key: permission[key]
                 for key in (
                     "usable_users", "usable_users_enabled",
+                    "usable_groups",
                     "blocked_users", "blocked_user_reasons",
                     "whitelist_users", "whitelist_user_reasons",
                 )
@@ -2261,6 +2263,9 @@ class SelfieImagePlugin(
 
     async def save_wardrobe_item_from_web(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         return await _selfie_profile_web_service_for(self).save_wardrobe_item(payload)
+
+    async def classify_wardrobe_from_web(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        return await _selfie_profile_web_service_for(self).classify_wardrobe(payload)
 
     def update_wardrobe_item_from_web(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         return _selfie_profile_web_service_for(self).update_wardrobe_item(payload)

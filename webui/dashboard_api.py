@@ -601,6 +601,11 @@ class SelfieImageDashboardAPI:
     async def page_selfie_wardrobe_get(self) -> Any:
         return await self._threaded_result(self._selfie_profile_controller.wardrobe_get)
 
+    async def page_selfie_wardrobe_thumbnails(self) -> Any:
+        return await self._threaded_result(
+            lambda: self._selfie_profile_controller.wardrobe_thumbnails(request.query)
+        )
+
     async def _page_selfie_wardrobe_mutation(self, method: str) -> Any:
         payload, error = await self._json_object_payload()
         if error:
@@ -632,6 +637,9 @@ class SelfieImageDashboardAPI:
 
     async def page_selfie_wardrobe_settings(self) -> Any:
         return await self._page_selfie_wardrobe_mutation("wardrobe_settings")
+
+    async def page_selfie_wardrobe_classify(self) -> Any:
+        return await self._page_selfie_wardrobe_mutation("wardrobe_classify")
 
     async def page_selfie_wardrobe_select(self) -> Any:
         return await self._page_selfie_wardrobe_mutation("wardrobe_select")

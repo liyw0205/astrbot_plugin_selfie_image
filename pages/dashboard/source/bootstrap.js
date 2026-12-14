@@ -108,6 +108,7 @@
     $('saveGroupsBtn')?.addEventListener('click', saveQQGroups);
     $('groupUsableEnabled')?.addEventListener('change', updateGlobalUsableGateUi);
     $('groupUsableUsers')?.addEventListener('input', updateGlobalUsableGateUi);
+    $('groupUsableGroups')?.addEventListener('input', updateGlobalUsableGateUi);
     for (const id of ['groupBlockedUsers', 'groupWhitelistUsers']) $(id)?.addEventListener('input', renderGroupAccessSummary);
     $('groupConfigSearch')?.addEventListener('input', renderGroupConfigModalOptions);
     $('loginToken').onkeydown = event => { if (event.key === 'Enter') enterApp(); };
@@ -420,6 +421,11 @@
     };
     if ($('uploadWardrobe')) $('uploadWardrobe').onclick = uploadWardrobe;
     if ($('wardrobeSelectionMode')) $('wardrobeSelectionMode').onchange = saveWardrobeMode;
+    if ($('selfieOutfitSource')) $('selfieOutfitSource').onchange = saveSelfieOutfitSource;
+    if ($('classifyWardrobe')) $('classifyWardrobe').onclick = classifyWardrobe;
+    if ($('resetWardrobeCategories')) $('resetWardrobeCategories').onclick = resetWardrobeCategories;
+    if ($('wardrobePagePrevious')) $('wardrobePagePrevious').onclick = () => { WARDROBE_PAGE = Math.max(1, WARDROBE_PAGE - 1); renderWardrobe(WARDROBE_LAST_PAYLOAD); };
+    if ($('wardrobePageNext')) $('wardrobePageNext').onclick = () => { WARDROBE_PAGE += 1; renderWardrobe(WARDROBE_LAST_PAYLOAD); };
     if ($('wardrobeBatchCancel')) $('wardrobeBatchCancel').onclick = cancelWardrobeBatch;
     if ($('wardrobeFile')) $('wardrobeFile').onchange = () => {
       WARDROBE_PENDING_UPLOADS = null;

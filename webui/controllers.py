@@ -1050,7 +1050,7 @@ class QQGroupController:
 class SelfieProfileController:
     """Shared selfie-reference and profile operations for both Web adapters."""
 
-    ASYNC_WARDROBE_MUTATIONS = frozenset({"wardrobe_add", "wardrobe_delete", "wardrobe_toggle", "wardrobe_select"})
+    ASYNC_WARDROBE_MUTATIONS = frozenset({"wardrobe_add", "wardrobe_delete", "wardrobe_toggle", "wardrobe_select", "wardrobe_classify"})
 
     def __init__(self, plugin: Any) -> None:
         self.plugin = plugin
@@ -1173,6 +1173,11 @@ class SelfieProfileController:
     def wardrobe_get(self) -> SelfieProfileControllerResult:
         return self._result(self._call("get_wardrobe_payload"))
 
+    def wardrobe_thumbnails(self, query: Any) -> SelfieProfileControllerResult:
+        from ..features.selfie_profile_web_service import SelfieProfileWebService
+
+        return self._result(SelfieProfileWebService(self.plugin).wardrobe_thumbnails(query))
+
     async def _wardrobe_change(self, hook_name: str, payload: Any, message: str) -> SelfieProfileControllerResult:
         data = self._call(hook_name, payload, error_status=400)
         try:
@@ -1180,6 +1185,15 @@ class SelfieProfileController:
                 data = await data
         except Exception as exc:
             raise WebContractError(str(exc), 400) from exc
+        if hook_name in {"delete_wardrobe_item_from_web", "toggle_wardrobe_item_from_web"}:
+            persona = getattr(self.plugin, "persona", None)
+            get_source = getattr(persona, "get_selfie_outfit_source", None)
+            has_items = getattr(persona, "has_usable_wardrobe_items", None)
+            set_source = getattr(persona, "set_selfie_outfit_source", None)
+            if (callable(get_source) and callable(has_items) and callable(set_source)
+                    and get_source() == "wardrobe" and not has_items()):
+                set_source("built_in")
+                data = self._call("get_wardrobe_payload") | {"outfit_source_fallback": True}
         return self._result(data, message)
 
     async def wardrobe_add(self, payload: Any) -> SelfieProfileControllerResult:
@@ -1198,6 +1212,9 @@ class SelfieProfileController:
     def wardrobe_settings(self, payload: Any) -> SelfieProfileControllerResult:
         data = self._call("set_wardrobe_settings_from_web", payload, error_status=400)
         return self._result(data, "衣橱轮换方式已保存")
+
+    async def wardrobe_classify(self, payload: Any) -> SelfieProfileControllerResult:
+        return await self._wardrobe_change("classify_wardrobe_from_web", payload, "衣橱识图分类已完成")
 
     async def wardrobe_select(self, payload: Any) -> SelfieProfileControllerResult:
         return await self._wardrobe_change("select_wardrobe_today_from_web", payload, "今日衣橱服装已指定")

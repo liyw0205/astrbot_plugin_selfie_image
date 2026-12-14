@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import datetime
+import hashlib
 import os
 import random
 import re
@@ -1168,6 +1169,7 @@ class PersonaManager(IdentityPoolMixin):
             "persona_pool": [],
             "active_persona_slot": 0,
             "appearance_type": "auto",
+            "selfie_outfit_source": "built_in",
             "updated_at": "",
             "daily_selfie_profile": None,
         }
@@ -1233,6 +1235,7 @@ class PersonaManager(IdentityPoolMixin):
                 "ref_image_path": str(raw.get("ref_image_path") or ""),
                 "ref_mime_type": str(raw.get("ref_mime_type") or "image/png"),
                 "appearance_type": normalize_appearance_type(raw.get("appearance_type")),
+                "selfie_outfit_source": "wardrobe" if raw.get("selfie_outfit_source") == "wardrobe" else "built_in",
                 "updated_at": str(raw.get("updated_at") or ""),
                 "daily_selfie_profile": raw.get("daily_selfie_profile"),
             }
@@ -1339,6 +1342,29 @@ class PersonaManager(IdentityPoolMixin):
 
     def appearance_type_label(self) -> str:
         return APPEARANCE_TYPE_LABELS.get(self.get_appearance_type(), "自动")
+
+    def get_selfie_outfit_source(self) -> str:
+        value = str(self.data.get("selfie_outfit_source") or "built_in").strip().lower()
+        return value if value in {"built_in", "wardrobe"} else "built_in"
+
+    def set_selfie_outfit_source(self, value: Any) -> tuple[str, bool]:
+        source = str(value or "built_in").strip().lower()
+        if source not in {"built_in", "wardrobe"}:
+            raise ValueError("自拍服饰来源必须是 built_in 或 wardrobe")
+        fallback = False
+        if source == "wardrobe" and not self.has_usable_wardrobe_items():
+            source = "built_in"
+            fallback = True
+        self.data["selfie_outfit_source"] = source
+        self.data["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime())
+        self.save()
+        return source, fallback
+
+    def has_usable_wardrobe_items(self) -> bool:
+        for item in self.wardrobe.list_items(include_disabled=False):
+            if self.wardrobe.image_reference(item) is not None:
+                return True
+        return False
 
     def analyze_selfie_intent(self, action: str) -> SelfieIntent:
         raw = str(action or "").strip()
@@ -1657,10 +1683,16 @@ class PersonaManager(IdentityPoolMixin):
     def set_wardrobe_selection_mode(self, mode: str) -> None:
         if mode not in {"random", "sequential"}:
             raise ValueError("请选择随机或按顺序轮换")
-        current = self.current_wardrobe_item()
+        schedule = self.get_daily_schedule(self.schedule_date_key())
+        current = self.wardrobe.get(schedule.wardrobe_item_id) if schedule and schedule.wardrobe_item_id else None
+        if current is None:
+            current = self.current_wardrobe_item()
         if current and not self.wardrobe.selection_date:
-            self.wardrobe.mark_used(current.id, self.schedule_date_key())
+            self.wardrobe.mark_used(current.id, schedule.date if schedule else self.schedule_date_key())
         self.wardrobe.set_selection_mode(mode)
+
+    def reset_wardrobe_categories(self) -> int:
+        return self.wardrobe.reset_categories()
 
     def reconcile_wardrobe_schedule(
         self,
@@ -1682,6 +1714,8 @@ class PersonaManager(IdentityPoolMixin):
             schedule = self.get_daily_schedule(target_date)
             if schedule is None:
                 return None
+            if schedule.outfit_source != "wardrobe":
+                return self._profile_from_timeline(schedule)
             before = schedule.to_dict()
             if self._schedule_needs_wardrobe(schedule):
                 self._select_wardrobe_for_schedule(schedule)
@@ -1710,9 +1744,17 @@ class PersonaManager(IdentityPoolMixin):
 
     def current_wardrobe_item(self) -> Optional[WardrobeItem]:
         schedule = self.get_daily_schedule(self.schedule_date_key())
-        if schedule is None or not schedule.wardrobe_item_id:
+        if schedule is None:
             return None
-        item = self.wardrobe.get(schedule.wardrobe_item_id)
+        state = schedule.state_at(self.schedule_now())
+        event = state.get("outfit_event")
+        manual_today = self.wardrobe.manual_date == schedule.date and self.wardrobe.manual_id == schedule.wardrobe_item_id
+        item_id = schedule.wardrobe_item_id if manual_today else str(getattr(event, "wardrobe_item_id", "") or "")
+        if not item_id and (event is None or event.outfit_ref.strip().lower() in {"", "main", "same"}):
+            item_id = schedule.wardrobe_item_id
+        if not item_id:
+            return None
+        item = self.wardrobe.get(item_id)
         if item is None or not item.enabled:
             return None
         try:
@@ -1758,9 +1800,38 @@ class PersonaManager(IdentityPoolMixin):
         *,
         force_new: bool = False,
     ) -> DailySchedule:
+        manual = self.wardrobe.get(self.wardrobe.manual_id) if self.wardrobe.manual_date == schedule.date else None
+        if manual and manual.enabled and self.wardrobe.image_reference(manual) is not None:
+            return self._apply_wardrobe_item(schedule, manual)
+        if self.get_selfie_outfit_source() != "wardrobe":
+            if schedule.outfit_source == "wardrobe" and schedule.wardrobe_item_id:
+                fallback = fallback_daily_profile(schedule.date, schedule.seed)
+                if fallback.timeline is not None:
+                    for ref, outfit in fallback.timeline.outfits.items():
+                        if ref in schedule.outfits:
+                            schedule.outfits[ref] = outfit
+                schedule.outfit_source = ""
+                schedule.wardrobe_item_id = ""
+                for event in schedule.events:
+                    if event.outfit_source == "wardrobe":
+                        event.outfit_source = ""
+                        event.wardrobe_item_id = ""
+            return schedule
+
         current_id = schedule.wardrobe_item_id
+        general = {"daily", "formal", "outdoor", "sports", "special", "unclassified"}
+        enabled_categories = {
+            item.category for item in self.wardrobe.list_items(include_disabled=False)
+            if self.wardrobe.image_reference(item) is not None
+        }
+        main_categories = sorted(general & enabled_categories) or sorted(enabled_categories)
+        category = ""
+        if main_categories:
+            seed = f"{schedule.date}:{schedule.seed}:main".encode("utf-8")
+            category = main_categories[int.from_bytes(hashlib.sha256(seed).digest()[:8], "big") % len(main_categories)]
         item = self.wardrobe.select_for_date(
             schedule.date,
+            categories=[category] if category else None,
             avoid_id=current_id,
             force_new=force_new,
         )
@@ -1775,9 +1846,50 @@ class PersonaManager(IdentityPoolMixin):
                         event.outfit_source = ""
                         event.wardrobe_item_id = ""
             return schedule
-        return self._apply_wardrobe_item(schedule, item)
+        self._apply_wardrobe_item(schedule, item)
+
+        def select_for_ref(ref: str, candidates: set[str]) -> Optional[WardrobeItem]:
+            available = sorted(candidates & enabled_categories)
+            if not available:
+                return None
+            digest = hashlib.sha256(f"{schedule.date}:{schedule.seed}:{ref}".encode("utf-8")).digest()
+            selected_category = available[int.from_bytes(digest[:8], "big") % len(available)]
+            return self.wardrobe.select_for_date(
+                schedule.date,
+                categories=[selected_category],
+                avoid_id=item.id,
+                force_new=force_new,
+            )
+
+        for ref in list(schedule.outfits):
+            if ref in {"", "main", "same"}:
+                continue
+            if ref == "home":
+                selected = select_for_ref(ref, {"home"})
+            elif ref == "sleep":
+                selected = select_for_ref(ref, {"sleep"})
+            else:
+                selected = select_for_ref(ref, {"formal", "outdoor", "sports", "special", "daily", "unclassified"})
+            if selected is None:
+                selected = item
+            schedule.outfits[ref] = selected.description.strip() or selected.name
+            for event in schedule.events:
+                if event.outfit_ref == ref:
+                    event.outfit_source = "wardrobe"
+                    event.wardrobe_item_id = selected.id
+        return schedule
 
     def _schedule_needs_wardrobe(self, schedule: DailySchedule) -> bool:
+        for event in schedule.events:
+            if not event.wardrobe_item_id:
+                continue
+            item = self.wardrobe.get(event.wardrobe_item_id)
+            if item is None or not item.enabled:
+                return True
+            try:
+                self.wardrobe.read(item)
+            except ValueError:
+                return True
         if self.wardrobe.manual_date == schedule.date and self.wardrobe.manual_id != schedule.wardrobe_item_id:
             manual = self.wardrobe.get(self.wardrobe.manual_id)
             if manual and self.wardrobe.image_reference(manual) is not None:
@@ -1845,7 +1957,13 @@ class PersonaManager(IdentityPoolMixin):
         existed = self.data.get("daily_selfie_profile")
         canonical = self.get_daily_schedule(today)
         if canonical is not None:
-            wardrobe_changed = self._schedule_needs_wardrobe(canonical)
+            wardrobe_changed = self._schedule_needs_wardrobe(canonical) and (
+                (
+                    canonical.outfit_source == "wardrobe"
+                    and self.get_selfie_outfit_source() == "wardrobe"
+                )
+                or self.wardrobe.manual_date == today
+            )
             if wardrobe_changed:
                 before = canonical.to_dict()
                 canonical = self._select_wardrobe_for_schedule(canonical)
@@ -2056,7 +2174,9 @@ class PersonaManager(IdentityPoolMixin):
             )
             if profile.timeline is not None:
                 previous_schedule = previous.timeline if previous else None
-                if previous_schedule and previous_schedule.wardrobe_item_id:
+                if (previous_schedule and previous_schedule.wardrobe_item_id
+                        and (self.get_selfie_outfit_source() == "wardrobe"
+                             or self.wardrobe.manual_date == profile.timeline.date)):
                     profile.timeline.wardrobe_item_id = previous_schedule.wardrobe_item_id
                 self._select_wardrobe_for_schedule(profile.timeline, force_new=True)
                 profile = self._profile_from_timeline(profile.timeline)

@@ -268,9 +268,18 @@
     .daily-schedule-list { display: grid; gap: 6px; }
     .daily-event { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 12px; padding: 10px; border-left: 3px solid var(--line-strong); background: var(--panel-soft); border-radius: 4px; }
     .daily-event.current { border-left-color: var(--primary); background: var(--primary-weak); }
-    .daily-event.wardrobe-item { grid-template-columns: minmax(0, 1fr); }
+    .daily-event.wardrobe-item { grid-template-columns: 92px minmax(0, 1fr); align-items: start; }
     .wardrobe-item .actions { margin: 0; flex-wrap: wrap; }
     .wardrobe-item .muted, .wardrobe-current, #wardrobeBatchResult { overflow-wrap: anywhere; }
+    .wardrobe-item .daily-event-body { gap: 7px; }
+    .wardrobe-thumb { display: grid; place-items: center; width: 92px; aspect-ratio: 3 / 4; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
+    .wardrobe-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .wardrobe-thumb .muted { padding: 5px; font-size: 10px; text-align: center; }
+    .wardrobe-category { color: var(--text-secondary); font-size: 11px; }
+    .wardrobe-pagination { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; }
+    .wardrobe-pagination[hidden] { display: none; }
+    .selfie-outfit-source-setting { align-items: end; }
+    .selfie-outfit-source-setting > .muted { padding-bottom: 9px; }
     .wardrobe-current { align-self: center; font-size: 12px; line-height: 16px; }
     #wardrobeBatchResult { white-space: pre-line; font-size: 12px; line-height: 16px; }
     #wardrobeBatchProgressLabel { min-width: 0; overflow-wrap: anywhere; }
@@ -312,6 +321,12 @@
     .selfie-identity-row .actions button { white-space: nowrap; }
     .selfie-persona-form textarea { min-height: 76px; }
     @media (max-width: 520px) {
+      .daily-event.wardrobe-item { grid-template-columns: 72px minmax(0, 1fr); gap: 9px; padding: 8px; }
+      .wardrobe-thumb { width: 72px; }
+      .wardrobe-pagination { gap: 8px; }
+      .wardrobe-pagination button { min-height: 34px; padding: 6px 9px; }
+      .selfie-outfit-source-setting { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+      .selfie-outfit-source-setting > .muted { padding: 0; }
       .selfie-identity-row { grid-template-columns: 34px 44px minmax(0, 1fr); }
       .selfie-persona-row { grid-template-columns: 34px minmax(0, 1fr); }
       .selfie-identity-thumb { width: 44px; height: 44px; }
@@ -1534,9 +1549,12 @@
           <h3>全局可用名单</h3>
           <label class="group-usable-toggle"><input id="groupUsableEnabled" type="checkbox">启用限制</label>
         </div>
-        <p class="muted" style="margin:6px 0 0">填写后仅名单内用户可生图；启用时会覆盖用户黑白名单和群聊访问类型。</p>
-        <textarea id="groupUsableUsers" aria-label="全局可用名单" placeholder="例如：10001|10002"></textarea>
-        <div id="groupUsableNote" class="group-policy-note" hidden>全局可用名单正在生效：用户访问名单和群聊类型已禁用；模型模式仍可配置。</div>
+        <p class="muted" style="margin:6px 0 0">启用后仅可用用户及可用群聊可生图；可用群聊内所有用户按群聊白名单处理。</p>
+        <div class="grid">
+          <div><label for="groupUsableUsers">可用用户</label><textarea id="groupUsableUsers" aria-label="全局可用用户名单" placeholder="例如：10001|10002"></textarea></div>
+          <div><label for="groupUsableGroups">可用群聊</label><textarea id="groupUsableGroups" aria-label="全局可用群聊名单" placeholder="例如：123456|789012"></textarea></div>
+        </div>
+        <div id="groupUsableNote" class="group-policy-note" hidden>全局可用名单正在生效：名单外用户和群聊无法生图；群聊配置类型及用户黑白名单不参与访问判断。</div>
       </div>
       <div class="group-access-panel" id="groupUserAccessPanel">
         <div class="between">
@@ -2022,6 +2040,10 @@
         <input id="selfiePersonaEnabled" type="checkbox" disabled aria-busy="true" hidden>
         <div class="identity-mode-switch" role="group" aria-label="形象模式"><button type="button" data-identity-mode="persona" aria-pressed="false" disabled>人设</button><button type="button" data-identity-mode="image" aria-pressed="false" disabled>形象</button></div>
         <div class="muted" id="selfieIdentityModeHint">正在读取形象模式…</div>
+        <div class="grid selfie-outfit-source-setting">
+          <div><label for="selfieOutfitSource">自拍服饰选择</label><select id="selfieOutfitSource"><option value="built_in">内置（默认）</option><option value="wardrobe">衣橱</option></select></div>
+          <div class="muted" id="selfieOutfitSourceHint" aria-live="polite">日程生成时使用所选服饰来源；更改后重新生成日程生效。</div>
+        </div>
         <label class="checkline"><input id="useLogoWhenNoPersona" type="checkbox" checked> 形象图池为空时用 logo</label>
         <div class="grid">
           <div>
@@ -2077,15 +2099,17 @@
           <div id="wardrobeCurrent" class="wardrobe-current" aria-live="polite"></div>
         </div>
         <div class="grid">
-          <div><label for="wardrobeFile">服装图片（可多选）</label><input id="wardrobeFile" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,image/heic,image/heif,image/tiff,image/svg+xml"></div>
+          <div><label for="wardrobeFile">服装图片或 ZIP 压缩包（可多选）</label><input id="wardrobeFile" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,image/heic,image/heif,image/tiff,image/svg+xml,.zip,application/zip,application/x-zip-compressed"></div>
           <div><label>名称</label><input id="wardrobeName" type="text" maxlength="120" placeholder="留空使用文件名，多张同名时自动编号"></div>
           <div><label>描述</label><input id="wardrobeDescription" type="text" maxlength="600" placeholder="材质、版型或必须保留的细节"></div>
           <div><label>标签</label><input id="wardrobeTags" type="text" maxlength="300" placeholder="夏季,连衣裙"></div>
         </div>
-        <div class="actions"><button id="uploadWardrobe" type="button">添加到衣橱</button><button class="secondary" id="refreshWardrobe" type="button">刷新衣橱</button><button class="secondary" id="exportWardrobe" type="button">导出衣橱</button><button class="secondary" id="importWardrobeBtn" type="button">导入衣橱</button><input id="importWardrobeFile" type="file" accept=".zip,application/zip" style="display:none"></div>
+        <div class="actions"><button id="uploadWardrobe" type="button">添加到衣橱</button><button class="secondary" id="refreshWardrobe" type="button">刷新衣橱</button><button class="secondary" id="classifyWardrobe" type="button">识图分类</button><button class="secondary" id="resetWardrobeCategories" type="button">重置分类</button><button class="secondary" id="exportWardrobe" type="button">导出衣橱</button><button class="secondary" id="importWardrobeBtn" type="button">导入衣橱</button><input id="importWardrobeFile" type="file" accept=".zip,application/zip" style="display:none"></div>
+        <div id="wardrobeClassifyStatus" class="muted" role="status" aria-live="polite"></div>
         <div class="progress-wrap" id="wardrobeBatchProgressWrap" hidden><div class="between"><span id="wardrobeBatchProgressLabel">准备中</span><button class="icon-button" id="wardrobeBatchCancel" type="button" title="停止后续导入" aria-label="停止后续导入">×</button></div><progress id="wardrobeBatchProgress" max="1" value="0"></progress><div id="wardrobeBatchResult" role="status"></div></div>
         <div class="progress-wrap" id="wardrobeArchiveProgressWrap" hidden><div class="between"><span id="wardrobeArchiveProgressLabel">准备中</span><span id="wardrobeArchiveProgressValue">0%</span><button class="icon-button" id="wardrobeArchiveCancelUpload" type="button" title="取消上传" aria-label="取消上传" hidden>×</button></div><progress id="wardrobeArchiveProgress" max="100" value="0"></progress></div>
         <div id="selfieWardrobeList" class="daily-schedule" aria-live="polite"></div>
+        <div id="wardrobePagination" class="wardrobe-pagination" hidden><button class="secondary" id="wardrobePagePrevious" type="button" aria-label="上一页">上一页</button><span id="wardrobePageStatus" class="muted" aria-live="polite"></span><button class="secondary" id="wardrobePageNext" type="button" aria-label="下一页">下一页</button></div>
       </div>
     </section>
 
@@ -3683,6 +3707,7 @@ Source prompt:
         }
         syncMetricAlertForm(true);
         setTextList('groupUsableUsers', p.usable_users);
+        setTextList('groupUsableGroups', p.usable_groups);
         $('groupUsableEnabled').checked = !!p.usable_users_enabled;
         setTextList('groupBlockedUsers', p.blocked_users);
         setTextList('groupWhitelistUsers', p.whitelist_users);
@@ -5083,7 +5108,8 @@ Source prompt:
       return String(QQ_GROUP_ROWS[index]?.config?.[field] || (field === 'chat_type' ? 'none' : field === 'fixed_model' ? '' : 'default'));
     }
     function globalUsableGateActive() {
-      return !!$('groupUsableEnabled')?.checked && textList('groupUsableUsers').length > 0;
+      return !!$('groupUsableEnabled')?.checked
+        && (textList('groupUsableUsers').length > 0 || textList('groupUsableGroups').length > 0);
     }
     function updateGlobalUsableGateUi() {
       const active = globalUsableGateActive();
@@ -5112,6 +5138,7 @@ Source prompt:
       const groups = [
         QQ_BOT_IDS.map(id => `${id}(机器人)`),
         format(textList('groupUsableUsers'), '可用'),
+        format(textList('groupUsableGroups'), '可用群聊'),
         format(textList('groupBlockedUsers'), '黑名单', permission.blocked_user_reasons),
         format(textList('groupWhitelistUsers'), '白名单', permission.whitelist_user_reasons),
       ].filter(items => items.length).map(items => items.join(','));
@@ -5220,7 +5247,7 @@ Source prompt:
           const previous = CONFIG.permission || {};
           const list = value => (Array.isArray(value) ? value : String(value || '').split(/[\n,|]+/)).map(String).map(value => value.trim()).filter(Boolean);
           // Apply local additions/removals to the latest shared command lists.
-          for (const [id, key] of [['groupUsableUsers', 'usable_users'], ['groupBlockedUsers', 'blocked_users'], ['groupWhitelistUsers', 'whitelist_users']]) {
+          for (const [id, key] of [['groupUsableUsers', 'usable_users'], ['groupUsableGroups', 'usable_groups'], ['groupBlockedUsers', 'blocked_users'], ['groupWhitelistUsers', 'whitelist_users']]) {
             const before = list(previous[key]), draft = textList(id);
             const removed = new Set(before.filter(value => !draft.includes(value)));
             const merged = uniq([...list(data.permission[key]).filter(value => !removed.has(value)), ...draft.filter(value => !before.includes(value))]);
@@ -5262,6 +5289,7 @@ Source prompt:
         const whitelistReasons = CONFIG.permission?.whitelist_user_reasons || {};
         const permission = {
           usable_users: textList('groupUsableUsers'),
+          usable_groups: textList('groupUsableGroups'),
           usable_users_enabled: $('groupUsableEnabled').checked,
           blocked_users: blockedUsers,
           blocked_user_reasons: Object.fromEntries(Object.entries(blockedReasons).filter(([id]) => blockedUsers.includes(id))),
@@ -5299,7 +5327,7 @@ Source prompt:
               permission: CONFIG.permission,
             });
             updateGlobalUsableGateUi();
-            showToast('群聊配置和用户名单已保存', 'ok');
+            showToast('群聊配置和访问名单已保存', 'ok');
             return true;
           } catch (error) {
             if (mutationSeq === CONFIG_MUTATION_SEQ) {
@@ -9894,6 +9922,12 @@ Source prompt:
     let WARDROBE_BATCH_CANCELLED = false;
     let WARDROBE_PENDING_UPLOADS = null;
     let WARDROBE_MAX_IMAGE_BYTES = 25 * 1024 * 1024;
+    let WARDROBE_MAX_ARCHIVE_BYTES = 16 * 1024 * 1024;
+    const WARDROBE_PAGE_SIZE = 24;
+    let WARDROBE_PAGE = 1;
+    let WARDROBE_LAST_PAYLOAD = null;
+    let WARDROBE_RENDER_SEQ = 0;
+    const WARDROBE_THUMBNAIL_CACHE = new Map();
     const WARDROBE_NAME_DRAFTS = new Map();
 
     function rememberWardrobeNameDraft(id, name) {
@@ -9919,6 +9953,8 @@ Source prompt:
     function renderWardrobe(payload) {
       const root = $('selfieWardrobeList');
       if (!root) return;
+      WARDROBE_LAST_PAYLOAD = payload || {};
+      const renderSeq = ++WARDROBE_RENDER_SEQ;
       captureWardrobeNameDrafts(root);
       const items = payload && Array.isArray(payload.items) ? payload.items : [];
       const currentIds = new Set(items.map(item => String(item.id || '')).filter(Boolean));
@@ -9926,21 +9962,40 @@ Source prompt:
         if (!currentIds.has(id)) WARDROBE_NAME_DRAFTS.delete(id);
       }
       if ($('wardrobeSelectionMode')) $('wardrobeSelectionMode').value = payload?.selection_mode || 'random';
+      if (payload?.outfit_source && $('selfieOutfitSource')) {
+        $('selfieOutfitSource').value = payload.outfit_source === 'wardrobe' ? 'wardrobe' : 'built_in';
+      }
+      if (payload?.outfit_source && $('selfieOutfitSourceHint')) $('selfieOutfitSourceHint').textContent = payload.outfit_source === 'wardrobe'
+        ? '当前选择衣橱；已有日程保留原服饰，重新生成日程后应用。'
+        : '当前选择内置服饰；已有日程保留原服饰，重新生成日程后应用。';
       if (payload?.max_image_bytes > 0) WARDROBE_MAX_IMAGE_BYTES = payload.max_image_bytes;
+      if (payload?.max_archive_bytes > 0) WARDROBE_MAX_ARCHIVE_BYTES = payload.max_archive_bytes;
       if ($('wardrobeCurrent')) $('wardrobeCurrent').textContent = payload?.current_item_name
         ? `今日：${payload.current_item_name}${payload.manual_today ? ' · 手动指定' : ''}` : '今日服装：待选择';
       window.__selfieWardrobeItems = items;
+      const pageCount = Math.max(1, Math.ceil(items.length / WARDROBE_PAGE_SIZE));
+      WARDROBE_PAGE = Math.max(1, Math.min(WARDROBE_PAGE, pageCount));
+      const pagination = $('wardrobePagination');
+      if (pagination) pagination.hidden = items.length <= WARDROBE_PAGE_SIZE;
+      if ($('wardrobePageStatus')) $('wardrobePageStatus').textContent = `${WARDROBE_PAGE} / ${pageCount} · 共 ${items.length} 套`;
+      if ($('wardrobePagePrevious')) $('wardrobePagePrevious').disabled = WARDROBE_PAGE <= 1;
+      if ($('wardrobePageNext')) $('wardrobePageNext').disabled = WARDROBE_PAGE >= pageCount;
       if (!items.length) {
-        root.innerHTML = '<div class="muted">衣橱为空，添加服装图后普通自拍会优先使用。</div>';
+        root.innerHTML = '<div class="muted">衣橱为空。添加服装图后，可在形象设置中选择衣橱作为自拍服饰。</div>';
         return;
       }
-      root.innerHTML = items.map((item, index) => `<div class="daily-event wardrobe-item${item.id === payload?.current_item_id ? ' current' : ''}" data-wardrobe-id="${escapeHtml(item.id || '')}">
+      const start = (WARDROBE_PAGE - 1) * WARDROBE_PAGE_SIZE;
+      const pageItems = items.slice(start, start + WARDROBE_PAGE_SIZE);
+      const categories = payload?.categories || {};
+      root.innerHTML = pageItems.map((item, index) => `<div class="daily-event wardrobe-item${item.id === payload?.current_item_id ? ' current' : ''}" data-wardrobe-id="${escapeHtml(item.id || '')}">
+        <div class="wardrobe-thumb"><span class="muted">图片加载中</span><img data-wardrobe-thumb="${escapeHtml(item.id || '')}" alt="${escapeHtml(item.name || '衣橱服饰')}" hidden></div>
         <div class="daily-event-body">
-          <div class="daily-event-heading"><input class="wardrobe-name" maxlength="120" value="${escapeHtml(wardrobeNameValue(item.id, item.name))}" aria-label="衣橱名称"><span class="daily-event-status">${index + 1} · ${item.enabled ? '启用' : '停用'}${item.id === payload?.current_item_id ? ' · 今日服装' : ''}</span></div>
-          <div class="daily-event-fields"><span class="muted">${escapeHtml((item.tags || []).join(', '))}</span><span class="muted">${escapeHtml(item.id || '')}</span></div>
+          <div class="daily-event-heading"><input class="wardrobe-name" maxlength="120" value="${escapeHtml(wardrobeNameValue(item.id, item.name))}" aria-label="衣橱名称"><span class="daily-event-status">${start + index + 1} · ${item.enabled ? '启用' : '停用'}${item.id === payload?.current_item_id ? ' · 今日服装' : ''}</span></div>
+          <div class="daily-event-fields"><span class="wardrobe-category">分类：${escapeHtml(categories[item.category] || categories.unclassified || '未分类')}</span><span class="muted">${escapeHtml((item.tags || []).join(', '))}</span><span class="muted">${escapeHtml(item.id || '')}</span></div>
+          <div class="actions"><button type="button" class="secondary wardrobe-wear" ${item.enabled ? '' : 'disabled'}>今天穿这套</button><button type="button" class="secondary wardrobe-save">保存</button><button type="button" class="secondary wardrobe-toggle">${item.enabled ? '停用' : '启用'}</button><button type="button" class="danger wardrobe-delete">删除</button></div>
         </div>
-        <div class="actions"><button type="button" class="secondary wardrobe-wear" ${item.enabled ? '' : 'disabled'}>今天穿这套</button><button type="button" class="secondary wardrobe-save">保存</button><button type="button" class="secondary wardrobe-toggle">${item.enabled ? '停用' : '启用'}</button><button type="button" class="danger wardrobe-delete">删除</button></div>
       </div>`).join('');
+      void loadWardrobeThumbnails(pageItems.map(item => String(item.id || '')).filter(Boolean), renderSeq);
       root.querySelectorAll('.wardrobe-name').forEach(input => {
         const row = input.closest('[data-wardrobe-id]');
         if (row?.dataset?.wardrobeId) input.oninput = () => rememberWardrobeNameDraft(row.dataset.wardrobeId, input.value);
@@ -9949,6 +10004,31 @@ Source prompt:
       root.querySelectorAll('.wardrobe-toggle').forEach(button => button.onclick = () => toggleWardrobe(button.closest('[data-wardrobe-id]').dataset.wardrobeId));
       root.querySelectorAll('.wardrobe-delete').forEach(button => button.onclick = () => deleteWardrobe(button.closest('[data-wardrobe-id]').dataset.wardrobeId));
       root.querySelectorAll('.wardrobe-wear').forEach(button => button.onclick = () => wearWardrobe(button));
+    }
+
+    async function loadWardrobeThumbnails(ids, renderSeq) {
+      const missing = ids.filter(id => !WARDROBE_THUMBNAIL_CACHE.has(id));
+      if (missing.length) {
+        try {
+          const res = await api(`/api/selfie-wardrobe/thumbnails?ids=${encodeURIComponent(missing.join(','))}`);
+          for (const item of res.data?.items || []) {
+            if (item?.id && item?.data_url) WARDROBE_THUMBNAIL_CACHE.set(String(item.id), item.data_url);
+          }
+        } catch (_) {}
+      }
+      if (renderSeq !== WARDROBE_RENDER_SEQ) return;
+      const root = $('selfieWardrobeList');
+      if (!root) return;
+      root.querySelectorAll('[data-wardrobe-thumb]').forEach(image => {
+        const dataUrl = WARDROBE_THUMBNAIL_CACHE.get(image.dataset.wardrobeThumb);
+        if (dataUrl) {
+          image.src = dataUrl;
+          image.hidden = false;
+          image.previousElementSibling?.remove();
+        } else if (image.previousElementSibling) {
+          image.previousElementSibling.textContent = '暂无预览';
+        }
+      });
     }
 
     let SELFIE_IDENTITY_DATA = null;
@@ -10064,6 +10144,10 @@ Source prompt:
         : '当前使用形象图池；切换不会修改另一种池中的内容。';
       const activeImageSlot = Number(data.active_image_slot) || 0;
       const activePersonaSlot = Number(data.active_persona_slot) || 0;
+      if ($('selfieOutfitSource')) $('selfieOutfitSource').value = data.selfie_outfit_source === 'wardrobe' ? 'wardrobe' : 'built_in';
+      if ($('selfieOutfitSourceHint')) $('selfieOutfitSourceHint').textContent = data.selfie_outfit_source === 'wardrobe'
+        ? '当前选择衣橱；已有日程保留原服饰，重新生成日程后应用。'
+        : '当前选择内置服饰；已有日程保留原服饰，重新生成日程后应用。';
       const imageRows = [];
       for (let slot = 1; slot <= limit; slot += 1) {
         const item = imageBySlot.get(slot);
@@ -10364,7 +10448,7 @@ Source prompt:
         description: ($('wardrobeDescription')?.value || '').trim(),
         tags: ($('wardrobeTags')?.value || '').trim(),
       }));
-      if (!queue.length) { showToast('请选择服装图片', 'bad'); return; }
+      if (!queue.length) { showToast('请选择服装图片或 ZIP 压缩包', 'bad'); return; }
       WARDROBE_BATCH_BUSY = true;
       const batchMutationSeq = beginSelfieMutation();
       WARDROBE_BATCH_CANCELLED = false;
@@ -10383,13 +10467,25 @@ Source prompt:
           if (WARDROBE_BATCH_CANCELLED) { pending.push(...queue.slice(index)); break; }
           $('wardrobeBatchProgressLabel').textContent = `正在导入 ${index + 1}/${queue.length} · ${task.file.name}`;
           try {
-            if (task.file.size > WARDROBE_MAX_IMAGE_BYTES) throw new Error('图片超过大小限制');
+            const isArchive = task.file.name.toLowerCase().endsWith('.zip')
+              || ['application/zip', 'application/x-zip-compressed'].includes(task.file.type);
+            const maxBytes = isArchive ? WARDROBE_MAX_ARCHIVE_BYTES : WARDROBE_MAX_IMAGE_BYTES;
+            if (task.file.size > maxBytes) throw new Error(isArchive ? '压缩包超过 16MB 限制' : '图片超过大小限制');
             const image = await readFileDataUrl(task.file);
             if (WARDROBE_BATCH_CANCELLED) { pending.push(...queue.slice(index)); break; }
-            await api('/api/selfie-wardrobe/add', {method:'POST', body: JSON.stringify({
-              image, mime_type: task.file.type, name: task.name, description: task.description, tags: task.tags,
+            const result = await api('/api/selfie-wardrobe/add', {method:'POST', body: JSON.stringify({
+              [isArchive ? 'archive' : 'image']: image,
+              mime_type: task.file.type, name: isArchive ? name : task.name,
+              description: task.description, tags: task.tags,
             })});
-            succeeded++;
+            const archiveResult = result.data?.archive_import;
+            if (archiveResult) {
+              succeeded += Number(archiveResult.added || 0);
+              for (const message of archiveResult.skipped || []) failures.push(`${task.file.name}：${message}`);
+              if (!archiveResult.added && !archiveResult.skipped?.length) failures.push(`${task.file.name}：没有导入图片`);
+            } else {
+              succeeded++;
+            }
           } catch (error) { pending.push(task); failures.push(`${task.file.name}：${error.message || '读取失败'}`); }
           processed++;
           $('wardrobeBatchProgress').value = processed;
@@ -10428,6 +10524,76 @@ Source prompt:
         if (mutationSeq === SELFIE_MUTATION_SEQ) { showToast(e.message || '轮换方式保存失败', 'bad'); await refreshSelfie(); }
       }
       finally { select.disabled = false; }
+    }
+    async function saveSelfieOutfitSource() {
+      const select = $('selfieOutfitSource');
+      if (!select) return;
+      select.disabled = true;
+      const mutationSeq = beginSelfieMutation({daily: false});
+      try {
+        const res = await api('/api/selfie-wardrobe/settings', {method:'POST', body: JSON.stringify({outfit_source:select.value})});
+        if (mutationSeq !== SELFIE_MUTATION_SEQ) return;
+        const data = res.data || {};
+        select.value = data.outfit_source === 'wardrobe' ? 'wardrobe' : 'built_in';
+        if ($('selfieOutfitSourceHint')) $('selfieOutfitSourceHint').textContent = select.value === 'wardrobe'
+          ? '当前选择衣橱；已有日程保留原服饰，重新生成日程后应用。'
+          : '当前选择内置服饰；已有日程保留原服饰，重新生成日程后应用。';
+        renderWardrobe(data);
+        showToast(data.outfit_source_fallback ? '衣橱没有可用服饰，已切回内置服饰' : '自拍服饰选择已保存', data.outfit_source_fallback ? 'bad' : 'ok');
+      } catch (e) {
+        if (mutationSeq === SELFIE_MUTATION_SEQ) { showToast(e.message || '自拍服饰选择保存失败', 'bad'); await refreshSelfie(); }
+      } finally { select.disabled = false; }
+    }
+    async function classifyWardrobe() {
+      const items = (window.__selfieWardrobeItems || []).filter(item => item?.id);
+      if (!items.length) { showToast('衣橱为空，没有可分类的服饰', 'bad'); return; }
+      const button = $('classifyWardrobe');
+      const status = $('wardrobeClassifyStatus');
+      const reset = $('resetWardrobeCategories');
+      if (button) button.disabled = true;
+      if (reset) reset.disabled = true;
+      const mutationSeq = beginSelfieMutation({daily: false});
+      let classified = 0, unclassified = 0;
+      const batches = [];
+      for (let offset = 0; offset < items.length; offset += 4) batches.push(items.slice(offset, offset + 4));
+      try {
+        for (const [index, batch] of batches.entries()) {
+          if (status) status.textContent = `正在识图分类 ${index + 1}/${batches.length}（${Math.min((index + 1) * 4, items.length)}/${items.length}）`;
+          const res = await api('/api/selfie-wardrobe/classify', {method:'POST', body: JSON.stringify({ids:batch.map(item => item.id)})});
+          if (mutationSeq !== SELFIE_MUTATION_SEQ) return;
+          classified += res.data?.classified?.length || 0;
+          unclassified += Number(res.data?.unclassified_count || 0);
+          if (res.data) WARDROBE_LAST_PAYLOAD = res.data;
+        }
+        if (mutationSeq !== SELFIE_MUTATION_SEQ) return;
+        renderWardrobe(WARDROBE_LAST_PAYLOAD);
+        if (status) status.textContent = `分类完成：${classified} 套已分类，${unclassified} 套未识别。日程中的服饰不会立即变化。`;
+        showToast(`衣橱分类完成：${classified} 套`, 'ok');
+      } catch (e) {
+        if (mutationSeq === SELFIE_MUTATION_SEQ) {
+          if (status) status.textContent = `分类中断：已完成 ${classified} 套；${e.message || '识图失败'}`;
+          showToast(e.message || '衣橱识图分类失败', 'bad');
+          await refreshSelfie();
+        }
+      } finally {
+        if (button) button.disabled = false;
+        if (reset) reset.disabled = false;
+      }
+    }
+    async function resetWardrobeCategories() {
+      if (!await confirmAction('确定将所有衣橱服饰分类重置为“未分类”吗？此操作不会改变当前日程。', {title:'重置衣橱分类', confirmText:'重置分类'})) return;
+      const button = $('resetWardrobeCategories');
+      if (button) button.disabled = true;
+      const mutationSeq = beginSelfieMutation({daily: false});
+      try {
+        const res = await api('/api/selfie-wardrobe/settings', {method:'POST', body: JSON.stringify({action:'reset_categories'})});
+        if (mutationSeq !== SELFIE_MUTATION_SEQ) return;
+        renderWardrobe(res.data);
+        if ($('wardrobeClassifyStatus')) $('wardrobeClassifyStatus').textContent = `已重置 ${Number(res.data?.categories_reset || 0)} 套服饰分类。日程中的服饰不会立即变化。`;
+        showToast('衣橱分类已重置', 'ok');
+      } catch (e) {
+        if (mutationSeq === SELFIE_MUTATION_SEQ) showToast(e.message || '衣橱分类重置失败', 'bad');
+      } finally { if (button) button.disabled = false; }
     }
     async function wearWardrobe(button) {
       const id = button.closest('[data-wardrobe-id]').dataset.wardrobeId;
@@ -14671,6 +14837,7 @@ let PROMPT_PACK_STATUS = {};
     $('saveGroupsBtn')?.addEventListener('click', saveQQGroups);
     $('groupUsableEnabled')?.addEventListener('change', updateGlobalUsableGateUi);
     $('groupUsableUsers')?.addEventListener('input', updateGlobalUsableGateUi);
+    $('groupUsableGroups')?.addEventListener('input', updateGlobalUsableGateUi);
     for (const id of ['groupBlockedUsers', 'groupWhitelistUsers']) $(id)?.addEventListener('input', renderGroupAccessSummary);
     $('groupConfigSearch')?.addEventListener('input', renderGroupConfigModalOptions);
     $('loginToken').onkeydown = event => { if (event.key === 'Enter') enterApp(); };
@@ -14983,6 +15150,11 @@ let PROMPT_PACK_STATUS = {};
     };
     if ($('uploadWardrobe')) $('uploadWardrobe').onclick = uploadWardrobe;
     if ($('wardrobeSelectionMode')) $('wardrobeSelectionMode').onchange = saveWardrobeMode;
+    if ($('selfieOutfitSource')) $('selfieOutfitSource').onchange = saveSelfieOutfitSource;
+    if ($('classifyWardrobe')) $('classifyWardrobe').onclick = classifyWardrobe;
+    if ($('resetWardrobeCategories')) $('resetWardrobeCategories').onclick = resetWardrobeCategories;
+    if ($('wardrobePagePrevious')) $('wardrobePagePrevious').onclick = () => { WARDROBE_PAGE = Math.max(1, WARDROBE_PAGE - 1); renderWardrobe(WARDROBE_LAST_PAYLOAD); };
+    if ($('wardrobePageNext')) $('wardrobePageNext').onclick = () => { WARDROBE_PAGE += 1; renderWardrobe(WARDROBE_LAST_PAYLOAD); };
     if ($('wardrobeBatchCancel')) $('wardrobeBatchCancel').onclick = cancelWardrobeBatch;
     if ($('wardrobeFile')) $('wardrobeFile').onchange = () => {
       WARDROBE_PENDING_UPLOADS = null;

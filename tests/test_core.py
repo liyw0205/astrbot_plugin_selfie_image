@@ -6346,7 +6346,19 @@ class SessionModelAndTaskTests(unittest.TestCase):
             self.assertTrue(plugin._mutate_access_user("black", event, "12345 spam")[0])
             self.assertEqual(plugin.get_config_for_web()["permission"]["whitelist_user_reasons"], {})
             self.assertTrue(plugin._mutate_access_user("release", event, "12345")[0])
+            current = client.get("/api/qq-groups").get_json()["data"]
+            response = client.post("/api/qq-groups/config", json={
+                "groups": [], "revision": current["revision"],
+                "permission": {
+                    "usable_users": [], "usable_groups": ["10000"], "usable_users_enabled": True,
+                    "blocked_users": [], "whitelist_users": [],
+                },
+            })
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(plugin._access_status(types.SimpleNamespace(user_id="group-member", group_id="10000"))["whitelist"])
+            self.assertFalse(plugin._access_status(types.SimpleNamespace(user_id="outside", group_id="20000"))["allowed"])
             permission = client.get("/api/qq-groups").get_json()["data"]["permission"]
+            self.assertEqual(permission["usable_groups"], ["10000"])
             for key in ("blocked_users", "whitelist_users", "blocked_user_reasons", "whitelist_user_reasons"):
                 self.assertFalse(permission[key])
             self.assertEqual(json.loads(Path(plugin.config_path).read_text(encoding="utf-8"))["permission"], permission)

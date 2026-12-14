@@ -169,9 +169,12 @@
           <h3>全局可用名单</h3>
           <label class="group-usable-toggle"><input id="groupUsableEnabled" type="checkbox">启用限制</label>
         </div>
-        <p class="muted" style="margin:6px 0 0">填写后仅名单内用户可生图；启用时会覆盖用户黑白名单和群聊访问类型。</p>
-        <textarea id="groupUsableUsers" aria-label="全局可用名单" placeholder="例如：10001|10002"></textarea>
-        <div id="groupUsableNote" class="group-policy-note" hidden>全局可用名单正在生效：用户访问名单和群聊类型已禁用；模型模式仍可配置。</div>
+        <p class="muted" style="margin:6px 0 0">启用后仅可用用户及可用群聊可生图；可用群聊内所有用户按群聊白名单处理。</p>
+        <div class="grid">
+          <div><label for="groupUsableUsers">可用用户</label><textarea id="groupUsableUsers" aria-label="全局可用用户名单" placeholder="例如：10001|10002"></textarea></div>
+          <div><label for="groupUsableGroups">可用群聊</label><textarea id="groupUsableGroups" aria-label="全局可用群聊名单" placeholder="例如：123456|789012"></textarea></div>
+        </div>
+        <div id="groupUsableNote" class="group-policy-note" hidden>全局可用名单正在生效：名单外用户和群聊无法生图；群聊配置类型及用户黑白名单不参与访问判断。</div>
       </div>
       <div class="group-access-panel" id="groupUserAccessPanel">
         <div class="between">
@@ -657,6 +660,10 @@
         <input id="selfiePersonaEnabled" type="checkbox" disabled aria-busy="true" hidden>
         <div class="identity-mode-switch" role="group" aria-label="形象模式"><button type="button" data-identity-mode="persona" aria-pressed="false" disabled>人设</button><button type="button" data-identity-mode="image" aria-pressed="false" disabled>形象</button></div>
         <div class="muted" id="selfieIdentityModeHint">正在读取形象模式…</div>
+        <div class="grid selfie-outfit-source-setting">
+          <div><label for="selfieOutfitSource">自拍服饰选择</label><select id="selfieOutfitSource"><option value="built_in">内置（默认）</option><option value="wardrobe">衣橱</option></select></div>
+          <div class="muted" id="selfieOutfitSourceHint" aria-live="polite">日程生成时使用所选服饰来源；更改后重新生成日程生效。</div>
+        </div>
         <label class="checkline"><input id="useLogoWhenNoPersona" type="checkbox" checked> 形象图池为空时用 logo</label>
         <div class="grid">
           <div>
@@ -712,15 +719,17 @@
           <div id="wardrobeCurrent" class="wardrobe-current" aria-live="polite"></div>
         </div>
         <div class="grid">
-          <div><label for="wardrobeFile">服装图片（可多选）</label><input id="wardrobeFile" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,image/heic,image/heif,image/tiff,image/svg+xml"></div>
+          <div><label for="wardrobeFile">服装图片或 ZIP 压缩包（可多选）</label><input id="wardrobeFile" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,image/heic,image/heif,image/tiff,image/svg+xml,.zip,application/zip,application/x-zip-compressed"></div>
           <div><label>名称</label><input id="wardrobeName" type="text" maxlength="120" placeholder="留空使用文件名，多张同名时自动编号"></div>
           <div><label>描述</label><input id="wardrobeDescription" type="text" maxlength="600" placeholder="材质、版型或必须保留的细节"></div>
           <div><label>标签</label><input id="wardrobeTags" type="text" maxlength="300" placeholder="夏季,连衣裙"></div>
         </div>
-        <div class="actions"><button id="uploadWardrobe" type="button">添加到衣橱</button><button class="secondary" id="refreshWardrobe" type="button">刷新衣橱</button><button class="secondary" id="exportWardrobe" type="button">导出衣橱</button><button class="secondary" id="importWardrobeBtn" type="button">导入衣橱</button><input id="importWardrobeFile" type="file" accept=".zip,application/zip" style="display:none"></div>
+        <div class="actions"><button id="uploadWardrobe" type="button">添加到衣橱</button><button class="secondary" id="refreshWardrobe" type="button">刷新衣橱</button><button class="secondary" id="classifyWardrobe" type="button">识图分类</button><button class="secondary" id="resetWardrobeCategories" type="button">重置分类</button><button class="secondary" id="exportWardrobe" type="button">导出衣橱</button><button class="secondary" id="importWardrobeBtn" type="button">导入衣橱</button><input id="importWardrobeFile" type="file" accept=".zip,application/zip" style="display:none"></div>
+        <div id="wardrobeClassifyStatus" class="muted" role="status" aria-live="polite"></div>
         <div class="progress-wrap" id="wardrobeBatchProgressWrap" hidden><div class="between"><span id="wardrobeBatchProgressLabel">准备中</span><button class="icon-button" id="wardrobeBatchCancel" type="button" title="停止后续导入" aria-label="停止后续导入">×</button></div><progress id="wardrobeBatchProgress" max="1" value="0"></progress><div id="wardrobeBatchResult" role="status"></div></div>
         <div class="progress-wrap" id="wardrobeArchiveProgressWrap" hidden><div class="between"><span id="wardrobeArchiveProgressLabel">准备中</span><span id="wardrobeArchiveProgressValue">0%</span><button class="icon-button" id="wardrobeArchiveCancelUpload" type="button" title="取消上传" aria-label="取消上传" hidden>×</button></div><progress id="wardrobeArchiveProgress" max="100" value="0"></progress></div>
         <div id="selfieWardrobeList" class="daily-schedule" aria-live="polite"></div>
+        <div id="wardrobePagination" class="wardrobe-pagination" hidden><button class="secondary" id="wardrobePagePrevious" type="button" aria-label="上一页">上一页</button><span id="wardrobePageStatus" class="muted" aria-live="polite"></span><button class="secondary" id="wardrobePageNext" type="button" aria-label="下一页">下一页</button></div>
       </div>
     </section>
 

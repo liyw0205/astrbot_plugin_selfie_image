@@ -2,6 +2,7 @@ import asyncio
 import base64
 import io
 import json
+import zipfile
 from types import SimpleNamespace
 
 import pytest
@@ -35,6 +36,35 @@ def test_wardrobe_add_deduplicates_and_persists_atomically(tmp_path):
     restored = WardrobeStore(tmp_path)
     assert restored.get(first.id).sha256 == first.sha256
     assert restored.read(first.id)[0] == PNG_1X1
+
+
+def test_wardrobe_zip_import_adds_each_image_without_extracting_paths(tmp_path):
+    output = io.BytesIO()
+    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("looks/one.png", PNG_1X1)
+        archive.writestr("looks/two.png", PNG_1X1_ALT)
+        archive.writestr("notes.txt", "ignored")
+    store = WardrobeStore(tmp_path)
+
+    added, skipped = store.add_archive(output.getvalue(), description="pack", tags=["imported"])
+
+    assert [item.name for item in added] == ["one", "two"]
+    assert skipped == []
+    assert [store.read(item)[0] for item in added] == [PNG_1X1, PNG_1X1_ALT]
+    assert all(store.resolve_path(item).parent == store.root for item in added)
+
+
+def test_wardrobe_zip_import_reports_invalid_images_and_bounds_archive(tmp_path):
+    output = io.BytesIO()
+    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("looks/broken.png", b"not an image")
+        archive.writestr("notes.txt", "ignored")
+    store = WardrobeStore(tmp_path)
+    added, skipped = store.add_archive(output.getvalue())
+    assert added == []
+    assert len(skipped) == 1 and skipped[0].startswith("broken.png：")
+    with pytest.raises(ValueError, match="超过 16MB"):
+        store.add_archive(b"x" * (16 * 1024 * 1024 + 1))
 
 
 def test_wardrobe_selection_avoids_recent_items_and_supports_disable_delete(tmp_path):
@@ -83,6 +113,7 @@ def test_schedule_round_trip_keeps_wardrobe_source_fields():
 def test_persona_selects_one_wardrobe_outfit_for_daily_schedule(tmp_path):
     manager = PersonaManager(tmp_path)
     manager.add_wardrobe_item(PNG_1X1, name="白色夏日连衣裙", description="白色棉麻连衣裙")
+    manager.set_selfie_outfit_source("wardrobe")
     profile = asyncio.run(manager.ensure_daily_selfie_profile("普通自拍"))
     schedule = manager.get_daily_schedule(daily_schedule_date_key())
 
@@ -91,13 +122,34 @@ def test_persona_selects_one_wardrobe_outfit_for_daily_schedule(tmp_path):
     assert schedule.outfit_source == "wardrobe"
     assert schedule.wardrobe_item_id
     assert all(
-        event.outfit_ref == "main" or event.outfit_source != "wardrobe"
-        for event in schedule.events
+        manager.wardrobe.get(event.wardrobe_item_id) is not None
+        for event in schedule.events if event.outfit_source == "wardrobe"
     )
     assert manager.current_wardrobe_reference() is not None
     assert "参考图二是自定义衣橱服装参考图" in manager.build_selfie_prompt(
         "自拍", "小助", "温柔", True, 1, has_wardrobe_reference=True, wardrobe_item_name="白色夏日连衣裙"
     )
+
+
+def test_outfit_source_defaults_to_builtin_and_changes_only_on_schedule_refresh(tmp_path):
+    manager = PersonaManager(tmp_path)
+    assert manager.get_selfie_outfit_source() == "built_in"
+    item = manager.add_wardrobe_item(PNG_1X1, name="衣橱连衣裙", description="衣橱裙装")
+    first = asyncio.run(manager.ensure_daily_selfie_profile())
+    assert not first.wardrobe_item_id
+
+    manager.set_selfie_outfit_source("wardrobe")
+    unchanged = asyncio.run(manager.ensure_daily_selfie_profile())
+    assert not unchanged.wardrobe_item_id
+    selected = asyncio.run(manager.refresh_daily_selfie_profile_local())
+    assert selected.wardrobe_item_id == item.id
+    assert manager.current_wardrobe_reference() is not None
+
+    manager.set_selfie_outfit_source("built_in")
+    assert manager.current_wardrobe_reference() is not None
+    refreshed = asyncio.run(manager.refresh_daily_selfie_profile_local())
+    assert not refreshed.wardrobe_item_id
+    assert manager.current_wardrobe_reference() is None
 
 
 def test_wardrobe_metadata_update_reconciles_same_id_daily_outfit(tmp_path):
@@ -107,6 +159,7 @@ def test_wardrobe_metadata_update_reconciles_same_id_daily_outfit(tmp_path):
         name="旧名称",
         description="旧衣橱描述",
     )
+    manager.set_selfie_outfit_source("wardrobe")
     asyncio.run(manager.ensure_daily_selfie_profile())
     schedule = manager.get_daily_schedule(daily_schedule_date_key())
     assert schedule is not None and schedule.outfits["main"] == "旧衣橱描述"
@@ -253,6 +306,7 @@ def test_manual_choice_updates_canonical_schedule_and_generation_references(tmp_
     manager = PersonaManager(tmp_path)
     manager.business_day_start = 5
     first, second, third, fourth = _outfits(manager.wardrobe)
+    manager.set_selfie_outfit_source("wardrobe")
     manager.wardrobe.set_selection_mode("sequential")
 
     async def exercise():
@@ -291,6 +345,7 @@ def test_manual_choice_before_first_selfie_and_concurrent_ensure(tmp_path, monke
     monkeypatch.setattr("astrbot_plugin_selfie_image.features.persona.daily_schedule_date_key", lambda *_: today)
     manager = PersonaManager(tmp_path)
     first, second, third, fourth = _outfits(manager.wardrobe)
+    manager.set_selfie_outfit_source("wardrobe")
     manager.wardrobe.set_selection_mode("sequential")
     async def select_and_ensure():
         profiles = await asyncio.gather(manager.select_wardrobe_today(third.id), *(manager.ensure_daily_selfie_profile() for _ in range(4)))
@@ -339,6 +394,7 @@ def test_enabling_sequential_rotation_anchors_legacy_current_outfit(tmp_path, mo
     monkeypatch.setattr("astrbot_plugin_selfie_image.features.persona.daily_schedule_date_key", lambda *_: today)
     manager = PersonaManager(tmp_path)
     first, second, third, fourth = _outfits(manager.wardrobe)
+    manager.set_selfie_outfit_source("wardrobe")
     profile = asyncio.run(manager.ensure_daily_selfie_profile())
     manager._apply_wardrobe_item(profile.timeline, second)
     manager._persist_daily_selfie_profile(manager._profile_from_timeline(profile.timeline))
@@ -348,6 +404,6 @@ def test_enabling_sequential_rotation_anchors_legacy_current_outfit(tmp_path, mo
     manager.wardrobe.load()
     manager.set_wardrobe_selection_mode("sequential")
     assert manager.wardrobe.last_auto_order == second.sort_order
-    assert manager.current_wardrobe_item().id == second.id
+    assert manager.get_daily_schedule(today).wardrobe_item_id == second.id
     today = "2026-11-18"
     assert asyncio.run(manager.ensure_daily_selfie_profile()).wardrobe_item_id == third.id

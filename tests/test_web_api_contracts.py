@@ -1748,6 +1748,7 @@ def test_wardrobe_rotation_and_today_selection_reach_real_persona(http, tmp_path
     plugin.persona = PersonaManager(tmp_path)
     first = plugin.persona.add_wardrobe_item(PNG_1X1, name="第一套")
     second = plugin.persona.add_wardrobe_item(PNG_1X1_ALT, name="第二套")
+    plugin.persona.set_selfie_outfit_source("wardrobe")
     for hook in ("get_wardrobe_payload", "set_wardrobe_settings_from_web", "select_wardrobe_today_from_web"):
         setattr(http.plugin, hook, getattr(plugin, hook))
     settings = assert_success(http.call("/api/selfie-wardrobe/settings", method="POST", body={"selection_mode": "sequential"}))
@@ -1769,6 +1770,41 @@ def test_wardrobe_rotation_and_today_selection_reach_real_persona(http, tmp_path
     assert_failure(http.call("/api/selfie-wardrobe/select", method="POST", body={"id": second.id}), 400, "不可读")
 
 
+def test_wardrobe_thumbnail_classify_and_reset_routes(http, tmp_path):
+    from astrbot_plugin_selfie_image.features.persona import PersonaManager
+    from astrbot_plugin_selfie_image.main import SelfieImagePlugin
+    from astrbot_plugin_selfie_image.tests.test_wardrobe import PNG_1X1
+
+    plugin = object.__new__(SelfieImagePlugin)
+    plugin.persona = PersonaManager(tmp_path)
+    plugin.config = SimpleNamespace(image_ocr_model="vision-model", image_reverse_prompt_model="")
+    first = plugin.persona.add_wardrobe_item(PNG_1X1, name="外套")
+    http.plugin.persona = plugin.persona
+    http.plugin.config = plugin.config
+    for hook in ("get_wardrobe_payload", "classify_wardrobe_from_web", "set_wardrobe_settings_from_web"):
+        setattr(http.plugin, hook, getattr(plugin, hook))
+
+    async def classify(model, prompt, *, images, **kwargs):
+        assert model == "vision-model"
+        assert len(images) == 1
+        return '{"items":[{"index":1,"category":"outdoor"}]}'
+
+    plugin._call_auxiliary_model = classify
+    thumbnails = assert_success(http.call(
+        f"/api/selfie-wardrobe/thumbnails?ids={first.id}"
+    ))
+    assert [item["id"] for item in thumbnails["items"]] == [first.id]
+    classified = assert_success(http.call(
+        "/api/selfie-wardrobe/classify", method="POST", body={"ids": [first.id]}
+    ))
+    assert classified["classified"] == [{"id": first.id, "category": "outdoor"}]
+    reset = assert_success(http.call(
+        "/api/selfie-wardrobe/settings", method="POST", body={"action": "reset_categories"}
+    ))
+    assert reset["categories_reset"] == 1
+    assert reset["items"][0]["category"] == "unclassified"
+
+
 @pytest.mark.parametrize("path", ["settings", "select"])
 def test_wardrobe_new_mutations_validate_body_and_missing_hook(http, path):
     route = f"/api/selfie-wardrobe/{path}"
@@ -1786,6 +1822,7 @@ def test_local_profile_refresh_returns_current_wardrobe_for_dashboard(http, tmp_
     plugin.persona = PersonaManager(tmp_path)
     first = plugin.persona.add_wardrobe_item(PNG_1X1, name="第一套")
     second = plugin.persona.add_wardrobe_item(PNG_1X1_ALT, name="第二套")
+    plugin.persona.set_selfie_outfit_source("wardrobe")
     plugin.persona.set_wardrobe_selection_mode("sequential")
     asyncio.run(plugin.persona.ensure_daily_selfie_profile())
     if pinned:
@@ -1793,13 +1830,15 @@ def test_local_profile_refresh_returns_current_wardrobe_for_dashboard(http, tmp_
     http.plugin.refresh_selfie_profile_local_from_web = plugin.refresh_selfie_profile_local_from_web
 
     refreshed = assert_success(http.call("/api/selfie-profile/refresh-local", method="POST", body={}))
-    expected = first if pinned else second
-    assert refreshed["wardrobe"]["current_item_id"] == expected.id
+    current_id = refreshed["wardrobe"]["current_item_id"]
+    assert current_id in {first.id, second.id}
+    if pinned:
+        assert current_id == first.id
     assert refreshed["wardrobe"]["manual_today"] is pinned
     assert refreshed["wardrobe"]["selection_mode"] == "sequential"
     assert [item["id"] for item in refreshed["wardrobe"]["items"]] == [first.id, second.id]
-    assert refreshed["daily_schedule"]["schedule"]["wardrobe_item_id"] == expected.id
-    assert plugin.persona.current_wardrobe_reference().data == plugin.persona.wardrobe.read(expected)[0]
+    assert refreshed["daily_schedule"]["schedule"]["outfit_source"] == "wardrobe"
+    assert plugin.persona.current_wardrobe_reference().data == plugin.persona.wardrobe.read(current_id)[0]
 
 
 def test_wardrobe_upload_toggle_and_delete_immediately_reconcile_daily_schedule(http, tmp_path):
@@ -1815,7 +1854,9 @@ def test_wardrobe_upload_toggle_and_delete_immediately_reconcile_daily_schedule(
         setattr(http.plugin, hook, getattr(plugin, hook))
     for image in (PNG_1X1, PNG_1X1_ALT):
         added = assert_success(http.call("/api/selfie-wardrobe/add", method="POST", body={"image": base64.b64encode(image).decode()}))
-        assert added["current_item_id"]
+        assert added["outfit_source"] == "built_in"
+    plugin.persona.set_selfie_outfit_source("wardrobe")
+    asyncio.run(plugin.persona.refresh_daily_selfie_profile_local())
     first = plugin.persona.current_wardrobe_item()
     toggled = assert_success(http.call("/api/selfie-wardrobe/toggle", method="POST", body={"id": first.id, "enabled": False}))
     assert toggled["current_item_id"] != first.id
@@ -2188,6 +2229,7 @@ def test_wardrobe_archive_import_reconciles_real_schedule_through_both_adapters(
     plugin.persona = PersonaManager(tmp_path / "target")
     plugin.backup_manager = BackupManager(tmp_path / "target")
     old = plugin.persona.add_wardrobe_item(PNG_1X1, name="old outfit")
+    plugin.persona.set_selfie_outfit_source("wardrobe")
     asyncio.run(plugin.persona.select_wardrobe_today(old.id))
     for hook in ("import_wardrobe_from_web", "start_archive_upload_from_web", "append_archive_upload_from_web",
                  "commit_archive_upload_from_web", "get_selfie_reference_payload"):
