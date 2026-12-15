@@ -54,6 +54,44 @@ DEFAULT_MAX_IMAGE_PIXELS = 64 * 1024 * 1024
 DEFAULT_MAX_ANIMATION_FRAMES = 8
 
 
+def prepare_vision_image_data(
+    data: bytes,
+    *,
+    max_dimension: int = 1536,
+    max_bytes: int = 1_500_000,
+) -> bytes:
+    """Bound vision uploads without changing small or unsupported inputs.
+
+    Generated PNGs can be several megabytes even when their display size is
+    modest.  Sending those bytes as a data URL adds upload and gateway decode
+    time to every vision request, so large images are resized and encoded as a
+    high-quality JPEG before being sent to a chat/vision model.
+    """
+    if not data or len(data) <= max_bytes or not looks_like_image_bytes(data):
+        return data
+    try:
+        from PIL import Image, ImageOps
+
+        with Image.open(BytesIO(data)) as opened:
+            if getattr(opened, "is_animated", False):
+                return data
+            image = ImageOps.exif_transpose(opened)
+            image.thumbnail((max(256, int(max_dimension)), max(256, int(max_dimension))), Image.Resampling.LANCZOS)
+            if image.mode in {"RGBA", "LA"} or image.mode == "P" and "transparency" in image.info:
+                rgba = image.convert("RGBA")
+                flattened = Image.new("RGB", rgba.size, "white")
+                flattened.paste(rgba, mask=rgba.getchannel("A"))
+                image = flattened
+            elif image.mode != "RGB":
+                image = image.convert("RGB")
+            output = BytesIO()
+            image.save(output, format="JPEG", quality=88, optimize=True, subsampling=0)
+            encoded = output.getvalue()
+        return encoded if encoded and len(encoded) < len(data) else data
+    except Exception:
+        return data
+
+
 def new_trace_id(prefix: str = "gen") -> str:
     """Return a short opaque identifier suitable for correlating one request."""
     safe_prefix = re.sub(r"[^a-z0-9_-]+", "-", str(prefix or "gen").strip().lower()).strip("-_")

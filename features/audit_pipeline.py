@@ -25,8 +25,15 @@ from ..core.utils import (
     bytes_to_data_url,
     detect_mime_by_bytes,
     parse_audit_response_text,
+    prepare_vision_image_data,
     redact_sensitive_text,
 )
+
+
+# Vision reasoning on the configured DeepSeek channel can legitimately take
+# 50-70 seconds.  Keep a margin above the old hard 60-second cutoff while
+# retaining a bounded request for chat commands.
+REVERSE_PROMPT_TIMEOUT_SECONDS = 90
 
 
 class AuditMixin:
@@ -290,8 +297,11 @@ class AuditMixin:
         else:
             configured = str(getattr(self.config, "image_reverse_prompt_model", "") or "").strip()
             instruct = reverse_prompt_instruction(nai=nai, requirements=requirements)
+            image = prepare_vision_image_data(image)
+        request_timeout = REVERSE_PROMPT_TIMEOUT_SECONDS if image is not None else 60
         response = await self._call_auxiliary_model(
-            configured, instruct, event=event, images=[image] if image is not None else [], timeout=60,
+            configured, instruct, event=event, images=[image] if image is not None else [],
+            timeout=request_timeout,
             allow_provider_fallback=False,
         )
         result = parse_reverse_prompt_response(response, nai=nai)

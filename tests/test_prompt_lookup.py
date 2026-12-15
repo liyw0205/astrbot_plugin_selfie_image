@@ -711,7 +711,7 @@ def test_reverse_prompt_without_selected_model_uses_current_chat_llm(plugin):
     assert call.args[0] is event
     assert len(call.args) == 2
     assert "反推出一个适合图像生成模型使用的中文提示词" in call.args[1]
-    assert call.kwargs == {"timeout": 60, "images": [image], "allow_provider_fallback": False}
+    assert call.kwargs == {"timeout": 90, "images": [image], "allow_provider_fallback": False}
     plugin._chat_via_framework_provider.assert_not_awaited()
 
 

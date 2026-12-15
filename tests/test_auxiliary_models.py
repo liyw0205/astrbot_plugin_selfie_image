@@ -11,6 +11,7 @@ import pytest
 from astrbot_plugin_selfie_image.core.models import AICatConfig, auxiliary_model_id, preflight_config_channels
 from astrbot_plugin_selfie_image.features.audit_pipeline import AuditMixin
 from astrbot_plugin_selfie_image.core.auxiliary_provider import chat_via_auxiliary_target
+from astrbot_plugin_selfie_image.core.utils import prepare_vision_image_data
 
 
 def host():
@@ -26,6 +27,52 @@ def host():
     )
     plugin._record_auxiliary_health = AsyncMock()
     return plugin
+
+
+def test_prepare_vision_image_data_compacts_large_png():
+    from io import BytesIO
+    from PIL import Image
+
+    output = BytesIO()
+    image = Image.effect_noise((1800, 1200), 100).convert("RGB")
+    image.save(output, "PNG")
+    source = output.getvalue()
+    compact = prepare_vision_image_data(source, max_bytes=1)
+    assert compact.startswith(b"\xff\xd8")
+    assert len(compact) < len(source)
+
+
+def test_prepare_vision_image_data_preserves_animation():
+    from io import BytesIO
+    from PIL import Image
+
+    output = BytesIO()
+    first = Image.new("RGB", (32, 32), "red")
+    second = Image.new("RGB", (32, 32), "blue")
+    first.save(output, format="GIF", save_all=True, append_images=[second])
+    source = output.getvalue()
+
+    assert prepare_vision_image_data(source, max_bytes=1) == source
+
+
+def test_reverse_prompt_compacts_large_image_before_model_call():
+    from io import BytesIO
+
+    from PIL import Image
+
+    output = BytesIO()
+    Image.effect_noise((1800, 1200), 100).convert("RGB").save(output, format="PNG")
+    source = output.getvalue()
+    plugin = host()
+    plugin._call_auxiliary_model = AsyncMock(return_value=json.dumps({"prompt": "a portrait"}))
+
+    result = asyncio.run(plugin._reverse_image_prompt_with_llm(SimpleNamespace(), source))
+
+    assert result["prompt"] == "a portrait"
+    call = plugin._call_auxiliary_model.await_args
+    assert call.kwargs["timeout"] == 90
+    assert call.kwargs["images"][0].startswith(b"\xff\xd8")
+    assert len(call.kwargs["images"][0]) < len(source)
 
 
 def test_auxiliary_ids_escape_stable_channel_and_model_without_framework_collision():

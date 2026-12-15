@@ -169,7 +169,7 @@ def reverse_model(request):
 
 
 @pytest.mark.parametrize("nai", [False, True])
-def test_reverse_prompt_first_success_uses_one_60_second_call(reverse_model, monkeypatch, nai):
+def test_reverse_prompt_first_success_uses_one_90_second_call(reverse_model, monkeypatch, nai):
     host, caller = reverse_model
     caller.return_value = json.dumps({"prompt": "1girl, white shirt", "negative_prompt": "lowres"})
     wait_for = AsyncMock(wraps=asyncio.wait_for)
@@ -181,9 +181,9 @@ def test_reverse_prompt_first_success_uses_one_60_second_call(reverse_model, mon
     assert result["prompt"] == "1girl, white shirt"
     caller.assert_awaited_once()
     assert caller.await_args.kwargs["images"] == [b"image-bytes"]
-    assert [call.kwargs["timeout"] for call in wait_for.await_args_list] == [60]
+    assert [call.kwargs["timeout"] for call in wait_for.await_args_list] == [90]
     if not host.config.image_reverse_prompt_model:
-        assert caller.await_args.kwargs["timeout"] == 60
+        assert caller.await_args.kwargs["timeout"] == 90
 
 
 @pytest.mark.parametrize("nai", [False, True])
@@ -202,9 +202,9 @@ def test_reverse_prompt_does_not_retry_call_or_invalid_response(reverse_model, m
         asyncio.run(reverse(object(), b"image-bytes"))
 
     caller.assert_awaited_once()
-    assert [call.kwargs["timeout"] for call in wait_for.await_args_list] == [60]
+    assert [call.kwargs["timeout"] for call in wait_for.await_args_list] == [90]
     if not host.config.image_reverse_prompt_model:
-        assert caller.await_args.kwargs["timeout"] == 60
+        assert caller.await_args.kwargs["timeout"] == 90
 
 
 @pytest.mark.parametrize("nai", [False, True])
@@ -246,11 +246,11 @@ def test_reverse_prompt_timeout_cancels_the_only_request(reverse_model, monkeypa
     monkeypatch.setattr(asyncio, "wait_for", short_wait_for)
     reverse = host._reverse_nai_image_prompt_with_llm if nai else host._reverse_image_prompt_with_llm
 
-    with pytest.raises(RuntimeError, match=r"^框架模型调用超时（60s）$"):
+    with pytest.raises(RuntimeError, match=r"^框架模型调用超时（90s）$"):
         asyncio.run(reverse(object(), b"image-bytes"))
     assert cancelled == [1]
     caller.assert_awaited_once()
-    assert configured_timeouts == [60]
+    assert configured_timeouts == [90]
     assert [call.args[0]["success"] for call in host._record_auxiliary_health.await_args_list] == [False]
 
 
@@ -308,10 +308,10 @@ def test_reverse_timeout_through_real_current_llm_is_bounded(monkeypatch, nai):
     reverse = host._reverse_nai_image_prompt_with_llm if nai else host._reverse_image_prompt_with_llm
     event = SimpleNamespace(unified_msg_origin="test:group:1")
 
-    with pytest.raises(RuntimeError, match=r"^框架模型调用超时（60s）$"):
+    with pytest.raises(RuntimeError, match=r"^框架模型调用超时（90s）$"):
         asyncio.run(reverse(event, b"image-bytes"))
     assert cancelled == [1]
-    assert configured_timeouts == [60, 60]
+    assert configured_timeouts == [90, 90]
     selected.text_chat.assert_awaited_once()
     assert len(selected.text_chat.await_args.kwargs["image_urls"]) == 1
     host.context.llm_generate.assert_not_awaited()

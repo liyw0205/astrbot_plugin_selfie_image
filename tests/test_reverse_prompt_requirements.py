@@ -91,7 +91,7 @@ def test_reverse_identity_and_small_details_contract_reaches_model_and_copyable_
     assert "已确认的作品名和角色名必须写入正向 prompt" in instruction
     assert "遗漏时补齐 prompt" in instruction and "末端装饰" in instruction
     plugin._call_auxiliary_model.assert_awaited_once()
-    assert plugin._call_auxiliary_model.await_args.kwargs["timeout"] == 60
+    assert plugin._call_auxiliary_model.await_args.kwargs["timeout"] == 90
     assert caller.await_args.kwargs["images"] == [data]
     assert len(result) == 3
     assert "作品来源：动漫《别当欧尼酱了！》" in result[1] and "角色：绪山真寻" in result[1]
