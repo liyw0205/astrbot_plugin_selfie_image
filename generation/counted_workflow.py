@@ -199,16 +199,40 @@ class CountedGenerationWorkflow:
         will_continue = has_remaining and (
             mode == "skip" or (mode == "skip_max" and self.skipped_shots <= skip_max)
         )
-        message = error if self._simple_mode() else plugin._batch_shot_fail_text(
-            index=index + 1,
-            total=self.total,
-            done_files=len(self.all_files),
-            error=error,
-            mode=mode,
-            skipped=self.skipped_shots,
-            skip_max=skip_max,
-            will_continue=will_continue,
-        )
+        if self._simple_mode():
+            message = error
+        else:
+            message = plugin._batch_shot_fail_text(
+                index=index + 1,
+                total=self.total,
+                done_files=len(self.all_files),
+                error=error,
+                mode=mode,
+                skipped=self.skipped_shots,
+                skip_max=skip_max,
+                will_continue=will_continue,
+            )
+            reviewer = getattr(plugin, "_failure_review_message", None)
+            if (
+                getattr(getattr(plugin, "config", None), "image_failure_review_enabled", False)
+                and callable(reviewer)
+            ):
+                request_data = result.get("request_data")
+                request_data = request_data if isinstance(request_data, dict) else {}
+                review = await reviewer(
+                    self.event,
+                    error=raw_error or error,
+                    context=f"本次出图第 {index + 1}/{self.total} 张失败，已成功 {self.succeeded_shots} 张。",
+                    prompt=str(
+                        result.get("final_prompt")
+                        or result.get("original_prompt")
+                        or request_data.get("request_prompt")
+                        or request_data.get("prompt")
+                        or ""
+                    ),
+                )
+                if review:
+                    message += "\n" + review
         await plugin._send_task_notification(self.task_id, self.event, message)
         if not will_continue:
             self.stop = True

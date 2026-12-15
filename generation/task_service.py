@@ -560,10 +560,20 @@ class GenerationTaskService:
                 finished_ts=time.time(),
                 finished_at=plugin._web_task_timestamp(),
             )
+            message = plugin._friendly_user_error_message(error, "生图没有完成")
+            reviewer = getattr(plugin, "_failure_review_message", None)
+            if (
+                not cancelled
+                and getattr(getattr(plugin, "config", None), "image_failure_review_enabled", False)
+                and callable(reviewer)
+            ):
+                review = await reviewer(event, prompt=prompt, error=error)
+                if review:
+                    message += "\n" + review
             await plugin._send_task_notification(
                 task_id,
                 event,
-                plugin._friendly_user_error_message(error, "生图没有完成"),
+                message,
             )
         finally:
             await to_thread_complete(plugin._release_quota_reservation, task_id)

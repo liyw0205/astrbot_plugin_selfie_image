@@ -87,6 +87,8 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         # Retained generation records; keep cache_limit_count >= this value.
         "record_keep_limit": 1000,
         "show_generation_info": False,
+        # 生成失败时，使用当前框架人格对提示词做简短、微讽刺的复盘。
+        "failure_review_enabled": False,
         "qq_official_markdown": True,
         "show_model_info": False,
         "enable_preview_hidden": False,
@@ -342,6 +344,7 @@ class AICatConfig:
     image_cache_limit_count: int
     image_record_keep_limit: int
     image_show_generation_info: bool
+    image_failure_review_enabled: bool
     image_show_model_info: bool
     image_enable_preview_hidden: bool
     image_rate_limit_seconds: int
@@ -580,6 +583,7 @@ class AICatConfig:
             image_cache_limit_count=to_int(image.get("cache_limit_count"), 1000, minimum=10, maximum=10000),
             image_record_keep_limit=to_int(image.get("record_keep_limit"), 1000, minimum=10, maximum=10000),
             image_show_generation_info=to_bool(image.get("show_generation_info"), False),
+            image_failure_review_enabled=to_bool(image.get("failure_review_enabled"), False),
             image_show_model_info=to_bool(image.get("show_model_info"), False),
             image_enable_preview_hidden=to_bool(image.get("enable_preview_hidden"), False),
             image_rate_limit_seconds=to_int(image.get("rate_limit_seconds"), 60, minimum=0, maximum=3600),
@@ -827,6 +831,7 @@ def normalize_legacy_keys(raw: Dict[str, Any]) -> Dict[str, Any]:
         "imageCacheLimitCount": "cache_limit_count",
         "imageRecordKeepLimit": "record_keep_limit",
         "imageShowGenerationInfo": "show_generation_info",
+        "imageFailureReviewEnabled": "failure_review_enabled",
         "imageShowModelInfo": "show_model_info",
         "imageRateLimitSeconds": "rate_limit_seconds",
         "imageEnableDailyLimit": "enable_daily_limit",

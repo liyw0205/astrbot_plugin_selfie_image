@@ -2017,6 +2017,7 @@
         <label class="checkline"><input id="enableLLMTool" type="checkbox"> 对话里也能叫我出图/自拍</label>
         <label class="checkline"><input id="showGenerationInfo" type="checkbox"> 回复里带上生图编号、耗时、张数、画质和分辨率</label>
         <label class="checkline"><input id="showModelInfo" type="checkbox"> 回复里带上用了哪个模型</label>
+        <label class="checkline" title="失败时结合当前人格和提示词给出微讽刺评论与优化方向；简洁模式群不锐评"><input id="failureReviewEnabled" type="checkbox"> 出图失败锐评</label>
         <label class="checkline" style="grid-column:1 / -1"><input id="enablePreviewHidden" type="checkbox"> 启用预览隐藏</label>
         <label class="checkline" style="grid-column:1 / -1"><input id="enableDailyLimit" type="checkbox"> 开启每日次数上限</label>
       </div>
@@ -3657,6 +3658,7 @@ Source prompt:
       img.enable_preview_hidden ??= false;
       img.daily_limit_count ??= 10;
       img.show_generation_info ??= false;
+      img.failure_review_enabled ??= false;
       img.qq_official_markdown ??= true;
       img.show_model_info ??= false;
       img.use_logo_when_no_persona ??= true;
@@ -3743,6 +3745,7 @@ Source prompt:
         $('dailyLimitCount').value = img.daily_limit_count;
         $('enableLLMTool').checked = !!img.enable_llm_tool;
         $('showGenerationInfo').checked = !!img.show_generation_info;
+        $('failureReviewEnabled').checked = !!img.failure_review_enabled;
         if ($('qqOfficialMarkdownEnabled')) $('qqOfficialMarkdownEnabled').checked = img.qq_official_markdown !== false;
         $('showModelInfo').checked = !!img.show_model_info;
         if ($('useLogoWhenNoPersona')) $('useLogoWhenNoPersona').checked = img.use_logo_when_no_persona !== false;
@@ -3800,6 +3803,7 @@ Source prompt:
       CONFIG.image.daily_limit_count = Number($('dailyLimitCount').value || 10);
       CONFIG.image.enable_llm_tool = $('enableLLMTool').checked;
       CONFIG.image.show_generation_info = $('showGenerationInfo').checked;
+      CONFIG.image.failure_review_enabled = $('failureReviewEnabled').checked;
       if ($('qqOfficialMarkdownEnabled')) CONFIG.image.qq_official_markdown = $('qqOfficialMarkdownEnabled').checked;
       CONFIG.image.show_model_info = $('showModelInfo').checked;
       if ($('useLogoWhenNoPersona')) CONFIG.image.use_logo_when_no_persona = $('useLogoWhenNoPersona').checked;
