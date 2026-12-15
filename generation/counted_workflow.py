@@ -199,6 +199,7 @@ class CountedGenerationWorkflow:
         will_continue = has_remaining and (
             mode == "skip" or (mode == "skip_max" and self.skipped_shots <= skip_max)
         )
+        review = ""
         if self._simple_mode():
             message = error
         else:
@@ -231,9 +232,9 @@ class CountedGenerationWorkflow:
                         or ""
                     ),
                 )
-                if review:
-                    message += "\n" + review
         await plugin._send_task_notification(self.task_id, self.event, message)
+        if review:
+            await plugin._send_task_notification(self.task_id, self.event, review)
         if not will_continue:
             self.stop = True
             self.failed_at = index + 1

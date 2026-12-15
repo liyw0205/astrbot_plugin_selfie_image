@@ -23,7 +23,7 @@ def review_plugin(*, enabled=True, simple=False):
         "image": {"failure_review_enabled": enabled},
         "group_chat_configs": {"100": {"simple_mode": simple}},
     })
-    plugin._call_text_llm = AsyncMock(return_value="锐评：服务先去摸鱼了。 优化：检查渠道状态后重试。")
+    plugin._call_text_llm = AsyncMock(return_value="服务器刚跑完这张马拉松，先歇一会儿再重试看看。")
     return plugin
 
 
@@ -34,7 +34,8 @@ def test_review_uses_persona_prompt_and_error_when_enabled():
         event, prompt="雨天海边自拍", error="HTTP 503 server unavailable",
     ))
 
-    assert result == "锐评：服务先去摸鱼了。\n优化：检查渠道状态后重试。"
+    assert result == "服务器刚跑完这张马拉松，先歇一会儿再重试看看。"
+    assert "锐评：" not in result and "优化：" not in result
     plugin._call_text_llm.assert_awaited_once()
     call = plugin._call_text_llm.await_args
     assert call.kwargs["use_persona"] is True
@@ -65,7 +66,7 @@ def test_malformed_review_falls_back_without_replacing_failure_notice(reply):
     assert result == ""
 
 
-def test_counted_failure_keeps_original_notice_and_appends_review():
+def test_counted_failure_sends_original_notice_and_review_separately():
     plugin = review_plugin()
     plugin._friendly_user_error_message = lambda error, _fallback: error
     plugin._batch_failure_policy = lambda: ("skip", 2)
@@ -85,6 +86,8 @@ def test_counted_failure_keeps_original_notice_and_appends_review():
         "success": False, "error": "上游超时", "final_prompt": "雨天海边自拍",
     }))
 
-    message = plugin._send_task_notification.await_args.args[2]
-    assert message.startswith("第 1/1 张失败：上游超时\n锐评：")
-    assert "\n优化：" in message
+    messages = [call.args[2] for call in plugin._send_task_notification.await_args_list]
+    assert messages == [
+        "第 1/1 张失败：上游超时",
+        "服务器刚跑完这张马拉松，先歇一会儿再重试看看。",
+    ]
