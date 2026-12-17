@@ -476,6 +476,12 @@ def validate_json_catalog() -> List[str]:
             issues.append(f"scene {scene_id}: makeups missing {','.join(missing_makeups[:8])}")
         if not scene.get("prompt") or not scene.get("pose_ids") or not style_ids or not scene_makeups:
             issues.append(f"scene {scene_id}: missing prompt/pose/style/makeup options")
+        if "random_weight" in scene and (
+            not isinstance(scene["random_weight"], int)
+            or isinstance(scene["random_weight"], bool)
+            or scene["random_weight"] < 1
+        ):
+            issues.append(f"scene {scene_id}: random_weight must be a positive integer")
         lighting_ids = scene.get("lighting_ids")
         if not isinstance(lighting_ids, list) or not lighting_ids or any(
             not isinstance(value, str) or value not in COS_JSON_LIGHTINGS for value in lighting_ids

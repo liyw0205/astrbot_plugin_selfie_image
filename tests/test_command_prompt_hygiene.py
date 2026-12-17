@@ -117,6 +117,30 @@ async def capture_command(tmp_path, mode, medium, language, message_refs=False, 
     return records
 
 
+@pytest.mark.parametrize(
+    ("selection", "description"),
+    [
+        ("西施", "游戏CG风格"),
+        ("原神 纳西妲", "在游戏厅里微笑"),
+        ("西施", "额外提示词：背景有原神游戏海报，夜景"),
+    ],
+)
+def test_cos_extra_descriptions_survive_each_final_batch_prompt(tmp_path, selection, description):
+    from astrbot_plugin_selfie_image.cos.cos_looks import match_cos_look_sets
+
+    expected_ids = {item["id"] for item in match_cos_look_sets(selection)}
+    records = asyncio.run(capture_command(
+        tmp_path, "cos_third", "动漫", "zh",
+        message_override=f"/看看COS {selection} {description} -c 2",
+    ))
+    for record in records:
+        for text in (record["action"], record["prompt"]):
+            assert description in text
+            marker = re.search(r"【cos:([a-z0-9_]+)】", text)
+            assert marker is not None
+            assert marker.group(1) in expected_ids
+
+
 @pytest.mark.parametrize("query", ["外八字蹲姿吐舌 上身预设", "上身预设，外八字蹲姿吐舌"])
 def test_cos_action_and_random_upper_survive_into_each_final_prompt(tmp_path, monkeypatch, query):
     from astrbot_plugin_selfie_image.studio.studio import upper_prompt_presets

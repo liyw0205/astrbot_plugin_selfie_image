@@ -141,6 +141,7 @@ ACTION_PROMPT_PRESET_IDS = frozenset(
         "preset_octopus_suspended_pull",
         "preset_octopus_front_wrap_tear",
         "preset_octopus_rear_wrap",
+        "preset_shoji_doorway_caught_snapshot",
     }
 )
 UPPER_PROMPT_PRESET_IDS = frozenset(

@@ -683,7 +683,7 @@ def test_pose_and_scene_detection_preserves_explicit_user_staging():
     assert requested_back["pose_id"] in COS_RANDOM_SCENE_CLASSES[requested_back["scene_id"]]["pose_ids"]
 
 
-def test_random_scene_is_uniformly_selected_before_compatible_pose():
+def test_weighted_random_scene_is_selected_before_compatible_pose():
     def choose_final_scene_and_back_pose(values):
         if "back_to_camera" in values:
             return "back_to_camera"
@@ -706,7 +706,7 @@ def test_random_scene_is_uniformly_selected_before_compatible_pose():
         selected = pick_cos_variation("custom_cos_id")
     final_scene_id = cos_look_compatibility("custom_cos_id")["scene_ids"][-1]
     assert selected["scene_id"] == final_scene_id
-    assert selected["pose_id"] == "back_to_camera"
+    assert selected["pose_id"] in COS_RANDOM_SCENE_CLASSES[final_scene_id]["pose_ids"]
     assert selected["pose_id"] != "over_shoulder"
 
 

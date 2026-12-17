@@ -574,6 +574,27 @@
       "scene_ids": ["black_marble_living_room_water"],
       "camera_ids": ["third"],
       "random_camera_ids": ["third"]
+    },
+    "miniature_manga_book_topdown": {
+      "title": "漫画书页迷你手办竖幅顶拍",
+      "prompt": "9:16竖幅近景高角度俯拍，镜头明显位于桌面上方并向下看；人物缩小为迷你手办，坐在摊开漫画书右页中央偏右，完整保留后撑手、抬膝和交叠腿的动作关系。杯子、笔筒、印章和钢笔以真实尺寸分布在书页周围，桌面物件允许从画面边缘自然裁切；明确呈现书本和人物的尺度反差，不改为普通人物比例或完整桌面远景。",
+      "scene_ids": ["miniature_manga_desk"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
+    },
+    "arcade_claw_machine_vertical": {
+      "title": "抓娃娃机前倾竖幅近景",
+      "prompt": "9:16竖幅近景，从人物斜前上方略向下拍摄；人物位于画面中右侧，左侧竖向保留抓娃娃机玻璃、控制面板和局部奖品，人物面部、靠近面部的手与支撑手臂关系清楚。背景霓虹灯和其他机器虚化，构图保留前倾姿势与控制台接触点，不裁掉头部，不把机器遮到人物脸前。",
+      "scene_ids": ["arcade_claw_machine"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
+    },
+    "ultra_low_wide_vertical": {
+      "title": "腹部下方超低机位手机广角",
+      "prompt": "9:16竖幅近距离仰拍，智能手机广角镜头位于人物腰腹下方极近处，从正下方略偏前的位置向上取景；穿着当前 COS 服装的腰腹前景明显占据画面大部分，上半身和脸位于画面上部且相对较小，身体中心到脸部形成强烈纵深透视。相机轻微倾斜，水平线略斜，带自然抓拍感；保留脸部和视线可辨，服装维持原有覆盖与结构，不以裸露或变形的身体局部替代人物主体。",
+      "scene_ids": ["studio_ultra_low_wide"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
     }
   }
 }

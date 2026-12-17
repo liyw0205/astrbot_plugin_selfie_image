@@ -1638,6 +1638,47 @@
         "stage_glam",
         "dark_gothic"
       ]
+    },
+    "miniature_manga_desk": {
+      "title": "漫画书页迷你手办桌面",
+      "aliases": ["漫画书页迷你手办桌面", "迷你手办漫画桌", "漫画书桌面俯拍"],
+      "prompt": "高角度俯拍深色木桌，一本厚实的黑白漫画书在桌面摊开，角色位于右页中央偏右。书页周围有真实尺寸的桌面物件：左上角被画面裁切的黑色陶瓷马克杯，顶部偏中的刷纹金属笔筒和小金属物件，右上角裁切入画的动漫封面书，右侧与右下各有一枚刻着深色汉字的木质印章，右下方放一支黑金钢笔，底边中央留一枚浅灰色小物件。物件与人物有清楚尺度反差，不出现其他人物或大段可读文字。",
+      "detail_prompt": "温暖午后阳光从上方斜射入画，窗框条状影子横跨桌面与书页，纸张、桌面和发丝边缘带有透亮的金色逆光；保留清楚的明暗层次，避免高光过曝。漫画书页朝向和页边厚度自然，杯具与印章保持真实尺寸，角色呈现近真人摄影般细腻的微缩手办材质与光影。",
+      "style_prompt": "竖长幅近景俯拍，桌面物件自然被画面边缘裁切；突出迷你角色与真实书籍、杯具之间的尺度反差，沿用角色当前 COS 服饰与配饰，不因微缩场景改款或添加穿戴物。",
+      "lighting_ids": ["window_direct_daylight"],
+      "random_weight": 3,
+      "style_family": "editorial_portrait",
+      "style_ids": ["natural_snapshot", "warm_daily_snapshot", "clean_character_film"],
+      "pose_ids": ["miniature_manga_book_seated"],
+      "tags": ["indoor", "tabletop", "book", "miniature"],
+      "makeup_ids": ["natural_clean", "warm_blush"]
+    },
+    "arcade_claw_machine": {
+      "title": "粉色霓虹抓娃娃机",
+      "aliases": ["粉色霓虹抓娃娃机", "抓娃娃机前", "电玩城娃娃机"],
+      "prompt": "电玩城中一台竖向粉色抓娃娃机位于画面左侧，玻璃内模糊可见玩偶奖品，上部局部露出金属抓夹与星形反光，机身贴少量彩色星星和卡通贴纸。下方控制面板有粉色圆形摇杆按钮与彩色贴纸，一部黑色智能手机平放在面板一侧但不进入手部动作区。背景虚化为蓝紫与粉色霓虹灯、其他游戏机和柔和光斑，地面有克制的彩色星形反射，不出现其他人物或可读文字。",
+      "detail_prompt": "左侧机器的粉色光照亮人物面部、发丝与衣料，背景蓝紫光形成柔和边缘光；玻璃反光、金属抓夹和机身贴纸保持真实空间位置，机器与人物不互相穿插。",
+      "style_prompt": "采用动漫数字插画质感与精致克制的三维材质高光，竖幅高饱和霓虹场景；保留当前 COS 造型既有的发型、服饰与配饰，不固定发色、眼色或衣装款式。",
+      "lighting_ids": ["arcade_neon_mix"],
+      "style_weights": {"neon_night": 4, "cool_indoor_digital": 2},
+      "random_weight": 3,
+      "style_family": "editorial_night",
+      "style_ids": ["neon_night", "cool_indoor_digital"],
+      "pose_ids": ["arcade_claw_machine_lean"],
+      "tags": ["indoor", "arcade", "night", "neon"],
+      "makeup_ids": ["playful_color", "fresh_luminous"]
+    },
+    "studio_ultra_low_wide": {
+      "title": "极简摄影棚超低广角",
+      "aliases": ["摄影棚超低广角", "超低机位广角棚拍"],
+      "prompt": "无缝浅灰背景的简洁室内摄影棚，地面干净平整，只保留人物与背景墙的关系，不出现道具、家具、摄影设备或其他人物；画面以竖幅近距离人像为主。",
+      "lighting_ids": ["studio_side"],
+      "random_weight": 3,
+      "style_family": "minimal_room",
+      "style_ids": ["natural_snapshot", "clean_character_film"],
+      "pose_ids": ["ultra_low_wide_gaze_down"],
+      "tags": ["indoor", "studio", "portrait"],
+      "makeup_ids": ["natural_clean", "cool_matte"]
     }
   }
 }

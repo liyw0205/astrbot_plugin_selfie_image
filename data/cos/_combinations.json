@@ -47,6 +47,9 @@
     "upper_body_high_oblique_waist_hand_crop": {"title": "暗室衣装·颈下斜俯", "scene_id": "dark_stone_detail_room", "pose_id": "upper_body_high_oblique_waist_hand_crop", "family": "editorial_portrait"},
     "rear_oblique_folded_leg_seat_hanger_hold": {"title": "深色长凳·背侧折腿扶衣架", "scene_id": "dark_bench_hanger_corner", "pose_id": "rear_oblique_folded_leg_seat_hanger_hold", "family": "editorial_portrait"},
     "stone_floor_kneel_high_oblique_crop": {"title": "灰石地面·跪坐斜俯", "scene_id": "dry_gray_stone_floor", "pose_id": "stone_floor_kneel_high_oblique_crop", "family": "editorial_portrait"},
-    "bathroom_mirror_seated_knees_together": {"title": "卫浴镜前·并膝坐姿", "scene_id": "bathroom_round_mirror_stool", "pose_id": "bathroom_mirror_seated_knees_together", "family": "domestic_lifestyle"}
+    "bathroom_mirror_seated_knees_together": {"title": "卫浴镜前·并膝坐姿", "scene_id": "bathroom_round_mirror_stool", "pose_id": "bathroom_mirror_seated_knees_together", "family": "domestic_lifestyle"},
+    "miniature_manga_book_seated": {"title": "漫画书页迷你手办", "scene_id": "miniature_manga_desk", "pose_id": "miniature_manga_book_seated", "family": "editorial_portrait", "weight": 1},
+    "arcade_claw_machine_lean": {"title": "抓娃娃机前倾抬眼", "scene_id": "arcade_claw_machine", "pose_id": "arcade_claw_machine_lean", "family": "editorial_portrait", "weight": 1},
+    "ultra_low_wide_gaze_down": {"title": "超低机位手机广角", "scene_id": "studio_ultra_low_wide", "pose_id": "ultra_low_wide_gaze_down", "family": "editorial_portrait", "weight": 1}
   }
 }

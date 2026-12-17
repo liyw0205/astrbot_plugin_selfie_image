@@ -1691,8 +1691,10 @@ def _cos_look_theme_tags(cos_id: str) -> set[str]:
 def _weighted_compatible_scene_ids(scene_ids: Iterable[str], cos_id: str) -> List[str]:
     available = list(dict.fromkeys(scene_ids))
     look_themes = _cos_look_theme_tags(cos_id)
-    if not available or not look_themes:
-        return available
+    if not available:
+        return []
+    if not look_themes:
+        return _apply_scene_random_weights(available)
 
     compatible = [
         scene_id for scene_id in available
@@ -1710,12 +1712,30 @@ def _weighted_compatible_scene_ids(scene_ids: Iterable[str], cos_id: str) -> Lis
     ]
     other = [scene_id for scene_id in compatible if scene_id not in preferred]
     if not preferred or not other:
-        return compatible
+        return _apply_scene_random_weights(compatible)
 
     # Keep compatible alternatives in rotation, while making coherent matches
     # the normal outcome rather than an occasional accident.
     repetitions = max(1, (2 * len(other) + len(preferred) - 1) // len(preferred))
-    return [*([scene_id for scene_id in preferred for _ in range(repetitions)]), *other]
+    themed = [*([scene_id for scene_id in preferred for _ in range(repetitions)]), *other]
+    return _apply_scene_random_weights(themed)
+
+
+def _apply_scene_random_weights(scene_ids: Iterable[str]) -> List[str]:
+    values = list(scene_ids)
+    if not any("random_weight" in COS_RANDOM_SCENE_CLASSES.get(scene_id, {}) for scene_id in values):
+        return values
+
+    # Existing scenes default to 4; dedicated setups can opt into a lower share.
+    weighted: List[str] = []
+    for scene_id in values:
+        scene = COS_RANDOM_SCENE_CLASSES.get(scene_id, {})
+        try:
+            weight = max(1, int(scene.get("random_weight", 4)))
+        except (TypeError, ValueError):
+            weight = 4
+        weighted.extend([scene_id] * weight)
+    return weighted
 
 
 def _requests_explicit_soft_focus(text: str) -> bool:
@@ -1906,7 +1926,8 @@ def pick_cos_variation(
             pose_id = _pick_cos_pose(candidate_poses)
         else:
             candidate_scenes = [scene_id for scene_id in allowed_scenes if scene_id not in avoided_scenes]
-            scene_id = random.choice(candidate_scenes or list(allowed_scenes))
+            weighted_scenes = _weighted_compatible_scene_ids(candidate_scenes or list(allowed_scenes), cos_id)
+            scene_id = random.choice(weighted_scenes or candidate_scenes or list(allowed_scenes))
             scene = COS_RANDOM_SCENE_CLASSES[scene_id]
             candidate_poses = [
                 pose_id for pose_id in _scene_pose_ids(scene)
@@ -2310,9 +2331,33 @@ def _cos_series_alias_in_query(alias: str, raw_query: str, compact_query: str) -
     return bool(alias and alias in compact_query)
 
 
+def _cos_selection_query(text: str) -> str:
+    # Explicit supplementary text still reaches the prompt builder, but must
+    # not select another character, outfit, or series from the catalog.
+    return re.split(
+        r"(?:^|[\s，,;；。])(?:额外|附加|补充)(?:提示词|要求)\s*[:：=]\s*",
+        str(text or ""),
+        maxsplit=1,
+    )[0].strip()
+
+
+def _cos_series_marker_tokens(raw_query: str) -> List[str]:
+    # A marker qualifies a series name (未知作品 / 原神游戏), not arbitrary
+    # prose such as 游戏厅背景 or 画面像摄影作品一样.
+    return [
+        token for token in re.split(_COS_MATCH_SEPARATORS, raw_query)
+        if token.endswith(COS_LOOK_SERIES_MARKERS)
+        and not re.search(r"(?:摄影|写真|绘画|插画|艺术|美术)作品$", token)
+        and not any(
+            token.endswith(marker) and _is_negated_request(token, len(token) - len(marker))
+            for marker in COS_LOOK_SERIES_MARKERS
+        )
+    ]
+
+
 def cos_query_has_series_constraint(text: str) -> bool:
     """Return whether a query explicitly narrows the COS pool by series."""
-    raw_query = re.sub(r"\s+", " ", str(text or "")).strip().lower()
+    raw_query = re.sub(r"\s+", " ", _cos_selection_query(text)).strip().lower()
     if not raw_query:
         return False
     separators = r"[\s·/／、，,：:（）()\[\]【】;；。.!！？?]+"
@@ -2323,8 +2368,8 @@ def cos_query_has_series_constraint(text: str) -> bool:
         for alias in values
         if _compact_cos_match(alias, separators)
     }
-    return any(_cos_series_alias_in_query(alias, raw_query, compact) for alias in aliases) or any(
-        marker in raw_query for marker in COS_LOOK_SERIES_MARKERS
+    return any(_cos_series_alias_in_query(alias, raw_query, compact) for alias in aliases) or bool(
+        _cos_series_marker_tokens(raw_query)
     )
 
 
@@ -2425,7 +2470,7 @@ def _cos_look_match_index() -> Dict[str, Any]:
 
 def match_cos_look_sets(text: str) -> List[Dict[str, str]]:
     """Match by full title, character, or outfit category."""
-    raw_query = re.sub(r"\s+", " ", str(text or "")).strip().lower()
+    raw_query = re.sub(r"\s+", " ", _cos_selection_query(text)).strip().lower()
     if not raw_query:
         return []
     index = _cos_look_match_index()
@@ -2520,20 +2565,17 @@ def match_cos_look_sets(text: str) -> List[Dict[str, str]]:
     )
     # An explicit but unknown series marker must not degrade into a character
     # or category-only match (for example ``未知作品 西施``).
-    for token in re.split(separators, raw_query):
-        token_compact = compact(token)
-        if token_compact and any(marker in token for marker in COS_LOOK_SERIES_MARKERS):
-            # Accept natural forms such as ``王者荣耀作品`` while still
-            # rejecting an unknown marker before the query can fall back to a
-            # character/category-only match.
-            marker_stripped = token
-            for marker in COS_LOOK_SERIES_MARKERS:
-                marker_stripped = marker_stripped.replace(marker, "")
-            marker_compact = compact(marker_stripped)
-            if not marker_compact and known_series_in_query:
-                continue
-            if not any(alias and alias in marker_compact for alias in series_alias_to_key):
-                return []
+    for token in _cos_series_marker_tokens(raw_query):
+        # Accept natural forms such as ``王者荣耀作品`` while still
+        # rejecting unknown series before falling back to a character.
+        marker_stripped = token
+        for marker in COS_LOOK_SERIES_MARKERS:
+            marker_stripped = marker_stripped.replace(marker, "")
+        marker_compact = compact(marker_stripped)
+        if not marker_compact and known_series_in_query:
+            continue
+        if not any(alias and alias in marker_compact for alias in series_alias_to_key):
+            return []
     # Detect aliases across whitespace (for example ``Honor of Kings``) and
     # when a series token is adjacent to a count or preset label.
     for alias, series in sorted(series_alias_to_key.items(), key=lambda pair: -len(pair[0])):

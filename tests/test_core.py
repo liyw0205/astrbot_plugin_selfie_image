@@ -10242,7 +10242,7 @@ class StudioStoreTests(unittest.TestCase):
         self.assertEqual(ACTION_PRESET_ALIAS, "动作预设")
         self.assertEqual(UPPER_PRESET_ALIAS, "上身预设")
         self.assertEqual(LOWER_PRESET_ALIAS, "下身预设")
-        self.assertEqual(len(action_prompt_presets()), 36)
+        self.assertEqual(len(action_prompt_presets()), 37)
         action_titles = {item["title"] for item in action_prompt_presets()}
         self.assertTrue({"章鱼缠绕动作", "章鱼门缝复刻抓拍", "章鱼悬空牵引", "章鱼正面撕衣缠绕", "章鱼侧后方缠绕"}.issubset(action_titles))
         self.assertTrue({"捧脸", "男友视角", "战后力竭", "臣服怯态"}.issubset(action_titles))
@@ -10276,8 +10276,8 @@ class StudioStoreTests(unittest.TestCase):
             self.assertNotIn("大汗淋漓", action_prompts[title])
         self.assertEqual(len(upper_prompt_presets()), 20)
         self.assertEqual(len(lower_prompt_presets()), 13)
-        self.assertEqual(len(special_prompt_presets()), 69)
-        self.assertEqual(len({item["title"] for item in special_prompt_presets()}), 69)
+        self.assertEqual(len(special_prompt_presets()), 70)
+        self.assertEqual(len({item["title"] for item in special_prompt_presets()}), 70)
         self.assertIn("张开嘴并伸出舌尖", action_prompts["暗室祈祷"])
         self.assertIn("仰躺者眼睛的位置", action_prompts["床上应援"])
         self.assertIn("不是从上方俯拍", action_prompts["床上应援"])
@@ -10778,6 +10778,9 @@ class StudioStoreTests(unittest.TestCase):
             ("/看看COS 七七 特殊预设 -c 3", 3, "七七 特殊预设", "七七 特殊预设", "特殊预设"),
             ("/看看COS 原神 5 动作预设", 5, "原神 动作预设", "原神 动作预设", "动作预设"),
             ("/看看COS 洛琪希xxx 3", 3, "洛琪希xxx", "洛琪希xxx", ""),
+            ("/看看COS 西施 游戏CG风格 -c 2", 2, "西施 游戏CG风格", "西施 游戏CG风格", ""),
+            ("/看看COS 原神 纳西妲 在游戏厅里微笑 -c 2", 2, "原神 纳西妲 在游戏厅里微笑", "原神 纳西妲 在游戏厅里微笑", ""),
+            ("/看看COS 西施 捧脸 额外提示词：原神游戏海报，夜景 -c 2", 2, "西施 捧脸 额外提示词：原神游戏海报，夜景", "西施 捧脸 额外提示词：原神游戏海报，夜景", "捧脸"),
         )
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -10803,6 +10806,18 @@ class StudioStoreTests(unittest.TestCase):
                 self.assertEqual(captured["requested_count_override"], expected_count, message)
                 self.assertEqual(captured["rebuild_match_query"], expected_query, message)
                 self.assertEqual(captured["preset_name"], expected_preset, message)
+                if "游戏" in expected_extra:
+                    for description in ("游戏CG风格", "在游戏厅里微笑", "原神游戏海报，夜景"):
+                        if description in expected_extra:
+                            self.assertIn(description, captured["rebuild_extra_request"], message)
+                    selection = "原神 纳西妲" if "纳西妲" in expected_extra else "西施"
+                    cos_marker = re.search(r"【cos:([a-z0-9_]+)】", captured["fallback"])
+                    self.assertIsNotNone(cos_marker, message)
+                    self.assertIn(
+                        cos_marker.group(1),
+                        {item["id"] for item in plugin_main.match_cos_look_sets(selection)},
+                        message,
+                    )
                 if expected_preset:
                     preset_markers = {
                         "捧脸": "捧住她的脸颊",

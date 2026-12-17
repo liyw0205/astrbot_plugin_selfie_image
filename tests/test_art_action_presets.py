@@ -27,6 +27,7 @@ ART_ACTION_IDS = (
     "preset_defeat_mat_side_lying",
     "preset_defeat_table_head_down",
     "preset_art_low_key_rimlight_portrait",
+    "preset_shoji_doorway_caught_snapshot",
 )
 BUILTINS_BY_ID = {item["id"]: item for item in BUILTIN_PROMPTS}
 ART_ACTIONS = [BUILTINS_BY_ID[preset_id] for preset_id in ART_ACTION_IDS]

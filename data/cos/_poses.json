@@ -84,7 +84,10 @@
     "bathroom_mirror_seated_knees_together": ["卫浴镜前·并膝坐姿", "卫浴镜前并膝坐姿", "bathroom_mirror_seated_knees_together"],
     "soft_seat_upright_upward_gaze": ["软座坐姿抬眼", "扶手椅坐姿抬眼", "斜俯坐姿抬眼", "soft_seat_upright_upward_gaze"],
     "armchair_crossed_leg_mirror_selfie": ["扶手椅搭膝对镜自拍", "软包椅搭膝自拍", "对镜自拍交叠腿", "armchair_crossed_leg_mirror_selfie"],
-    "living_room_wet_marble_hem_cover_barefoot": ["客厅湿大理石·赤足抓摆遮挡", "客厅黑大理石赤足内扣抓摆", "赤足内扣抓摆遮挡", "双手抓握身前衣摆", "living_room_wet_marble_hem_cover_barefoot"]
+    "living_room_wet_marble_hem_cover_barefoot": ["客厅湿大理石·赤足抓摆遮挡", "客厅黑大理石赤足内扣抓摆", "赤足内扣抓摆遮挡", "双手抓握身前衣摆", "living_room_wet_marble_hem_cover_barefoot"],
+    "miniature_manga_book_seated": ["漫画书页迷你手办坐姿", "迷你手办漫画书俯拍", "miniature_manga_book_seated"],
+    "arcade_claw_machine_lean": ["抓娃娃机前倾抬眼", "娃娃机控制台托腮", "arcade_claw_machine_lean"],
+    "ultra_low_wide_gaze_down": ["腹部下方超广角仰拍", "超低机位广角抬眼", "ultra_low_wide_gaze_down"]
   },
   "classification_terms": {
     "edge": ["侧边", "边缘", "门框边", "门框侧", "墙角", "墙边", "柱子侧面", "柱边", "侧板"],
@@ -1670,6 +1673,49 @@
       "random_weight": 1,
       "framing_ids": ["wet_marble_barefoot_full_body_telemid"],
       "expression_ids": ["gentle"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
+    },
+    "miniature_manga_book_seated": {
+      "title": "漫画书页上的迷你手办坐姿",
+      "compound": true,
+      "scene_ids": ["miniature_manga_desk"],
+      "prompt": "角色缩小为迷你手办尺寸，安稳坐在摊开的漫画书右页中央偏右；身体微微后倾，一只手在身侧后方撑住纸页，手掌平放、手指自然张开，另一只手抬到脸颊与胸前之间。双腿在书页上自然屈曲交叠，一侧膝部抬起、小腿向上，另一侧腿折叠横放；双脚依当前 COS 鞋袜设定自然收在衣摆附近，原造型没有裙摆或短袜时不虚构。姿势紧凑且关节方向清楚。躯干朝向侧方，头部略抬并转向斜上方镜头，神态安静。沿用当前 COS 造型的发型、服饰和配饰，仅改变人物尺度与摆放环境，不换装、不添加穿戴物。",
+      "orientation": "side",
+      "pose_family": "seated",
+      "contact_shadow_id": "seated",
+      "random_weight": 1,
+      "lighting_ids": ["window_direct_daylight"],
+      "framing_ids": ["miniature_manga_book_topdown"],
+      "expression_ids": ["calm", "gentle"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
+    },
+    "arcade_claw_machine_lean": {
+      "title": "抓娃娃机前倾抬眼",
+      "compound": true,
+      "scene_ids": ["arcade_claw_machine"],
+      "prompt": "人物站在抓娃娃机旁，从腰部轻轻向控制台一侧前倾，双脚在画外稳定承重；一侧前臂自然靠近控制台边沿，另一只手抬到同侧脸颊旁，指尖轻触下巴。头部微微倾斜，抬眼望向镜头，露出克制的闭唇微笑。肩肘、手腕和手指连接自然，不让手臂穿过机器或玻璃。完整沿用当前 COS 造型的发型、服饰与配饰，不固定发色、眼睛颜色或服装款式，不额外添加穿戴物。",
+      "orientation": "front",
+      "pose_family": "edge_support",
+      "contact_shadow_id": "edge_hands",
+      "random_weight": 1,
+      "lighting_ids": ["arcade_neon_mix"],
+      "framing_ids": ["arcade_claw_machine_vertical"],
+      "expression_ids": ["gentle", "playful", "lively"],
+      "camera_ids": ["third"],
+      "random_camera_ids": ["third"]
+    },
+    "ultra_low_wide_gaze_down": {
+      "title": "超低机位广角俯视镜头",
+      "compound": true,
+      "scene_ids": ["studio_ultra_low_wide"],
+      "prompt": "人物以稳定自然的站姿面对镜头，双脚前后错开承重，上身轻微前倾，手臂放松停在身体两侧或腰侧；人物低头向下看镜头，视线清楚。当前 COS 服饰保持完整覆盖与原有结构，不解开、不改款，也不因透视改变身体结构。",
+      "orientation": "front",
+      "pose_family": "standing",
+      "random_weight": 1,
+      "framing_ids": ["ultra_low_wide_vertical"],
+      "expression_ids": ["calm", "confident", "gentle"],
       "camera_ids": ["third"],
       "random_camera_ids": ["third"]
     }
