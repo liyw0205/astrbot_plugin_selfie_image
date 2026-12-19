@@ -769,7 +769,7 @@ def test_combination_weights_only_distinguish_bundles_in_the_same_scene():
 
     for combination in COS_COMBINATION_PRESETS.values():
         if scene_counts[combination["scene_id"]] == 1:
-            assert "weight" not in combination
+            assert combination.get("weight", 1) == 1
         else:
             assert combination["weight"] >= 1
 

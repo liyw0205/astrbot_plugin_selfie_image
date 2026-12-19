@@ -216,6 +216,32 @@ def test_final_command_routes_only_nai_and_merges_artist_tags_once(tmp_path, v5,
         assert "樱花树下" in final_prompt
 
 
+@pytest.mark.parametrize("v5", [False, True])
+def test_nai_command_accepts_argument_only_event_text(tmp_path, v5):
+    plugin, captured = plugin_for_nai(tmp_path, models=("nai5",))
+
+    messages = run_command(plugin, captured, "1girl, cherry blossoms", v5=v5)
+
+    assert "正在生成" in messages[0]
+    assert "1girl, cherry blossoms" in plugin._run_image_generation.call_args.args[0]
+    assert captured["summary"]["user_prompt"] == "1girl, cherry blossoms"
+
+
+@pytest.mark.parametrize("v5", [False, True])
+def test_nai_command_accepts_argument_only_event_text_with_enabled_artist_selector(tmp_path, v5):
+    plugin, captured = plugin_for_nai(tmp_path, models=("nai5",))
+    plugin.save_prompt_preset_from_web({
+        "kind": "nai", "name": "Enabled Blend", "prompt": "1.2::artist:a::", "enabled": True,
+    })
+
+    messages = run_command(plugin, captured, "画师串 1girl, cherry blossoms", v5=v5)
+
+    assert "正在生成" in messages[0]
+    assert captured["summary"]["nai_artist"] == "Enabled Blend"
+    assert captured["summary"]["user_prompt"] == "1girl, cherry blossoms"
+    assert plugin._run_image_generation.call_args.args[0].startswith("1.2::artist:a::, 1girl, cherry blossoms")
+
+
 @pytest.mark.parametrize("v5,models", [(False, ("gpt-image-2",)), (True, ("nai4.5",))])
 def test_missing_model_exits_without_falling_back_to_other_image_models(tmp_path, v5, models):
     plugin, captured = plugin_for_nai(tmp_path, models=models)
@@ -231,7 +257,7 @@ def test_nai_commands_are_restricted_to_whitelisted_users(tmp_path):
 
     messages = run_command(plugin, captured, "/nai portrait")
 
-    assert messages == ["仅白名单用户可以使用 /nai 和 /nai5。"]
+    assert messages == []
     plugin._claim_media_command_event.assert_not_called()
     plugin._run_image_generation.assert_not_awaited()
     assert "runner" not in captured

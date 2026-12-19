@@ -1718,7 +1718,11 @@ class PersonaManager(IdentityPoolMixin):
                 return self._profile_from_timeline(schedule)
             before = schedule.to_dict()
             if self._schedule_needs_wardrobe(schedule):
-                self._select_wardrobe_for_schedule(schedule)
+                self._select_wardrobe_for_schedule(
+                    schedule,
+                    force_wardrobe=True,
+                    main_only=True,
+                )
             else:
                 item = self.wardrobe.get(schedule.wardrobe_item_id)
                 # A non-wardrobe source represents an explicit schedule edit;
@@ -1749,19 +1753,21 @@ class PersonaManager(IdentityPoolMixin):
         state = schedule.state_at(self.schedule_now())
         event = state.get("outfit_event")
         manual_today = self.wardrobe.manual_date == schedule.date and self.wardrobe.manual_id == schedule.wardrobe_item_id
-        item_id = schedule.wardrobe_item_id if manual_today else str(getattr(event, "wardrobe_item_id", "") or "")
-        if not item_id and (event is None or event.outfit_ref.strip().lower() in {"", "main", "same"}):
-            item_id = schedule.wardrobe_item_id
-        if not item_id:
-            return None
-        item = self.wardrobe.get(item_id)
-        if item is None or not item.enabled:
-            return None
-        try:
-            self.wardrobe.read(item)
-        except ValueError:
-            return None
-        return item
+        event_item_id = "" if manual_today else str(getattr(event, "wardrobe_item_id", "") or "")
+        event_uses_main = event is None or event.outfit_ref.strip().lower() in {"", "main", "same"}
+        item_ids = [event_item_id]
+        if manual_today or event_uses_main or schedule.outfit_source == "wardrobe":
+            item_ids.append(schedule.wardrobe_item_id)
+        for item_id in dict.fromkeys(value for value in item_ids if value):
+            item = self.wardrobe.get(item_id)
+            if item is None or not item.enabled:
+                continue
+            try:
+                self.wardrobe.read(item)
+            except ValueError:
+                continue
+            return item
+        return None
 
     def current_wardrobe_reference(self):
         item = self.current_wardrobe_item()
@@ -1799,11 +1805,13 @@ class PersonaManager(IdentityPoolMixin):
         schedule: DailySchedule,
         *,
         force_new: bool = False,
+        force_wardrobe: bool = False,
+        main_only: bool = False,
     ) -> DailySchedule:
         manual = self.wardrobe.get(self.wardrobe.manual_id) if self.wardrobe.manual_date == schedule.date else None
         if manual and manual.enabled and self.wardrobe.image_reference(manual) is not None:
             return self._apply_wardrobe_item(schedule, manual)
-        if self.get_selfie_outfit_source() != "wardrobe":
+        if self.get_selfie_outfit_source() != "wardrobe" and not force_wardrobe:
             if schedule.outfit_source == "wardrobe" and schedule.wardrobe_item_id:
                 fallback = fallback_daily_profile(schedule.date, schedule.seed)
                 if fallback.timeline is not None:
@@ -1847,6 +1855,8 @@ class PersonaManager(IdentityPoolMixin):
                         event.wardrobe_item_id = ""
             return schedule
         self._apply_wardrobe_item(schedule, item)
+        if main_only:
+            return schedule
 
         def select_for_ref(ref: str, candidates: set[str]) -> Optional[WardrobeItem]:
             available = sorted(candidates & enabled_categories)
@@ -2094,7 +2104,17 @@ class PersonaManager(IdentityPoolMixin):
             avoid_route_ids=self.daily_schedule_store.recent_route_ids(),
         )
         if profile.timeline is not None:
-            self._select_wardrobe_for_schedule(profile.timeline)
+            previous = self.daily_schedule_store.current
+            replaced_wardrobe = bool(
+                previous
+                and previous.outfit_source == "wardrobe"
+                and previous.wardrobe_item_id
+                and self.wardrobe.get(previous.wardrobe_item_id) is None
+            )
+            self._select_wardrobe_for_schedule(
+                profile.timeline,
+                force_wardrobe=replaced_wardrobe,
+            )
             profile = self._profile_from_timeline(profile.timeline)
         self._persist_daily_selfie_profile(profile)
         return profile
@@ -2154,6 +2174,10 @@ class PersonaManager(IdentityPoolMixin):
 
     async def refresh_daily_selfie_profile_local(self) -> DailySelfieProfile:
         """Create a fresh local-random daily profile without calling an LLM."""
+        requested_manual_wardrobe = (
+            self.wardrobe.manual_date == self.schedule_date_key()
+            and bool(self.wardrobe.manual_id)
+        )
         async with self._daily_profile_update():
             previous = self.get_daily_selfie_profile()
             avoid_outfits = {previous.outfit, *previous.outfit_by_period.values()} if previous else set()
@@ -2178,7 +2202,11 @@ class PersonaManager(IdentityPoolMixin):
                         and (self.get_selfie_outfit_source() == "wardrobe"
                              or self.wardrobe.manual_date == profile.timeline.date)):
                     profile.timeline.wardrobe_item_id = previous_schedule.wardrobe_item_id
-                self._select_wardrobe_for_schedule(profile.timeline, force_new=True)
+                self._select_wardrobe_for_schedule(
+                    profile.timeline,
+                    force_new=True,
+                    force_wardrobe=requested_manual_wardrobe,
+                )
                 profile = self._profile_from_timeline(profile.timeline)
             self._persist_daily_selfie_profile(profile)
             return profile
@@ -2377,11 +2405,12 @@ class PersonaManager(IdentityPoolMixin):
                 has_refs=has_reference_image,
             )
         elif intent.is_legs_only:
-            act = adapt_authored_prompt_for_medium(
-                act,
-                appearance_type,
-                has_reference_image=has_reference_image,
-            )
+            if not has_leg_focus_contract(act):
+                act = adapt_authored_prompt_for_medium(
+                    act,
+                    appearance_type,
+                    has_reference_image=has_reference_image,
+                )
         cos_contract = bool(
             intent.is_cos_look and re.search(r"【cam:(?:selfie|first|third)】", act, re.I)
         )

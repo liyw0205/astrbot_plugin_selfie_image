@@ -36,6 +36,7 @@ from astrbot_plugin_selfie_image.cos.cos_looks import (
     get_cos_look_by_id,
     is_special_cos_look,
     adapt_cos_outfit_for_camera,
+    finalize_cos_prompt_for_request,
     match_cos_look_sets,
     normalize_cos_prompt_negatives,
     normalize_cos_eye_contract,
@@ -1482,7 +1483,10 @@ def test_cos_english_builtin_keeps_the_complete_action_once():
         appearance_type="real",
     )
 
-    assert prompt.count(action) == 1
+    expected_action = finalize_cos_prompt_for_request(
+        action, appearance_type="real", has_refs=True,
+    )
+    assert prompt.count(expected_action) == 1
     assert "银白色长发" in prompt
     assert "白色蓬袖短装" in prompt
     assert "【cam:first】" in prompt
@@ -1527,7 +1531,10 @@ def test_cos_identity_contract_is_emitted_once_in_english_prompt():
     )
 
     assert prompt.count(COS_IDENTITY_CONTRACT_EN) == 1
-    assert prompt.count(action) == 1
+    expected_action = finalize_cos_prompt_for_request(
+        action, appearance_type="real", has_refs=True,
+    )
+    assert prompt.count(expected_action) == 1
     assert "Preserve the reference face outline" not in action
 
 
@@ -1615,7 +1622,10 @@ def test_generated_cos_action_is_not_appended_again_as_user_request():
     with tempfile.TemporaryDirectory() as tmp:
         prompt = PersonaManager(tmp).build_selfie_prompt(action, "小助", "温柔", True, 0)
 
-    assert prompt.count(action) == 1
+    expected_action = finalize_cos_prompt_for_request(
+        action, appearance_type="auto", has_refs=True,
+    )
+    assert prompt.count(expected_action) == 1
     assert prompt.count("【COS换装第一视角模式】") == 1
     assert "用户要求：按以上已锁定的 COS 套装、相机、构图、姿势和场景规则生成。" in prompt
     assert "第三人称摄影画面" not in prompt

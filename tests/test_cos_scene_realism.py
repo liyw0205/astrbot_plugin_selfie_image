@@ -118,6 +118,14 @@ def test_custom_scene_does_not_receive_random_scene_details():
     assert "场景可选现场细节：" not in variation["prompt"]
 
 
+def test_negative_normalization_preserves_scene_specific_signage_constraints():
+    scene_prompt = "安静的古街巷口，不出现招牌文字或路人。"
+
+    normalized = cos.normalize_cos_prompt_negatives(scene_prompt)
+
+    assert scene_prompt in normalized
+
+
 def test_random_scene_details_reach_the_final_cos_prompt_once(tmp_path):
     scene = COS_JSON_SCENES["garden_walkway"]
     action = cos.build_cos_look_action(

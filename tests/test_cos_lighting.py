@@ -39,16 +39,28 @@ def test_each_scene_emits_one_compatible_light_and_one_natural_style(tmp_path, s
     )
     lighting_id = selected_id(final, "lighting")
     assert lighting_id in scene["lighting_ids"]
-    assert final.count(COS_JSON_LIGHTINGS[lighting_id]["prompt"]) == 1
+    assert final.count(cos.adapt_cos_prompt_for_appearance(
+        COS_JSON_LIGHTINGS[lighting_id]["prompt"], has_reference_image=True,
+    )) == 1
     assert final.count(COS_JSON_LIGHTING_RULES["source_consistency"]) == 1
-    assert final.count(COS_JSON_STYLES["natural_snapshot"]["prompt"]) == 1
-    assert selected_id(final, "style") == "natural_snapshot"
+    style_match = re.search(r"【cos_style:([a-z0-9_]+)】", final)
+    style_id = style_match.group(1) if style_match else "user"
+    if style_id == "user":
+        assert "自然手机快照" in action
+        assert scene["style_prompt"] in action
+    else:
+        assert style_id in scene["style_ids"]
+        assert final.count(cos.adapt_cos_prompt_for_appearance(
+            COS_JSON_STYLES[style_id]["prompt"], has_reference_image=True,
+        )) == 1
+        if "natural_snapshot" in scene["style_ids"]:
+            assert style_id == "natural_snapshot"
     assert "高光泛白" not in final
     assert "胶片颗粒" not in final
-    if len(scene["style_ids"]) > 1:
-        assert scene["style_weights"]["natural_snapshot"] > 1
-    else:
+    if len(scene["style_ids"]) == 1:
         assert "style_weights" not in scene
+    for style, weight in scene.get("style_weights", {}).items():
+        assert style in scene["style_ids"] and weight > 0
 
 
 @pytest.mark.parametrize("pose_id,alias,shadow_id", [

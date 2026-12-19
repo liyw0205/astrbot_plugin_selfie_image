@@ -57,7 +57,7 @@ _COS_ANIME_NEGATIVE_PROMPT = (
 )
 _COS_AUTO_REFERENCE_NEGATIVE_PROMPT = "不要额外人物、文字、字幕或水印。"
 _COS_COMMON_NEGATIVE_VARIANTS = (
-    "第二个人", "第二人物", "品牌水印", "字幕", "可读文字",
+    "第二个人", "第二人物", "品牌水印", "视频字幕", "字幕", "可读文字",
     "额外人物", "文字", "字幕", "水印", "动漫插画", "赛璐璐",
     "游戏立绘", "真人照片质感", "写实摄影", "真人皮肤纹理",
     "3D渲染", "塑料皮肤", "超现实发光",
@@ -69,21 +69,31 @@ _COS_NEGATIVE_MARKERS = (
 
 def _remove_common_negative_terms(clause: str) -> str:
     """Remove shared exclusions from one negative sentence."""
-    updated = clause
-    for phrase in _COS_COMMON_NEGATIVE_VARIANTS:
-        updated = re.sub(
-            rf"{re.escape(phrase)}\s*(?:、|，|,|和|或)?",
-            "",
-            updated,
-        )
-    updated = re.sub(r"([、，,])\s*(?=[。；]|$)", "", updated)
-    updated = re.sub(
-        rf"(?:{'|'.join(map(re.escape, _COS_NEGATIVE_MARKERS))})"
-        r"\s*(?:、|，|,|和|或|\s)*(?=[。；]|$)",
-        "",
-        updated,
-    )
-    return updated
+    original = clause
+    markers = "|".join(re.escape(marker) for marker in sorted(_COS_NEGATIVE_MARKERS, key=len, reverse=True))
+    marker_match = re.search(rf"(?:{markers})", original)
+    if marker_match is None:
+        return original
+    prefix = original[:marker_match.start()]
+    if prefix.strip(" 、，,"):
+        return original
+
+    def is_common_exclusion(value: str) -> bool:
+        residue = value
+        for marker in _COS_NEGATIVE_MARKERS:
+            residue = residue.replace(marker, "")
+        for phrase in sorted(_COS_COMMON_NEGATIVE_VARIANTS, key=len, reverse=True):
+            residue = residue.replace(phrase, "")
+        residue = re.sub(r"[、，,和或\s以及]", "", residue)
+        return not residue
+
+    items = re.split(r"[、，,]", original[marker_match.end():])
+    retained = [item.strip() for item in items if item.strip() and not is_common_exclusion(item)]
+    if len(retained) == len([item for item in items if item.strip()]):
+        return original
+    if not retained:
+        return prefix
+    return prefix + marker_match.group(0) + "、".join(retained)
 
 
 def normalize_cos_prompt_negatives(
@@ -97,16 +107,53 @@ def normalize_cos_prompt_negatives(
     anime_medium = kind in ANIME_TYPE_ALIASES
     reference_medium = kind in {"auto", "automatic", "自动", ""} and preserve_reference_medium
     text = str(prompt or "").strip()
+    supplement = re.search(r"\s*(?:用户补充要求优先|用户补充要求|用户指定内容)[:：]", text)
+    if supplement:
+        body = normalize_cos_prompt_negatives(
+            text[:supplement.start()],
+            appearance_type,
+            preserve_reference_medium=preserve_reference_medium,
+        )
+        suffix = text[supplement.start():]
+        for previous in (
+            _COS_COMMON_NEGATIVE_PROMPT,
+            _COS_ANIME_NEGATIVE_PROMPT,
+            _COS_AUTO_REFERENCE_NEGATIVE_PROMPT,
+        ):
+            suffix = suffix.replace(previous, "")
+        return body + suffix
     if not text:
         if anime_medium:
             return _COS_ANIME_NEGATIVE_PROMPT
         if reference_medium:
             return _COS_AUTO_REFERENCE_NEGATIVE_PROMPT
         return _COS_COMMON_NEGATIVE_PROMPT
+    shared_negative = (
+        _COS_ANIME_NEGATIVE_PROMPT
+        if anime_medium
+        else _COS_AUTO_REFERENCE_NEGATIVE_PROMPT
+        if reference_medium
+        else _COS_COMMON_NEGATIVE_PROMPT
+    )
+    if shared_negative in text:
+        return text
+    for previous in (
+        _COS_COMMON_NEGATIVE_PROMPT,
+        _COS_ANIME_NEGATIVE_PROMPT,
+        _COS_AUTO_REFERENCE_NEGATIVE_PROMPT,
+    ):
+        if previous != shared_negative:
+            text = text.replace(previous, "")
+    if shared_negative != _COS_AUTO_REFERENCE_NEGATIVE_PROMPT:
+        text = text.replace(_COS_AUTO_REFERENCE_NEGATIVE_PROMPT, "")
     chunks = re.split(r"([。；])", text)
     normalized: List[str] = []
     for chunk in chunks:
-        if any(marker in chunk for marker in _COS_NEGATIVE_MARKERS):
+        marker_match = re.search(
+            "|".join(re.escape(marker) for marker in sorted(_COS_NEGATIVE_MARKERS, key=len, reverse=True)),
+            chunk,
+        )
+        if marker_match and not chunk[:marker_match.start()].strip(" 、，,"):
             chunk = _remove_common_negative_terms(chunk)
         normalized.append(chunk)
     text = "".join(normalized)
@@ -114,13 +161,7 @@ def normalize_cos_prompt_negatives(
     text = re.sub(r"[。；]\s*[；，,]\s*[。；]", "。", text)
     text = re.sub(r"[；，,]\s*[。；]", "。", text)
     text = re.sub(r"[。；](?:\s*[。；])+", "。", text)
-    text = re.sub(r"\s{2,}", " ", text).strip()
-    if anime_medium:
-        shared_negative = _COS_ANIME_NEGATIVE_PROMPT
-    elif reference_medium:
-        shared_negative = _COS_AUTO_REFERENCE_NEGATIVE_PROMPT
-    else:
-        shared_negative = _COS_COMMON_NEGATIVE_PROMPT
+    text = re.sub(r"\s{2,}", " ", text).strip(" 。；，,\t\r\n")
     if shared_negative not in text:
         text = text.rstrip("。； ") + "。" + shared_negative
     return text
@@ -1510,7 +1551,7 @@ def _pick_scene_style(scene_id: str, extra_request: str = "") -> tuple[str, str]
     )
     if requested_style_id:
         if requested_style_id not in style_ids:
-            return "", ""
+            return "", str(scene.get("style_prompt") or "")
         style_ids = (requested_style_id,)
     elif _requested_cos_style(extra_request, requested_scene=_requested_cos_scene(extra_request)):
         return "", ""
@@ -2903,6 +2944,9 @@ def adapt_cos_outfit_for_camera(
 def looks_like_cos_prompt(text: str) -> bool:
     """Detect a COS-pool/outfit prompt before generic selfie composition runs."""
     raw = str(text or "")
+    supplement = re.search(r"\s*(?:用户补充要求优先|用户补充要求|用户指定内容)[:：]", raw)
+    if supplement:
+        raw = raw[:supplement.start()]
     upper = raw.upper()
     return bool(
         "【COS:" in upper
@@ -2930,12 +2974,13 @@ def finalize_cos_prompt_for_request(
     medium_specific = medium_specific or (kind in {"", "auto", "automatic", "自动"} and has_refs)
     if special and not medium_specific:
         return raw
+    adapted = adapt_cos_prompt_for_appearance(
+        raw,
+        appearance_type,
+        has_reference_image=has_refs,
+    )
     return normalize_cos_prompt_negatives(
-        adapt_cos_prompt_for_appearance(
-            raw,
-            appearance_type,
-            has_reference_image=has_refs,
-        ),
+        adapted,
         appearance_type,
         preserve_reference_medium=has_refs,
     )

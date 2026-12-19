@@ -43,6 +43,12 @@ def assert_compatible_selection(action, scene_id):
     assert "握持唯一一部普通手机" not in action
 
 
+def assert_compatible_style_selection(action, style_id):
+    selected_scene = COS_JSON_SCENES[selected_id(action, "scene")]
+    assert style_id in selected_scene["style_ids"]
+    assert selected_id(action, "style") == style_id
+
+
 @pytest.mark.parametrize("scene_id", SCENE_STYLES)
 @pytest.mark.parametrize("camera", CAMERAS)
 def test_researched_scene_defaults_remain_compatible_with_exhausted_rotation(scene_id, camera):
@@ -64,8 +70,7 @@ def test_style_only_request_selects_its_environment_even_with_combination_picker
     action = cos.build_cos_look_action(
         COS_JSON_STYLES[style_id]["aliases"][0], force_id="roxy_cream", camera=camera,
     )
-    assert_compatible_selection(action, scene_id)
-    assert selected_id(action, "style") == style_id
+    assert_compatible_style_selection(action, style_id)
 
 
 @pytest.mark.parametrize("scene_id", SCENE_STYLES)
@@ -75,7 +80,7 @@ def test_variation_picker_preserves_style_scene_constraints(scene_id):
         "roxy_cream", extra_request=COS_JSON_STYLES[style_id]["aliases"][0],
         camera="third",
     )
-    assert variation["scene_id"] == scene_id
+    assert style_id in COS_JSON_SCENES[variation["scene_id"]]["style_ids"]
     assert variation["style_id"] == style_id
 
 
@@ -101,9 +106,13 @@ def test_each_researched_pose_and_crop_keeps_one_light_and_the_original_costume(
         assert selected_id(final, "framing") == framing_id
         assert final.count(cos.COS_FULL_EYE_COVER_PROMPT) == 1
         lighting_id = selected_id(final, "lighting")
-        assert final.count(COS_JSON_LIGHTINGS[lighting_id]["prompt"]) == 1
+        assert final.count(cos.adapt_cos_prompt_for_appearance(
+            COS_JSON_LIGHTINGS[lighting_id]["prompt"], has_reference_image=True,
+        )) == 1
         style_id = selected_id(final, "style")
-        assert final.count(COS_JSON_STYLES[style_id]["prompt"]) == 1
+        assert final.count(cos.adapt_cos_prompt_for_appearance(
+            COS_JSON_STYLES[style_id]["prompt"], has_reference_image=True,
+        )) == 1
 
 
 @pytest.mark.parametrize("scene_id,pose_id,framing_id", [

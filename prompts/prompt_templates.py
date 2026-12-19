@@ -616,21 +616,24 @@ def build_selfie_builtin_prompt(
             has_reference_image=has_reference_image,
         )
     elif raw_is_legs:
-        raw_action = adapt_authored_prompt_for_medium(
-            raw_action,
-            effective_appearance_type,
-            has_reference_image=has_reference_image,
-        )
-        action = adapt_authored_prompt_for_medium(
-            str(action or ""),
-            effective_appearance_type,
-            has_reference_image=has_reference_image,
-        )
-        action_content = adapt_authored_prompt_for_medium(
-            str(action_content or ""),
-            effective_appearance_type,
-            has_reference_image=has_reference_image,
-        )
+        if not has_leg_focus_contract(raw_action):
+            raw_action = adapt_authored_prompt_for_medium(
+                raw_action,
+                effective_appearance_type,
+                has_reference_image=has_reference_image,
+            )
+        if not has_leg_focus_contract(str(action or "")):
+            action = adapt_authored_prompt_for_medium(
+                str(action or ""),
+                effective_appearance_type,
+                has_reference_image=has_reference_image,
+            )
+        if not has_leg_focus_contract(str(action_content or "")):
+            action_content = adapt_authored_prompt_for_medium(
+                str(action_content or ""),
+                effective_appearance_type,
+                has_reference_image=has_reference_image,
+            )
     effective_medium = "real" if effective_appearance_type in FACE_COVER_PROMPTS else effective_appearance_type
     rendered_action = str(action_content or action or "").strip()
 

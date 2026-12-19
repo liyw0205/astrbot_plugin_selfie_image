@@ -13,7 +13,14 @@ from ..core.prompt_data import PromptDataError
 from ..core.prompt_pack import PromptPackError
 from ..core.nai_seed import normalize_nai_seed
 from ..core.providers import nai_size_dimensions, novelai_model_family
-from ..core.utils import event_user_id, extract_command_message, load_json_file, reference_image_aspect_ratio, save_json_file
+from ..core.utils import (
+    event_user_id,
+    extract_command_message,
+    extract_event_text,
+    load_json_file,
+    reference_image_aspect_ratio,
+    save_json_file,
+)
 from ..features.access_policy import simple_mode_enabled_for_event
 from ..features.qq_markdown import reply_result
 from ..prompts.prompt_translation import parse_prompt_en_response
@@ -167,11 +174,18 @@ class NaiCommandMixin:
 
     async def _handle_nai_command(self, event, fallback: str, *, v5_only: bool = False):
         if not self._is_whitelisted(event):
-            yield reply_result(self, event, "仅白名单用户可以使用 /nai 和 /nai5。")
             return
         self._claim_media_command_event(event)
         command = "nai5" if v5_only else "nai"
         message = extract_command_message(event, (command, command.upper()), fallback, include_quote_text=True)
+        if not message:
+            raw_text = extract_event_text(event)
+            match = re.match(
+                rf"^[/!！.]?{re.escape(command)}(?=\s|$)\s*([\s\S]*)$",
+                raw_text,
+                re.IGNORECASE,
+            )
+            message = (match.group(1) if match else raw_text).strip()
         try:
             message, seed = extract_nai_seed(message)
         except ValueError as exc:

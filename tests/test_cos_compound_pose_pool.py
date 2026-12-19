@@ -32,14 +32,17 @@ def selected_id(prompt, key):
     return match.group(1)
 
 
-def assert_bundle(action, pose_id, scene_id, framing_id):
+def assert_bundle(action, pose_id, scene_id, framing_id, *, has_refs=False):
     assert selected_id(action, "pose") == pose_id
     assert selected_id(action, "scene") == scene_id
     assert selected_id(action, "framing") == framing_id
     assert "【cos_composition:" not in action
-    assert cos.COS_RANDOM_POSE_CLASSES[pose_id]["prompt"] in action
-    assert cos.COS_RANDOM_SCENE_CLASSES[scene_id]["prompt"] in action
-    assert cos.COS_FRAMING_CLASSES[framing_id]["prompt"] in action
+    for prompt in (
+        cos.COS_RANDOM_POSE_CLASSES[pose_id]["prompt"],
+        cos.COS_RANDOM_SCENE_CLASSES[scene_id]["prompt"],
+        cos.COS_FRAMING_CLASSES[framing_id]["prompt"],
+    ):
+        assert cos.adapt_cos_prompt_for_appearance(prompt, has_reference_image=has_refs) in action
     assert "9:16" in action
 
 
@@ -62,7 +65,7 @@ def test_named_compound_survives_exhausted_rotation_and_final_prompt(tmp_path, p
         action, bot_name="", personality="", has_reference_image=True,
         has_external_reference=False,
     )
-    assert_bundle(final, pose_id, scene_id, framing_id)
+    assert_bundle(final, pose_id, scene_id, framing_id, has_refs=True)
     assert cos.get_cos_look_by_id("roxy_off_shoulder_sleep_dress")["prompt"] in final
 
 

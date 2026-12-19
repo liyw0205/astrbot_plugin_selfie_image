@@ -13,7 +13,9 @@ from astrbot_plugin_selfie_image.cos.cos_looks import (
     COS_FRAMING_CLASSES,
     COS_RANDOM_POSE_CLASSES,
     build_cos_look_action,
+    finalize_cos_prompt_for_request,
     get_cos_look_by_id,
+    looks_like_cos_prompt,
 )
 from astrbot_plugin_selfie_image.cos.leg_focus import (
     LEGFOCUS_HOSIERY_STYLES,
@@ -382,6 +384,16 @@ def realism_action(mode, medium, request=""):
     )
 
 
+def expected_rendered_action_contract(action, appearance_type="auto", *, has_refs=True):
+    if looks_like_cos_prompt(action):
+        action = finalize_cos_prompt_for_request(
+            action,
+            appearance_type=appearance_type,
+            has_refs=has_refs,
+        )
+    return extract_generated_action_contract(action)
+
+
 @pytest.mark.parametrize("mode", ["selfie", "third", "waist", "group", "cos", "legs"])
 @pytest.mark.parametrize("medium", ["auto", "real", "anime"])
 @pytest.mark.parametrize("english,translation_applied", [(False, False), (True, False), (True, True)])
@@ -414,7 +426,11 @@ def test_shared_realism_rules_reach_all_final_requests_once(
     if medium != "anime":
         assert ("an explicitly requested photographic style takes priority" if use_english else "用户明确指定的摄影风格优先") in prompt
         assert ("follow an explicit request to reuse its scene" if use_english else "用户明确要求沿用参考图的场景") in prompt
-    contract = extract_generated_action_contract(action)
+    contract = expected_rendered_action_contract(
+        action,
+        resolve_appearance_type(medium, user_text),
+        has_refs=bool(refs),
+    )
     assert prompt.count(contract) == 1
 
 
@@ -478,7 +494,11 @@ def test_all_look_modes_keep_the_selected_contract_in_final_request(tmp_path, en
     ]
     for action in actions:
         prompt, refs, _ = asyncio.run(plugin._build_selfie_prompt_and_refs_for_event(None, action, []))
-        contract = extract_generated_action_contract(action)
+        contract = expected_rendered_action_contract(
+            action,
+            plugin.persona.get_appearance_type(),
+            has_refs=bool(refs),
+        )
         assert prompt.count(contract) == 1
         assert len(refs) == 1
         supplement = re.search(r"(?:用户补充要求优先|用户补充要求|用户指定内容)[:：]", action)
@@ -2366,7 +2386,7 @@ def test_body_continuity_reaches_final_prompts_without_fixing_a_build(
             assert ("body traits explicitly established" if use_english else "仅沿用当前人设中明确设定的身体特征") in prompt
     if mode == "legs":
         assert ("confirmed leg shape, thickness, and thigh-to-calf relationships" if use_english else "能确认的腿型、粗细与大腿小腿关系") in prompt
-    assert prompt.count(extract_generated_action_contract(action)) == 1
+    assert prompt.count(expected_rendered_action_contract(action, "auto", has_refs=bool(refs))) == 1
 
 
 @pytest.mark.parametrize("language", ["zh", "en"])

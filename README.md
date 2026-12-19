@@ -7,7 +7,7 @@ AstrBot 的生图、图生图、AI 自拍、COS 与合影插件，提供多渠�
 将图片生成接入 AstrBot 聊天，既支持普通图片创作，也支持基于固定形象的自拍、换装和多人同框。形象、衣橱、预设、模型渠道与生成资产统一在管理面板维护。
 
 - 插件名：`astrbot_plugin_selfie_image`
-- 当前稳定版：`2.1.13`
+- 当前稳定版：`2.1.14`
 - AstrBot：`>=4.13.0,<5`
 - 作者：`liyw0205`
 - 仓库：<https://github.com/liyw0205/astrbot_plugin_selfie_image>
@@ -71,6 +71,16 @@ pip install -r requirements.txt
 | [面板与数据](docs/DASHBOARD.md) | 管理面板、备份恢复、资产库、记录、任务与缓存 |
 | [模型与权限](docs/MODELS.md) | LLM 工具、模型渠道、两种并发、访问控制与审核 |
 | [更新日志](CHANGELOG.md) | 当前版本与历史变化 |
+
+## 本地检查
+
+在插件根目录运行完整本地 CI 检查（测试、静态检查、Dashboard 构建与发布包校验）：
+
+```bash
+python scripts/verify_release.py --layer all
+```
+
+该命令不依赖 GitHub Actions。
 
 ## 反馈
 
