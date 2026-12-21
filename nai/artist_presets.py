@@ -13,6 +13,16 @@ from ..prompts.preset import ImagePreset, ImagePresetManager
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "nai" / "artist_presets.json"
 
 
+def _data_path() -> Path:
+    """Follow the active NAI data pack without making plugin startup download it."""
+    from . import random_prompts
+
+    root = random_prompts.data_path()
+    if root == getattr(random_prompts, "_BUNDLED_DATA_PATH", root):
+        return DATA_PATH
+    return root / "artist_presets.json"
+
+
 @dataclass
 class NaiArtistPreset(ImagePreset):
     enabled: bool = False
@@ -22,8 +32,17 @@ class NaiArtistPresetManager(ImagePresetManager):
     PRESET_FILENAME = "nai_artist_presets.json"
 
     def __init__(self, data_dir: str):
-        self.settings = read_versioned_json(DATA_PATH, "NAI 画师串")
+        self._settings: Optional[dict] = None
+        self._settings_path: Optional[Path] = None
         super().__init__(data_dir)
+
+    @property
+    def settings(self) -> dict:
+        path = _data_path()
+        if self._settings is None or self._settings_path != path:
+            self._settings = read_versioned_json(path, "NAI 画师串")
+            self._settings_path = path
+        return self._settings
 
     def _preset_from_payload(self, payload: Dict[str, object]) -> NaiArtistPreset:
         preset = super()._preset_from_payload(payload)
@@ -58,7 +77,11 @@ class NaiArtistPresetManager(ImagePresetManager):
 
     @staticmethod
     def _builtin_seed() -> Dict[str, Dict[str, str]]:
-        payload = read_versioned_json(DATA_PATH, "NAI 画师串")
+        path = _data_path()
+        if not path.is_file():
+            # The NAI data pack may be downloaded after plugin initialization.
+            return {}
+        payload = read_versioned_json(path, "NAI 画师串")
         records = read_nonempty_list(payload, "presets", "NAI 画师串")
         seed: Dict[str, Dict[str, str]] = {}
         for row in records:

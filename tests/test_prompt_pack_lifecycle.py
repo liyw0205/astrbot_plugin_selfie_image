@@ -48,6 +48,17 @@ def _write_pack(root: Path, pack: str) -> Path:
                 json.dumps({"version": 1, "model": "nai5" if "nai5" in name else "nai4.5", "count": 0, "items": []}),
                 encoding="utf-8",
             )
+        (current / "artist_presets.json").write_text(
+            json.dumps({
+                "version": 1, "default_artist": "", "quality_prompt": "",
+                "translation_template": "", "presets": [],
+            }),
+            encoding="utf-8",
+        )
+        (current / "reference.json").write_text(
+            json.dumps({"version": 1, "resolve_template": "", "control_tags": []}),
+            encoding="utf-8",
+        )
     (current / "install.json").write_text(
         json.dumps({"version": 1, "pack": pack, "release": "test", "installed_at": "now", "files": 1}),
         encoding="utf-8",
@@ -140,6 +151,17 @@ def test_healthy_runtime_paths_require_parseable_markers(tmp_path):
     assert random_image_pool._healthy_data_path(tmp_path) is False
     (tmp_path / "index.json").write_text("{}", encoding="utf-8")
     assert random_image_pool._healthy_data_path(tmp_path) is True
+
+
+def test_nai_pack_requires_artist_and_reference_data_markers(tmp_path, monkeypatch):
+    monkeypatch.setattr(prompt_pack, "_legacy_dir", lambda pack: None)
+    target = _write_pack(tmp_path, "random_nai_sfw")
+    assert prompt_pack.data_dir_for("random_nai_sfw", str(tmp_path)) == target
+
+    (target / "reference.json").unlink()
+
+    assert prompt_pack.data_dir_for("random_nai_sfw", str(tmp_path)) is None
+    assert prompt_pack.status(str(tmp_path), "random_nai_sfw")["corrupt"] is True
 
 
 def test_remove_suppresses_bundled_fallback_until_redownload(tmp_path, monkeypatch):

@@ -62,6 +62,11 @@ APPROVED_RUNTIME_ADDITIONS = frozenset({
     "generation/image_prompt_service.py",
     "generation/runtime_service.py",
     "generation/task_service.py",
+    "generation/request_identity.py",
+    "generation/retry_plan.py",
+    "generation/forward_materials.py",
+    "generation/reverse_material_service.py",
+    "generation/identity_roles.py",
     "generation/selfie_batch_workflow.py",
     "generation/selfie_workflow.py",
     "generation/help_poster.py",
@@ -109,7 +114,7 @@ REQUIRED_FILES = frozenset({
     "data/legs/wear_prompts.json", "data/legs/wear_labels.json",
     "data/legs/hosiery_styles.json", "data/legs/leg_accessories.json",
     "data/legs/random_leg_details.json", "data/legs/combo_presets.json",
-    "data/nai/artist_presets.json", "data/nai/reference.json", "data/schedule/prompt_pools.json",
+    "data/schedule/prompt_pools.json",
     "nai/random_prompts.py", "nai/size.py",
     "data/studio/builtin_prompts.json",
     "features/identity_pool.py", "data/persona/builtin_personas.json",
@@ -164,7 +169,7 @@ def validate_tag_checkout(root: Path = ROOT, tag: str = "") -> str:
     return version
 
 
-EXTERNAL_DATA_PREFIXES = ("data/cos/", "data/random_image/")
+EXTERNAL_DATA_PREFIXES = ("data/cos/", "data/random_image/", "data/nai/")
 
 
 def runtime_path(name: str) -> bool:
@@ -174,9 +179,6 @@ def runtime_path(name: str) -> bool:
     if any(part.startswith(".") or part in {"__pycache__", "research", "status-preview"} for part in path.parts):
         return False
     if any(name.startswith(prefix) for prefix in EXTERNAL_DATA_PREFIXES):
-        return False
-    if name in {"data/nai/random_nai45_1.json", "data/nai/random_nai45_2.json",
-                "data/nai/random_nai5_1.json", "data/nai/random_nai5_2.json"}:
         return False
     if name in ROOT_FILES or name in PAGE_FILES or name in CHANGELOG_ARCHIVES or name in DOCUMENTATION_FILES:
         return True

@@ -294,6 +294,8 @@ def test_record_reuse_hides_task_submission_but_preserves_delivery_failure(outco
     plugin._permission_denied_message = lambda _event: ""
     plugin._session_key = lambda _event: "qq:GroupMessage:100"
     plugin.start_record_reuse_task = Mock(return_value={"task_id": "reuse-task"})
+    plugin.get_record_for_web = Mock(return_value={"id": "record-id"})
+    plugin._prompt_record_allowed = Mock(return_value=True)
     plugin._await_command_image_task = AsyncMock(return_value={"success": True, "files": ["generated.png"]})
     plugin._send_generated_images = AsyncMock(return_value=outcome)
 

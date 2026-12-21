@@ -76,7 +76,7 @@ def test_each_auxiliary_feature_calls_the_selected_framework_model(tmp_path, fea
         assert asyncio.run(host._translate_prompt_to_english("人像", event=None))[0] == "a portrait"
     call = host.context.llm_generate.await_args.kwargs
     assert call["chat_provider_id"] == "chat/vision"
-    assert call["system_prompt"] == ""
+    assert call["system_prompt"]
     if feature in {"output_audit", "ocr", "reverse_prompt"}:
         assert len(call["image_urls"]) == 1
         assert call["image_urls"][0].startswith("data:image/")

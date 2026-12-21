@@ -238,20 +238,46 @@ def test_batch_redraws_per_photo_and_records_the_resolved_theme(plugin):
 
 @pytest.mark.parametrize("cached_contract", [False, True])
 def test_retry_preserves_the_chosen_theme_and_original_contract(plugin, cached_contract):
+    import json
+
+    plugin.config.image_enable_llm_tool = True
     action = build_group_selfie_action("三人合影")
     selected = group_outfit_record_context(action)
     plugin._last_llm_generation = lambda *_a: {"kind": "selfie", "params": {"action": action if cached_contract else "三人合影"}}
-    plugin._llm_retry_source_record = lambda *_a: {"id": "record", "image_code": "code", "original_prompt": action}
+    record = {"id": "record", "image_code": "code", "original_prompt": action,
+              "generated_image_paths": ["previous.png"]}
+    plugin._llm_retry_source_record = lambda *_a: record
     plugin._remember_llm_generation = lambda *_a: None
     plugin._update_last_llm_generation = lambda *_a, **_kw: None
-    plugin._load_retry_source_image = lambda *_a: ImageReference(data=b"previous", mime_type="image/png")
-    plugin._event_reference_images = AsyncMock(return_value=[])
+    previous = ImageReference(data=b"previous", mime_type="image/png")
+    plugin._load_retry_source_image = lambda *_a: previous
+    plugin._event_reference_images_with_stats = AsyncMock(return_value=([], 0, 0))
+    plugin._quoted_reply_ids = lambda *_a: []
+    plugin._lookup_prompt_image = lambda *_a: (record, "图片校验", [])
+    revised = action + "\n脸部细节更清晰；保持已选场景、衣装和人物关系。"
+    role = {"image_index": 1, "role": "上一轮合影", "instruction": "按人物对应保持身份与服装。"}
+    plugin._call_text_llm = AsyncMock(return_value=json.dumps({
+        "prompt": revised,
+        "generation_mode": "img2img",
+        "preserve": ["已选场景与合影服饰合同"],
+        "change": ["脸部细节更清晰"],
+        "reference_roles": [role],
+        "aspect_ratio": "",
+    }, ensure_ascii=False))
     plugin._run_llm_image_request = AsyncMock(return_value="ok")
     with patch("astrbot_plugin_selfie_image.prompts.selfie_actions.random.choice", side_effect=AssertionError("outfit redrawn")):
         assert asyncio.run(plugin.tool_retry_last_generation(None, "脸部清楚一点")) == "ok"
     call = plugin._run_llm_image_request.call_args
     assert group_outfit_record_context(call.args[1]) == selected
-    assert call.kwargs["original_prompt"] == action
+    expected = revised + "\n参考图1（上一轮合影）：按人物对应保持身份与服装。"
+    assert call.args[1] == call.kwargs["original_prompt"] == expected
+    assert call.kwargs["reference_images"] == [previous]
+    assert call.kwargs["retry_context"]["reference_roles"] == [role]
+    plugin._call_text_llm.assert_awaited_once()
+    request = json.loads(plugin._call_text_llm.call_args.args[1])
+    assert request["base_prompt"] == action
+    assert request["feedback"] == "脸部清楚一点"
+    assert plugin._call_text_llm.call_args.kwargs["images"] == [b"previous"]
 
 
 def test_image_description_obeys_selected_clothing_and_reference_roles(plugin):

@@ -260,7 +260,8 @@ class ConversationContextMixin:
 
     def _remember_llm_generation(self, event: Optional[AstrMessageEvent], kind: str, params: Dict[str, Any]) -> None:
         """保存本会话最近一次 LLM 生图请求，供重复生成使用。"""
-        key = self._context_session_key(event)
+        from ..generation.request_identity import generation_scope
+        key = generation_scope(self, event)
         record = {
             "kind": str(kind or ""),
             "params": copy.deepcopy(params if isinstance(params, dict) else {}),
@@ -274,6 +275,9 @@ class ConversationContextMixin:
             if not isinstance(records, OrderedDict):
                 records = OrderedDict()
                 self._last_llm_generations = records
+            previous = records.get(key) or {}
+            if previous.get("last_successful"):
+                record["last_successful"] = copy.deepcopy(previous["last_successful"])
             records[key] = record
             records.move_to_end(key)
             while len(records) > 100:
@@ -281,7 +285,8 @@ class ConversationContextMixin:
 
     def _update_last_llm_generation(self, event: Optional[AstrMessageEvent], **changes: Any) -> None:
         """Attach completed-generation metadata to the request kept for retries."""
-        key = self._context_session_key(event)
+        from ..generation.request_identity import generation_scope
+        key = generation_scope(self, event)
         lock = getattr(self, "_llm_generation_lock", None)
         if lock is None:
             return
@@ -293,11 +298,14 @@ class ConversationContextMixin:
 
     def _last_llm_generation(self, event: Optional[AstrMessageEvent], feedback: str = "") -> Dict[str, Any]:
         """获取最近一次 LLM 生图请求；这不是会话历史存储。"""
-        key = self._context_session_key(event)
+        from ..generation.request_identity import generation_scope
+        key = generation_scope(self, event)
         lock = getattr(self, "_llm_generation_lock", None)
         with lock if lock is not None else nullcontext():
             records = getattr(self, "_last_llm_generations", {})
             record = copy.deepcopy(records.get(key) or {})
+        if record.get("last_successful"):
+            record = copy.deepcopy(record["last_successful"])
         params = record.get("params") if isinstance(record.get("params"), dict) else {}
         comment = str(feedback or "").strip()
         if comment:

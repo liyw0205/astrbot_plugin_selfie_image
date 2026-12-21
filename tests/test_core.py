@@ -14,7 +14,7 @@ import time
 import types
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -7251,6 +7251,60 @@ class SessionModelAndTaskTests(unittest.TestCase):
         self.assertLess(events.index("wait"), events.index(("state", "succeeded")))
         self.assertEqual(terminal_stages[-1], ("complete", "已完成"))
 
+    def test_command_task_persists_final_retry_prompt_and_identity_roles(self) -> None:
+        plugin = self._plugin_stub()
+        plan = {
+            "prompt": "蓝色外套，窗边晨光",
+            "generation_mode": "img2img",
+            "preserve": ["自然比例"],
+            "change": ["蓝色外套", "窗边晨光"],
+            "reference_roles": [{"image_index": 1, "role": "身份", "instruction": "只锚定身份"}],
+            "aspect_ratio": "3:4",
+        }
+        identity = {"identity_targets": [], "reference_roles": plan["reference_roles"]}
+        final_prompt = plan["prompt"] + "\n参考图1（身份）：只锚定身份"
+        plugin._web_tasks["cmd-retry-record"] = {
+            "task_id": "cmd-retry-record",
+            "status": "queued",
+            "success": None,
+            "source": "llm-generate-image",
+            "cancel_requested": False,
+            "requested_count": 1,
+            "request_data": {
+                "source": "llm-generate-image",
+                "original_prompt": final_prompt,
+                "retry_plan": plan,
+                "reference_roles": plan["reference_roles"],
+                "identity_context": identity,
+            },
+        }
+        record = {"id": "record-1", "request_data": {"source": "llm-generate-image"}}
+        patched = {}
+        plugin._task_cancel_requested = lambda _task_id: False
+        plugin._release_quota_reservation = lambda _task_id: None
+        plugin.get_record_for_web = lambda _record_id: copy.deepcopy(record)
+        plugin._prompt_record_patch = lambda _record_id, changes: patched.update(changes)
+        plugin._remember_llm_generation_result = lambda *_args: None
+
+        async def runner(_task_id):
+            return {
+                "success": True,
+                "files": ["generated.png"],
+                "generation_success": True,
+                "delivery_success": True,
+                "requested_count": 1,
+                "record_ids": ["record-1"],
+            }
+
+        asyncio.run(plugin._run_command_image_task("cmd-retry-record", object(), runner))
+
+        assert patched["original_prompt"] == final_prompt
+        request = patched["request_data"]
+        assert request["effective_prompt"] == final_prompt
+        assert request["retry_plan"] == plan
+        assert request["reference_roles"] == plan["reference_roles"]
+        assert request["identity_context"] == identity
+
     def test_web_task_exception_writes_failure_record_without_duplicate_generation_row(self) -> None:
         plugin = self._plugin_stub()
         plugin._web_tasks["web-failure-record"] = {
@@ -11967,6 +12021,7 @@ class StudioStoreTests(unittest.TestCase):
         stub = SessionModelAndTaskTests()._plugin_stub()
         from astrbot_plugin_selfie_image import main as plugin_main
 
+        stub.config.image_enable_llm_tool = True
         stub._llm_generation_lock = __import__("threading").RLock()
         stub._last_llm_generations = __import__("collections").OrderedDict()
         stub._context_max_sessions = 100
@@ -11988,10 +12043,10 @@ class StudioStoreTests(unittest.TestCase):
 
         previous_image = ImageReference(data=b"previous-image", mime_type="image/png")
         stub._load_retry_source_image = lambda record: previous_image
-        async def current_refs(*args, **kwargs):
-            return []
-
-        stub._event_reference_images = current_refs
+        stub._event_reference_images_with_stats = AsyncMock(return_value=([], 0, 0))
+        stub._quoted_reply_ids = lambda _event: []
+        stub._lookup_prompt_image = lambda *_args: (source, "recent", [])
+        stub._call_text_llm = AsyncMock(return_value='{"prompt":"窗边白裙，年轻一点","generation_mode":"img2img","preserve":["窗边场景"],"change":["年轻一点"],"reference_roles":[{"image_index":1,"role":"人物","instruction":"保留人物身份"}],"aspect_ratio":""}')
         received = {}
 
         async def replay(event, *args, **params):
@@ -12002,18 +12057,21 @@ class StudioStoreTests(unittest.TestCase):
         stub._run_llm_image_request = replay
         result = asyncio.run(plugin_main.SelfieImagePlugin.tool_retry_last_generation(stub, None, "更年轻一点"))
         self.assertEqual(result, "ok")
-        self.assertIn("窗边白裙", received["prompt"])
-        self.assertIn("更年轻一点", received["prompt"])
+        self.assertEqual(received["prompt"], "窗边白裙，年轻一点\n参考图1（人物）：保留人物身份")
         self.assertEqual(received["reference_images"], [previous_image])
         self.assertEqual(received["retry_context"]["retry_mode"], "retry_img2img")
         self.assertEqual(received["retry_context"]["source_generation_id"], "3K9ZH2")
         self.assertTrue(received["force_plain_image"])
+        stub._call_text_llm.assert_awaited_once()
+        self.assertEqual(stub._call_text_llm.call_args.kwargs["images"], [b"previous-image"])
+        self.assertEqual(json.loads(stub._call_text_llm.call_args.args[1])["base_prompt"], "窗边白裙")
 
     def test_retry_last_generation_prefers_current_reference_and_soft_fails_without_images(self) -> None:
         stub = SessionModelAndTaskTests()._plugin_stub()
         from astrbot_plugin_selfie_image import main as plugin_main
         from astrbot_plugin_selfie_image.core.providers import ImageReference
 
+        stub.config.image_enable_llm_tool = True
         stub._llm_generation_lock = __import__("threading").RLock()
         stub._last_llm_generations = __import__("collections").OrderedDict()
         stub._context_max_sessions = 100
@@ -12031,10 +12089,10 @@ class StudioStoreTests(unittest.TestCase):
         previous = ImageReference(data=b"previous", mime_type="image/png")
         current = ImageReference(data=b"current", mime_type="image/png")
         stub._load_retry_source_image = lambda record: previous
-        async def current_refs(*args, **kwargs):
-            return [current]
-
-        stub._event_reference_images = current_refs
+        stub._event_reference_images_with_stats = AsyncMock(return_value=([current], 1, 0))
+        stub._quoted_reply_ids = lambda _event: []
+        stub._lookup_prompt_image = lambda *_args: (source, "image match", [])
+        stub._call_text_llm = AsyncMock(return_value='{"prompt":"原图人物，比例自然","generation_mode":"img2img","preserve":["原构图"],"change":["比例自然"],"reference_roles":[{"image_index":1,"role":"底图","instruction":"修改比例"}],"aspect_ratio":""}')
         received = {}
 
         async def replay(event, *args, **params):
@@ -12046,16 +12104,19 @@ class StudioStoreTests(unittest.TestCase):
             stub, None, "比例不对",
         ))
         self.assertEqual(result, "ok")
-        self.assertEqual(received["reference_images"], [current, previous])
-        self.assertEqual(received["retry_context"]["source_images"][0]["kind"], "generated")
-        self.assertIn("negative_prompt", received["retry_context"])
+        self.assertEqual(received["reference_images"], [current])
+        self.assertEqual(received["retry_context"]["source_images"][0]["kind"], "current_reference")
+        self.assertIn("reference_roles", received["retry_context"])
+        stub._call_text_llm.assert_awaited_once()
+        self.assertEqual(stub._call_text_llm.call_args.kwargs["images"], [b"current"])
 
         stub._load_retry_source_image = lambda record: None
-        stub._event_reference_images = lambda *args, **kwargs: asyncio.sleep(0, result=[])
+        stub._event_reference_images_with_stats = AsyncMock(return_value=([], 0, 0))
         failed = asyncio.run(plugin_main.SelfieImagePlugin.tool_retry_last_generation(
             stub, None, "",
         ))
-        self.assertIn("[TOOL_FAILED] 找不到要重画的图", failed)
+        self.assertIn("[TOOL_FAILED] 重绘规划失败", failed)
+        self.assertIn("没有可用参考图片", failed)
 
     def test_natural_retry_intent_detector(self) -> None:
         from astrbot_plugin_selfie_image import main as plugin_main

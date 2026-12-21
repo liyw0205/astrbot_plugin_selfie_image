@@ -506,3 +506,5 @@ def test_release_manifest_excludes_optional_prompt_catalogs():
     assert "data/random_image/index.json" not in files
     assert "data/cos/looks/index.json" not in files
     assert "data/nai/random_nai5_1.json" not in files
+    assert "data/nai/artist_presets.json" not in files
+    assert "data/nai/reference.json" not in files

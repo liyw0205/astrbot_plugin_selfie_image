@@ -74,6 +74,64 @@ def test_pools_do_not_overlap():
     assert not first & second
 
 
+def test_nai_artist_and_reference_settings_follow_installed_pack(tmp_path):
+    from astrbot_plugin_selfie_image.nai.artist_presets import NaiArtistPresetManager
+    from astrbot_plugin_selfie_image.nai import reference
+
+    (tmp_path / "artist_presets.json").write_text(json.dumps({
+        "version": 1,
+        "default_artist": "",
+        "quality_prompt": "pack quality",
+        "translation_template": "",
+        "presets": [{"name": "Pack Artist", "prompt": "artist:pack", "description": ""}],
+    }), encoding="utf-8")
+    (tmp_path / "reference.json").write_text(json.dumps({
+        "version": 1,
+        "resolve_template": "pack resolve template",
+        "control_tags": ["pack-control"],
+    }), encoding="utf-8")
+    previous = pools._ACTIVE_PATH
+    pools.configure_data_path(tmp_path)
+    try:
+        user_dir = tmp_path / "user"
+        user_dir.mkdir()
+        manager = NaiArtistPresetManager(str(user_dir))
+        assert manager.find_artist("Pack Artist")[1] == "artist:pack"
+        assert manager.settings["quality_prompt"] == "pack quality"
+        assert reference._data_path() == tmp_path / "reference.json"
+        assert json.loads(reference._data_path().read_text())["control_tags"] == ["pack-control"]
+    finally:
+        pools.configure_data_path(previous)
+
+
+def test_nai_artist_manager_starts_without_pack_and_seeds_after_download(tmp_path):
+    from astrbot_plugin_selfie_image.nai.artist_presets import NaiArtistPresetManager
+
+    empty = tmp_path / "pending"
+    user_dir = tmp_path / "user"
+    empty.mkdir()
+    user_dir.mkdir()
+    previous = pools._ACTIVE_PATH
+    pools.configure_data_path(empty)
+    try:
+        manager = NaiArtistPresetManager(str(user_dir))
+        assert manager.list_management() == []
+
+        pack = tmp_path / "pack"
+        pack.mkdir()
+        (pack / "artist_presets.json").write_text(json.dumps({
+            "version": 1, "default_artist": "", "quality_prompt": "",
+            "translation_template": "",
+            "presets": [{"name": "Downloaded Artist", "prompt": "artist:pack", "description": ""}],
+        }), encoding="utf-8")
+        pools.configure_data_path(pack)
+        manager.load()
+
+        assert manager.find_artist("Downloaded Artist")[1] == "artist:pack"
+    finally:
+        pools.configure_data_path(previous)
+
+
 def test_loader_fails_closed_for_missing_or_bad_data(tmp_path, monkeypatch):
     monkeypatch.setattr(pools, 'DATA_PATH', tmp_path)
     pools.load_random_nai_prompts.cache_clear()

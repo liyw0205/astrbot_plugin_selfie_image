@@ -15,6 +15,7 @@ from ..core.providers import ImageReference
 from ..core.utils import event_user_id, new_trace_id, redact_sensitive_data, redact_sensitive_text
 from ..features.access_policy import quota_error_message
 from .generation_results import build_task_terminal_state
+from .request_identity import generation_request_key, generation_scope
 
 
 async def start_command_task_async(plugin: Any, event: Any, **kwargs: Any) -> Any:
@@ -301,6 +302,9 @@ class GenerationTaskService:
             request_summary["requested_model"] = plugin._get_session_model_override(event)
         request_summary["owner_origin"] = str(getattr(event, "unified_msg_origin", "") or "")
         force_regenerate = bool(request_summary.get("force_regenerate") or request_summary.get("force"))
+        # LLM paraphrases share a delivered-message key. Explicit command
+        # services retain their parameter-sensitive fingerprint contract.
+        request_key = generation_request_key(plugin, event) if str(source).startswith("llm-generate-") else ""
         fingerprint = plugin._request_fingerprint(request_summary, session_key, reference_images)
         with plugin._web_task_lock:
             checker = getattr(plugin, "_ensure_generation_available", None)
@@ -308,6 +312,10 @@ class GenerationTaskService:
                 checker()
             elif getattr(plugin, "_terminating", False):
                 raise RuntimeError("插件正在卸载，无法提交新任务")
+            if request_key:
+                for existing in plugin._web_tasks.values():
+                    if existing.get("request_key") == request_key:
+                        return redact_sensitive_data({**existing, "deduplicated": True})
             if not force_regenerate:
                 duplicate = plugin._find_recent_duplicate_task_locked(fingerprint)
                 if duplicate and duplicate.get("owner_session") == session_key:
@@ -347,8 +355,10 @@ class GenerationTaskService:
                 "source": source,
                 "owner_session": session_key,
                 "owner_user_id": event_user_id(event),
+                "owner_generation_scope": generation_scope(plugin, event),
                 "cancel_requested": False,
                 "request_fingerprint": fingerprint,
+                "request_key": request_key,
                 "deduplicated": False,
                 "quota_reserved": reserved_count,
                 "quota_released": not bool(reserved_count),
@@ -460,6 +470,40 @@ class GenerationTaskService:
             wait_commits = getattr(plugin, "_wait_for_record_commits", None)
             if callable(wait_commits):
                 await wait_commits(task_id)
+            # Keep the complete effective revision with the successful record,
+            # not only the transient tool/task summary. A later edit must start
+            # from that revision, never from the first pre-edit user prompt.
+            summary = task_meta.get("request_data") or {}
+            patcher = getattr(plugin, "_prompt_record_patch", None)
+            record_getter = getattr(plugin, "get_record_for_web", None)
+            if generation_success and callable(patcher) and callable(record_getter):
+                with plugin._web_task_lock:
+                    record_ids = list((plugin._web_tasks.get(task_id) or {}).get("record_ids") or result.get("record_ids") or [])
+                for record_id in record_ids:
+                    record = await asyncio.to_thread(record_getter, record_id)
+                    if not record:
+                        continue
+                    request = dict(record.get("request_data") or {})
+                    for key in ("retry_plan", "reference_roles", "identity_context", "feedback", "last_feedback", "retry_mode"):
+                        if key in summary and summary[key] not in (None, "", [], {}):
+                            request[key] = summary[key]
+                    plan = summary.get("retry_plan") or {}
+                    source = str(task_meta.get("source") or summary.get("source") or "")
+                    effective_eligible = source == "llm-generate-image" or bool(plan)
+                    # The identity binder may revise the planner prompt after
+                    # planning. Persist the final LLM-image prompt separately;
+                    # the planner plan remains useful provenance. Do not replace
+                    # per-shot command records with the first batch prompt.
+                    effective = str(summary.get("original_prompt") or plan.get("prompt") or "")
+                    if effective and effective_eligible:
+                        request["effective_prompt"] = effective
+                    changes = {"request_data": request}
+                    if effective and effective_eligible:
+                        changes["original_prompt"] = effective
+                    await asyncio.to_thread(patcher, str(record_id), changes)
+            remember = getattr(plugin, "_remember_llm_generation_result", None)
+            if generation_success and callable(remember):
+                await asyncio.to_thread(remember, event, task_meta, result)
             partial_success = terminal["partial_success"]
             terminal_stage = terminal["terminal_stage"]
             terminal_stage_label = (

@@ -18,6 +18,15 @@ DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "nai" / "reference.js
 MAX_PROMPT_LENGTH = 24000
 
 
+def _data_path() -> Path:
+    from . import random_prompts
+
+    root = random_prompts.data_path()
+    if root == getattr(random_prompts, "_BUNDLED_DATA_PATH", root):
+        return DATA_PATH
+    return root / "reference.json"
+
+
 def _text(value) -> str:
     if isinstance(value, bytes):
         if value.startswith(b"ASCII\0\0\0"):
@@ -257,7 +266,7 @@ async def resolve_reference_prompt(call_llm, event, refs, user_prompt: str) -> t
     """Resolve references and edits once; callers send only the resulting text to NAI."""
     if not refs:
         raise RuntimeError("NAI 参考图为空，未发送生图请求。")
-    settings = read_versioned_json(DATA_PATH, "NAI 参考图反推")
+    settings = read_versioned_json(_data_path(), "NAI 参考图反推")
     references = []
     images = []
     for index, ref in enumerate(refs, 1):

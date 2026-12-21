@@ -131,7 +131,7 @@ def test_reply_llm_uses_session_provider_and_one_framework_persona():
     requester.reset_mock()
     manager.get_default_persona_v3.reset_mock()
     asyncio.run(SelfieImagePlugin._call_text_llm(plugin, event, "翻译为JSON"))
-    assert requester.call_args.kwargs["system_prompt"] == ""
+    assert requester.call_args.kwargs["system_prompt"]
     manager.get_default_persona_v3.assert_not_awaited()
 
 

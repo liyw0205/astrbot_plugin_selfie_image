@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import asyncio
 import binascii
+import copy
 import hashlib
 import inspect
 import json
@@ -1249,6 +1250,7 @@ def compact_generation_record(record: Dict[str, Any]) -> Dict[str, Any]:
             "requested_model",
             "resolved_model",
             "model_match_mode",
+            "effective_prompt",
             "cos",
             "cos_pose",
             "cos_scene",
@@ -1387,6 +1389,19 @@ def compact_generation_record(record: Dict[str, Any]) -> Dict[str, Any]:
                 slim_rd[key] = value
             elif isinstance(value, list):
                 slim_rd[key] = [str(item).strip() for item in value if str(item).strip()][:24]
+        # Retry provenance is needed for cumulative edits and identity audit.
+        # These payloads are already bounded by their planners; copy rather
+        # than flattening their structured role/index relationships.
+        for key in ("retry_plan", "identity_context"):
+            value = rd.get(key)
+            if isinstance(value, Mapping):
+                slim_rd[key] = copy.deepcopy(dict(value))
+        roles = rd.get("reference_roles")
+        if isinstance(roles, list):
+            slim_rd["reference_roles"] = [
+                copy.deepcopy(dict(item)) for item in roles[:24]
+                if isinstance(item, Mapping)
+            ]
         source_images = rd.get("source_images")
         if isinstance(source_images, list):
             slim_rd["source_images"] = [
@@ -1974,12 +1989,29 @@ _COMMAND_MENTION_RE = re.compile(
     re.IGNORECASE,
 )
 
+_PICTURE_TEXT_CUE_RE = re.compile(
+    r"(?:画面|标牌|牌子|招牌|文字|文本|写着|写成|显示|字幕|水印|海报|邮件|邮箱|地址)",
+    re.IGNORECASE,
+)
+
+
+def _remove_numeric_mention_unless_picture_text(match: re.Match) -> str:
+    """Keep a bare numeric @ only when it is explicitly requested picture text."""
+    prefix = match.string[:match.start()].strip()
+    if not prefix or re.fullmatch(r"(?:@\S+\s*)+", prefix):
+        # A leading mention block addresses the bot/user; literal picture text
+        # can still contain @ later, but it is not a transport wake mention.
+        return " "
+    window = match.string[max(0, match.start() - 32):match.end() + 32]
+    return match.group(0) if _PICTURE_TEXT_CUE_RE.search(window) else " "
+
 
 def _clean_generation_prompt_mentions(text: str) -> str:
     value = re.sub(
         r"(?<![A-Za-z0-9_.%+@])@[^@\r\n()（）]*[（(][0-9]+[)）]"
         r"|(?<![\w@])@[0-9]+(?=\s|$|[,，:：|])",
-        " ", str(text or ""),
+        _remove_numeric_mention_unless_picture_text,
+        str(text or ""),
     )
     value = _COMMAND_MENTION_RE.sub(
         lambda match: match.group(0) if match.group(0).startswith("@") else " ", value,

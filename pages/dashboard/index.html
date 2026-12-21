@@ -1922,8 +1922,8 @@
           <div class="nai-pool-bar">
             <div><label for="presetNaiPromptPool">提示词池</label>
               <select id="presetNaiPromptPool" aria-label="切换随机 NAI 提示词池">
-                <option value="sfw">常规 SFW（内置）</option>
-                <option value="nsfw">NSFW（需下载）</option>
+                <option value="sfw">常规 SFW</option>
+                <option value="nsfw">NSFW</option>
               </select>
             </div>
             <div class="nai-pool-actions">
@@ -12947,7 +12947,7 @@ let PROMPT_PACK_STATUS = {};
         return;
       }
       if (!status.installed) {
-        wrap.textContent = 'NSFW 提示词包未下载，插件默认不内置。';
+        wrap.textContent = '';
         return;
       }
       const counts = status.counts || {};
@@ -13126,7 +13126,7 @@ let PROMPT_PACK_STATUS = {};
       clearNaiPromptCache();
       await loadNaiNsfwStatus();
       if (NAI_PROMPT_POOL === 'nsfw' && !NAI_NSFW_STATUS?.installed) {
-        $('presetNaiPromptList').innerHTML = '<div class="status">NSFW 提示词包尚未下载。点击「下载 NSFW 包」后即可浏览，下载后随机 NAI 命令也会自动切换。</div>';
+        $('presetNaiPromptList').innerHTML = '<div class="status">点击「下载 NSFW 包」后可浏览；下载完成后随机 NAI 命令会自动切换。</div>';
         $('presetNaiPromptPager').innerHTML = '';
         presetManagerStatus('NSFW 提示词包未安装');
         return;
@@ -13258,7 +13258,7 @@ let PROMPT_PACK_STATUS = {};
       if (seq !== PRESET_LOAD_SEQ || PRESET_KIND !== 'naiPrompts') return;
       if (naiPool() === 'nsfw' && !NAI_NSFW_STATUS?.installed) {
         wrap.setAttribute('aria-busy', 'false');
-        wrap.innerHTML = '<div class="status">NSFW 提示词包尚未下载。点击「下载 NSFW 包」后即可浏览。</div>';
+        wrap.innerHTML = '<div class="status">点击「下载 NSFW 包」后可浏览。</div>';
         $('presetNaiPromptPager').innerHTML = '';
         presetManagerStatus('NSFW 提示词包未安装');
         return;

@@ -1,6 +1,7 @@
 """Regression checks on the assembled prompts without calling an image model."""
 
 import asyncio
+import json
 import random
 import re
 from collections import Counter
@@ -2445,16 +2446,31 @@ def test_cos_body_templates_are_removed_without_changing_clothing():
 def test_selfie_retry_keeps_visible_body_without_fixed_proportions(tmp_path, mode):
     plugin = plugin_for_prompts(tmp_path)
     action = realism_action(mode, "anime")
+    plugin.config.image_enable_llm_tool = True
+    plugin.config.image_max_image_size_mb = 10
     plugin._last_llm_generation = lambda *_a: {"kind": "selfie", "params": {"action": action}}
-    record = {"id": "record", "image_code": "code", "generated_image_paths": ["previous.png"]}
+    record = {"id": "record", "image_code": "code", "original_prompt": action,
+              "generated_image_paths": ["previous.png"]}
     plugin._llm_retry_source_record = lambda *_a: record
     plugin._remember_llm_generation = lambda *_a: None
     plugin._update_last_llm_generation = lambda *_a, **_kw: None
     previous = ImageReference(data=b"previous-result", mime_type="image/png")
     current = ImageReference(data=b"current-reference", mime_type="image/png")
     plugin._load_retry_source_image = lambda *_a: previous
-    plugin._event_reference_images = AsyncMock(return_value=[current])
+    plugin._event_reference_images_with_stats = AsyncMock(return_value=([current], 1, 0))
+    plugin._quoted_reply_ids = lambda _event: []
+    plugin._lookup_prompt_image = lambda *_args: (record, "image match", [])
     plugin._run_llm_image_request = AsyncMock(return_value="ok")
+    final_contract = asyncio.run(plugin._build_selfie_prompt_and_refs_for_event(None, action, [current]))[0]
+    revised = final_contract + "\n本轮修订：身材比例不对，保留用户指定的Q版风格。"
+    plugin._call_text_llm = AsyncMock(return_value=json.dumps({
+        "prompt": revised,
+        "generation_mode": "img2img", "preserve": ["原提示词中的身体与风格要求"],
+        "change": ["身材比例按本轮反馈修正"],
+        "reference_roles": [{"image_index": 1, "role": "AI身份参考",
+                             "instruction": "保留可见身份与身体特征，不复制参考姿势"}],
+        "aspect_ratio": "",
+    }, ensure_ascii=False))
 
     assert asyncio.run(plugin.tool_retry_last_generation(None, "身材比例不对，保留Q版风格")) == "ok"
     call = plugin._run_llm_image_request.call_args
@@ -2465,12 +2481,16 @@ def test_selfie_retry_keeps_visible_body_without_fixed_proportions(tmp_path, mod
         assert "不从脸型、名字或衣服推定身材、尺寸或固定模板" in prompt
     else:
         assert "未展示或无法确认的身体特征视为未知" in prompt
-        assert "不预设尺寸或头身数" in prompt
+        assert "不编造尺寸或套用固定身材模板" in prompt
     assert "7至7.5头身" not in prompt
-    assert "身材比例不对，保留Q版风格" in prompt
-    assert call.kwargs["reference_images"] == [current, previous]
+    assert final_contract in prompt
+    assert "身材比例不对，保留用户指定的Q版风格" in prompt
+    # Explicit current references must not silently acquire the recent output.
+    assert call.kwargs["reference_images"] == [current]
+    payload = json.loads(plugin._call_text_llm.call_args.args[1])
+    assert payload["base_prompt"] == action
+    assert payload["feedback"] == "身材比例不对，保留Q版风格"
     if mode == "group":
-        assert "重绘时按身份逐人对应参考，上一张多人图不作为某一人的单独身体参考" in prompt
         assert "各人体型不混用、互换或平均" in prompt
         assert "合影中参考图一只锚定主角" not in prompt
     if mode == "legs":

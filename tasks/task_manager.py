@@ -1301,7 +1301,9 @@ class WebTaskMixin:
         if not fingerprint:
             return None
         current = float(now or time.time())
-        for task in self._web_tasks.values():
+        tasks = list(self._web_tasks.values())
+        tasks.sort(key=lambda task: float(task.get("created_ts") or 0) if isinstance(task, dict) else 0, reverse=True)
+        for task in tasks:
             if not isinstance(task, dict) or task.get("request_fingerprint") != fingerprint:
                 continue
             if task.get("status") not in {"queued", "running"}:

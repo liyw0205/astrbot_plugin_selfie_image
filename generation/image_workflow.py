@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import hashlib
 import json
 import math
@@ -812,6 +813,16 @@ async def run_image_generation_workflow(
                 request_data[key] = value
             elif isinstance(value, list):
                 request_data[key] = [str(item).strip() for item in value if str(item).strip()][:24]
+        for key in ("retry_plan", "identity_context"):
+            value = record_context.get(key)
+            if isinstance(value, Mapping):
+                request_data[key] = copy.deepcopy(dict(value))
+        roles = record_context.get("reference_roles")
+        if isinstance(roles, list):
+            request_data["reference_roles"] = [
+                copy.deepcopy(dict(item)) for item in roles[:24]
+                if isinstance(item, Mapping)
+            ]
         retry_sources = record_context.get("source_images")
         if isinstance(retry_sources, list):
             request_data["source_images"] = [dict(item) for item in retry_sources if isinstance(item, Mapping)][:8]

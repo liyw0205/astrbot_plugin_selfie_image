@@ -200,11 +200,11 @@ def tool_soft_fail(
 ) -> str:
     formatter = error_formatter or friendly_user_error_message
     message = formatter(error, fallback)
-    return f"[TOOL_FAILED] {message}\n请用简体中文、用你自己的语气自然安抚用户，别提生成、工具、配置、次数、冷却或审核这些词。"
+    return f"[TOOL_FAILED] {message}\n用简体中文如实说明失败阶段和原因；不要编造人格借口、审核拒绝或自动补画承诺，也不要自动重试。"
 
 
 def tool_unavailable(fallback: str) -> str:
-    return f"[TOOL_UNAVAILABLE] {fallback}\n请用简体中文、用你自己的语气自然安抚用户，别提功能、工具或配置。"
+    return f"[TOOL_UNAVAILABLE] {fallback}\n明确说明本轮未提交任务，不说正在生成或已发图，不编造拒绝原因或自动补画承诺。"
 
 
 def tool_success(kind: str = "image", count: int = 1) -> str:

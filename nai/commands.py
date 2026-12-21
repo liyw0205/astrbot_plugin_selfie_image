@@ -10,6 +10,7 @@ from dataclasses import replace
 from astrbot.api import logger
 
 from ..core.prompt_data import PromptDataError
+from ..core import prompt_pack
 from ..core.prompt_pack import PromptPackError
 from ..core.nai_seed import normalize_nai_seed
 from ..core.providers import nai_size_dimensions, novelai_model_family
@@ -195,6 +196,11 @@ class NaiCommandMixin:
         error = self._quota_error_message(event, requested_count) or self._rate_limit_error_message(event)
         if error:
             yield reply_result(self, event, error)
+            return
+        try:
+            prompt_pack.require_or_start(getattr(self, "data_dir", ""), "random_nai_sfw")
+        except PromptPackError as exc:
+            yield reply_result(self, event, str(exc))
             return
         manager = self.nai_artist_presets
         manager.load()

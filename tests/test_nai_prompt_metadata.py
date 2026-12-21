@@ -200,8 +200,8 @@ def test_unrelated_later_image_metadata_cannot_replace_first_image(plugin):
         unrelated = metadata_image(payload={"prompt": "unrelated original", "uc": "lowres"}, image=image)
     set_references(plugin, first, unrelated)
     result = run_command(plugin)
-    assert "LLM 反推" in result[1] and "unrelated" not in result[2]
-    assert plugin._reverse_nai_image_prompt_with_llm.await_args.args[1] == first
+    assert "多张不同图片" in result[1]
+    plugin._reverse_nai_image_prompt_with_llm.assert_not_awaited()
 
 
 def test_plain_reverse_command_keeps_vision_even_with_nai_metadata(plugin):

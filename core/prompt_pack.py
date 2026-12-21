@@ -60,8 +60,8 @@ PACK_SPECS = {
         "label": "NAI 常规提示词",
         "archive": "random_nai_sfw_pack.zip",
         "paths": ("nai/**",),
-        "command_hint": "/随机nai提示词、/随机nai生图",
-        "detail": "NAI 4.5 / NAI 5 常规随机提示词",
+        "command_hint": "/nai、/随机nai提示词、/随机nai生图",
+        "detail": "NAI 4.5 / NAI 5 常规随机提示词、画师串与参考图规则",
     },
 }
 PACK_IDS = tuple(PACK_SPECS)
@@ -146,6 +146,7 @@ def _pack_markers(pack: str, root: Path) -> tuple[Path, ...]:
     return tuple(root / name for name in (
         "random_nai45_1.json", "random_nai45_2.json",
         "random_nai5_1.json", "random_nai5_2.json",
+        "artist_presets.json", "reference.json",
     ))
 
 

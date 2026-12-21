@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 import random
 import logging
+import asyncio
+import hashlib
 from collections.abc import Mapping
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -21,6 +23,10 @@ from ..cos.leg_focus import (
     parse_requested_legwear,
 )
 from ..features.reference_collector import CosReferenceSelection
+from .identity_roles import (
+    IdentityRoleError, MAX_ROLE_IMAGES, MAX_ROLE_INPUT_CHARS,
+    apply_role_bindings, bind_generation_roles, current_identity_candidates,
+)
 from ..prompts.prompt_templates import extract_user_prompt, has_viewpoint_change_request
 from ..prompts.group_prompt_pool import (
     group_composition_aspect_ratio, group_outfit_record_context,
@@ -99,6 +105,87 @@ class SelfieBatchWorkflow:
         self.model_request = model_request
         self.original_prompt = original_prompt or action
         self.suppress_cos_pose = bool(suppress_cos_pose)
+        self._role_lock = asyncio.Lock()
+        self._role_metadata: Optional[Dict[str, Any]] = None
+        self._role_ref_order: Optional[Tuple[Any, ...]] = None
+        self._role_error: Optional[IdentityRoleError] = None
+
+    @staticmethod
+    def _reference_order(refs: List[ImageReference]) -> Tuple[Any, ...]:
+        if len(refs) > MAX_ROLE_IMAGES:
+            raise IdentityRoleError("自拍最终参考图超过数量上限，未截断或提交。")
+        order = []
+        for ref in refs:
+            if not isinstance(getattr(ref, "data", None), (bytes, bytearray)) or not ref.data:
+                raise IdentityRoleError("自拍最终参考图数据无效，未提交。")
+            order.append((hashlib.sha256(ref.data).hexdigest(), getattr(ref, "source_url", ""),
+                          bool(getattr(ref, "is_action_template", False))))
+        return tuple(order)
+
+    def _selected_reference_roles(self, refs: List[ImageReference], selection: Optional[CosReferenceSelection]) -> List[Dict[str, Any]]:
+        """Use the selected objects, not the original extra_refs image numbers."""
+        roles = []
+        extra_data = {bytes(ref.data) for ref in self.extra_refs}
+        for index, ref in enumerate(refs, 1):
+            if selection is not None and ref is selection.identity_ref:
+                role, instruction = "主体身份", "只锚定主体身份，保留本张自拍的动作与构图，不推测头像未显示的身材"
+            elif selection is not None and ref is selection.wardrobe_ref:
+                role, instruction = "服装", "只参考衣服，不迁移服装模特的身份、动作或构图"
+            elif getattr(ref, "is_action_template", False):
+                role, instruction = "动作模板", "仅按本张自拍合同参考动作，不替换主体身份或服装"
+            elif selection is None and index == 1 and bytes(ref.data) not in extra_data:
+                # Legacy builder prepends the configured persona before extras.
+                role, instruction = "主体身份", "保持既有自拍人物身份，不迁移动作、服装或构图"
+            else:
+                role, instruction = "参考", "按本张自拍已有合同使用，不自动替换主体身份"
+            roles.append({"image_index": index, "role": role, "instruction": instruction})
+        return roles
+
+    async def _bind_final_roles(self, prompt: str, refs: List[ImageReference], selection: Optional[CosReferenceSelection] = None) -> Tuple[str, Dict[str, Any]]:
+        """Plan once after final selection, then render onto each rebuilt shot."""
+        original = str(getattr(self.event, "message_str", "") or self.original_prompt)
+        if len(prompt) > MAX_ROLE_INPUT_CHARS or len(original) > MAX_ROLE_INPUT_CHARS:
+            raise IdentityRoleError("自拍角色绑定材料超长，未截断或提交。")
+        order = self._reference_order(refs)
+        async with self._role_lock:
+            if self._role_error is not None:
+                raise self._role_error
+            if self._role_metadata is None:
+                try:
+                    candidates = current_identity_candidates(self.plugin, self.event, original)
+                    roles = self._selected_reference_roles(refs, selection)
+                    if not candidates:
+                        metadata = {"identity_targets": [], "reference_roles": roles, "identity_candidates": []}
+                    else:
+                        ready = None
+                        if len(candidates) == 1 and candidates[0]["kind"] == "current_sender":
+                            avatar_index = next((index for index, ref in enumerate(refs, 1)
+                                                 if getattr(ref, "source_url", "") == candidates[0]["avatar"]), None)
+                            if avatar_index is not None:
+                                target = {"user_id": candidates[0]["user_id"], "image_index": avatar_index,
+                                          "role": "主体身份", "instruction": "本次身份绑定优先于既有默认人物身份，只锚定当前发话人身份，保留本张自拍动作与构图，不推测身材"}
+                                for role in roles:
+                                    if role["role"] == "主体身份" and role["image_index"] != avatar_index:
+                                        role.update(role="原主体参考", instruction=f"本次主体身份由参考图{avatar_index}当前发话人替换，本图不得覆盖身份；动作与构图由本张自拍合同决定")
+                                roles[avatar_index - 1] = {key: target[key] for key in ("image_index", "role", "instruction")}
+                                ready = {"identity_targets": [target], "reference_roles": roles}
+                        _, bound_refs, metadata = await bind_generation_roles(
+                            self.plugin, self.event, prompt, refs, ready_binding=ready,
+                            allow_additional_refs=False,
+                        )
+                        if self._reference_order(bound_refs) != order:
+                            raise IdentityRoleError("自拍角色绑定改变了最终参考图顺序，未提交。")
+                    self._role_metadata = metadata
+                    self._role_ref_order = order
+                except IdentityRoleError as exc:
+                    self._role_error = exc
+                    raise
+            elif self._role_ref_order != order:
+                raise IdentityRoleError("自拍批次的最终参考图顺序改变，不能复用身份角色，未提交。")
+            metadata = self._role_metadata
+        # Never reuse the first shot's full model prompt: it contains a different
+        # pose. Validate the actual provider prompt every time, including shot 1.
+        return apply_role_bindings(prompt, metadata, original), metadata
 
     async def run(self) -> Dict[str, Any]:
         self._prepare_rebuild()
@@ -347,7 +434,19 @@ class SelfieBatchWorkflow:
             aspect = requested_group_aspect_ratio(
                 extract_user_prompt(action), group_composition_aspect_ratio(action),
             )
-        if self.cos_selection is None:
+        selection = self.cos_selection
+        selector = getattr(plugin, "_select_selfie_references", None)
+        if selection is None and callable(selector) and hasattr(plugin, "persona"):
+            # The prompt builder otherwise resolves this internally, hiding the
+            # identity/wardrobe roles. Resolve the same contract, without edits.
+            # Legacy custom builders without persona retain their smaller hook.
+            try:
+                selection = selector(action, self.extra_refs)
+            except Exception:
+                # The real builder resolves and reports the same failure below.
+                # A legacy/custom builder may deliberately ignore selection.
+                selection = None
+        if selection is None:
             # Keep the legacy hook's positional signature when no COS selection
             # exists; older integrations provide that smaller call contract.
             prompt, refs, prompt_en_meta = await plugin._build_selfie_prompt_and_refs_for_event(
@@ -355,8 +454,9 @@ class SelfieBatchWorkflow:
             )
         else:
             prompt, refs, prompt_en_meta = await plugin._build_selfie_prompt_and_refs_for_event(
-                self.event, action, self.extra_refs, cos_selection=self.cos_selection,
+                self.event, action, self.extra_refs, cos_selection=selection,
             )
+        prompt, identity_context = await self._bind_final_roles(prompt, refs, selection)
         reference_fidelity = ""
         route_context = {
             "requested_model": str(self.model_request or "").strip(),
@@ -403,8 +503,10 @@ class SelfieBatchWorkflow:
                 "requested_count": self.total,
                 "raw_reference_image_count": len(self.extra_refs),
                 "reference_fidelity": reference_fidelity,
+                "identity_context": identity_context,
+                "reference_roles": identity_context["reference_roles"],
                 **route_context,
             },
-            reference_selection=self.reference_selection or (self.cos_selection.summary() if self.cos_selection else None),
+            reference_selection=self.reference_selection or (selection.summary() if selection else None),
             reference_fidelity=reference_fidelity,
         )

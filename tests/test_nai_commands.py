@@ -8,11 +8,13 @@ from unittest.mock import AsyncMock, Mock, patch
 import pytest
 
 from astrbot_plugin_selfie_image.core.models import AICatConfig, ImageModelTarget
+from astrbot_plugin_selfie_image.core.prompt_pack import PromptPackError
 from astrbot_plugin_selfie_image.core.providers import (
     ImageGenerateRequest, ImageReference, NovelAIImageAdapter, novelai_model_family,
 )
 from astrbot_plugin_selfie_image.main import SelfieImagePlugin
 from astrbot_plugin_selfie_image.nai.artist_presets import NaiArtistPresetManager
+from astrbot_plugin_selfie_image.nai import commands as nai_commands
 from astrbot_plugin_selfie_image.nai.prompts import compose_nai_prompt, extract_artist_request, select_nai_targets
 from astrbot_plugin_selfie_image.prompts.preset import ImagePresetManager
 from astrbot_plugin_selfie_image.webui.web import FlaskWebServer
@@ -161,6 +163,20 @@ def run_command(plugin, captured, text, *, v5=False, session="session-a"):
             await captured["runner"]("cmd-test")
         return messages
     return asyncio.run(run())
+
+
+def test_nai_command_starts_prompt_pack_download_when_missing(tmp_path, monkeypatch):
+    plugin, captured = plugin_for_nai(tmp_path)
+    request = Mock(side_effect=PromptPackError(
+        "NAI 常规提示词数据尚未下载，已自动开始下载。请稍后重试。"
+    ))
+    monkeypatch.setattr(nai_commands.prompt_pack, "require_or_start", request)
+
+    messages = run_command(plugin, captured, "/nai 1girl, cherry blossoms")
+
+    assert messages == ["NAI 常规提示词数据尚未下载，已自动开始下载。请稍后重试。"]
+    request.assert_called_once_with(str(tmp_path), "random_nai_sfw")
+    plugin._run_image_generation.assert_not_awaited()
 
 
 @pytest.mark.parametrize("v5", [False, True])

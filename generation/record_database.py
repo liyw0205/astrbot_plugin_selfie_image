@@ -628,7 +628,7 @@ class RecordDatabase:
                 prompt_digest = hashlib.sha256(prompt.encode("utf-8", "ignore")).hexdigest()
         summary = summarize_record_for_list(dict(record))
         summary["image_paths"] = collect_record_cache_paths(dict(record))
-        for key in ("media_sources_file", "lookup_scope", "image_fingerprint", "image_alias_md5s", "stage", "blocked_images_retained"):
+        for key in ("media_sources_file", "lookup_scope", "generation_scope", "image_fingerprint", "image_alias_md5s", "stage", "blocked_images_retained"):
             if key in record:
                 summary[key] = record[key]
         return media_type, status, source, source_label, used_model, image_code, prompt_digest, json.dumps(summary, ensure_ascii=False, separators=(",", ":"))

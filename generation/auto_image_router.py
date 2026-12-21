@@ -24,6 +24,10 @@ MODE_ACTIONS = {
     "legs": "看看腿", "look": "看看你",
 }
 IMAGE_TOOL_ROUTING_RULES = (
+    "执行事实：只有用户当前明确请求才调用生图工具，闲聊、否定或未来设想不提交。"
+    "要真正生成必须调用工具；未提交不承诺正在画，未确认投递不说图片已发。"
+    "IMAGE_TASK 返回真实任务号和状态，queued/running 只表示已提交；不要因工具超时重复调用，先查原任务。"
+    "自然语言重画由你理解语境后选择 retry_last_generation；不是关键词自动执行。"
     "生图工具选用：先确认主体是谁，不要把用户的‘我/我的’改写为 AI 自己。"
     "用户头像、我的版本、把我画成、表情包改图、普通人物自拍或多人合照均用 generate_image；"
     "我的头像是发起用户的头像，引用/附图是模板，要在 prompt 保留两者关系。"
@@ -105,7 +109,16 @@ def routing_request(event: Any, fallback: str) -> str:
         if command_text:
             return command_text
     raw = _clean_generation_prompt_mentions(extract_event_text(event))
-    raw = re.sub(r"^(?:\s*@[^\s@]+\s*)+", "", raw).strip()
+    leading = re.match(r"^(?:\s*@[^\s@]+\s*)+", raw)
+    if leading:
+        tokens = re.findall(r"@[^\s@]+", leading.group(0))
+        numeric_picture_text = (
+            all(re.fullmatch(r"@[0-9]+", token) for token in tokens)
+            and re.search(r"(?:画面|标牌|牌子|招牌|文字|文本|写着|写成|显示|字幕|水印|海报)", raw, re.I)
+        )
+        if not numeric_picture_text:
+            raw = raw[leading.end():]
+    raw = raw.strip()
     return raw or str(fallback or "").strip()
 
 

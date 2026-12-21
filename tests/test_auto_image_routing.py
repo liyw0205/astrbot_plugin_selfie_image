@@ -58,7 +58,7 @@ def make_plugin(tmp_path):
     plugin._ensure_daily_selfie_schedule = AsyncMock()
     plugin._image_batch_queue_expected = lambda *_a: False
     plugin.captured = {}
-    plugin.start_command_image_task = lambda *_a, **kw: plugin.captured.update(kw) or "task"
+    plugin.start_command_image_task = lambda *_a, **kw: plugin.captured.update(kw) or {"task_id": "task", "status": "running"}
     return plugin
 
 

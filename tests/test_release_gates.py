@@ -260,6 +260,10 @@ def test_external_catalog_files_are_not_release_required(tmp_path):
     assert not checks.runtime_path("data/cos/looks/index.json")
     assert not checks.runtime_path("data/random_image/index.json")
     assert not checks.runtime_path("data/nai/random_nai5_1.json")
+    assert not checks.runtime_path("data/nai/artist_presets.json")
+    assert not checks.runtime_path("data/nai/reference.json")
+    assert "data/nai/artist_presets.json" not in checks.REQUIRED_FILES
+    assert "data/nai/reference.json" not in checks.REQUIRED_FILES
 
 
 def test_release_selection_excludes_research_runtime_data_and_arbitrary_untracked_sources(tmp_path, monkeypatch):
