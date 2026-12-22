@@ -472,7 +472,7 @@ class SelfieBatchWorkflow:
             else []
         )
         if filtered_llm_targets:
-            target_pool = llm_target_resolver(self.event, target_pool)
+            target_pool = llm_target_resolver(self.event, target_pool, self.model_request)
         routed_targets, _, _ = plugin._resolve_model_request_targets(
             target_pool, self.model_request
         )

@@ -84,6 +84,46 @@ def test_wrong_selfie_tool_uses_original_user_avatar_and_meme(tmp_path):
     assert plugin._last_llm_generation(event)["kind"] == "image"
 
 
+def test_generate_selfie_accepts_prompt_alias_and_duplicate_action(tmp_path):
+    plugin = make_plugin(tmp_path)
+    event = make_event("看看你的自拍")
+
+    result = asyncio.run(plugin.tool_generate_selfie(
+        event,
+        prompt="自拍，卧室镜前",
+    ))
+
+    assert result == "selfie"
+    plugin._run_llm_selfie_flow.assert_awaited_once()
+    assert plugin._run_llm_selfie_flow.call_args.args[1].startswith("自拍 ")
+
+
+def test_generate_image_accepts_action_alias(tmp_path):
+    plugin = make_plugin(tmp_path)
+    event = make_event("帮我画一个白猫版本")
+
+    asyncio.run(plugin.tool_generate_image(event, action="白猫坐在窗边"))
+
+    plugin._run_llm_selfie_flow.assert_not_called()
+    assert "白猫坐在窗边" in plugin.captured["summary"]["original_prompt"]
+
+
+def test_explicit_nai_model_keeps_llm_nai_target_chain(tmp_path):
+    plugin = make_plugin(tmp_path)
+    nai = SimpleNamespace(
+        channel_name="native", provider_type="novelai", model="nai-diffusion-5-full",
+        label="native/nai-diffusion-5-full",
+    )
+    plugin._resolve_generation_targets = lambda _event=None: [nai]
+    plugin._resolve_llm_generation_targets = lambda _event=None, targets=None, model_request="": (
+        SelfieImagePlugin._resolve_llm_generation_targets.__get__(
+            plugin, SelfieImagePlugin,
+        )(_event, targets, model_request)
+    )
+    plugin._is_whitelisted = lambda _event: True
+
+    assert plugin._resolve_llm_generation_targets(targets=[nai], model_request="nai5") == [nai]
+
 def test_selfie_tool_your_version_routes_to_ai_identity_not_quoted_template(tmp_path):
     plugin = make_plugin(tmp_path)
     event = make_event("画一个你的版本", images=["https://cdn.example/meme.png"])

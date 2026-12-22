@@ -9,7 +9,7 @@ from ..core.models import ImageModelTarget
 
 
 NAI_MODEL_UNAVAILABLE = "当前没启用 NAI 模型，请管理员在渠道里启用 NovelAI / nai-diffusion 模型"
-NAI_LLM_REQUEST_DISALLOWED = "LLM 生图不能指定或调用 NAI，请通过受白名单保护的 /nai 或 /nai5 指令使用。"
+NAI_LLM_REQUEST_DISALLOWED = "NAI 模型仅限白名单用户或管理员使用；普通用户不能指定 NAI 模型。"
 _NAI_MODEL_ID = re.compile(r"(?<![a-z0-9])nai-diffusion(?:-[a-z0-9]+(?:\.[a-z0-9]+)*)*")
 
 

@@ -1876,8 +1876,9 @@ class SelfieImagePlugin(
         error = self._quota_error_message(event, requested_count) or self._rate_limit_error_message(event)
         if error:
             return self._tool_soft_fail(error)
-        if is_nai_model_request(model_request):
-            return self._tool_soft_fail(NAI_LLM_REQUEST_DISALLOWED)
+        model_access_error = self._ensure_llm_model_access(event, model_request)
+        if model_access_error:
+            return self._tool_soft_fail(model_access_error)
 
         original_prompt = str(original_prompt or action or "")
         action = str(action or "").strip() or "看着镜头自然自拍"
@@ -2787,15 +2788,91 @@ class SelfieImagePlugin(
             mode,
             str(group_config.get("fixed_model") or ""),
         )
+        # NAI channels are privileged. Ordinary users keep the normal command
+        # pool and ordering, minus NAI; whitelisted users/admin retain it.
+        if not self._nai_models_allowed(event):
+            all_targets = [
+                target for target in all_targets
+                if not is_nai_target(target)
+            ]
         return prioritize_model_target(all_targets, self._get_session_model_override(event))
+
+    def _nai_models_allowed(self, event: Optional[AstrMessageEvent]) -> bool:
+        """Whether this event may see/use NAI family models."""
+        if event is None:
+            return True
+        checker = getattr(self, "_is_whitelisted", None)
+        if not callable(checker):
+            return False
+        try:
+            return bool(checker(event))
+        except Exception:
+            return False
 
     def _resolve_llm_generation_targets(
         self,
         event: Optional[AstrMessageEvent] = None,
         targets: Optional[List[ImageModelTarget]] = None,
+        model_request: str = "",
     ) -> List[ImageModelTarget]:
-        pool = targets if targets is not None else self._resolve_generation_targets(event)
-        return [target for target in pool if not is_nai_target(target)]
+        # LLM image generation uses the same model pool/order as image
+        # commands (group mode, global priority, random/fixed and session
+        # override). An explicit NAI request is permitted only for
+        # whitelisted/admin users and must never fall back to another model.
+        pool = list(targets) if targets is not None else self._resolve_generation_targets(event)
+        # Explicit NAI requests are allowed only for whitelisted/admin users
+        # and retain the same enabled NAI ordering as /nai. Ordinary users
+        # never receive an implicit or explicit NAI target from the LLM path.
+        if not is_nai_model_request(model_request):
+            if not self._nai_models_allowed(event):
+                return [
+                    target for target in pool
+                    if not is_nai_target(target)
+                ]
+            return pool
+        if not self._nai_models_allowed(event):
+            return []
+        # /nai ignores global priority and chooses enabled NAI targets by
+        # family (NAI4 before NAI5). Match that contract for an explicit NAI
+        # request from the LLM as well. Lightweight embedders/tests can pass
+        # targets directly without a full config object.
+        if targets is not None:
+            return self._select_nai_targets(pool)
+        return self._resolve_enabled_nai_targets(event, pool)
+
+    def _resolve_enabled_nai_targets(
+        self,
+        event: Optional[AstrMessageEvent] = None,
+        fallback_targets: Optional[List[ImageModelTarget]] = None,
+    ) -> List[ImageModelTarget]:
+        """Match /nai enabled-target ordering for an explicit LLM NAI request."""
+        from .nai.prompts import select_nai_targets
+
+        # Use the full enabled target pool, not the non-NAI command priority
+        # pool, so /nai parity is preserved (NAI4 before NAI5).
+        getter = getattr(getattr(self, "config", None), "get_enabled_image_targets", None)
+        targets = getter() if callable(getter) else list(fallback_targets or [])
+        return self._select_nai_targets(targets)
+
+    @staticmethod
+    def _select_nai_targets(targets: Iterable[Any]) -> List[ImageModelTarget]:
+        from .nai.prompts import select_nai_targets
+
+        return select_nai_targets(targets)
+
+    def _ensure_llm_model_access(
+        self,
+        event: Optional[AstrMessageEvent],
+        model_request: str,
+    ) -> str:
+        """Validate explicit NAI requests; return a user-visible error or ''."""
+        if not is_nai_model_request(model_request):
+            return ""
+        if not self._nai_models_allowed(event):
+            return NAI_LLM_REQUEST_DISALLOWED
+        if not self._resolve_enabled_nai_targets(event, self._resolve_generation_targets(event)):
+            return NAI_MODEL_UNAVAILABLE
+        return ""
 
     def _resolve_model_request_targets(
         self,
@@ -3786,7 +3863,7 @@ class SelfieImagePlugin(
             if str(model_request or "").strip() or is_llm_source else []
         )
         if is_llm_source:
-            target_pool = self._resolve_llm_generation_targets(event, target_pool)
+            target_pool = self._resolve_llm_generation_targets(event, target_pool, model_request)
         routed_targets, _, _ = self._resolve_model_request_targets(target_pool, model_request)
         return await self._run_image_generation(
             final_prompt,
@@ -3833,7 +3910,7 @@ class SelfieImagePlugin(
             if str(model_request or "").strip() or is_llm_source else []
         )
         if is_llm_source:
-            target_pool = self._resolve_llm_generation_targets(event, target_pool)
+            target_pool = self._resolve_llm_generation_targets(event, target_pool, model_request)
         routed_targets, _, _ = self._resolve_model_request_targets(target_pool, model_request)
         return await self._run_image_generation(
             user_prompt,
@@ -5356,13 +5433,14 @@ class SelfieImagePlugin(
     async def tool_generate_image(
         self,
         event: AstrMessageEvent,
-        prompt: str,
+        prompt: str = "",
         count: int = 1,
         aspect_ratio: str = "",
         resolution: str = "",
         size: str = "",
         model: str = "",
         ack_message: str = "",
+        **kwargs: Any,
     ) -> Optional[str]:
         """
         使用生图模型生成普通图片或 GIF 动图，支持文生图和参考图图生图。
@@ -5375,7 +5453,7 @@ class SelfieImagePlugin(
         prompt 保持简洁，保留主体、场景、动作/风格、构图和参考图关系即可。
         用户要 GIF 时保留“数字帧gif”要求，例如“生成从1到256的动画，256帧gif”；未指定帧数时追加 --format gif，不编造帧数。
         GIF 默认 9 帧、每帧 200ms，最多 256 帧，超出自动截到 256；帧数不是 count。超过 16 帧且未返回 GIF 时尝试静态分镜合成，已有 GIF 直接使用。
-        用户点名要用某个非 NAI 模型时，把提到的模型关键词填入 model；没有点名就留空，自动按启用顺序路由。LLM 工具不允许指定或调用 NAI。
+        用户点名要用的模型时，把模型关键词填入 model（支持 nai5、nai4、nai、NovelAI 等 NAI 系列，以及 gpt-image-2、即梦等非 NAI 模型）；没有点名就留空，自动按启用顺序路由。
         闲聊中顺势画图时，ack_message 用当前人格自然短句接话，简体中文 10-40 字。
         Args:
             prompt(string): 简洁生图提示词，描述主体、场景、动作/风格、构图和参考图使用方式。
@@ -5383,11 +5461,12 @@ class SelfieImagePlugin(
             aspect_ratio(string): 宽高比，例如 1:1、3:4、9:16、16:9。用户要求沿用参考图画幅时填「原比例」，留空使用默认值。
             resolution(string): 分辨率，例如 1K、2K、4K；留空使用默认值。
             size(string): 兼容参数，可传 1024x1024、2048x2048 或 4096x4096。
-            model(string): 可选。用户点名使用的非 NAI 模型关键词，如 "gpt-image-2"、"gpt"、"即梦"。留空表示不指定，自动使用启用的模型顺序；LLM 工具不允许指定或调用 NAI。
+            model(string): 可选。用户点名使用的模型关键词，如 "gpt-image-2"、"gpt"、"即梦"，或 "nai5"、"nai4"、"nai"、"NovelAI" 等 NAI 系列。留空表示不指定，自动使用启用的模型顺序。
             ack_message(string): 可选。根据当前对话和机器人人格生成的简体中文短进度回复。
         """
         if not self.config.image_enable_llm_tool:
             return self._tool_unavailable("我这会儿还没法把这个画面整理出来。")
+        prompt = str(prompt or kwargs.get("action") or "").strip()
         return await self._run_llm_image_request(
             event, prompt, count, aspect_ratio, resolution, size, model, ack_message,
             original_prompt=str(prompt or ""),
@@ -5473,8 +5552,9 @@ class SelfieImagePlugin(
         if error:
             return self._tool_soft_fail(error)
         original_prompt = str(original_prompt or prompt or "")
-        if is_nai_model_request(model):
-            return self._tool_soft_fail(NAI_LLM_REQUEST_DISALLOWED)
+        model_access_error = self._ensure_llm_model_access(event, model)
+        if model_access_error:
+            return self._tool_soft_fail(model_access_error)
         router = AutoImageRouter(self)
         route = None
         if not force_plain_image:
@@ -5635,13 +5715,14 @@ class SelfieImagePlugin(
     async def tool_generate_selfie(
         self,
         event: AstrMessageEvent,
-        action: str,
+        action: str = "",
         count: int = 1,
         aspect_ratio: str = "",
         resolution: str = "",
         size: str = "",
         model: str = "",
         ack_message: str = "",
+        **kwargs: Any,
     ) -> Optional[str]:
         """
         仅在用户明确要求当前 AI 助手自己入镜时生成自拍、换装照、姿势照或与 AI 合影。
@@ -5656,7 +5737,7 @@ class SelfieImagePlugin(
         支持 GIF 动图：在 action 保留用户的“数字帧gif”要求，例如“挥手，24帧gif”；未指定帧数时追加 --format gif，不编造帧数。
         GIF 默认 9 帧、每帧 200ms，最多 256 帧，超出自动截到 256；帧数不是 count。超过 16 帧且未返回 GIF 时尝试静态分镜合成，已有 GIF 直接使用。
         对“看看COS / 看看腿 / 看看你 / 自拍”等模式请求，在 action 中保留对应模式词，不要改写成丢失模式的纯服装描述。
-        用户点名要用某个非 NAI 模型时，把提到的模型关键词填入 model；没有点名就留空，自动按启用顺序路由。LLM 工具不允许指定或调用 NAI。
+        用户点名要用的模型时，把模型关键词填入 model（支持 nai5、nai4、nai、NovelAI 等 NAI 系列，以及 gpt-image-2、即梦等非 NAI 模型）；没有点名就留空，自动按启用顺序路由。
         ack_message 使用简体中文，以当前人格自然回应，10-40 字。
         Args:
             action(string): 简洁自拍/合影要求，包含动作、表情、服装、环境、镜头或同框关系。
@@ -5664,11 +5745,14 @@ class SelfieImagePlugin(
             aspect_ratio(string): 宽高比，例如 1:1、3:4、9:16、16:9；留空使用默认值。
             resolution(string): 分辨率，例如 1K、2K、4K；留空使用默认值。
             size(string): 兼容参数，可传 1024x1024、2048x2048 或 4096x4096。
-            model(string): 可选。用户点名使用的非 NAI 模型关键词，如 "gpt-image-2"、"gpt"。留空表示不指定，自动使用启用的模型顺序；LLM 工具不允许指定或调用 NAI。
+            model(string): 可选。用户点名使用的模型关键词，如 "gpt-image-2"、"gpt"，或 "nai5"、"nai4"、"nai"、"NovelAI" 等 NAI 系列。留空表示不指定，自动使用启用的模型顺序。
             ack_message(string): 可选。根据当前对话和机器人人格生成的简体中文短进度回复。
         """
         if not self.config.image_enable_llm_tool:
             return self._tool_unavailable("我这会儿还没法拍这个给你看。")
+        # Some LLMs call the selfie tool with ``prompt`` (or both prompt and
+        # action). Accept that harmless alias instead of failing the tool call.
+        action = str(action or kwargs.get("prompt") or "").strip()
         return await self._run_llm_image_request(
             event, action, count, aspect_ratio, resolution, size, model, ack_message,
             original_prompt=str(action or ""), selfie_tool=True,
@@ -5679,6 +5763,7 @@ class SelfieImagePlugin(
         self,
         event: AstrMessageEvent,
         feedback: str = "",
+        **kwargs: Any,
     ) -> Optional[str]:
         """
         用户明确要求当前重绘时使用；普通聊天、否定或仅讨论问题不提交。
