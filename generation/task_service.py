@@ -612,7 +612,13 @@ class GenerationTaskService:
                 and getattr(getattr(plugin, "config", None), "image_failure_review_enabled", False)
                 and callable(reviewer)
             ):
-                review = await reviewer(event, prompt=prompt, error=error)
+                review = await reviewer(
+                    event,
+                    prompt=prompt,
+                    error=error,
+                    attempts=summary.get("attempts") if isinstance(summary.get("attempts"), list) else None,
+                    failure_reasons=summary.get("failure_reasons") if isinstance(summary.get("failure_reasons"), list) else None,
+                )
             await plugin._send_task_notification(
                 task_id,
                 event,

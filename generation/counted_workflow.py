@@ -223,6 +223,8 @@ class CountedGenerationWorkflow:
                 review = await reviewer(
                     self.event,
                     error=raw_error or error,
+                    attempts=result.get("attempts") if isinstance(result.get("attempts"), list) else self.all_attempts,
+                    failure_reasons=result.get("failure_reasons") if isinstance(result.get("failure_reasons"), list) else None,
                     context=f"本次出图第 {index + 1}/{self.total} 张失败，已成功 {self.succeeded_shots} 张。",
                     prompt=str(
                         result.get("final_prompt")
