@@ -6388,6 +6388,20 @@ class SessionModelAndTaskTests(unittest.TestCase):
         quota = friendly_user_error_message("relay/gpt-image-2: 渠道额度不足或已用尽，请检查余额和用量")
         self.assertIn("额度不足", quota)
 
+    def test_internal_identity_planning_errors_are_not_shown_verbatim(self) -> None:
+        from astrbot_plugin_selfie_image.prompts.response_text import friendly_user_error_message
+
+        message = friendly_user_error_message("模型选择了本条消息中不可绑定的身份，未使用昵称代替头像。")
+        self.assertIn("换个说法", message)
+        for leaked in ("不可绑定", "昵称", "模型选择了", "身份"):
+            self.assertNotIn(leaked, message)
+        for detail in (
+            "人物与参考图绑定失败：结果仍含平台身份标记，未提交生图。",
+            "重绘规划失败：文本模型没有返回有效 JSON。",
+        ):
+            self.assertNotIn("绑定失败", friendly_user_error_message(detail))
+            self.assertNotIn("重绘规划", friendly_user_error_message(detail))
+
     def test_image_to_text_uses_selected_framework_model(self) -> None:
         plugin = self._plugin_stub()
         plugin.config = AICatConfig.from_dict(
@@ -12115,8 +12129,11 @@ class StudioStoreTests(unittest.TestCase):
         failed = asyncio.run(plugin_main.SelfieImagePlugin.tool_retry_last_generation(
             stub, None, "",
         ))
-        self.assertIn("[TOOL_FAILED] 重绘规划失败", failed)
-        self.assertIn("没有可用参考图片", failed)
+        # Internal planning diagnostics stay in logs, never in the chat reply.
+        self.assertIn("[TOOL_FAILED]", failed)
+        self.assertIn("换个说法", failed)
+        self.assertNotIn("重绘规划失败", failed)
+        self.assertNotIn("没有可用参考图片", failed)
 
     def test_natural_retry_intent_detector(self) -> None:
         from astrbot_plugin_selfie_image import main as plugin_main

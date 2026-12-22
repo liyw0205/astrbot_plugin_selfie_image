@@ -163,6 +163,20 @@ def friendly_user_error_message(
     text = str(error or "").strip()
     if not text:
         return fallback or "我刚刚没抓稳这个感觉，换个方向再试试好不好。"
+    # Internal identity/planning diagnostics (candidate IDs, mention checks,
+    # retry-plan validation) must never be shown in chat. Keep the technical
+    # detail in logs and give the user a short, actionable sentence instead.
+    internal_markers = (
+        "人物与参考图绑定失败", "不可绑定的身份", "未使用昵称代替头像",
+        "平台身份标记", "身份规划", "身份参考图", "完整提示词超长",
+        "参考图片数据无效", "重绘规划失败", "重绘计划", "输出无效",
+        "模型选择了", "已有身份绑定", "候选列表",
+        "身份角色", "图片角色", "参考图角色", "参考图序号",
+        "选中身份头像", "无法安全读取选中身份头像", "人物头像加入后",
+        "模型返回了无效", "必须包含 image_index", "绑定材料",
+    )
+    if any(marker in text for marker in internal_markers):
+        return "这次没画成，人物和参考图没对上；换个说法或补一张清晰头像再试试吧。"
     audit_reason = re.search(r"(?:提示词审核未通过|图片内容审核未通过)[：:]\s*([\s\S]*)", text)
     if audit_reason:
         text = audit_reason.group(1).strip()
