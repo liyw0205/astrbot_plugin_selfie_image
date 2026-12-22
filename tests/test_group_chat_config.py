@@ -200,6 +200,37 @@ def test_qq_group_cache_uses_onebot_action_and_merges_saved_groups():
     assert [(row["group_id"], row["group_name"]) for row in result["groups"]] == [("12", "开发群"), ("34", "群 34")]
 
 
+def test_qq_group_cache_lists_members_for_identity_resolution_and_reuses_cache():
+    calls = []
+
+    class Client:
+        async def call_action(self, action, **kwargs):
+            calls.append((action, kwargs))
+            return {"data": [
+                {"user_id": 200, "nickname": "小明", "card": "小胖"},
+                {"user_id": 300, "nickname": "Alice", "card": ""},
+            ]}
+
+    platform = SimpleNamespace(
+        meta=lambda: SimpleNamespace(id="qq-main", name="aiocqhttp"),
+        get_client=lambda: Client(),
+    )
+    plugin = SimpleNamespace(context=SimpleNamespace(
+        platform_manager=SimpleNamespace(platform_insts=[platform]),
+    ))
+    cache = QQGroupCache(plugin)
+
+    first = asyncio.run(cache.list_members("12", platform_name="aiocqhttp"))
+    second = asyncio.run(cache.list_members("12", platform_name="aiocqhttp"))
+
+    assert first == second
+    assert first[0] == {
+        "user_id": "200", "nickname": "小明", "card": "小胖",
+        "names": ["小胖", "小明"],
+    }
+    assert calls == [("get_group_member_list", {"group_id": 12})]
+
+
 def test_flask_group_api_reads_and_saves_group_config():
     class Plugin:
         config = SimpleNamespace(web_token="")

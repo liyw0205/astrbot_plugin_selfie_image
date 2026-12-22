@@ -84,6 +84,23 @@ def test_parser_preserves_each_image_and_its_alternates_as_a_group():
     assert message.image_sources == ["file-a.image", "https://a", "file-b.image", "https://b"]
 
 
+def test_pure_text_forward_message_uses_text_organizer_without_image_io(monkeypatch):
+    fetch = AsyncMock(side_effect=AssertionError("pure text must not download images"))
+    monkeypatch.setattr(service, "fetch_image_source", fetch)
+    plugin = host()
+    materials = bundle([{"type": "text", "data": {"text": "这是一条纯文字消息"}}])
+
+    outputs = run(plugin, materials)
+
+    assert len(outputs) == 1
+    assert outputs[0][0].startswith("消息 1\n整理编号：ABC234")
+    assert outputs[0][1] == ("整理结果",)
+    plugin._organize_text_prompt_with_llm.assert_awaited_once()
+    assert plugin._organize_text_prompt_with_llm.await_args.args[1] == "这是一条纯文字消息"
+    fetch.assert_not_awaited()
+    plugin._save_reverse_prompt.assert_called_once()
+
+
 def test_messages_keep_independent_images_and_associated_text(monkeypatch):
     red, blue = png("red"), png("blue")
     fetch = AsyncMock(side_effect=[(red, "image/png"), (red, "image/png"),

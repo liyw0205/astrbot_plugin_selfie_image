@@ -4,7 +4,7 @@ import asyncio
 import copy
 import json
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, call
 
 import pytest
 
@@ -157,6 +157,40 @@ def test_image_model_failure_does_not_fall_back_to_quoted_text(plugin, nai):
     assert len(result) == 2 and "暂时无法反推提示词：image model failed" in result[-1]
     plugin._call_text_llm.assert_not_awaited()
     assert plugin._reverse_prompt_rows() == []
+
+
+@pytest.mark.parametrize("nai", [False, True])
+def test_quoted_text_message_does_not_expand_its_own_old_reply_image(plugin, nai):
+    current_model(plugin)
+    nested_payload = {"message": [
+        {"type": "reply", "data": {"id": "66"}},
+        {"type": "text", "data": {"text": "这张反推大概是：1girl, solo, white capelet"}},
+    ]}
+    old_image_payload = {"message": [
+        {"type": "image", "data": {"url": "https://expired.example/old.png"}},
+    ]}
+    api = SimpleNamespace(call_action=AsyncMock(side_effect=[nested_payload, old_image_payload]))
+    event = Event()
+    event.message_obj = SimpleNamespace(message=[{"type": "reply", "data": {"id": "77"}}])
+    event.bot = SimpleNamespace(api=api)
+
+    async def reference_stats(_event, **kwargs):
+        sources = kwargs.get("extra_sources") or []
+        if sources:
+            return [], len(sources), len(sources)
+        return [], 0, 0
+
+    plugin._event_reference_images_with_stats = AsyncMock(side_effect=reference_stats)
+    plugin._reverse_image_prompt_with_llm = AsyncMock(side_effect=AssertionError("must organize quoted text"))
+    plugin._reverse_nai_image_prompt_with_llm = AsyncMock(side_effect=AssertionError("must organize quoted text"))
+
+    result = collect(plugin, event, nai=nai)
+
+    assert len(result) == 3
+    assert "整理编号：" in result[1]
+    assert "参考图片无法读取" not in "".join(result)
+    assert "1girl, solo, white capelet" in plugin._call_text_llm.await_args.args[1]
+    assert api.call_action.await_args_list == [call("get_msg", message_id=77)]
 
 
 @pytest.mark.parametrize("nai", [False, True])

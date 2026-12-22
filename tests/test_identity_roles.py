@@ -10,6 +10,7 @@ import pytest
 from astrbot_plugin_selfie_image.core.providers import ImageReference
 from astrbot_plugin_selfie_image.generation.identity_roles import (
     IDENTITY_ROLE_SYSTEM, IdentityRoleError, bind_generation_roles, current_identity_candidates,
+    resolve_identity_candidates,
 )
 
 
@@ -58,6 +59,134 @@ def test_candidate_builder_uses_only_current_mentions_excludes_bot_sender_and_qu
     assert [row["user_id"] for row in current_identity_candidates(
         plugin, sender_only_event, "把这张图换成我的头像",
     )] == ["100"]
+
+
+def test_numeric_qq_number_is_an_explicit_identity_candidate():
+    event = make_event()
+    event.message_str = "画一个2650115317的版本"
+    candidates = current_identity_candidates(Plugin(plan()), event, event.message_str)
+    assert [(row["user_id"], row["kind"]) for row in candidates] == [("2650115317", "qq_number")]
+    assert candidates[0]["avatar"] == "https://q4.qlogo.cn/headimg_dl?dst_uin=2650115317&spec=640"
+
+
+def test_displayed_at_mention_digits_are_not_duplicated_as_typed_qq_number():
+    event = make_event(mentions=[("123456780", "测试角色0")])
+    event.message_str = "画一个@测试角色0(123456780)的版本"
+    candidates = current_identity_candidates(Plugin(plan()), event, event.message_str)
+    assert [(row["user_id"], row["kind"]) for row in candidates] == [
+        ("123456780", "mentioned_user"),
+    ]
+
+
+def test_qq_avatar_identity_is_planned_and_downloaded():
+    uid = "2650115317"
+    avatar = f"https://q4.qlogo.cn/headimg_dl?dst_uin={uid}&spec=640"
+    response = plan(
+        prompt="画这个 QQ 用户的版本",
+        identity_targets=[{"user_id": uid, "role": "主体身份", "instruction": "使用该用户头像的可见身份"}],
+        reference_roles=[],
+    )
+    plugin = Plugin(response)
+    plugin._collect_event_references.return_value = SimpleNamespace(
+        extra=[ImageReference(data=b"qq-avatar", source_url=avatar)], failed_count=0,
+    )
+    event = make_event()
+    event.message_str = f"画一个{uid}的版本"
+
+    prompt, refs, metadata = asyncio.run(bind_generation_roles(plugin, event, event.message_str, []))
+
+    assert [ref.source_url for ref in refs] == [avatar]
+    assert metadata["identity_targets"][0]["image_index"] == 1
+    assert "参考图1（主体身份）" in prompt
+    plugin._collect_event_references.assert_awaited_once()
+    assert plugin._collect_event_references.await_args.kwargs["extra_sources"] == [avatar]
+
+
+def test_group_nickname_candidate_and_context_identity_are_available_to_planner():
+    response = plan(
+        prompt="画群成员小胖的版本",
+        identity_targets=[{"user_id": "200", "role": "主体身份", "instruction": "使用头像可见身份"}],
+        reference_roles=[],
+    )
+    plugin = Plugin(response)
+    plugin.qq_group_cache = SimpleNamespace(list_members=AsyncMock(return_value=[{
+        "user_id": "200", "nickname": "小明", "card": "小胖", "names": ["小胖", "小明"],
+    }]))
+    plugin._format_context_for_llm_async = AsyncMock(
+        return_value="用户: [10:00] 小胖(ID:200): 早上好",
+    )
+    plugin._collect_event_references.return_value = SimpleNamespace(
+        extra=[ImageReference(data=b"member-avatar", source_url="avatar")], failed_count=0,
+    )
+    event = make_event()
+    event.group_id = "12"
+    event.message_str = "画一个小胖的版本"
+
+    candidates = asyncio.run(resolve_identity_candidates(plugin, event, event.message_str))
+    assert [(row["user_id"], row["kind"]) for row in candidates] == [("200", "group_member")]
+
+    prompt, refs, metadata = asyncio.run(bind_generation_roles(
+        plugin, event, event.message_str, [], include_context_identity=True,
+    ))
+    assert refs[0].source_url
+    assert metadata["identity_targets"][0]["user_id"] == "200"
+    payload = json.loads(plugin._call_text_llm.await_args.args[1])
+    assert "小胖(ID:200)" in payload["conversation_context"]
+    assert payload["identity_candidates"] == [
+        {"user_id": "200", "label": "小胖", "kind": "group_member"},
+    ]
+
+
+def test_context_alias_can_resolve_pronoun_identity_when_llm_requests_context():
+    response = plan(
+        prompt="按上下文指代的人物画版本",
+        identity_targets=[{"user_id": "12345", "role": "主体身份", "instruction": "使用头像可见身份"}],
+        reference_roles=[],
+    )
+    plugin = Plugin(response)
+    plugin._format_context_for_llm_async = AsyncMock(
+        return_value="用户: [10:00] 小胖(ID:12345): 我刚发了图",
+    )
+    event = make_event()
+    event.message_str = "画他的版本"
+
+    candidates = asyncio.run(resolve_identity_candidates(
+        plugin, event, event.message_str, include_context=True,
+    ))
+    assert [(row["user_id"], row["label"], row["kind"]) for row in candidates] == [
+        ("12345", "小胖", "context_user"),
+    ]
+
+    prompt, refs, metadata = asyncio.run(bind_generation_roles(
+        plugin, event, event.message_str, [], include_context_identity=True,
+    ))
+    assert refs and metadata["identity_targets"][0]["user_id"] == "12345"
+    payload = json.loads(plugin._call_text_llm.await_args.args[1])
+    assert "小胖(ID:12345)" in payload["conversation_context"]
+    assert payload["identity_candidates"] == [
+        {"user_id": "12345", "label": "小胖", "kind": "context_user"},
+    ]
+
+
+def test_network_character_name_stays_text_when_no_avatar_candidate_matches():
+    plugin = Plugin(plan())
+    plugin.qq_group_cache = SimpleNamespace(list_members=AsyncMock(return_value=[{
+        "user_id": "200", "nickname": "小明", "card": "小胖", "names": ["小胖", "小明"],
+    }]))
+    event = make_event()
+    event.group_id = "12"
+    event.message_str = "画一个初音未来的版本"
+
+    candidates = asyncio.run(resolve_identity_candidates(plugin, event, event.message_str))
+    prompt, refs, metadata = asyncio.run(bind_generation_roles(
+        plugin, event, event.message_str, [], include_context_identity=False,
+    ))
+
+    assert candidates == []
+    assert refs == []
+    assert prompt == event.message_str
+    assert metadata["identity_targets"] == []
+    plugin._call_text_llm.assert_not_awaited()
 
 
 def test_image_role_binding_uses_one_call_and_appends_selected_avatar_after_real_refs():

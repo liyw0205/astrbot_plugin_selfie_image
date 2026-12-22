@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import time
+from collections.abc import Mapping
 from typing import Any
 
 try:
@@ -59,6 +60,8 @@ class QQGroupCache:
         self.plugin = plugin
         self.ttl_seconds = max(30, int(ttl_seconds))
         self._lock = asyncio.Lock()
+        self._member_locks: dict[str, asyncio.Lock] = {}
+        self._member_cache: dict[str, tuple[float, list[dict[str, Any]]]] = {}
         self._groups: list[dict[str, Any]] = []
         self._refreshed_at = 0.0
         self._available = False
@@ -122,3 +125,69 @@ class QQGroupCache:
                 if self._groups:
                     self._message += "；当前显示上次读取的群列表"
             self._refreshed_at = time.time()
+
+    async def list_members(
+        self, group_id: Any, *, platform_name: str = "", force: bool = False,
+    ) -> list[dict[str, Any]]:
+        """Read group members for semantic identity resolution, with a short cache."""
+        group_id = str(group_id or "").strip()
+        if not group_id:
+            return []
+        platform_key = str(platform_name or "").strip().lower()
+        cache_key = f"{platform_key}|{group_id}"
+        lock = self._member_locks.setdefault(cache_key, asyncio.Lock())
+        async with lock:
+            cached = self._member_cache.get(cache_key)
+            if not force and cached and time.time() - cached[0] < self.ttl_seconds:
+                return copy.deepcopy(cached[1])
+            rows: list[dict[str, Any]] = []
+            platforms = [
+                platform for platform in _platforms(getattr(self.plugin, "context", None))
+                if _is_qq_platform(platform, _platform_id(platform)[1])
+            ]
+            matching = [
+                platform for platform in platforms
+                if not platform_key or platform_key in {
+                    _platform_id(platform)[0].lower(), _platform_id(platform)[1],
+                }
+            ]
+            for platform in matching or platforms:
+                platform_id, name = _platform_id(platform)
+                if not platform_id:
+                    continue
+                client = _client(platform)
+                if client is None or not callable(getattr(client, "call_action", None)):
+                    continue
+                try:
+                    value = int(group_id) if group_id.isdigit() else group_id
+                    result = await asyncio.wait_for(
+                        client.call_action("get_group_member_list", group_id=value),
+                        timeout=3,
+                    )
+                except Exception as exc:
+                    if logger:
+                        logger.warning("[SelfieImage] 获取 QQ 群成员失败: %s", exc)
+                    continue
+                data = result.get("data") if isinstance(result, Mapping) else result
+                for raw in data if isinstance(data, list) else []:
+                    if not isinstance(raw, Mapping):
+                        continue
+                    user_id = str(raw.get("user_id") or raw.get("uin") or raw.get("id") or "").strip()
+                    if not user_id:
+                        continue
+                    nickname = str(raw.get("nickname") or raw.get("nick") or "").strip()
+                    card = str(raw.get("card") or raw.get("group_card") or raw.get("remark") or "").strip()
+                    rows.append({
+                        "user_id": user_id,
+                        "nickname": nickname,
+                        "card": card,
+                        "names": list(dict.fromkeys(name for name in (card, nickname) if name)),
+                    })
+                if rows:
+                    break
+            if rows:
+                self._member_cache[cache_key] = (time.time(), rows)
+                return copy.deepcopy(rows)
+            if cached:
+                return copy.deepcopy(cached[1])
+            return []

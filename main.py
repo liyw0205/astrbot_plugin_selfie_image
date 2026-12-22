@@ -5368,7 +5368,9 @@ class SelfieImagePlugin(
         使用生图模型生成普通图片或 GIF 动图，支持文生图和参考图图生图。
         用户的头像、我的版本、表情包改图、普通人物自拍、多人合照/同框都使用本工具。
         “我/我的”是发起用户，不是 AI；使用用户头像和表情包时保留身份参考与模板的关系，不要改写成 AI 形象照。
-        只有明确要求 AI 自己的自拍、看看COS、看看腿、看看你或与 AI 合影时才使用 generate_selfie。
+        QQ号、@用户、群昵称或上下文外号要求画某人的版本也使用本工具；身份头像由系统按 QQ 头像接口、真实 @、群成员昵称或上下文解析。
+        网络/虚构人物名版本按文字人物设定生成；不要凭空给虚构人物绑定同名群成员头像。
+        只有明确要求 AI 自己的自拍、你的版本/你的同款、看看COS、看看腿、看看你或与 AI 合影时才使用 generate_selfie。
         prompt 保持简洁，保留主体、场景、动作/风格、构图和参考图关系即可。
         用户要 GIF 时保留“数字帧gif”要求，例如“生成从1到256的动画，256帧gif”；未指定帧数时追加 --format gif，不编造帧数。
         GIF 默认 9 帧、每帧 200ms，最多 256 帧，超出自动截到 256；帧数不是 count。超过 16 帧且未返回 GIF 时尝试静态分镜合成，已有 GIF 直接使用。
@@ -5485,6 +5487,9 @@ class SelfieImagePlugin(
                 original_prompt = user_request
                 ack_message = ""
             if route.is_selfie:
+                # Keep the canonical mode request. Tool actions can describe
+                # the quoted template as if it were the subject; selfie
+                # identity must still come from the configured AI persona.
                 prompt = route.selfie_action(user_request)
                 original_prompt = user_request
             try:
@@ -5570,7 +5575,11 @@ class SelfieImagePlugin(
             elif retry_context:
                 identity_context = dict(retry_context.get("identity_context") or {})
             else:
-                prompt, refs, identity_context = await bind_generation_roles(self, event, prompt, refs, ready_binding=ready)
+                prompt, refs, identity_context = await bind_generation_roles(
+                    self, event, prompt, refs, ready_binding=ready,
+                    include_context_identity=bool(route and route.use_context_identity),
+                    force_sender=bool(route and route.use_sender_avatar),
+                )
         except Exception as exc:
             return self._tool_soft_fail(redact_sensitive_text(str(exc)), "人物和参考图关系没有确认，本次未提交生图。")
         # Strip transport encoding after role planning. Explicit visual text is
@@ -5633,7 +5642,7 @@ class SelfieImagePlugin(
     ) -> Optional[str]:
         """
         仅在用户明确要求当前 AI 助手自己入镜时生成自拍、换装照、姿势照或与 AI 合影。
-        用户要求“你的自拍/看看你/看看COS/看看腿/我和你合影”时使用这个工具。
+        用户要求“你的自拍/你的版本/你的同款/看看你/看看COS/看看腿/我和你合影”时使用这个工具。
         不用于用户自己的头像、我的版本、把我画成、表情包改图、普通人物的自拍或不含 AI 的多人合照；这些必须用 generate_image。
         不得只凭“形象照/合照/同框”就选择本工具，也不得把用户的“我/我的”改写为 AI 自己。
         用户要求 AI 自己“穿这个/穿这套/换这身/换衣服/用这个姿势/摆这个姿势/照这个姿势”并附带参考图时，也使用这个工具。

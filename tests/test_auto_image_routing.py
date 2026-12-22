@@ -83,6 +83,20 @@ def test_wrong_selfie_tool_uses_original_user_avatar_and_meme(tmp_path):
     assert plugin._last_llm_generation(event)["kind"] == "image"
 
 
+def test_selfie_tool_your_version_routes_to_ai_identity_not_quoted_template(tmp_path):
+    plugin = make_plugin(tmp_path)
+    event = make_event("画一个你的版本", images=["https://cdn.example/meme.png"])
+    action = "画一个心酱的版本，Q版表情包构图和文字按引用参考图复刻"
+
+    result = asyncio.run(plugin.tool_generate_selfie(event, action, aspect_ratio="1:1"))
+
+    assert result == "selfie"
+    plugin._run_llm_selfie_flow.assert_awaited_once()
+    call = plugin._run_llm_selfie_flow.call_args
+    assert call.args[1] == "自拍 画一个你的版本"
+    assert call.kwargs["original_prompt"] == "画一个你的版本"
+
+
 def test_draw_explicitly_collects_sender_avatar_without_persona(tmp_path):
     plugin = make_plugin(tmp_path)
     avatar = "https://q4.qlogo.cn/headimg_dl?dst_uin=12345678&spec=640"
@@ -159,6 +173,8 @@ def test_llm_paraphrase_keeps_user_frame_hint_and_format(tmp_path, entry, selfie
     ("合影", True, "group", False),
     ("我和你一起拍张合照", True, "group", False),
     ("自拍 窗边", False, "selfie", False),
+    ("画一个你的版本", True, "selfie", False),
+    ("你的同款", True, "selfie", False),
     ("给我拍一张你的自拍", False, "selfie", False),
     ("看看COS 修女服", False, "cos", False),
     ("你COS一下这个角色", True, "cos", False),
@@ -176,10 +192,8 @@ def test_local_subject_and_mode_rules(text, has_refs, mode, avatar):
 
 @pytest.mark.parametrize("reply", [
     "", "not json", "[]", '{"mode":"unknown","use_sender_avatar":false}',
-    '{"mode":"selfie","use_sender_avatar":false}',
     '{"mode":"text2img","use_sender_avatar":"false"}',
     '{"mode":"img2img","use_sender_avatar":false}',
-    '{"mode":"text2img","use_sender_avatar":true}',
 ])
 def test_invalid_or_hallucinated_classifier_result_falls_back(tmp_path, reply):
     plugin = make_plugin(tmp_path)
@@ -188,6 +202,58 @@ def test_invalid_or_hallucinated_classifier_result_falls_back(tmp_path, reply):
     assert route.mode == "text2img"
     assert route.source == "local"
     plugin._call_text_llm.assert_awaited_once()
+
+
+def test_llm_semantics_can_route_indirect_request_without_local_keywords(tmp_path):
+    plugin = make_plugin(tmp_path)
+    plugin._call_text_llm.return_value = '{"mode":"selfie","use_sender_avatar":false,"use_context_identity":false}'
+
+    route = asyncio.run(AutoImageRouter(plugin).resolve(
+        make_event("照这个感觉也来一版"), "照这个感觉也来一版",
+    ))
+
+    assert route.mode == "selfie"
+    assert route.source == "llm"
+
+
+def test_llm_can_choose_the_sender_avatar_even_for_indirect_first_person(tmp_path):
+    plugin = make_plugin(tmp_path)
+    plugin._call_text_llm.return_value = '{"mode":"text2img","use_sender_avatar":true,"use_context_identity":false}'
+
+    route = asyncio.run(AutoImageRouter(plugin).resolve(
+        make_event("给我也来一版"), "给我也来一版",
+    ))
+
+    assert route.mode == "img2img"
+    assert route.use_sender_avatar is True
+    assert route.source == "llm"
+
+
+def test_llm_context_identity_flag_is_preserved(tmp_path):
+    plugin = make_plugin(tmp_path)
+    plugin._call_text_llm.return_value = '{"mode":"text2img","use_sender_avatar":false,"use_context_identity":true}'
+
+    route = asyncio.run(AutoImageRouter(plugin).resolve(
+        make_event("照着刚才那个人的感觉来一版"), "照着刚才那个人的感觉来一版",
+    ))
+
+    assert route.mode == "text2img"
+    assert route.use_context_identity is True
+    assert route.source == "llm"
+
+
+def test_llm_classifier_runs_even_for_locally_protected_sender_wording(tmp_path):
+    plugin = make_plugin(tmp_path)
+    plugin._call_text_llm.return_value = '{"mode":"img2img","use_sender_avatar":true,"use_context_identity":false}'
+
+    route = asyncio.run(AutoImageRouter(plugin).resolve(
+        make_event("画一个我的版本"), "画一个我的版本",
+    ))
+
+    plugin._call_text_llm.assert_awaited_once()
+    assert route.mode == "img2img"
+    assert route.use_sender_avatar is True
+    assert route.source == "llm"
 
 
 @pytest.mark.parametrize("error", [TimeoutError(), RuntimeError("unavailable")])

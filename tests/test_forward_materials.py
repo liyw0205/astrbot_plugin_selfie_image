@@ -194,6 +194,34 @@ def test_expanded_reply_needs_no_api_and_preserves_text_image_and_line_breaks():
     assert result.image_sources == ["https://a"]
 
 
+def test_reply_metadata_inside_a_resolved_message_is_not_expanded_as_material():
+    payload = {"message": [
+        {"type": "reply", "data": {"id": "66"}},
+        text("这张反推大概是：纯文字内容"),
+    ]}
+    api = SimpleNamespace(call_action=AsyncMock(return_value=payload))
+    host = event({"type": "reply", "data": {"id": "77"}}, bot=SimpleNamespace(api=api))
+
+    result = resolve(host)
+
+    assert result.quote_requested and not result.is_forward
+    assert [message.text for message in result.messages] == ["这张反推大概是：纯文字内容"]
+    assert result.image_sources == []
+    assert api.call_action.await_args_list == [call("get_msg", message_id=77)]
+
+
+@pytest.mark.parametrize("parts,text_value,sources", [
+    ((text("只发文字"),), "只发文字", []),
+    ((image("https://only-image"),), "", ["https://only-image"]),
+    ((text("图文"), image("https://mixed")), "图文", ["https://mixed"]),
+])
+def test_forward_nodes_support_pure_text_pure_image_and_mixed_messages(parts, text_value, sources):
+    result = parse_forward_materials(event(forward(node(*parts))))
+    assert result.is_forward and len(result.messages) == 1
+    assert result.messages[0].text == text_value
+    assert result.messages[0].image_sources == sources
+
+
 def test_missing_ids_and_unresolved_pure_parse_fail_without_api_calls():
     api = SimpleNamespace(call_action=AsyncMock())
     assert_error("unresolved_reference", parse_forward_materials, event({"type": "forward", "data": {"id": "x"}}, bot=api))

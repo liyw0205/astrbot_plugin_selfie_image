@@ -344,8 +344,14 @@ class _Parser:
             if id(value) in self.active_objects:
                 raise ForwardMaterialError("cycle", "引用或转发记录存在循环，无法安全展开。")
             kind = _kind(value)
-            if kind in {"reply", "forward", "node", "nodes"}:
+            if kind in {"forward", "node", "nodes"}:
                 nested.append(value)
+                return
+            if kind == "reply":
+                # A reply header inside a message is transport metadata, not
+                # part of that message's material. Expanding it pulls older
+                # quoted images into a pure-text quote and can fail the whole
+                # command when that unrelated image has expired.
                 return
             self.active_objects.add(id(value))
             try:
