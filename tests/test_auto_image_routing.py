@@ -560,13 +560,41 @@ def test_clear_image_turn_removes_shell_and_python_tools_and_adds_execution_rule
     ])
     req = SimpleNamespace(system_prompt="base", func_tool=tools)
 
-    asyncio.run(plugin.inject_image_tool_rules(make_event("画一个你的版本"), req))
+    event = make_event("画一个你的版本")
+    event.self_id = "bot-id"
+    event.message_obj = SimpleNamespace(
+        message=[{"type": "at", "data": {"qq": "bot-id", "name": "心酱"}}],
+        quote=SimpleNamespace(message=[]),
+    )
+    asyncio.run(plugin.inject_image_tool_rules(event, req))
 
     assert [tool.name for tool in req.func_tool.tools] == [
         "generate_image", "generate_selfie", "send_message_to_user",
     ]
     assert IMAGE_REQUEST_EXECUTION_RULE in req.system_prompt
     assert "禁止使用 shell、python" in req.system_prompt
+
+
+def test_reply_without_bot_mention_keeps_all_tools_even_with_image_words(tmp_path):
+    from astrbot_plugin_selfie_image.generation.auto_image_router import IMAGE_REQUEST_EXECUTION_RULE
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.schedule_inject_into_chat = False
+    tools = SimpleNamespace(tools=[
+        SimpleNamespace(name="generate_image"),
+        SimpleNamespace(name="astrbot_execute_shell"),
+    ])
+    req = SimpleNamespace(system_prompt="base", func_tool=tools)
+    # Quote-replying to someone else's image while talking to another member:
+    # no bot mention and no explicit command, so this is an ordinary message.
+    event = make_event("你俩合个影")
+
+    asyncio.run(plugin.inject_image_tool_rules(event, req))
+
+    assert [tool.name for tool in req.func_tool.tools] == [
+        "generate_image", "astrbot_execute_shell",
+    ]
+    assert IMAGE_REQUEST_EXECUTION_RULE not in req.system_prompt
 
 
 def test_non_image_chat_keeps_existing_tools_and_no_image_execution_rule(tmp_path):

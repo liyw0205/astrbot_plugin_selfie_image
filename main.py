@@ -810,7 +810,7 @@ class SelfieImagePlugin(
         system_prompt = str(getattr(req, "system_prompt", "") or "")
         if IMAGE_TOOL_ROUTING_RULES not in system_prompt:
             req.system_prompt = (system_prompt + "\n\n" + IMAGE_TOOL_ROUTING_RULES).strip()
-        if is_clear_image_generation_request(event):
+        if is_clear_image_generation_request(event, self._bot_account_ids(event)):
             self._narrow_image_turn_tools(req)
             current = str(getattr(req, "system_prompt", "") or "")
             if IMAGE_REQUEST_EXECUTION_RULE not in current:
@@ -5714,7 +5714,7 @@ class SelfieImagePlugin(
                     allow_context_fallback=True, include_persona=False,
                 )
         try:
-            from .generation.identity_roles import bind_generation_roles
+            from .generation.identity_roles import bind_generation_roles, resolve_visual_materials
             ready = None
             if route and route.use_sender_avatar and refs:
                 ready = {
@@ -5745,6 +5745,7 @@ class SelfieImagePlugin(
                     self, event, prompt, refs, ready_binding=ready,
                     include_context_identity=bool(route and route.use_context_identity),
                     force_sender=bool(route and route.use_sender_avatar),
+                    visual_materials=await resolve_visual_materials(self, event, refs),
                 )
         except Exception as exc:
             return self._tool_soft_fail(redact_sensitive_text(str(exc)), "人物和参考图关系没有确认，本次未提交生图。")

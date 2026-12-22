@@ -32,10 +32,51 @@ _CONTEXT_USER_RE = re.compile(
     r"([^\r\n\[\]()（）]{1,40}?)\s*[（(]\s*ID\s*[:：]\s*([1-9]\d{4,11})\s*[)）]",
     re.I,
 )
+_MATERIAL_ORIGIN_RANK = ("message", "quote", "forward", "at_avatar", "context", "extra", "persona")
 
 
 def _qq_avatar(user_id: str) -> str:
     return f"https://q4.qlogo.cn/headimg_dl?dst_uin={user_id}&spec=640"
+
+
+async def resolve_visual_materials(plugin: Any, event: Any, refs: list[ImageReference]) -> list[dict]:
+    """Label each reference with its collection origin for the role planner.
+
+    Quote/forward images default to visual material (template/composition);
+    only an explicit user phrase promotes them to photo subjects. Bucket data
+    comes from the plugin's reference collector when available; unmatched
+    refs (identity planner additions) fall back to "extra".
+    """
+    materials = [{"image_index": index, "source": "extra"} for index in range(1, len(refs) + 1)]
+    collector_factory = getattr(plugin, "_reference_collector", None)
+    if not callable(collector_factory):
+        return materials
+    try:
+        collector = await collector_factory(
+            event,
+            include_at_avatar=True,
+            filter_at_avatars=True,
+            context_hint="",
+            allow_context_fallback=False,
+            include_persona=False,
+            extra_sources=None,
+            include_image_alternates=False,
+            allow_sender_avatar=False,
+        )
+        buckets = collector.collect_source_buckets(event)
+    except Exception:
+        return materials
+    source_origin: dict[str, str] = {}
+    for role in _MATERIAL_ORIGIN_RANK:
+        for source in buckets.get(role) or []:
+            origin = role if role in {"message", "quote", "forward"} else "extra"
+            source_origin.setdefault(str(source).strip(), origin)
+    for position, ref in enumerate(refs, 1):
+        url = str(getattr(ref, "source_url", "") or "").strip()
+        origin = source_origin.get(url)
+        if origin:
+            materials[position - 1]["source"] = origin
+    return materials
 
 
 IDENTITY_ROLE_SYSTEM = """你负责把当前请求中的真实身份对象和参考图片绑定到生成提示词。
@@ -44,6 +85,7 @@ IDENTITY_ROLE_SYSTEM = """你负责把当前请求中的真实身份对象和参
 current_sender 只有请求明确表达“我/我的版本/换成我/画我”时才能选；被 @ 用户只有请求关系明确要求换成、画他/她、或与其同框时才能选。不要把引用消息作者当作当前 mention。
 identity_candidates 中的 qq_number/user_id 只有在原请求明确把它当作 QQ 号或人物账号时才可选；group_member/context_user 只有在原请求或会话上下文确实指这个人时才可选。不得把作品、网络角色或虚拟人物名误绑到同名群成员；没有头像依据的知名/虚构人物只保留文字设定，不要选择候选。只依据 original_request 与 conversation_context 判断身份，不要把 request 中工具改写补出的“我/他/某人”当成新授权。
 image_refs 的序号是本次真实图片顺序，按图像内容与请求语义区分底图、身份、表情/动作模板、服装、画风、场景或多人对象。不能混淆身份与衣服模特，不编造头像未显示的身材。
+visual_materials 标出每张图的来源（message=当前消息附图，quote=引用图，forward=转发图，extra=身份规划补充）。引用图和转发图默认是视觉材料（模板/构图/场景/服装），不是合影对象；只有原请求明确表达“和这张图里的人合影/画图里的人”时才可把该图作为同框人物。合影对象与人物身份优先来自 identity_candidates，不得因引用了机器人自己发的图就把引用图当成另一个合影对象。identity_candidates 的 kind 标明身份来源（mentioned_user=当前消息真实@，qq_number=用户输入的QQ号，group_member=群昵称/群名片，context_user=上下文指代，current_sender=当前发话人）。
 最终 prompt 使用“身份参考图N”“服装参考图N”等语义绑定，不输出昵称、平台 ID 或 CQ/At 协议标记；用户明确要求画出的标牌文字、对话文字、@字符等必须原样保留。
 只返回单个严格 JSON 对象，包含全部字段：
 {"prompt":"完整提示词","identity_targets":[{"user_id":"候选ID","role":"主体身份/同框对象","instruction":"如何使用"}],"reference_roles":[{"image_index":1,"role":"底图/身份/模板/服装/画风/场景/多人对象","instruction":"使用约束"}]}
@@ -383,6 +425,7 @@ async def bind_generation_roles(
     allow_additional_refs: bool = True,
     include_context_identity: bool = False,
     force_sender: bool = False,
+    visual_materials: Optional[list[dict]] = None,
 ) -> tuple[str, list[ImageReference], dict[str, Any]]:
     """Resolve eligible avatar identities and semantic roles for actual images.
 
@@ -445,8 +488,13 @@ async def bind_generation_roles(
         "current_sender_id": event_user_id(event),
         "identity_candidates": [{key: item[key] for key in ("user_id", "label", "kind")} for item in candidates],
         "conversation_context": context_text,
-        "image_refs": [{"image_index": index} for index in range(1, len(refs) + 1)],
     }
+    if visual_materials is not None:
+        payload["visual_materials"] = visual_materials
+    else:
+        payload["visual_materials"] = [
+            {"image_index": index, "source": "extra"} for index in range(1, len(refs) + 1)
+        ]
     try:
         response = await caller(
             event, json.dumps(payload, ensure_ascii=False), system=IDENTITY_ROLE_SYSTEM,

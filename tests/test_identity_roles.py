@@ -424,3 +424,65 @@ def test_echoed_display_mention_of_bound_identity_is_removed_not_failed():
     assert "@肥肥(2824134689)" not in prompt
     assert "身份" in prompt or "主体" in prompt
     assert metadata["identity_targets"][0]["user_id"] == "2824134689"
+
+
+def test_quote_image_is_labeled_visual_material_for_planner(monkeypatch):
+    from astrbot_plugin_selfie_image.generation.identity_roles import resolve_visual_materials
+
+    class BucketCollector:
+        def collect_source_buckets(self, _event):
+            return {
+                "message": [],
+                "quote": ["https://cdn.example/bot-selfie.png"],
+                "forward": [],
+                "at_avatar": [],
+                "context": [],
+                "extra": [],
+                "persona": [],
+            }
+
+    async def collector_factory(_event, **_kwargs):
+        return BucketCollector()
+
+    plugin = SimpleNamespace(_reference_collector=collector_factory)
+    event = make_event()
+    ref = ImageReference(data=b"quote-image", source_url="https://cdn.example/bot-selfie.png")
+
+    materials = asyncio.run(resolve_visual_materials(plugin, event, [ref]))
+
+    assert materials == [{"image_index": 1, "source": "quote"}]
+
+
+def test_planner_payload_includes_visual_materials_with_origins():
+    event = make_event(mentions=[("200", "Alice")])
+    event.message_str = "@Alice 和这张图里的人合影"
+    avatar = "https://q4.qlogo.cn/headimg_dl?dst_uin=200&spec=640"
+    response = plan(
+        prompt="AI 主角与图2 中人物合影",
+        identity_targets=[{"user_id": "200", "role": "同框对象", "instruction": "使用头像身份"}],
+        reference_roles=[
+            {"image_index": 1, "role": "主体身份", "instruction": "AI 主角"},
+            {"image_index": 2, "role": "同框人物", "instruction": "按引用图人物出现"},
+        ],
+    )
+    plugin = Plugin(response)
+    plugin._collect_event_references = AsyncMock(return_value=SimpleNamespace(
+        extra=[ImageReference(data=b"fetched-avatar", source_url=avatar)], failed_count=0,
+    ))
+    plugin._reference_collector = None
+
+    _, _, metadata = asyncio.run(bind_generation_roles(
+        plugin, event, event.message_str,
+        [
+            ImageReference(data=b"ai-avatar", source_url=avatar),
+            ImageReference(data=b"quote-image"),
+        ],
+    ))
+
+    payload = json.loads(plugin._call_text_llm.await_args.args[1])
+    assert payload["visual_materials"] == [
+        {"image_index": 1, "source": "extra"},
+        {"image_index": 2, "source": "extra"},
+    ]
+    assert any(item["user_id"] == "200" and item["kind"] == "mentioned_user"
+               for item in payload["identity_candidates"])
