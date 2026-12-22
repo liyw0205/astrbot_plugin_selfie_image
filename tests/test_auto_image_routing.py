@@ -1,6 +1,7 @@
 """Automatic generation must preserve the user's subject and image roles."""
 
 import asyncio
+import json
 import threading
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -95,6 +96,36 @@ def test_selfie_tool_your_version_routes_to_ai_identity_not_quoted_template(tmp_
     call = plugin._run_llm_selfie_flow.call_args
     assert call.args[1] == "自拍 画一个你的版本"
     assert call.kwargs["original_prompt"] == "画一个你的版本"
+
+
+def test_llm_can_route_ambiguous_your_version_with_reference_to_img2img(tmp_path):
+    plugin = make_plugin(tmp_path)
+    plugin._call_text_llm.return_value = (
+        '{"mode":"img2img","use_sender_avatar":false,"use_context_identity":false}'
+    )
+    event = make_event("画一个你的版本", images=["https://cdn.example/character.png"])
+
+    route = asyncio.run(AutoImageRouter(plugin).resolve(event, "画一个你的版本"))
+
+    assert route.mode == "img2img"
+    assert route.source == "llm"
+
+
+def test_generate_image_fallback_does_not_turn_ambiguous_your_version_into_selfie(tmp_path):
+    plugin = make_plugin(tmp_path)
+    plugin._call_text_llm.side_effect = TimeoutError()
+    plugin._event_reference_images_with_stats.return_value = (
+        [ImageReference(b"character", source_url="character-url")], 1, 0,
+    )
+    event = make_event("画一个你的版本", images=["https://cdn.example/character.png"])
+
+    asyncio.run(plugin.tool_generate_image(
+        event, "A cute chibi version of the character from the reference.",
+    ))
+
+    plugin._run_llm_selfie_flow.assert_not_called()
+    assert plugin.captured["source"] == "llm-generate-image"
+    assert plugin.captured["summary"]["generation_mode"] == "img2img"
 
 
 def test_draw_explicitly_collects_sender_avatar_without_persona(tmp_path):
@@ -271,6 +302,28 @@ def test_classifier_recognizes_indirect_assistant_request(tmp_path):
     assert route.mode == "selfie"
     assert route.source == "llm"
     assert plugin._call_text_llm.call_args.kwargs["use_persona"] is False
+
+
+@pytest.mark.parametrize("mode,has_refs", [
+    ("text2img", False),
+    ("img2img", True),
+    ("selfie", False),
+    ("group", False),
+    ("look", False),
+    ("legs", False),
+    ("cos", False),
+])
+def test_llm_router_accepts_every_generation_mode(tmp_path, mode, has_refs):
+    plugin = make_plugin(tmp_path)
+    plugin._call_text_llm.return_value = json.dumps({
+        "mode": mode, "use_sender_avatar": False, "use_context_identity": False,
+    })
+    event = make_event("按这个意思处理", images=["https://cdn.example/ref.png"] if has_refs else [])
+
+    route = asyncio.run(AutoImageRouter(plugin).resolve(event, "按这个意思处理"))
+
+    assert route.mode == mode
+    assert route.source == "llm"
 
 
 @pytest.mark.parametrize("entry,action,source", [
