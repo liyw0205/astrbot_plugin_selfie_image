@@ -64,6 +64,12 @@ IMAGE_REQUEST_EXECUTION_RULE = (
     "不要因为生图工具返回失败或超时，就改用无关工具继续排查；按 IMAGE_TASK/工具返回的事实简短说明并停止。"
 )
 
+OTHER_MEMBER_MESSAGE_RULE = (
+    "当前消息明确 @ 了其他用户，但没有 @ 当前机器人；这不是发给本生图技能的请求。"
+    "按普通群聊处理，不要调用群成员列表、管理、文件、shell、python、网页或生图工具，"
+    "只做自然简短的文字回应，或保持沉默。"
+)
+
 _IMAGE_GENERATION_COMMANDS = (
     "画", "生图", "自拍", "合影", "合照", "看看你", "看看腿", "看看COS",
     "图生图", "文生图",
@@ -93,21 +99,26 @@ _CLEAR_IMAGE_QUESTION_RE = re.compile(
 
 def _current_message_mentions_bot(event: Any, bot_ids: Any = None) -> bool:
     """Whether the current message explicitly addresses the bot."""
-    if event is None:
-        return False
     ids = {str(item).strip() for item in (bot_ids or []) if str(item).strip()}
     if not ids:
         return False
+    return bool(_current_mention_ids(event) & ids)
+
+
+def _current_mention_ids(event: Any) -> set[str]:
+    """IDs explicitly mentioned in the current message, excluding quote bodies."""
+    if event is None:
+        return set()
     found: list[Any] = []
     message_obj = _get(event, "message_obj")
     for root in (_get(message_obj, "message"), _get(event, "message"),
                  _get(message_obj, "raw_message"), _get(event, "raw_message")):
         _walk_current_mentions(root, found, set())
-    for row in found:
-        uid = str(row.get("user_id") or "").strip()
-        if uid and uid in ids:
-            return True
-    return False
+    return {
+        str(row.get("user_id") or "").strip()
+        for row in found
+        if str(row.get("user_id") or "").strip()
+    }
 
 
 def _walk_current_mentions(value: Any, output: list[Any], seen: set[int], depth: int = 0) -> None:
@@ -230,6 +241,13 @@ def is_clear_image_generation_request(event: Any, bot_ids: Any = None) -> bool:
             return True
     except Exception:
         pass
+    mention_ids = _current_mention_ids(event)
+    bot_id_set = {str(item).strip() for item in (bot_ids or []) if str(item).strip()}
+    other_mentions = {uid for uid in mention_ids if uid not in bot_id_set and uid != "all"}
+    if other_mentions and not (mention_ids & bot_id_set):
+        # The message explicitly addresses someone else and not the bot: the
+        # user is not asking this image skill to act.
+        return False
     # A plain reply/quote without addressing the bot is not an image skill
     # request; the user may be talking to another group member.
     if not _current_message_mentions_bot(event, bot_ids):
@@ -246,6 +264,14 @@ def is_clear_image_generation_request(event: Any, bot_ids: Any = None) -> bool:
     if _CLEAR_IMAGE_QUESTION_RE.search(text):
         return False
     return bool(_CLEAR_IMAGE_REQUEST_RE.search(text))
+
+
+def addressee_is_other_member(event: Any, bot_ids: Any = None) -> bool:
+    """Whether the message explicitly @s someone else and not the bot."""
+    mention_ids = _current_mention_ids(event)
+    bot_id_set = {str(item).strip() for item in (bot_ids or []) if str(item).strip()}
+    other = {uid for uid in mention_ids if uid not in bot_id_set and uid != "all"}
+    return bool(other and not (mention_ids & bot_id_set))
 
 
 def routing_request(event: Any, fallback: str) -> str:

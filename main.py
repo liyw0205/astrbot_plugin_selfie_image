@@ -102,6 +102,8 @@ from .generation.auto_image_router import (
     AutoImageRouter,
     IMAGE_REQUEST_EXECUTION_RULE,
     IMAGE_TOOL_ROUTING_RULES,
+    OTHER_MEMBER_MESSAGE_RULE,
+    addressee_is_other_member,
     is_clear_image_generation_request,
     routing_request,
 )
@@ -807,14 +809,32 @@ class SelfieImagePlugin(
     async def inject_image_tool_rules(self, event: AstrMessageEvent, req: Any) -> None:
         if not getattr(self.config, "image_enable_llm_tool", False):
             return
+        if event is None:
+            # Legacy/manual callers without an event keep the historical
+            # unconditional rule injection.
+            system_prompt = str(getattr(req, "system_prompt", "") or "")
+            if IMAGE_TOOL_ROUTING_RULES not in system_prompt:
+                req.system_prompt = (system_prompt + "\n\n" + IMAGE_TOOL_ROUTING_RULES).strip()
+            return
+        bot_ids = self._bot_account_ids(event)
+        is_image_turn = is_clear_image_generation_request(event, bot_ids)
+        if not is_image_turn:
+            # Ordinary chat must not receive image tool rules. In particular, a
+            # reply to the bot's own image that explicitly @s another member is
+            # a normal message for that member, not an image skill request.
+            self._suppress_image_turn_tools(req)
+            if addressee_is_other_member(event, bot_ids):
+                current = str(getattr(req, "system_prompt", "") or "")
+                if OTHER_MEMBER_MESSAGE_RULE not in current:
+                    req.system_prompt = (current + "\n\n" + OTHER_MEMBER_MESSAGE_RULE).strip()
+            return
         system_prompt = str(getattr(req, "system_prompt", "") or "")
         if IMAGE_TOOL_ROUTING_RULES not in system_prompt:
             req.system_prompt = (system_prompt + "\n\n" + IMAGE_TOOL_ROUTING_RULES).strip()
-        if is_clear_image_generation_request(event, self._bot_account_ids(event)):
-            self._narrow_image_turn_tools(req)
-            current = str(getattr(req, "system_prompt", "") or "")
-            if IMAGE_REQUEST_EXECUTION_RULE not in current:
-                req.system_prompt = (current + "\n\n" + IMAGE_REQUEST_EXECUTION_RULE).strip()
+        self._narrow_image_turn_tools(req)
+        current = str(getattr(req, "system_prompt", "") or "")
+        if IMAGE_REQUEST_EXECUTION_RULE not in current:
+            req.system_prompt = (current + "\n\n" + IMAGE_REQUEST_EXECUTION_RULE).strip()
 
     @staticmethod
     def _narrow_image_turn_tools(req: Any) -> None:
@@ -840,6 +860,28 @@ class SelfieImagePlugin(
                     name = getattr(tool, "name", "")
                     if name and name not in allowed and callable(getattr(toolset, "remove_tool", None)):
                         toolset.remove_tool(name)
+
+    @staticmethod
+    def _suppress_image_turn_tools(req: Any) -> None:
+        """Keep this plugin's image tools out of an ordinary-chat turn."""
+        image_tools = {
+            "generate_image", "generate_selfie",
+            "retry_last_generation", "get_image_task_status",
+        }
+        toolset = getattr(req, "func_tool", None)
+        tools = getattr(toolset, "tools", None)
+        if isinstance(tools, list):
+            try:
+                toolset.tools = [tool for tool in tools if getattr(tool, "name", "") not in image_tools]
+                return
+            except Exception:
+                pass
+        for name in image_tools:
+            if callable(getattr(toolset, "remove_tool", None)):
+                try:
+                    toolset.remove_tool(name)
+                except Exception:
+                    pass
 
     @filter.on_llm_request()
     async def inject_daily_schedule(self, event: AstrMessageEvent, req: Any) -> None:

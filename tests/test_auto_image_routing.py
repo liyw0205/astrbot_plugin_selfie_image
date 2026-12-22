@@ -591,9 +591,7 @@ def test_reply_without_bot_mention_keeps_all_tools_even_with_image_words(tmp_pat
 
     asyncio.run(plugin.inject_image_tool_rules(event, req))
 
-    assert [tool.name for tool in req.func_tool.tools] == [
-        "generate_image", "astrbot_execute_shell",
-    ]
+    assert [tool.name for tool in req.func_tool.tools] == ["astrbot_execute_shell"]
     assert IMAGE_REQUEST_EXECUTION_RULE not in req.system_prompt
 
 
@@ -612,7 +610,7 @@ def test_non_image_chat_keeps_existing_tools_and_no_image_execution_rule(tmp_pat
     asyncio.run(plugin.inject_image_tool_rules(make_event("今天天气怎么样"), req))
 
     assert [tool.name for tool in req.func_tool.tools] == [
-        "generate_image", "astrbot_execute_shell", "web_search",
+        "astrbot_execute_shell", "web_search",
     ]
     assert IMAGE_REQUEST_EXECUTION_RULE not in req.system_prompt
 
@@ -636,7 +634,35 @@ def test_image_word_questions_and_code_requests_do_not_narrow_tools(tmp_path, te
 
     asyncio.run(plugin.inject_image_tool_rules(make_event(text), req))
 
-    assert [tool.name for tool in req.func_tool.tools] == [
-        "generate_image", "astrbot_execute_shell",
-    ]
+    assert [tool.name for tool in req.func_tool.tools] == ["astrbot_execute_shell"]
     assert IMAGE_REQUEST_EXECUTION_RULE not in req.system_prompt
+
+
+def test_message_addressed_to_other_member_gets_no_tool_rule(tmp_path):
+    from astrbot_plugin_selfie_image.generation.auto_image_router import (
+        IMAGE_REQUEST_EXECUTION_RULE, OTHER_MEMBER_MESSAGE_RULE,
+    )
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.schedule_inject_into_chat = False
+    tools = SimpleNamespace(tools=[
+        SimpleNamespace(name="generate_image"),
+        SimpleNamespace(name="generate_selfie"),
+        SimpleNamespace(name="get_group_member_list"),
+        SimpleNamespace(name="astrbot_execute_shell"),
+    ])
+    req = SimpleNamespace(system_prompt="base", func_tool=tools)
+    event = make_event("你变成玩偶和她合影")
+    event.self_id = "bot-id"
+    event.message_obj = SimpleNamespace(
+        message=[{"type": "at", "data": {"qq": "2824134689", "name": "肥肥"}}],
+        quote=SimpleNamespace(message=[]),
+    )
+
+    asyncio.run(plugin.inject_image_tool_rules(event, req))
+
+    names = [tool.name for tool in req.func_tool.tools]
+    assert "generate_image" not in names and "generate_selfie" not in names
+    assert OTHER_MEMBER_MESSAGE_RULE in req.system_prompt
+    assert IMAGE_REQUEST_EXECUTION_RULE not in req.system_prompt
+    assert "不要调用群成员列表" in req.system_prompt
