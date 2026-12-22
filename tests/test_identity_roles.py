@@ -398,3 +398,29 @@ def test_final_selection_ready_binding_validates_actual_avatar_source():
                                           ready_binding=ready, allow_additional_refs=False))
     plugin._call_text_llm.assert_not_awaited()
     plugin._collect_event_references.assert_not_awaited()
+
+
+def test_echoed_display_mention_of_bound_identity_is_removed_not_failed():
+    event = make_event(mentions=[("2824134689", "肥肥")])
+    event.message_str = "@肥肥(2824134689) 你变成玩偶和她合影"
+    avatar = "https://q4.qlogo.cn/headimg_dl?dst_uin=2824134689&spec=640"
+    response = plan(
+        prompt="把@肥肥(2824134689)变成玩偶，与她合影",
+        identity_targets=[{
+            "user_id": "2824134689", "role": "同框对象",
+            "instruction": "使用头像身份，与 AI 主角合影",
+        }],
+        reference_roles=[{"image_index": 1, "role": "主体身份", "instruction": "AI 主角"}],
+    )
+    plugin = Plugin(response)
+    plugin._collect_event_references = AsyncMock(return_value=SimpleNamespace(
+        extra=[ImageReference(data=b"fetched-avatar", source_url=avatar)], failed_count=0,
+    ))
+
+    prompt, _, metadata = asyncio.run(bind_generation_roles(
+        plugin, event, event.message_str, [ImageReference(data=b"avatar")],
+    ))
+
+    assert "@肥肥(2824134689)" not in prompt
+    assert "身份" in prompt or "主体" in prompt
+    assert metadata["identity_targets"][0]["user_id"] == "2824134689"

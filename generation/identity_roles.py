@@ -10,7 +10,7 @@ import asyncio
 import json
 import re
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, Optional
 
 from ..core.providers import ImageReference
 from ..core.utils import event_group_id, event_user_id
@@ -23,6 +23,7 @@ _PROTOCOL_RE = re.compile(r"\[CQ:at[^\]]*\]|\[At:[^\]]*\]|<@!?[^>\s]+>|<at:[^>]+
 _NUMERIC_AT_RE = re.compile(r"(?<![A-Za-z0-9_.%+@])@\d+(?![A-Za-z0-9_])|@[^@\r\n()（）]*[（(]\d+[)）]")
 _BARE_AT_RE = re.compile(r"(?<![A-Za-z0-9_.%+@-])@[^\s@()（）]+")
 _PICTURE_TEXT_RE = re.compile(r"文字|标牌|招牌|写着|写[成为]|写[‘\"“]|字幕|台词|对话|text|caption|letter", re.I)
+_DISPLAY_MENTION_RE = re.compile(r"@[^@\s()（）]{1,40}[（(]([0-9]{4,12})[)）]")
 _QQ_NUMBER_RE = re.compile(
     r"(?<![A-Za-z0-9_@])(?:qq\s*[:：]?\s*)?([1-9]\d{4,11})(?![A-Za-z0-9_])",
     re.I,
@@ -313,8 +314,11 @@ def _parse(response: Any, image_count: int, allowed_ids: set[str]) -> dict[str, 
     return value
 
 
-def _validate_prompt_mentions(text: str, original: str) -> None:
+def _validate_prompt_mentions(
+    text: str, original: str, *, bound_ids: Optional[set[str]] = None,
+) -> None:
     """Reject leaked routing metadata, preserving explicitly requested image text."""
+    text = _clean_bound_display_mentions(text, bound_ids)
     for match in list(_PROTOCOL_RE.finditer(text)) + list(_NUMERIC_AT_RE.finditer(text)):
         marker = match.group(0)
         original_pos = original.find(marker)
@@ -328,6 +332,17 @@ def _validate_prompt_mentions(text: str, original: str) -> None:
             raise IdentityRoleError("人物与参考图绑定失败：结果仍含平台身份标记，未提交生图。")
 
 
+def _clean_bound_display_mentions(text: str, bound_ids: Optional[set[str]] = None) -> str:
+    """Remove display mentions like @昵称(12345) for already-bound identities."""
+    bound_ids = bound_ids or set()
+    if not bound_ids:
+        return text
+    return _DISPLAY_MENTION_RE.sub(
+        lambda match: " " if match.group(1) in bound_ids else match.group(0),
+        str(text or ""),
+    )
+
+
 def apply_role_bindings(prompt: str, metadata: Mapping, original: str) -> str:
     """Render a previously validated role plan onto this shot's own prompt.
 
@@ -336,7 +351,17 @@ def apply_role_bindings(prompt: str, metadata: Mapping, original: str) -> str:
     """
     for role in sorted(metadata.get("reference_roles", []), key=lambda row: row["image_index"]):
         prompt += f"\n参考图{role['image_index']}（{role['role']}）：{role['instruction']}"
-    _validate_prompt_mentions(prompt, original)
+    bound_ids = {
+        str(item.get("user_id") or "").strip()
+        for item in metadata.get("identity_candidates", [])
+    }
+    bound_ids.update(
+        str(item.get("user_id") or "").strip()
+        for item in metadata.get("identity_targets", [])
+    )
+    bound_ids.discard("")
+    prompt = _clean_bound_display_mentions(prompt, bound_ids)
+    _validate_prompt_mentions(prompt, original, bound_ids=bound_ids)
     if len(prompt) > MAX_ROLE_OUTPUT_CHARS:
         raise IdentityRoleError("人物与参考图绑定失败：完整提示词超长，未截断或提交。")
     return prompt
@@ -429,10 +454,14 @@ async def bind_generation_roles(
         )
     except Exception as exc:
         raise IdentityRoleError("人物与参考图绑定失败：文本模型调用失败，本次未提交生图。") from exc
-    plan = _parse(response, len(refs), {item["user_id"] for item in candidates})
-    _validate_prompt_mentions(plan["prompt"], original)
+    candidate_ids = {item["user_id"] for item in candidates}
+    plan = _parse(response, len(refs), candidate_ids)
+    plan["prompt"] = _clean_bound_display_mentions(plan["prompt"], candidate_ids)
+    _validate_prompt_mentions(plan["prompt"], original, bound_ids=candidate_ids)
     for role in [*plan["reference_roles"], *plan["identity_targets"]]:
-        _validate_prompt_mentions(role["role"] + " " + role["instruction"], original)
+        _validate_prompt_mentions(
+            role["role"] + " " + role["instruction"], original, bound_ids=candidate_ids,
+        )
     by_id = {item["user_id"]: item for item in candidates}
     selected = [by_id[item["user_id"]] for item in plan["identity_targets"]]
     existing_indices = {item["user_id"]: next((index for index, ref in enumerate(refs, 1)

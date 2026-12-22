@@ -543,3 +543,72 @@ def test_avatar_meme_request_reaches_real_draw_runner_without_selfie_contract(tm
         assert "自拍" not in call.args[0]
         assert "【shot:" not in call.args[0]
     plugin._ensure_daily_selfie_schedule.assert_not_called()
+
+
+def test_clear_image_turn_removes_shell_and_python_tools_and_adds_execution_rule(tmp_path):
+    from astrbot_plugin_selfie_image.generation.auto_image_router import IMAGE_REQUEST_EXECUTION_RULE
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.schedule_inject_into_chat = False
+    tools = SimpleNamespace(tools=[
+        SimpleNamespace(name="generate_image"),
+        SimpleNamespace(name="generate_selfie"),
+        SimpleNamespace(name="astrbot_execute_shell"),
+        SimpleNamespace(name="astrbot_execute_python"),
+        SimpleNamespace(name="web_search"),
+        SimpleNamespace(name="send_message_to_user"),
+    ])
+    req = SimpleNamespace(system_prompt="base", func_tool=tools)
+
+    asyncio.run(plugin.inject_image_tool_rules(make_event("画一个你的版本"), req))
+
+    assert [tool.name for tool in req.func_tool.tools] == [
+        "generate_image", "generate_selfie", "send_message_to_user",
+    ]
+    assert IMAGE_REQUEST_EXECUTION_RULE in req.system_prompt
+    assert "禁止使用 shell、python" in req.system_prompt
+
+
+def test_non_image_chat_keeps_existing_tools_and_no_image_execution_rule(tmp_path):
+    from astrbot_plugin_selfie_image.generation.auto_image_router import IMAGE_REQUEST_EXECUTION_RULE
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.schedule_inject_into_chat = False
+    tools = SimpleNamespace(tools=[
+        SimpleNamespace(name="generate_image"),
+        SimpleNamespace(name="astrbot_execute_shell"),
+        SimpleNamespace(name="web_search"),
+    ])
+    req = SimpleNamespace(system_prompt="base", func_tool=tools)
+
+    asyncio.run(plugin.inject_image_tool_rules(make_event("今天天气怎么样"), req))
+
+    assert [tool.name for tool in req.func_tool.tools] == [
+        "generate_image", "astrbot_execute_shell", "web_search",
+    ]
+    assert IMAGE_REQUEST_EXECUTION_RULE not in req.system_prompt
+
+
+@pytest.mark.parametrize("text", [
+    "帮我看看这个插件源码为什么报错",
+    "画图功能怎么配置",
+    "自拍是什么意思",
+    "看看腿是什么梗",
+])
+def test_image_word_questions_and_code_requests_do_not_narrow_tools(tmp_path, text):
+    from astrbot_plugin_selfie_image.generation.auto_image_router import IMAGE_REQUEST_EXECUTION_RULE
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.schedule_inject_into_chat = False
+    tools = SimpleNamespace(tools=[
+        SimpleNamespace(name="generate_image"),
+        SimpleNamespace(name="astrbot_execute_shell"),
+    ])
+    req = SimpleNamespace(system_prompt="base", func_tool=tools)
+
+    asyncio.run(plugin.inject_image_tool_rules(make_event(text), req))
+
+    assert [tool.name for tool in req.func_tool.tools] == [
+        "generate_image", "astrbot_execute_shell",
+    ]
+    assert IMAGE_REQUEST_EXECUTION_RULE not in req.system_prompt

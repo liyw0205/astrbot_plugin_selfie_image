@@ -47,6 +47,41 @@ IMAGE_TOOL_ROUTING_RULES = (
     "超过16帧且上游没有返回GIF时尝试本地分镜合成；已有GIF直接使用。"
 )
 
+IMAGE_REQUEST_EXECUTION_RULE = (
+    "当前用户是在请求生成或修改图片（包括自拍、图生图、合影、看看你、看看腿、看看COS、重画等），"
+    "不是代码、插件维护或运行环境排查任务。"
+    "本轮必须直接调用生图工具（generate_image、generate_selfie、retry_last_generation、get_image_task_status）；"
+    "禁止使用 shell、python、文件读写、网页搜索、浏览器或其他工具调查插件源码、配置或运行环境，"
+    "除非用户明确要求修改代码。"
+    "不要因为生图工具返回失败或超时，就改用无关工具继续排查；按 IMAGE_TASK/工具返回的事实简短说明并停止。"
+)
+
+_IMAGE_GENERATION_COMMANDS = (
+    "画", "生图", "自拍", "合影", "合照", "看看你", "看看腿", "看看COS",
+    "图生图", "文生图",
+)
+_CLEAR_IMAGE_REQUEST_RE = re.compile(
+    r"(?:"
+    r"(?:帮我|给我|请|麻烦|帮忙|来|要|想|可以|能不能|能|再|重新)?\s*画"
+    r"(?:一下|一张|一幅|一个|一只|个|张|图|成|出来|我|你|他|她|它|这|那)"
+    r"|(?:帮我|给我|请|麻烦|帮忙)?\s*(?:绘制|出图)"
+    r"|(?:生成|做|来|拍|重画|重新画|重生成|再画|重新生成|再来)\s*"
+    r"(?:一下|一张|一幅|一个|一只|个|张|份)?\s*"
+    r"(?:图|图片|画面|照片|自拍|合影|合照|同框|版本|插画|立绘|头像|壁纸|表情包|我|你|他|她|它|这|那)"
+    r"|(?:来|做|生成|拍)(?:一个|一张|个|张)?[^，。！？!?]{0,20}版本"
+    r"|(?:来|拍)(?:一张|张)(?:$|[\s，。！？!?])"
+    r"|(?:重画|重新画|再画|重生成|重新生成|再来一张|再生成一张|重来一张)"
+    r"|(?:改图|图生图|文生图|换成我的头像|改成我的头像|用我的头像|按我的头像|换成我|变成我|画成我)"
+    r"|(?:看看(?:你的?)?(?:你|腿|cos))"
+    r"|^(?:请|帮我|给我|来|拍|要|想)?(?:自拍|合影|合照|同框)(?:$|[\s，。！？!?])"
+    r")",
+    re.IGNORECASE,
+)
+_CLEAR_IMAGE_QUESTION_RE = re.compile(
+    r"(?:什么意思|是什么|怎么|为什么|如何|能不能解释|吗[？?]?)",
+    re.IGNORECASE,
+)
+
 
 @dataclass(frozen=True)
 class ImageRoute:
@@ -112,6 +147,34 @@ def local_image_route(text: str, has_refs: bool, bot_name: str = "") -> Tuple[Im
     if re.search(r"(?:一个|一位|两个|几位|人物|女孩|男孩|朋友|角色).{0,20}(?:自拍|合照|合影|同框)|形象照", compact):
         return ImageRoute("img2img" if has_refs else "text2img"), True
     return ImageRoute("img2img" if has_refs else "text2img"), False
+
+
+def is_clear_image_generation_request(event: Any) -> bool:
+    """Whether the current turn is unambiguously an image-generation request.
+
+    This is deliberately narrower than the full semantic router: it is used
+    only to narrow tools for the turn and add an execution contract.  The
+    conversation LLM still makes the final generation decision.
+    """
+    if event is None:
+        return False
+    try:
+        if extract_command_mention_ids(event, _IMAGE_GENERATION_COMMANDS) is not None:
+            return True
+    except Exception:
+        pass
+    text = routing_request(event, "")
+    if not text:
+        return False
+    try:
+        route, protected = local_image_route(text, False)
+        if protected and not _CLEAR_IMAGE_QUESTION_RE.search(text):
+            return True
+    except Exception:
+        pass
+    if _CLEAR_IMAGE_QUESTION_RE.search(text):
+        return False
+    return bool(_CLEAR_IMAGE_REQUEST_RE.search(text))
 
 
 def routing_request(event: Any, fallback: str) -> str:

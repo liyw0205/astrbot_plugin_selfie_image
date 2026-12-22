@@ -98,7 +98,13 @@ from .generation.image_workflow import run_image_generation_workflow
 from .generation.counted_workflow import CountedGenerationWorkflow
 from .generation.image_command_service import ImageCommandService
 from .prompts.command_parser import REFERENCE_ASPECT, extract_gif_frame_hint, extract_output_format
-from .generation.auto_image_router import AutoImageRouter, IMAGE_TOOL_ROUTING_RULES, routing_request
+from .generation.auto_image_router import (
+    AutoImageRouter,
+    IMAGE_REQUEST_EXECUTION_RULE,
+    IMAGE_TOOL_ROUTING_RULES,
+    is_clear_image_generation_request,
+    routing_request,
+)
 from .generation.image_prompt_service import ImagePromptService
 from .generation.runtime_service import (
     GenerationRuntimeService,
@@ -804,6 +810,36 @@ class SelfieImagePlugin(
         system_prompt = str(getattr(req, "system_prompt", "") or "")
         if IMAGE_TOOL_ROUTING_RULES not in system_prompt:
             req.system_prompt = (system_prompt + "\n\n" + IMAGE_TOOL_ROUTING_RULES).strip()
+        if is_clear_image_generation_request(event):
+            self._narrow_image_turn_tools(req)
+            current = str(getattr(req, "system_prompt", "") or "")
+            if IMAGE_REQUEST_EXECUTION_RULE not in current:
+                req.system_prompt = (current + "\n\n" + IMAGE_REQUEST_EXECUTION_RULE).strip()
+
+    @staticmethod
+    def _narrow_image_turn_tools(req: Any) -> None:
+        """Remove unrelated tools for a clear image turn.
+
+        A generation request is a user task, not an invitation to inspect the
+        plugin's source tree. Keeping shell/python/web tools available lets a
+        model wander into a long debugging loop after a tool failure.
+        """
+        allowed = {
+            "generate_image", "generate_selfie", "retry_last_generation",
+            "get_image_task_status", "send_message_to_user",
+        }
+        toolset = getattr(req, "func_tool", None)
+        tools = getattr(toolset, "tools", None)
+        if isinstance(tools, list):
+            kept = [tool for tool in tools if getattr(tool, "name", "") in allowed]
+            try:
+                toolset.tools = kept
+            except Exception:
+                # Fall back to the public ToolSet.remove_tool API.
+                for tool in list(tools):
+                    name = getattr(tool, "name", "")
+                    if name and name not in allowed and callable(getattr(toolset, "remove_tool", None)):
+                        toolset.remove_tool(name)
 
     @filter.on_llm_request()
     async def inject_daily_schedule(self, event: AstrMessageEvent, req: Any) -> None:
