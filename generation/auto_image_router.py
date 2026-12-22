@@ -70,6 +70,32 @@ OTHER_MEMBER_MESSAGE_RULE = (
     "只做自然简短的文字回应，或保持沉默。"
 )
 
+ORDINARY_TURN_RULE = (
+    "本轮按普通聊天处理，不是代码、插件维护或运行环境排查任务。"
+    "禁止使用 shell、python、文件读写、grep、数据库查询或网页工具去查看插件源码、配置、日志、生成记录或运行环境；"
+    "禁止为回答一条普通消息而连续调用工具。不知道就直接说不知道，闲聊就正常接话。"
+    "只有当用户明确要求修改代码、排查报错、查看日志或调整配置时才允许使用这些工具。"
+)
+
+_CODE_REQUEST_RE = re.compile(
+    r"(?:改|修|看|查|排查|分析|调试|重构|实现)[^。！？!?]{0,8}"
+    r"(?:代码|源码|插件|报错|异常|日志|堆栈|配置|实现|函数|模块|接口)"
+    r"|源码|代码仓库|\bgit\b|pytest|traceback|\bshell\b|部署脚本|环境变量|"
+    r"修改?一下[^。！？!?]{0,6}(?:代码|插件|逻辑|bug)",
+    re.IGNORECASE,
+)
+
+
+def is_code_or_dev_request(event: Any) -> bool:
+    """Whether the user explicitly asks for code/plugin/environment work."""
+    if event is None:
+        return False
+    try:
+        text = routing_request(event, "") or ""
+    except Exception:
+        return False
+    return bool(_CODE_REQUEST_RE.search(str(text)))
+
 _IMAGE_GENERATION_COMMANDS = (
     "画", "生图", "自拍", "合影", "合照", "看看你", "看看腿", "看看COS",
     "图生图", "文生图",

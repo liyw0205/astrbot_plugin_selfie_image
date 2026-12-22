@@ -67,6 +67,7 @@ APPROVED_RUNTIME_ADDITIONS = frozenset({
     "generation/forward_materials.py",
     "generation/reverse_material_service.py",
     "generation/identity_roles.py",
+    "generation/image_intent_gate.py",
     "generation/selfie_batch_workflow.py",
     "generation/selfie_workflow.py",
     "generation/help_poster.py",

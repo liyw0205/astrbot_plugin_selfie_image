@@ -103,10 +103,14 @@ from .generation.auto_image_router import (
     IMAGE_REQUEST_EXECUTION_RULE,
     IMAGE_TOOL_ROUTING_RULES,
     OTHER_MEMBER_MESSAGE_RULE,
+    ORDINARY_TURN_RULE,
+    _current_message_mentions_bot,
     addressee_is_other_member,
+    is_code_or_dev_request,
     is_clear_image_generation_request,
     routing_request,
 )
+from .generation.image_intent_gate import judge_image_intent
 from .generation.image_prompt_service import ImagePromptService
 from .generation.runtime_service import (
     GenerationRuntimeService,
@@ -823,10 +827,18 @@ class SelfieImagePlugin(
             # reply to the bot's own image that explicitly @s another member is
             # a normal message for that member, not an image skill request.
             self._suppress_image_turn_tools(req)
-            if addressee_is_other_member(event, bot_ids):
+            if not is_code_or_dev_request(event):
+                # Without this, the model reaches for shell/python and starts
+                # reading plugin source instead of answering in one step.
+                self._suppress_code_tools(req)
+                rule = (
+                    OTHER_MEMBER_MESSAGE_RULE
+                    if addressee_is_other_member(event, bot_ids)
+                    else ORDINARY_TURN_RULE
+                )
                 current = str(getattr(req, "system_prompt", "") or "")
-                if OTHER_MEMBER_MESSAGE_RULE not in current:
-                    req.system_prompt = (current + "\n\n" + OTHER_MEMBER_MESSAGE_RULE).strip()
+                if rule not in current:
+                    req.system_prompt = (current + "\n\n" + rule).strip()
             return
         system_prompt = str(getattr(req, "system_prompt", "") or "")
         if IMAGE_TOOL_ROUTING_RULES not in system_prompt:
@@ -877,6 +889,29 @@ class SelfieImagePlugin(
             except Exception:
                 pass
         for name in image_tools:
+            if callable(getattr(toolset, "remove_tool", None)):
+                try:
+                    toolset.remove_tool(name)
+                except Exception:
+                    pass
+
+    @staticmethod
+    def _suppress_code_tools(req: Any) -> None:
+        """Remove code/environment tools from a non-development chat turn."""
+        blocked = {
+            "astrbot_execute_shell", "astrbot_execute_python", "astrbot_shell_session",
+            "astrbot_file_read_tool", "astrbot_file_write_tool", "astrbot_file_edit_tool",
+            "astrbot_grep_tool", "get_group_member_list",
+        }
+        toolset = getattr(req, "func_tool", None)
+        tools = getattr(toolset, "tools", None)
+        if isinstance(tools, list):
+            try:
+                toolset.tools = [tool for tool in tools if getattr(tool, "name", "") not in blocked]
+                return
+            except Exception:
+                pass
+        for name in blocked:
             if callable(getattr(toolset, "remove_tool", None)):
                 try:
                     toolset.remove_tool(name)
@@ -1628,7 +1663,13 @@ class SelfieImagePlugin(
     def _tool_soft_fail(self, error: str, fallback: str = "") -> str:
         if error in {NAI_MODEL_UNAVAILABLE, NAI_LLM_REQUEST_DISALLOWED}:
             return f"[TOOL_FAILED] {error}\n请直接告知用户这条提示，不要改用其他模型重试。"
-        return tool_soft_fail(error, fallback, self._friendly_user_error_message)
+        message = tool_soft_fail(error, fallback, self._friendly_user_error_message)
+        # A failed image call must end the turn, not start a source-code
+        # investigation through shell/python tools.
+        return (
+            f"{message}\n本轮不要读取或修改插件源码，也不要调用 shell/python、文件或数据库工具排查；"
+            "把这条失败原因如实简短告知用户即可。"
+        )
 
     def _tool_unavailable(self, fallback: str) -> str:
         return tool_unavailable(fallback)
@@ -5553,6 +5594,82 @@ class SelfieImagePlugin(
         """
         logger.debug("[SelfieImage] natural retry left to conversation planner")
         return None
+
+    @_event_message_handler(_ALL_EVENT_MESSAGES, priority=1200)
+    async def gate_llm_image_intent(self, event: AstrMessageEvent) -> None:
+        """Judge image intent with exactly one LLM request, then execute directly.
+
+        This bypasses the main agent tool loop for image requests: one bounded
+        request with the recent 15-message context decides, and the generation
+        runs through the existing durable task path with ``stop_event``.
+        """
+        if not getattr(getattr(self, "config", None), "image_enable_llm_tool", False):
+            return
+        if event is None:
+            return
+        try:
+            if is_image_generation_command(event):
+                return
+        except Exception:
+            return
+        try:
+            raw = str(extract_event_text(event) or "").strip()
+        except Exception:
+            raw = ""
+        if not raw or raw.startswith(("/", "／", "!", "！", ".")):
+            return
+        addressed = False
+        try:
+            addressed = bool(getattr(event, "is_at_or_wake_command", False))
+        except Exception:
+            addressed = False
+        if not addressed:
+            try:
+                addressed = _current_message_mentions_bot(event, self._bot_account_ids(event))
+            except Exception:
+                addressed = False
+        if not addressed:
+            return
+        try:
+            buckets = extract_structured_image_sources(
+                event, include_at_avatar=True, allow_sender_avatar=True,
+            )
+            has_refs = any(buckets.values())
+        except Exception:
+            has_refs = False
+        decision = await judge_image_intent(self, event, request_text=raw, has_refs=has_refs)
+        if not decision or not decision.get("is_image"):
+            return
+        mode = str(decision.get("mode") or "")
+        prompt = str(decision.get("prompt") or "")
+        count = int(decision.get("count") or 1)
+        aspect = str(decision.get("aspect_ratio") or "")
+        event.stop_event()
+        if mode in {"selfie", "group", "cos", "legs", "look"}:
+            result = await self.tool_generate_selfie(
+                event, action=prompt, count=count, aspect_ratio=aspect,
+            )
+        else:
+            result = await self.tool_generate_image(
+                event, prompt=prompt, count=count, aspect_ratio=aspect,
+            )
+        reply = self._gate_reply_text(str(result or ""))
+        if reply:
+            try:
+                await event.send(reply_result(self, event, reply))
+            except Exception:
+                logger.debug("[SelfieImage] gate reply send failed", exc_info=True)
+
+    @staticmethod
+    def _gate_reply_text(result: str) -> str:
+        line = str(result or "").strip().splitlines()[0] if str(result or "").strip() else ""
+        if line.startswith("[IMAGE_TASK]"):
+            return "好，这就开始画，稍等一下～"
+        if line.startswith("[TOOL_FAILED]"):
+            return line[len("[TOOL_FAILED]"):].strip() or "这次没有提交成功，稍后再试试。"
+        if line.startswith("[TOOL_UNAVAILABLE]"):
+            return line[len("[TOOL_UNAVAILABLE]"):].strip() or "这会儿没法生图。"
+        return ""
 
     @LLM_TOOL(name="generate_image")
     async def tool_generate_image(
