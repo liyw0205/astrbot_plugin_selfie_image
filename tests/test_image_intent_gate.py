@@ -130,3 +130,189 @@ def test_identity_planner_accepts_ai_persona_image_index():
     assert "ai_persona_image_index" in IDENTITY_ROLE_SYSTEM
     assert "AI 形象参考图" in IDENTITY_ROLE_SYSTEM
     assert "不套用 /自拍 /看看COS /看看腿 /合影 指令的合同与规则" in IDENTITY_ROLE_SYSTEM
+
+
+def test_gate_authentication_and_previous_generation_are_separate_from_ai_persona():
+    from astrbot_plugin_selfie_image.generation.image_intent_gate import (
+        gate_rejects_ai_persona, replace_ai_subject,
+    )
+
+    ai_names = ["心酱+个人版", "心酱"]
+    assert gate_rejects_ai_persona("画一个析哩的版本", ai_names) == (True, "析哩")
+    assert gate_rejects_ai_persona("画一个我的版本", ai_names) == (True, "")
+    assert gate_rejects_ai_persona("画一个你的版本", ai_names) == (False, "")
+    assert gate_rejects_ai_persona("画一个心酱的版本", ai_names) == (False, "")
+    assert gate_rejects_ai_persona("画一只猫", ai_names) == (False, "")
+
+    assert replace_ai_subject(
+        "参考附图1的构图、场景与风格，画一个心酱的版本，主体为心酱，保持原图整体氛围。",
+        "析哩", ai_names,
+    ) == "参考附图1的构图、场景与风格，画一个析哩的版本，主体为析哩，保持原图整体氛围。"
+
+
+def test_previous_generation_info_exposes_recent_request_and_image():
+    import time
+
+    from astrbot_plugin_selfie_image.generation.image_intent_gate import previous_generation_info
+
+    record = {
+        "id": "r1",
+        "generated_image_paths": ["generated_prev.png"],
+        "request_data": {"audit_prompt": "画一个我的版本"},
+        "time": "2026-12-23 11:47:37",
+        "created_ts": time.time() - 60,
+        "image_code": "SYXG6J",
+    }
+    plugin = SimpleNamespace(
+        _last_llm_generation=lambda event: {"source_record_id": "r1"},
+        get_record_for_web=lambda record_id: record if record_id == "r1" else None,
+        get_cached_image_info=lambda path: {"exists": True},
+        recent_generated_record_for_event=lambda event: None,
+    )
+
+    info = previous_generation_info(plugin, object())
+
+    assert info["available"] is True
+    assert info["request"] == "画一个我的版本"
+    assert info["image_path"] == "generated_prev.png"
+    assert info["image_code"] == "SYXG6J"
+
+    stale = dict(record, created_ts=time.time() - 7 * 3600)
+    plugin.get_record_for_web = lambda record_id: stale
+    assert previous_generation_info(plugin, object()) is None
+
+
+def test_judge_payload_includes_previous_generation_without_internal_path():
+    from astrbot_plugin_selfie_image.generation.image_intent_gate import judge_image_intent
+
+    plugin = SimpleNamespace(
+        _call_text_llm=AsyncMock(return_value='{"is_image":false}'),
+        _recent_context_records_async=AsyncMock(return_value=[]),
+    )
+    asyncio.run(judge_image_intent(
+        plugin, None, request_text="画一个析哩的版本", has_refs=False,
+        previous_generation={
+            "available": True, "request": "画一个我的版本",
+            "image_code": "SYXG6J", "time": "2026-12-23 11:47:37",
+            "image_path": "generated_prev.png",
+        },
+        ai_names=["心酱+个人版"],
+    ))
+
+    payload = json.loads(plugin._call_text_llm.await_args.args[1])
+    assert payload["previous_generation"]["request"] == "画一个我的版本"
+    assert "image_path" not in payload["previous_generation"]
+    assert "心酱" in payload["ai_names"]
+    system = plugin._call_text_llm.await_args.kwargs["system"]
+    assert "previous_generation" in system and "use_previous_image" in system
+    assert "不要把“上一张生成图”当成 AI 自身形象" in system
+
+
+def test_gate_uses_previous_generated_image_for_named_third_party(tmp_path, monkeypatch):
+    import astrbot_plugin_selfie_image.main as main_module
+    from tests.test_auto_image_routing import make_event, make_plugin
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.image_enable_llm_tool = True
+    plugin._run_llm_image_request = AsyncMock(return_value='[IMAGE_TASK] {"accepted": true, "status": "queued"}')
+    plugin._send_progress_text = AsyncMock()
+    event = make_event("画一个析哩的版本")
+    event.is_at_or_wake_command = True
+    event.stop_event = lambda: setattr(event, "_stopped", True)
+    event.send = AsyncMock()
+    monkeypatch.setattr(main_module, "resolve_framework_persona", AsyncMock(
+        return_value=SimpleNamespace(name="心酱+个人版"),
+    ))
+    monkeypatch.setattr(main_module, "previous_generation_info", lambda *_a, **_k: {
+        "available": True, "request": "画一个我的版本", "image_code": "SYXG6J",
+        "time": "2026-12-23 11:47:37", "age_seconds": 900,
+        "image_path": "generated_c1307b49e4e0b2.png", "record_id": "r1",
+    })
+    monkeypatch.setattr(main_module, "judge_image_intent", AsyncMock(return_value={
+        "is_image": True,
+        "mode": "img2img",
+        "prompt": "参考附图1的构图、场景与风格，画一个心酱的版本，主体为心酱，保持原图整体氛围。",
+        "count": 1,
+        "aspect_ratio": "",
+        "use_sender_avatar": False,
+        "use_context_identity": False,
+        "use_ai_persona": True,
+        "use_previous_image": False,
+    }))
+
+    asyncio.run(plugin.gate_llm_image_intent(event))
+
+    assert getattr(event, "_stopped", False) is True
+    plugin._run_llm_image_request.assert_awaited_once()
+    call = plugin._run_llm_image_request.await_args
+    route = call.kwargs["route_override"]
+    assert route.use_ai_persona is False
+    assert route.use_previous_image is True
+    assert route.mode == "img2img"
+    assert route.previous_image_source == "generated_c1307b49e4e0b2.png"
+    assert call.args[1].startswith("参考附图1的构图、场景与风格，画一个析哩的版本，主体为析哩")
+    event.send.assert_awaited_once()
+
+
+def test_version_followup_fallback_uses_previous_image_when_gate_does_not(tmp_path, monkeypatch):
+    import astrbot_plugin_selfie_image.main as main_module
+    from tests.test_auto_image_routing import make_event, make_plugin
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.image_enable_llm_tool = True
+    plugin._run_llm_image_request = AsyncMock(return_value='[IMAGE_TASK] {"accepted": true, "status": "queued"}')
+    event = make_event("画一个析哩的版本")
+    event.is_at_or_wake_command = True
+    event.stop_event = lambda: setattr(event, "_stopped", True)
+    event.send = AsyncMock()
+    monkeypatch.setattr(main_module, "resolve_framework_persona", AsyncMock(
+        return_value=SimpleNamespace(name="心酱+个人版"),
+    ))
+    monkeypatch.setattr(main_module, "previous_generation_info", lambda *_a, **_k: {
+        "available": True, "request": "画一个我的版本", "image_path": "generated_prev.png",
+    })
+    monkeypatch.setattr(main_module, "judge_image_intent", AsyncMock(return_value={
+        "is_image": True, "mode": "text2img", "prompt": "画一个析哩的版本", "count": 1,
+        "aspect_ratio": "", "use_sender_avatar": False, "use_context_identity": False,
+        "use_ai_persona": False, "use_previous_image": False,
+    }))
+
+    asyncio.run(plugin.gate_llm_image_intent(event))
+
+    call = plugin._run_llm_image_request.await_args
+    route = call.kwargs["route_override"]
+    assert route.use_previous_image is True
+    assert route.mode == "img2img"
+    assert route.previous_image_source == "generated_prev.png"
+
+
+def test_gate_keeps_ai_persona_for_explicit_self_request(tmp_path, monkeypatch):
+    import astrbot_plugin_selfie_image.main as main_module
+    from tests.test_auto_image_routing import make_event, make_plugin
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.image_enable_llm_tool = True
+    plugin._run_llm_image_request = AsyncMock(return_value='[IMAGE_TASK] {"accepted": true, "status": "queued"}')
+    event = make_event("画一个你的版本")
+    event.is_at_or_wake_command = True
+    event.stop_event = lambda: setattr(event, "_stopped", True)
+    event.send = AsyncMock()
+    monkeypatch.setattr(main_module, "resolve_framework_persona", AsyncMock(
+        return_value=SimpleNamespace(name="心酱+个人版"),
+    ))
+    monkeypatch.setattr(main_module, "previous_generation_info", lambda *_a, **_k: {
+        "available": True, "request": "画一个我的版本", "image_path": "generated_prev.png",
+    })
+    monkeypatch.setattr(main_module, "judge_image_intent", AsyncMock(return_value={
+        "is_image": True, "mode": "img2img", "prompt": "画一个心酱的版本", "count": 1,
+        "aspect_ratio": "", "use_sender_avatar": False, "use_context_identity": False,
+        "use_ai_persona": True, "use_previous_image": False,
+    }))
+
+    asyncio.run(plugin.gate_llm_image_intent(event))
+
+    call = plugin._run_llm_image_request.await_args
+    route = call.kwargs["route_override"]
+    assert route.use_ai_persona is True
+    assert route.use_previous_image is False
+    assert call.args[1] == "画一个心酱的版本"

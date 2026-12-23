@@ -111,7 +111,13 @@ from .generation.auto_image_router import (
     is_clear_image_generation_request,
     routing_request,
 )
-from .generation.image_intent_gate import judge_image_intent
+from .generation.image_intent_gate import (
+    gate_rejects_ai_persona,
+    judge_image_intent,
+    previous_generation_info,
+    replace_ai_subject,
+    version_followup_request,
+)
 from .generation.image_prompt_service import ImagePromptService
 from .generation.runtime_service import (
     GenerationRuntimeService,
@@ -5650,23 +5656,76 @@ class SelfieImagePlugin(
             identity_candidates = await resolve_identity_candidates(self, event, raw)
         except Exception:
             identity_candidates = []
+        ai_names: List[str] = []
+        try:
+            framework_persona = await resolve_framework_persona(getattr(self, "context", None), event)
+            if str(getattr(framework_persona, "name", "") or "").strip():
+                ai_names.append(str(framework_persona.name).strip())
+        except Exception:
+            pass
+        previous_generation = previous_generation_info(self, event)
         decision = await judge_image_intent(
             self, event, request_text=raw, has_refs=has_refs,
             identity_candidates=identity_candidates,
             reference_sources=reference_sources,
+            previous_generation=previous_generation,
+            ai_names=ai_names,
         )
         if not decision or not decision.get("is_image"):
             return
         prompt = str(decision.get("prompt") or "")
         count = int(decision.get("count") or 1)
         aspect = str(decision.get("aspect_ratio") or "")
+        mode = str(decision.get("mode") or "text2img")
+        use_ai_persona = bool(decision.get("use_ai_persona"))
+        use_previous_image = bool(decision.get("use_previous_image"))
+        rejected_ai, subject = gate_rejects_ai_persona(raw, ai_names)
+        if use_ai_persona and rejected_ai:
+            # A named other person/character must never become the AI's own
+            # persona.  Keep that name, and if the previous generated image is
+            # available this is normally a follow-up version request.
+            use_ai_persona = False
+            if subject:
+                prompt = replace_ai_subject(prompt, subject, ai_names)
+            if subject and subject.casefold() not in prompt.casefold():
+                prompt = raw
+            if not subject or any(
+                str(name).casefold() in prompt.casefold()
+                for name in ai_names if str(name).strip()
+            ) or "AI 当前形象参考图" in prompt:
+                prompt = raw
+            if previous_generation and not has_refs:
+                use_previous_image = True
+                mode = "img2img"
+        elif (
+            not use_ai_persona
+            and previous_generation
+            and not has_refs
+            and mode in {"text2img", "img2img"}
+            and version_followup_request(raw, ai_names)
+        ):
+            # Clear context fallback: a version/同款 request without any
+            # current reference must build on the previous generated image.
+            use_previous_image = True
+            mode = "img2img"
+        if use_previous_image:
+            if has_refs or not previous_generation:
+                use_previous_image = False
+            elif mode != "img2img":
+                mode = "text2img"
+                use_previous_image = False
         event.stop_event()
         route = ImageRoute(
-            str(decision.get("mode") or "text2img"),
+            mode,
             use_sender_avatar=bool(decision.get("use_sender_avatar")),
             source="gate",
             use_context_identity=bool(decision.get("use_context_identity")),
-            use_ai_persona=bool(decision.get("use_ai_persona")),
+            use_ai_persona=use_ai_persona,
+            use_previous_image=use_previous_image,
+            previous_image_source=(
+                str(previous_generation.get("image_path") or "")
+                if use_previous_image and previous_generation else ""
+            ),
         )
         result = await self._run_llm_image_request(
             event, prompt, count, aspect, "", "", "", "",
@@ -5949,7 +6008,13 @@ class SelfieImagePlugin(
                     self, event, prompt, refs, ready_binding=ready,
                     include_context_identity=bool(route and route.use_context_identity),
                     force_sender=bool(route and route.use_sender_avatar),
-                    visual_materials=await resolve_visual_materials(self, event, refs),
+                    visual_materials=await resolve_visual_materials(
+                        self, event, refs,
+                        previous_source=(
+                            route.previous_image_source
+                            if route and route.use_previous_image else ""
+                        ),
+                    ),
                     ai_persona_image_index=ai_persona_image_index,
                 )
         except Exception as exc:
@@ -5993,6 +6058,10 @@ class SelfieImagePlugin(
                 "routing_source": route.source if route else "retry",
                 "use_sender_avatar": bool(route and route.use_sender_avatar),
                 "use_ai_persona": bool(route and route.use_ai_persona),
+                "use_previous_image": bool(route and route.use_previous_image),
+                "previous_image_source": str(
+                    route.previous_image_source if route and route.use_previous_image else ""
+                ),
                 "ai_persona_image_index": ai_persona_image_index,
                 "identity_context": identity_context,
                 **dict(retry_context or {}),

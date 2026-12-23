@@ -244,6 +244,57 @@ class PromptLookupMixin:
         codes = set(re.findall(r"生图编号[：:]\s*([A-Z0-9]{6})(?![A-Z0-9])", text, re.I))
         return [row for code in codes if (row := self._prompt_record_by_code(event, code))]
 
+    def recent_generated_record_for_event(self, event: Any) -> dict[str, Any] | None:
+        """Find the latest generated image for this user/chat for context reuse.
+
+        Uses the lightweight record index first; unlike ``_recent_prompt_record``
+        this must stay cheap because the intent gate runs on ordinary messages.
+        """
+        user = event_user_id(event)
+        group = event_group_id(event)
+        scope = self._context_session_key(event) if hasattr(self, "_context_session_key") else ""
+        source = str(group or user or "").strip()
+        if not source:
+            return None
+        query = getattr(self, "query_asset_records", None)
+        if not callable(query):
+            return None
+        try:
+            rows, _ = query(source=source, limit=50)
+        except Exception:
+            return None
+        getter = getattr(self, "get_record_for_web", None)
+        for row in rows or []:
+            if not isinstance(row, Mapping):
+                continue
+            if user and str(row.get("user_id") or "") and str(row.get("user_id")) != str(user):
+                continue
+            if group and str(row.get("group_id") or "") and str(row.get("group_id")) != str(group):
+                continue
+            if not row.get("generated_image_paths"):
+                continue
+            if row.get("success") is False or row.get("generation_success") is False:
+                continue
+            record: Any = None
+            record_id = str(row.get("id") or "").strip()
+            if record_id and callable(getter):
+                try:
+                    record = getter(record_id)
+                except Exception:
+                    record = None
+            if not isinstance(record, Mapping):
+                record = row
+            if user and str(record.get("user_id") or "") != str(user):
+                continue
+            if scope and record.get("lookup_scope") and str(record.get("lookup_scope")) != scope:
+                continue
+            if group and str(record.get("group_id") or "") and str(record.get("group_id")) != str(group):
+                continue
+            if not record.get("generated_image_paths"):
+                continue
+            return dict(record)
+        return None
+
     def _recent_prompt_record(self, event: Any) -> dict[str, Any] | None:
         user = event_user_id(event)
         scope = self._context_session_key(event)

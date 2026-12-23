@@ -703,3 +703,65 @@ def test_message_addressed_to_other_member_gets_no_tool_rule(tmp_path):
     assert OTHER_MEMBER_MESSAGE_RULE in req.system_prompt
     assert IMAGE_REQUEST_EXECUTION_RULE not in req.system_prompt
     assert "不要调用群成员列表" in req.system_prompt
+
+
+def test_router_loads_previous_generated_image_when_following_context(tmp_path):
+    from astrbot_plugin_selfie_image.generation.auto_image_router import ImageRoute
+
+    plugin = make_plugin(tmp_path)
+    plugin._event_reference_images_with_stats.return_value = ([], 0, 0)
+    plugin._load_cache_image_bytes = lambda rel_path: (b"previous-image", "image/png")
+    route = ImageRoute(
+        "img2img", source="gate", use_previous_image=True,
+        previous_image_source="generated_c1307b49e4e0b2.png",
+    )
+
+    refs, error = asyncio.run(AutoImageRouter(plugin).references(
+        make_event("画一个析哩的版本"), "画一个析哩的版本", route,
+    ))
+
+    assert error == ""
+    assert [ref.data for ref in refs] == [b"previous-image"]
+    assert refs[0].source_url == "generated_c1307b49e4e0b2.png"
+    prompt = AutoImageRouter.reference_prompt("画一个析哩的版本", route, refs)
+    assert "参考图1是上一张生成图" in prompt
+    assert "不要机械照搬上一张图中的人物身份" in prompt
+
+
+def test_visual_materials_mark_previous_generation_as_visual_reference(tmp_path):
+    from astrbot_plugin_selfie_image.generation.identity_roles import resolve_visual_materials
+
+    plugin = make_plugin(tmp_path)
+    refs = [ImageReference(b"previous-image", source_url="generated_c1307b49e4e0b2.png")]
+    materials = asyncio.run(resolve_visual_materials(
+        plugin, make_event("画一个析哩的版本"), refs,
+        previous_source="generated_c1307b49e4e0b2.png",
+    ))
+
+    assert materials == [{"image_index": 1, "source": "previous_generation"}]
+
+
+def test_llm_prepare_uses_previous_generation_as_template_reference(tmp_path):
+    from astrbot_plugin_selfie_image.generation.auto_image_router import ImageRoute
+
+    plugin = make_plugin(tmp_path)
+    plugin._event_reference_images_with_stats.return_value = ([], 0, 0)
+    plugin._load_cache_image_bytes = lambda rel_path: (b"previous-image", "image/png")
+    event = make_event("画一个析哩的版本")
+    route = ImageRoute(
+        "img2img", source="gate", use_previous_image=True,
+        previous_image_source="generated_c1307b49e4e0b2.png",
+    )
+
+    asyncio.run(plugin._run_llm_image_request(
+        event,
+        "参考附图1的构图、场景与风格，画一个析哩的版本，主体为析哩。",
+        route_override=route,
+    ))
+
+    assert plugin.captured["source"] == "llm-generate-image"
+    assert [ref.data for ref in plugin.captured["reference_images"]] == [b"previous-image"]
+    summary = plugin.captured["summary"]
+    assert summary["use_previous_image"] is True
+    assert summary["generation_mode"] == "img2img"
+    assert "参考图1是上一张生成图" in summary["original_prompt"]

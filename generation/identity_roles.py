@@ -45,7 +45,9 @@ def _qq_avatar(user_id: str) -> str:
     return f"https://q4.qlogo.cn/headimg_dl?dst_uin={user_id}&spec=640"
 
 
-async def resolve_visual_materials(plugin: Any, event: Any, refs: list[ImageReference]) -> list[dict]:
+async def resolve_visual_materials(
+    plugin: Any, event: Any, refs: list[ImageReference], *, previous_source: str = "",
+) -> list[dict]:
     """Label each reference with its collection origin for the role planner.
 
     Quote/forward images default to visual material (template/composition);
@@ -54,9 +56,18 @@ async def resolve_visual_materials(plugin: Any, event: Any, refs: list[ImageRefe
     refs (identity planner additions) fall back to "extra".
     """
     materials = [{"image_index": index, "source": "extra"} for index in range(1, len(refs) + 1)]
+    previous = str(previous_source or "").strip()
+
+    def mark_previous() -> list[dict]:
+        if previous:
+            for index, ref in enumerate(refs):
+                if str(getattr(ref, "source_url", "") or "").strip() == previous:
+                    materials[index]["source"] = "previous_generation"
+        return materials
+
     collector_factory = getattr(plugin, "_reference_collector", None)
     if not callable(collector_factory):
-        return materials
+        return mark_previous()
     try:
         collector = await collector_factory(
             event,
@@ -71,7 +82,7 @@ async def resolve_visual_materials(plugin: Any, event: Any, refs: list[ImageRefe
         )
         buckets = collector.collect_source_buckets(event)
     except Exception:
-        return materials
+        return mark_previous()
     source_origin: dict[str, str] = {}
     for role in _MATERIAL_ORIGIN_RANK:
         for source in buckets.get(role) or []:
@@ -82,7 +93,7 @@ async def resolve_visual_materials(plugin: Any, event: Any, refs: list[ImageRefe
         origin = source_origin.get(url)
         if origin:
             materials[position - 1]["source"] = origin
-    return materials
+    return mark_previous()
 
 
 IDENTITY_ROLE_SYSTEM = """你负责把当前请求中的真实身份对象和参考图片绑定到生成提示词。
@@ -92,7 +103,7 @@ current_sender 只有请求明确表达“我/我的版本/换成我/画我”�
 identity_candidates 中的 qq_number/user_id 只有在原请求明确把它当作 QQ 号或人物账号时才可选；group_member/context_user 只有在原请求或会话上下文确实指这个人时才可选。不得把作品、网络角色或虚拟人物名误绑到同名群成员；没有头像依据的知名/虚构人物只保留文字设定，不要选择候选。只依据 original_request 与 conversation_context 判断身份，不要把 request 中工具改写补出的“我/他/某人”当成新授权。
 昵称/外号只是可选能力：只有 identity_candidates 里存在明确对应的人（来自有权限读取的群成员列表，或最近上下文中的“昵称(ID:QQ号)”）时才能绑定头像；候选里没有这个人时，identity_targets 必须返回空数组，prompt 按文字描述人物，绝不能编造 user_id 或拿昵称/外号当身份。不确定是否同一个人时也不要选。
 image_refs 的序号是本次真实图片顺序，按图像内容与请求语义区分底图、身份、表情/动作模板、服装、画风、场景或多人对象。不能混淆身份与衣服模特，不编造头像未显示的身材。
-visual_materials 标出每张图的来源（message=当前消息附图，quote=引用图，forward=转发图，extra=身份规划补充）。引用图和转发图默认是视觉材料（模板/构图/场景/服装），不是合影对象；只有原请求明确表达“和这张图里的人合影/画图里的人”时才可把该图作为同框人物。合影对象与人物身份优先来自 identity_candidates，不得因引用了机器人自己发的图就把引用图当成另一个合影对象。identity_candidates 的 kind 标明身份来源（mentioned_user=当前消息真实@，qq_number=用户输入的QQ号，group_member=群昵称/群名片，context_user=上下文指代，current_sender=当前发话人）。
+visual_materials 标出每张图的来源（message=当前消息附图，quote=引用图，forward=转发图，previous_generation=上一张生成图，extra=身份规划补充）。previous_generation 默认是视觉材料（构图/画风/场景/服装或主体复制），只有当前 original_request 明确说沿用上一张人物身份时才可作为身份；不要让上一张图中的人物身份替代当前点名的身份。引用图和转发图默认是视觉材料（模板/构图/场景/服装），不是合影对象；只有原请求明确表达“和这张图里的人合影/画图里的人”时才可把该图作为同框人物。合影对象与人物身份优先来自 identity_candidates，不得因引用了机器人自己发的图就把引用图当成另一个合影对象。identity_candidates 的 kind 标明身份来源（mentioned_user=当前消息真实@，qq_number=用户输入的QQ号，group_member=群昵称/群名片，context_user=上下文指代，current_sender=当前发话人）。
 当原请求是把参考图/模板改绘为某个身份候选人的版本（如“画一个@某人/QQ号/我的版本”）时：该候选人的真实头像（已在参考图中或由系统在规划后追加）才是主体身份参考，模板图只能标为底图/模板/服装/场景/画风，绝不能在 role 或 instruction 里写成“身份”“人物原型”“把参考图1中的人物当作<该身份>”或“以参考图1人物作为该身份的形象基础”。identity_targets 的 instruction 只描述如何使用该候选人的头像（保留其脸型、发型等可见特征），不得让模型改用模板图中的人物作为身份；reference_roles 里主体身份必须指向候选头像对应的真实最终序号（若规划时头像尚未在参考图中，则沿用系统追加后的序号，不要标错到模板图）。
 以上“候选头像才是主体身份”的规则只适用于普通图生图里用户点名某个真实身份（@某人、QQ号、昵称或“我的版本”）来画版本/同框的场景。自拍、看看你、看看腿、看看COS、合影（selfie/group/cos/legs/look）仍以系统提供的 AI 形象参考图（形象图/人设图/主身份图）作为 AI 主体身份的主图；用户的附图、引用图、转发图按 visual_materials 与请求语义作为服装、场景、构图、动作模板或明确指定的合影对象，不得把 AI 形象图降级成模板，也不得把模板图误当成 AI 身份。若自拍/合影里同时点名了 @某人/QQ号/“我的版本”，AI 形象仍是 AI 主角，点名候选按其角色作为同框对象或被指定的版本主体，两者按原请求语义区分而非互相替换。
 payload 中的 ai_persona_image_index 指向系统提供的 AI 形象参考图（来自形象设置图或人设图）。该图必须作为 AI 主体身份参考（role 用“AI 形象参考/主体身份”，instruction 说明只保留 AI 的脸型、发型等可见身份特征），不能标成“模板/不使用/服装/场景”，也不要求它来自 identity_candidates；用户其他引用/附图按模板、构图、服装或场景处理。这是 LLM 普通生图对 AI 自己形象的统一处理，不套用 /自拍 /看看COS /看看腿 /合影 指令的合同与规则。
