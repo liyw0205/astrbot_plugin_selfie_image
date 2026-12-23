@@ -84,18 +84,18 @@ def test_wrong_selfie_tool_uses_original_user_avatar_and_meme(tmp_path):
     assert plugin._last_llm_generation(event)["kind"] == "image"
 
 
-def test_generate_selfie_accepts_prompt_alias_and_duplicate_action(tmp_path):
+def test_generate_selfie_alias_uses_plain_image_request(tmp_path):
     plugin = make_plugin(tmp_path)
     event = make_event("看看你的自拍")
 
-    result = asyncio.run(plugin.tool_generate_selfie(
+    asyncio.run(plugin.tool_generate_selfie(
         event,
-        prompt="自拍，卧室镜前",
+        prompt="卧室镜前，自然微笑",
     ))
 
-    assert result == "selfie"
-    plugin._run_llm_selfie_flow.assert_awaited_once()
-    assert plugin._run_llm_selfie_flow.call_args.args[1].startswith("自拍 ")
+    plugin._run_llm_selfie_flow.assert_not_called()
+    assert plugin.captured["source"] == "llm-generate-image"
+    assert "卧室镜前" in plugin.captured["summary"]["original_prompt"]
 
 
 def test_generate_image_accepts_action_alias(tmp_path):
@@ -124,18 +124,31 @@ def test_explicit_nai_model_keeps_llm_nai_target_chain(tmp_path):
 
     assert plugin._resolve_llm_generation_targets(targets=[nai], model_request="nai5") == [nai]
 
-def test_selfie_tool_your_version_routes_to_ai_identity_not_quoted_template(tmp_path):
+def test_your_version_uses_plain_image_with_ai_persona_flag(tmp_path):
     plugin = make_plugin(tmp_path)
+    plugin._persona_identity_reference = lambda **_kw: ImageReference(b"ai-persona")
+    plugin._event_reference_images_with_stats.return_value = (
+        [ImageReference(b"meme", source_url="https://cdn.example/meme.png")], 1, 0,
+    )
+    plugin._call_text_llm.return_value = json.dumps({
+        "prompt": "画一个心酱的版本，Q版表情包构图和文字按引用参考图复刻",
+        "identity_targets": [],
+        "reference_roles": [
+            {"image_index": 1, "role": "模板", "instruction": "按引用参考图复刻构图与文字"},
+            {"image_index": 2, "role": "AI 形象参考", "instruction": "只用于 AI 主体的脸型和可见身份特征，不是模板"},
+        ],
+    })
     event = make_event("画一个你的版本", images=["https://cdn.example/meme.png"])
     action = "画一个心酱的版本，Q版表情包构图和文字按引用参考图复刻"
 
-    result = asyncio.run(plugin.tool_generate_selfie(event, action, aspect_ratio="1:1"))
+    asyncio.run(plugin.tool_generate_image(event, action, aspect_ratio="1:1"))
 
-    assert result == "selfie"
-    plugin._run_llm_selfie_flow.assert_awaited_once()
-    call = plugin._run_llm_selfie_flow.call_args
-    assert call.args[1] == "自拍 画一个你的版本"
-    assert call.kwargs["original_prompt"] == "画一个你的版本"
+    plugin._run_llm_selfie_flow.assert_not_called()
+    summary = plugin.captured["summary"]
+    assert summary["generation_mode"] == "img2img"
+    assert summary["use_ai_persona"] is True
+    assert summary["ai_persona_image_index"] == 2
+    assert [ref.data for ref in plugin.captured["reference_images"]] == [b"meme", b"ai-persona"]
 
 
 def test_llm_can_route_ambiguous_your_version_with_reference_to_img2img(tmp_path):
@@ -208,17 +221,12 @@ def test_llm_paraphrase_keeps_user_frame_hint_and_format(tmp_path, entry, selfie
     async def run():
         format = "gif" if option == "GIF 动图" else "webp"
         await getattr(plugin, entry)(event, f"a short animation --format {format}")
-        if not selfie:
-            await plugin.captured["runner"]("task")
+        await plugin.captured["runner"]("task")
 
     asyncio.run(run())
-    if selfie:
-        call = plugin._run_llm_selfie_flow.call_args
-        prompt, count = call.args[1:3]
-    else:
-        call = plugin._background_draw_batches.call_args
-        prompt, count = call.args[2], call.args[7]
-        assert plugin.captured["summary"]["requested_count"] == 1
+    call = plugin._background_draw_batches.call_args
+    prompt, count = call.args[2], call.args[7]
+    assert plugin.captured["summary"]["requested_count"] == 1
     assert count == 1
     assert call.kwargs["original_prompt"] == request
     if "256帧gif" in option:
@@ -347,13 +355,8 @@ def test_classifier_recognizes_indirect_assistant_request(tmp_path):
 @pytest.mark.parametrize("mode,has_refs", [
     ("text2img", False),
     ("img2img", True),
-    ("selfie", False),
-    ("group", False),
-    ("look", False),
-    ("legs", False),
-    ("cos", False),
 ])
-def test_llm_router_accepts_every_generation_mode(tmp_path, mode, has_refs):
+def test_llm_router_accepts_plain_generation_modes(tmp_path, mode, has_refs):
     plugin = make_plugin(tmp_path)
     plugin._call_text_llm.return_value = json.dumps({
         "mode": mode, "use_sender_avatar": False, "use_context_identity": False,
@@ -364,6 +367,20 @@ def test_llm_router_accepts_every_generation_mode(tmp_path, mode, has_refs):
 
     assert route.mode == mode
     assert route.source == "llm"
+
+
+@pytest.mark.parametrize("mode", ["selfie", "group", "look", "legs", "cos"])
+def test_llm_router_rejects_command_only_modes(tmp_path, mode):
+    plugin = make_plugin(tmp_path)
+    plugin._call_text_llm.return_value = json.dumps({
+        "mode": mode, "use_sender_avatar": False, "use_context_identity": False,
+    })
+
+    route = asyncio.run(AutoImageRouter(plugin).resolve(
+        make_event("照这个感觉也来一版"), "照这个感觉也来一版", allow_selfie_modes=False,
+    ))
+
+    assert route.mode in {"text2img", "img2img"}
 
 
 @pytest.mark.parametrize("entry,action,source", [
@@ -379,20 +396,20 @@ def test_plain_user_subject_is_not_overridden_by_tool_action(tmp_path, entry, ac
 
 
 @pytest.mark.parametrize("entry", ["tool_generate_image", "tool_generate_selfie"])
-@pytest.mark.parametrize("text,marker", [
-    ("你的自拍", "自拍"), ("看看COS 修女服", "看看COS"),
-    ("看看腿 黑丝", "看看腿"), ("我和你合影", "合影"),
-    ("看看你", "看看你"),
+@pytest.mark.parametrize("text", [
+    "你的自拍", "看看COS 修女服", "看看腿 黑丝", "我和你合影", "看看你",
 ])
-def test_explicit_selfie_mode_survives_llm_rewriting(tmp_path, entry, text, marker):
+def test_ai_self_requests_use_plain_image_and_persona_not_command_rules(tmp_path, entry, text):
     plugin = make_plugin(tmp_path)
+    plugin._persona_identity_reference = lambda **_kw: ImageReference(b"ai-persona")
     asyncio.run(getattr(plugin, entry)(make_event(text), "窗边自然微笑", count=3, resolution="4K"))
-    plugin._run_llm_selfie_flow.assert_awaited_once()
-    call = plugin._run_llm_selfie_flow.call_args
-    assert marker in call.args[1]
-    assert call.args[2] == 3
-    assert call.args[4] == "4K"
-    assert plugin._last_llm_generation(make_event(text))["kind"] == "selfie"
+    plugin._run_llm_selfie_flow.assert_not_called()
+    summary = plugin.captured["summary"]
+    assert summary["use_ai_persona"] is True
+    assert summary["requested_count"] == 3
+    assert summary["resolution"] == "4K"
+    assert b"ai-persona" in [ref.data for ref in plugin.captured["reference_images"]]
+    assert plugin._last_llm_generation(make_event(text))["kind"] == "image"
 
 
 @pytest.mark.parametrize("text,source", [
@@ -499,8 +516,11 @@ def test_explicit_user_avatar_and_ai_group_photo_keeps_both_identities(tmp_path,
         assert plugin.captured["source"] == "command-group-selfie"
         assert {ref.data for ref in plugin.captured["reference_images"]} == {b"ai", b"user"}
     else:
+        plugin._persona_identity_reference = lambda **_kw: ImageReference(b"ai")
         asyncio.run(getattr(plugin, entry)(event, "自然合影"))
-        assert plugin._run_llm_selfie_flow.call_args.kwargs["message_refs"] == [user_ref]
+        plugin._run_llm_selfie_flow.assert_not_called()
+        assert plugin.captured["summary"]["use_ai_persona"] is True
+        assert {ref.data for ref in plugin.captured["reference_images"]} == {b"ai", b"user"}
 
 
 @pytest.mark.parametrize("entry", ["cmd_draw", "tool_generate_selfie"])
@@ -569,7 +589,7 @@ def test_clear_image_turn_removes_shell_and_python_tools_and_adds_execution_rule
     asyncio.run(plugin.inject_image_tool_rules(event, req))
 
     assert [tool.name for tool in req.func_tool.tools] == [
-        "generate_image", "generate_selfie", "send_message_to_user",
+        "generate_image", "send_message_to_user",
     ]
     assert IMAGE_REQUEST_EXECUTION_RULE in req.system_prompt
     assert "禁止使用 shell、python" in req.system_prompt
@@ -661,7 +681,8 @@ def test_message_addressed_to_other_member_gets_no_tool_rule(tmp_path):
     plugin.config.schedule_inject_into_chat = False
     tools = SimpleNamespace(tools=[
         SimpleNamespace(name="generate_image"),
-        SimpleNamespace(name="generate_selfie"),
+        SimpleNamespace(name="retry_last_generation"),
+        SimpleNamespace(name="get_image_task_status"),
         SimpleNamespace(name="get_group_member_list"),
         SimpleNamespace(name="astrbot_execute_shell"),
     ])
@@ -676,7 +697,9 @@ def test_message_addressed_to_other_member_gets_no_tool_rule(tmp_path):
     asyncio.run(plugin.inject_image_tool_rules(event, req))
 
     names = [tool.name for tool in req.func_tool.tools]
-    assert "generate_image" not in names and "generate_selfie" not in names
+    assert "generate_image" not in names and "retry_last_generation" not in names
+    assert "get_image_task_status" not in names and "get_group_member_list" not in names
+    assert "astrbot_execute_shell" not in names
     assert OTHER_MEMBER_MESSAGE_RULE in req.system_prompt
     assert IMAGE_REQUEST_EXECUTION_RULE not in req.system_prompt
     assert "不要调用群成员列表" in req.system_prompt

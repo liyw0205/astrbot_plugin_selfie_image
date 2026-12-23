@@ -50,8 +50,7 @@ def test_gate_executes_once_without_tool_loop(tmp_path, monkeypatch):
 
     plugin = make_plugin(tmp_path)
     plugin.config.image_enable_llm_tool = True
-    plugin.tool_generate_image = AsyncMock(return_value='[IMAGE_TASK] {"accepted": true, "status": "queued"}')
-    plugin.tool_generate_selfie = AsyncMock(return_value='[IMAGE_TASK] {"accepted": true, "status": "queued"}')
+    plugin._run_llm_image_request = AsyncMock(return_value='[IMAGE_TASK] {"accepted": true, "status": "queued"}')
     plugin._send_progress_text = AsyncMock()
     event = make_event("帮我画一只白猫")
     event.is_at_or_wake_command = True
@@ -60,13 +59,16 @@ def test_gate_executes_once_without_tool_loop(tmp_path, monkeypatch):
     monkeypatch.setattr(main_module, "judge_image_intent", AsyncMock(return_value={
         "is_image": True, "mode": "img2img", "prompt": "一只白猫", "count": 1,
         "aspect_ratio": "", "use_sender_avatar": False, "use_context_identity": False,
+        "use_ai_persona": False,
     }))
 
     asyncio.run(plugin.gate_llm_image_intent(event))
 
     assert getattr(event, "_stopped", False) is True
-    plugin.tool_generate_image.assert_awaited_once()
-    plugin.tool_generate_selfie.assert_not_awaited()
+    plugin._run_llm_image_request.assert_awaited_once()
+    call = plugin._run_llm_image_request.await_args
+    assert call.args[1] == "一只白猫"
+    assert call.kwargs["route_override"].mode == "img2img"
     event.send.assert_awaited_once()
 
 def test_gate_does_not_stop_or_generate_when_not_image(tmp_path, monkeypatch):
@@ -111,3 +113,20 @@ def test_gate_payload_includes_identity_candidates_and_reference_origins():
     system = plugin._call_text_llm.await_args.kwargs["system"]
     assert "参考图1中的人物作为" in system
     assert "身份候选" in system or "identity_candidates" in system
+
+
+def test_gate_prompt_restricts_llm_image_to_plain_modes():
+    from astrbot_plugin_selfie_image.generation.image_intent_gate import GATE_SYSTEM
+
+    assert "LLM 生图只支持 text2img 和 img2img" in GATE_SYSTEM
+    assert "不要输出 selfie/group/cos/legs/look" in GATE_SYSTEM
+    assert "use_ai_persona=true" in GATE_SYSTEM
+    assert "/自拍、/看看COS、/看看腿、/合影、/看看你 是独立指令" in GATE_SYSTEM
+
+
+def test_identity_planner_accepts_ai_persona_image_index():
+    from astrbot_plugin_selfie_image.generation.identity_roles import IDENTITY_ROLE_SYSTEM
+
+    assert "ai_persona_image_index" in IDENTITY_ROLE_SYSTEM
+    assert "AI 形象参考图" in IDENTITY_ROLE_SYSTEM
+    assert "不套用 /自拍 /看看COS /看看腿 /合影 指令的合同与规则" in IDENTITY_ROLE_SYSTEM
