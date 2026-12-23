@@ -765,3 +765,29 @@ def test_llm_prepare_uses_previous_generation_as_template_reference(tmp_path):
     assert summary["use_previous_image"] is True
     assert summary["generation_mode"] == "img2img"
     assert "上述参考图是上下文中的上一次视觉参考" in summary["original_prompt"]
+
+
+def test_plain_route_marks_direct_style_selfie_as_ai_persona():
+    from astrbot_plugin_selfie_image.generation.auto_image_router import AutoImageRouter, ImageRoute
+
+    route = AutoImageRouter._plain_route(ImageRoute("img2img"), "按这个风格生成自拍", True)
+    assert route.use_ai_persona is True
+    assert route.mode == "img2img"
+
+    generic = AutoImageRouter._plain_route(ImageRoute("text2img"), "帮我画一个女孩自拍", False)
+    assert generic.use_ai_persona is False
+
+
+def test_plain_llm_route_marks_style_selfie_with_reference_as_ai_persona(tmp_path):
+    plugin = make_plugin(tmp_path)
+    plugin._call_text_llm.return_value = json.dumps({
+        "mode": "img2img", "use_sender_avatar": False, "use_context_identity": False,
+    })
+    event = make_event("按这个风格生成自拍", images=["https://cdn.example/style.png"])
+
+    route = asyncio.run(AutoImageRouter(plugin).resolve(
+        event, "按这个风格生成自拍", allow_selfie_modes=False,
+    ))
+
+    assert route.mode == "img2img"
+    assert route.use_ai_persona is True

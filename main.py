@@ -112,6 +112,8 @@ from .generation.auto_image_router import (
     routing_request,
 )
 from .generation.image_intent_gate import (
+    ai_selfie_prompt,
+    ai_selfie_request,
     gate_rejects_ai_persona,
     judge_image_intent,
     previous_generation_info,
@@ -5702,6 +5704,26 @@ class SelfieImagePlugin(
             # The request names another person/character; do not bind the
             # sender's own avatar as that subject.
             use_sender_avatar = False
+        # The gate LLM sometimes treats "按这个风格生成自拍" as a generic
+        # img2img of the referenced person.  For messages addressed to the AI,
+        # a plain selfie request with no other named subject is the AI's own
+        # selfie; keep quoted images as style/composition material and add the
+        # persona reference through the normal use_ai_persona path.
+        if not rejected_ai and ai_selfie_request(raw, ai_names, identity_candidates):
+            if use_sender_avatar:
+                # "帮我生成自拍" 中的“我”是请求者，不是主体；主体仍是 AI 自己。
+                use_sender_avatar = False
+            if not use_ai_persona:
+                use_ai_persona = True
+                mode = "img2img" if has_refs else "text2img"
+                prompt = ai_selfie_prompt(raw, has_refs=has_refs)
+                try:
+                    logger.info(
+                        "[SelfieImage] gate AI selfie fallback: has_refs=%s mode=%s prompt=%s",
+                        has_refs, mode, prompt[:160].replace("\n", " "),
+                    )
+                except Exception:
+                    pass
         if use_ai_persona and rejected_ai:
             # A named other person/character must never become the AI's own
             # persona.  Keep that name, and if previous visual context is

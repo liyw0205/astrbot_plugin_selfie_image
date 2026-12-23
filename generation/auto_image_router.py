@@ -16,6 +16,7 @@ from ..core.utils import (
 )
 from ..features.framework_persona import resolve_framework_persona
 from ..features.reference_collector import extract_structured_image_sources, sender_avatar_source
+from .image_intent_gate import ai_selfie_request
 
 
 SELFIE_MODES = {"selfie", "group", "cos", "legs", "look"}
@@ -32,6 +33,7 @@ IMAGE_TOOL_ROUTING_RULES = (
     "/自拍、/看看COS、/看看腿、/合影、/看看你 等是独立指令，有各自的模板和规则，LLM 生图不要套用或进入这些指令流程。"
     "用户要 AI 自己的形象（你的版本/你的同款/你的自拍/看看你/看看COS/看看腿/与AI合影等）时，也用 generate_image："
     "按普通文生图或图生图描述，系统会自动读取形象设置图或人设作为 AI 身份参考；不要编造自拍/COS/腿/合影的指令词或随机场景。"
+    "用户直接对 AI 说“按这个风格生成自拍/生成自拍/拍一张自拍”且没有点名其他人、也没说“我的”时，主体就是 AI 自己；引用图只作风格/构图/场景参考。"
     "生图请求统一识别额外参考材料：引用图、附图、转发图属于视觉材料（模板/构图/场景/服装，或用户明确指定时作画面主体）；"
     "真实 @、QQ号、群昵称、上下文外号属于身份材料（人）。"
     "额外参考图规则与指令类型解耦，不局限某一个指令。"
@@ -347,6 +349,7 @@ IMAGE_ROUTE_GUIDANCE = (
     "3）他的版本@人、QQ号、群昵称、上下文中的外号是目标用户身份，选普通生图，不是 selfie。"
     "4）网络人物名/虚构角色名按文字设定，不绑定同名群成员。"
     "5）明确说看看腿、看看COS或合影时按专用模式；明确说自拍、换装、摆姿势且主语是 AI 时才选 selfie/look。"
+    "用户直接对 AI 说“按这个风格生成自拍/生成自拍/拍一张自拍/来张自拍”且没点名其他人、也没说“我的”时，主语就是 AI 自己，选 selfie；引用图只作风格/构图/场景模板，不把图中人物当主体。"
     "6）主模型选用的工具及其 prompt/action 是另一个 LLM 语义信号，仅作参考：用户明确请求优先，"
     "不能因为工具是 generate_image 就否认明确的自拍/腿/COS 请求，也不能因为工具是 generate_selfie 就忽略“图中角色版本”的普通图生图意图。"
     "use_context_identity 只在目标人物只能靠最近对话指代/外号确定时为 true；当前消息已有 @、QQ号、昵称或我/你时通常为 false。"
@@ -362,7 +365,7 @@ class AutoImageRouter:
         """Convert an AI-persona route into a plain text2img/img2img route."""
         ai_persona = route.mode in SELFIE_MODES or bool(
             _AI_PERSONA_REQUEST_RE.search(str(request or ""))
-        )
+        ) or ai_selfie_request(request)
         if not ai_persona:
             return route
         use_sender = route.use_sender_avatar
@@ -433,6 +436,7 @@ class AutoImageRouter:
                 "LLM 生图只有 text2img 和 img2img 两种模式。text2img=文字生成新画面；img2img=用参考图、头像、图中角色改图/换风格/做版本。",
                 "/自拍、/看看COS、/看看腿、/合影、/看看你 等是独立指令，有各自的模板和规则；这里不要输出 selfie/group/cos/legs/look 模式，也不要套用这些指令合同。",
                 "当用户要 AI 自己的形象（你的版本/你的同款/你的自拍/看看你/看看COS/看看腿/与AI合影等）时，mode 仍用 text2img（无参考图）或 img2img（有参考图），并令 use_ai_persona=true；系统会自动读取形象设置图或人设作为 AI 身份参考。",
+                "用户直接对 AI 说“按这个风格生成自拍/生成自拍/拍一张自拍/来张自拍”且没点名其他人、也没说“我的”时，是 AI 自己的自拍：mode 用 text2img（无参考图）或 img2img（有参考图），use_ai_persona=true；引用图只作风格/构图/场景参考，不要当成 AI 身份或照搬图中人物。",
                 "1）我的版本/我的头像/画我=当前用户身份，选 img2img，use_sender_avatar=true。",
                 "2）你的版本/你的同款/画一个你：上下文明确指当前 AI 自己时 use_ai_persona=true；如果是在引用或附图人物/画面上做另一个版本，也可按语义保留引用图主体，但不要凭空把引用图当 AI 身份。",
                 "3）他的版本@人、QQ号、群昵称、上下文外号=目标用户身份，选普通生图，按身份材料绑定头像。",
@@ -475,6 +479,8 @@ class AutoImageRouter:
                 )
             if mode in SELFIE_MODES:
                 mode = "text2img"
+                use_ai_persona = True
+            if not use_sender and ai_selfie_request(request):
                 use_ai_persona = True
             if mode not in {"text2img", "img2img"}:
                 return fallback
@@ -602,6 +608,12 @@ class AutoImageRouter:
                 "上述参考图是上下文中的上一次视觉参考（上一次请求的引用图或上一张生成图）。"
                 "按当前请求保留其构图、画风、场景或服装等视觉要素，并把主体换成当前请求点名的身份/角色；"
                 "不要机械照搬参考图中的人物身份。"
+            )
+            return str(prompt or "").strip() + "\n\n" + relation
+        if route.use_ai_persona and refs:
+            relation = (
+                "上述参考图只作风格、构图、服装或场景参考，不要当成 AI 的身份或照搬其中人物的脸；"
+                "AI 身份以系统追加的形象参考图为准，主体是 AI 自己。"
             )
             return str(prompt or "").strip() + "\n\n" + relation
         if not route.use_sender_avatar:

@@ -122,6 +122,8 @@ def test_gate_prompt_restricts_llm_image_to_plain_modes():
     assert "不要输出 selfie/group/cos/legs/look" in GATE_SYSTEM
     assert "use_ai_persona=true" in GATE_SYSTEM
     assert "/自拍、/看看COS、/看看腿、/合影、/看看你 是独立指令" in GATE_SYSTEM
+    assert "按这个风格生成自拍" in GATE_SYSTEM
+    assert "不能替代 AI 形象" in GATE_SYSTEM
 
 
 def test_identity_planner_accepts_ai_persona_image_index():
@@ -403,3 +405,90 @@ def test_gate_ignores_bot_at_avatar_and_reuses_previous_quoted_template(tmp_path
     assert route.use_ai_persona is False
     assert "木杉" in call.args[1] and "心酱" not in call.args[1]
     event.send.assert_awaited_once()
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("按这个风格生成自拍", True),
+    ("@心酱 按这个风格生成自拍", True),
+    ("@木杉 按这个风格生成自拍", False),
+    ("生成自拍", True),
+    ("生成一张自拍", True),
+    ("拍一张自拍", True),
+    ("画一个你的自拍", True),
+    ("画一个心酱的自拍", True),
+    ("画一个女孩自拍", False),
+    ("我的自拍", False),
+    ("生成一张我的自拍", False),
+    ("画一个木杉的自拍", False),
+])
+def test_ai_selfie_request_only_captures_bot_self_requests(text, expected):
+    from astrbot_plugin_selfie_image.generation.image_intent_gate import ai_selfie_request
+
+    assert ai_selfie_request(text, ["心酱+个人版", "心酱"]) is expected
+
+
+def test_gate_adds_ai_persona_for_style_selfie_with_reference(tmp_path, monkeypatch):
+    import astrbot_plugin_selfie_image.main as main_module
+    from tests.test_auto_image_routing import make_event, make_plugin
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.image_enable_llm_tool = True
+    plugin._run_llm_image_request = AsyncMock(return_value='[IMAGE_TASK] {"accepted": true, "status": "queued"}')
+    event = make_event("按这个风格生成自拍", images=["https://cdn.example/style.png"])
+    event.is_at_or_wake_command = True
+    event.stop_event = lambda: setattr(event, "_stopped", True)
+    event.send = AsyncMock()
+    monkeypatch.setattr(main_module, "resolve_framework_persona", AsyncMock(
+        return_value=SimpleNamespace(name="心酱+个人版"),
+    ))
+    monkeypatch.setattr(main_module, "previous_generation_info", lambda *_a, **_k: None)
+    judge = AsyncMock(return_value={
+        "is_image": True, "mode": "img2img",
+        "prompt": "参考图1的风格生成一张自拍照片，画面中一位浅金长卷发女性，微笑看向镜头。",
+        "count": 1, "aspect_ratio": "",
+        "use_sender_avatar": False, "use_context_identity": False,
+        "use_ai_persona": False, "use_previous_image": False,
+    })
+    monkeypatch.setattr(main_module, "judge_image_intent", judge)
+
+    asyncio.run(plugin.gate_llm_image_intent(event))
+
+    assert judge.await_args.kwargs["has_refs"] is True
+    call = plugin._run_llm_image_request.await_args
+    route = call.kwargs["route_override"]
+    assert route.use_ai_persona is True
+    assert route.mode == "img2img"
+    assert "AI 自己" in call.args[1]
+    assert "浅金长卷发女性" not in call.args[1]
+    assert "参考图仅作为风格、构图、色调与氛围参考" in call.args[1]
+
+
+def test_gate_direct_selfie_overrides_misclassified_sender_avatar(tmp_path, monkeypatch):
+    import astrbot_plugin_selfie_image.main as main_module
+    from tests.test_auto_image_routing import make_event, make_plugin
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.image_enable_llm_tool = True
+    plugin._run_llm_image_request = AsyncMock(return_value='[IMAGE_TASK] {"accepted": true, "status": "queued"}')
+    event = make_event("帮我生成自拍")
+    event.is_at_or_wake_command = True
+    event.stop_event = lambda: setattr(event, "_stopped", True)
+    event.send = AsyncMock()
+    monkeypatch.setattr(main_module, "resolve_framework_persona", AsyncMock(
+        return_value=SimpleNamespace(name="心酱+个人版"),
+    ))
+    monkeypatch.setattr(main_module, "previous_generation_info", lambda *_a, **_k: None)
+    monkeypatch.setattr(main_module, "judge_image_intent", AsyncMock(return_value={
+        "is_image": True, "mode": "text2img", "prompt": "帮我生成自拍",
+        "count": 1, "aspect_ratio": "",
+        "use_sender_avatar": True, "use_context_identity": False,
+        "use_ai_persona": False, "use_previous_image": False,
+    }))
+
+    asyncio.run(plugin.gate_llm_image_intent(event))
+
+    call = plugin._run_llm_image_request.await_args
+    route = call.kwargs["route_override"]
+    assert route.use_sender_avatar is False
+    assert route.use_ai_persona is True
+    assert "AI 自己" in call.args[1]
