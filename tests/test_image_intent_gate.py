@@ -90,3 +90,24 @@ def test_gate_does_not_stop_or_generate_when_not_image(tmp_path, monkeypatch):
     plugin.tool_generate_image.assert_not_awaited()
     plugin.tool_generate_selfie.assert_not_awaited()
     event.send.assert_not_awaited()
+
+
+def test_gate_payload_includes_identity_candidates_and_reference_origins():
+    from astrbot_plugin_selfie_image.generation.image_intent_gate import judge_image_intent
+
+    plugin = SimpleNamespace(
+        _call_text_llm=AsyncMock(return_value='{"is_image":false}'),
+        _recent_context_records_async=AsyncMock(return_value=[]),
+    )
+    asyncio.run(judge_image_intent(
+        plugin, None, request_text="画一个@Freiheit的版本", has_refs=True,
+        identity_candidates=[{"user_id": "2430735537", "label": "Freiheit", "kind": "mentioned_user"}],
+        reference_sources={"forward": 1},
+    ))
+
+    payload = json.loads(plugin._call_text_llm.await_args.args[1])
+    assert payload["identity_candidates"] == [{"label": "Freiheit", "kind": "mentioned_user"}]
+    assert payload["reference_sources"] == {"forward": 1}
+    system = plugin._call_text_llm.await_args.kwargs["system"]
+    assert "参考图1中的人物作为" in system
+    assert "身份候选" in system or "identity_candidates" in system

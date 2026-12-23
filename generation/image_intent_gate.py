@@ -27,6 +27,12 @@ GATE_SYSTEM = (
     "6. 网络人物名/虚构角色名按文字设定，不绑定同名群成员。\n"
     "7. 保留原请求中的昵称、外号、人名与 QQ 号，不要把它们改写成形容词或别的角色名"
     "（例如“肥肥的版本”里的“肥肥”可能是群成员昵称，不要改写成“胖乎乎”）。\n"
+    "8. reference_sources 的 quote/forward/message 图只是模板、底图或视觉素材，不代表用户点名的身份；"
+    "identity_candidates 是系统解析出的真实身份（@用户、QQ号、当前用户等），其头像会另行作为身份参考图加入。\n"
+    "9. 当用户要求“把参考图改成/画一个<身份候选>的版本”时，prompt 只能让参考图保留构图、风格、服装等，"
+    "主体身份以该候选人的头像为准；禁止写“参考图1中的人物作为<身份>”“以参考图1人物为身份基础”之类的话，"
+    "也不要把参考图里的人物描述成该身份候选的五官/发型，不要自行编造身份候选人的外貌细节，"
+    "主体身份交给身份参考图头像决定。\n"
     "只输出一个 JSON 对象：\n"
     '{"is_image":true|false,"mode":"text2img|img2img|selfie|group|cos|legs|look",'
     '"prompt":"发给生图工具的提示词","count":1,"aspect_ratio":"",'
@@ -77,6 +83,8 @@ async def collect_gate_context(
 
 async def judge_image_intent(
     plugin: Any, event: Any, *, request_text: str, has_refs: bool,
+    identity_candidates: list[dict[str, Any]] | None = None,
+    reference_sources: dict[str, int] | None = None,
 ) -> dict[str, Any] | None:
     """One bounded LLM request; returns a validated decision or None on failure."""
     caller = getattr(plugin, "_call_text_llm", None)
@@ -88,6 +96,13 @@ async def judge_image_intent(
         "has_reference_images": bool(has_refs),
         "recent_context": context,
     }
+    if identity_candidates:
+        payload["identity_candidates"] = [
+            {"label": str(item.get("label") or ""), "kind": str(item.get("kind") or "")}
+            for item in list(identity_candidates)[:12]
+        ]
+    if reference_sources:
+        payload["reference_sources"] = dict(reference_sources)
     try:
         reply = await caller(
             event, json.dumps(payload, ensure_ascii=False), system=GATE_SYSTEM,

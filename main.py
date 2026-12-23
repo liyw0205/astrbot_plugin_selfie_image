@@ -5630,14 +5630,31 @@ class SelfieImagePlugin(
                 addressed = False
         if not addressed:
             return
+        reference_sources: Dict[str, int] = {}
+        identity_candidates: List[Dict[str, Any]] = []
         try:
             buckets = extract_structured_image_sources(
                 event, include_at_avatar=True, allow_sender_avatar=True,
             )
             has_refs = any(buckets.values())
+            reference_sources = {
+                str(key): len(value)
+                for key, value in (buckets or {}).items()
+                if value
+            }
         except Exception:
             has_refs = False
-        decision = await judge_image_intent(self, event, request_text=raw, has_refs=has_refs)
+        try:
+            from .generation.identity_roles import resolve_identity_candidates
+
+            identity_candidates = await resolve_identity_candidates(self, event, raw)
+        except Exception:
+            identity_candidates = []
+        decision = await judge_image_intent(
+            self, event, request_text=raw, has_refs=has_refs,
+            identity_candidates=identity_candidates,
+            reference_sources=reference_sources,
+        )
         if not decision or not decision.get("is_image"):
             return
         mode = str(decision.get("mode") or "")
