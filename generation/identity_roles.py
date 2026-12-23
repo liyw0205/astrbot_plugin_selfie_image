@@ -260,6 +260,48 @@ def _name_mentioned(name: str, text: str) -> bool:
     return needle in haystack
 
 
+def _name_variants(name: str) -> list[str]:
+    """Member names plus their base form without parenthetical decorations."""
+    full = str(name or "").strip()
+    if not full:
+        return []
+    variants = [full]
+    base = re.sub(r"\s*[（(][^）)]*[）)]\s*$", "", full).strip()
+    if base and base != full and len(base) >= 2:
+        variants.append(base)
+    return variants
+
+
+def _quoted_author(event: Any) -> tuple[str, str]:
+    """Return quoted message author (user_id, nickname) when available."""
+    if event is None:
+        return "", ""
+    message_obj = _get(event, "message_obj")
+    sources: list[Any] = []
+    quote = _get(message_obj, "quote") if message_obj is not None else None
+    if quote is not None:
+        sources.append(quote)
+    for root in (_get(message_obj, "message"), _get(event, "message")):
+        if not isinstance(root, (list, tuple)):
+            continue
+        for item in root:
+            kind = str(_get(item, "type") or type(item).__name__).lower().split(".")[-1]
+            if kind in {"reply", "quote"}:
+                data = _get(item, "data")
+                sources.append(data if data is not None else item)
+    for item in sources:
+        uid = _get(item, "sender_id") or _get(item, "user_id") or _get(item, "qq") or ""
+        uid = str(uid or "").strip()
+        if uid in {"", "0", "None", "none"}:
+            continue
+        name = (
+            _get(item, "sender_nickname") or _get(item, "sender_name")
+            or _get(item, "nickname") or _get(item, "name") or ""
+        )
+        return uid, str(name or "").strip()
+    return "", ""
+
+
 async def resolve_identity_candidates(
     plugin: Any, event: Any, prompt: str, *,
     include_context: bool = False,
@@ -305,28 +347,38 @@ async def resolve_identity_candidates(
             members = await directory.list_members(group_id, platform_name=platform_name)
         except Exception:
             members = []
+        quote_uid, quote_name = _quoted_author(event)
         name_to_members: dict[str, list[dict[str, str]]] = {}
         for member in members or []:
             uid = str(member.get("user_id") or "").strip()
             if not uid or uid in bots or uid in seen_ids:
                 continue
-            names = [str(name).strip() for name in (member.get("names") or []) if str(name).strip()]
-            if not names:
-                names = [str(member.get("card") or member.get("nickname") or "").strip()]
+            raw_names = [str(name).strip() for name in (member.get("names") or []) if str(name).strip()]
+            if not raw_names:
+                raw_names = [str(member.get("card") or member.get("nickname") or "").strip()]
+            names = list(dict.fromkeys(
+                variant for name in raw_names for variant in _name_variants(name)
+            ))
             for name in names:
                 if _name_mentioned(name, prompt_text):
                     name_to_members.setdefault(name, []).append({
                         "user_id": uid, "label": name, "avatar": _qq_avatar(uid),
                         "kind": "group_member",
                     })
-        ambiguous = {
-            name for name, rows in name_to_members.items()
-            if len({row["user_id"] for row in rows}) > 1
-        }
         for name, rows in name_to_members.items():
-            if name in ambiguous:
-                continue
-            row = rows[0]
+            unique_rows = list({row["user_id"]: row for row in rows}.values())
+            if len(unique_rows) > 1:
+                # Duplicate nicknames are ambiguous. Only disambiguate when
+                # the user quoted a message from exactly one of the members.
+                picked = [
+                    row for row in unique_rows
+                    if quote_uid and row["user_id"] == quote_uid
+                ]
+                if len(picked) != 1:
+                    continue
+                row = picked[0]
+            else:
+                row = unique_rows[0]
             if row["user_id"] in seen_ids:
                 continue
             candidates.append(row)

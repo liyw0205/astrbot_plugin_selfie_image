@@ -553,3 +553,54 @@ def test_nickname_matching_does_not_split_ascii_or_short_names():
     assert not _name_mentioned("A", "画一个 Alice 的版本")
     assert _name_mentioned("小胖", "画一个小胖的版本")
     assert not _name_mentioned("胖", "画一个小胖的版本")
+
+
+def test_group_nickname_with_parenthetical_alias_matches_base_name():
+    plugin = Plugin(plan())
+    plugin.qq_group_cache = SimpleNamespace(list_members=AsyncMock(return_value=[
+        {"user_id": "3908144540", "nickname": "机器猫（o 画空格）", "card": "",
+         "names": ["机器猫（o 画空格）"]},
+        {"user_id": "200", "nickname": "小明", "card": "", "names": ["小明"]},
+    ]))
+    event = make_event()
+    event.group_id = "12"
+    event.message_str = "画一个机器猫的版本"
+
+    candidates = asyncio.run(resolve_identity_candidates(plugin, event, event.message_str))
+
+    assert [(row["user_id"], row["label"], row["kind"]) for row in candidates] == [
+        ("3908144540", "机器猫", "group_member"),
+    ]
+
+
+def test_duplicate_group_nickname_resolved_by_quoted_message_author():
+    plugin = Plugin(plan())
+    plugin.qq_group_cache = SimpleNamespace(list_members=AsyncMock(return_value=[
+        {"user_id": "2824134689", "nickname": "肥肥", "card": "", "names": ["肥肥"]},
+        {"user_id": "1713249156", "nickname": "肥肥", "card": "", "names": ["肥肥"]},
+    ]))
+    event = make_event()
+    event.group_id = "12"
+    event.message_str = "画一个肥肥的版本"
+    event.message_obj.quote.sender_id = "2824134689"
+
+    candidates = asyncio.run(resolve_identity_candidates(plugin, event, event.message_str))
+
+    assert [(row["user_id"], row["label"], row["kind"]) for row in candidates] == [
+        ("2824134689", "肥肥", "group_member"),
+    ]
+
+
+def test_duplicate_group_nickname_without_quote_evidence_stays_unbound():
+    plugin = Plugin(plan())
+    plugin.qq_group_cache = SimpleNamespace(list_members=AsyncMock(return_value=[
+        {"user_id": "2824134689", "nickname": "肥肥", "card": "", "names": ["肥肥"]},
+        {"user_id": "1713249156", "nickname": "肥肥", "card": "", "names": ["肥肥"]},
+    ]))
+    event = make_event()
+    event.group_id = "12"
+    event.message_str = "画一个肥肥的版本"
+
+    candidates = asyncio.run(resolve_identity_candidates(plugin, event, event.message_str))
+
+    assert candidates == []
