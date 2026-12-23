@@ -257,11 +257,17 @@ def test_trusted_router_sender_binding_does_not_depend_on_prompt_keywords():
     {"identity_targets": [{"user_id": "300", "role": "主体", "instruction": "不可选"}]},
     {"identity_targets": [{"user_id": "900", "role": "主体", "instruction": "Bot"}]},
 ])
-def test_model_cannot_select_unmentioned_or_bot_identity(bad):
+def test_model_cannot_select_unmentioned_or_bot_identity_is_ignored_not_bound(bad):
     plugin = Plugin(plan(**bad))
     event = make_event(mentions=[("200", "Alice")])
-    with pytest.raises(IdentityRoleError):
-        asyncio.run(bind_generation_roles(plugin, event, "画一个我的版本", [ImageReference(data=b"ref")]))
+    prompt, refs, metadata = asyncio.run(bind_generation_roles(
+        plugin, event, "画一个我的版本", [ImageReference(data=b"ref")],
+    ))
+    # An unresolvable nickname/identity is optional: drop it instead of
+    # failing the whole generation or fetching the wrong avatar.
+    assert metadata["identity_targets"] == []
+    assert refs == [ImageReference(data=b"ref")]
+    assert "身份参考图" not in prompt
     plugin._collect_event_references.assert_not_awaited()
 
 
@@ -486,3 +492,64 @@ def test_planner_payload_includes_visual_materials_with_origins():
     ]
     assert any(item["user_id"] == "200" and item["kind"] == "mentioned_user"
                for item in payload["identity_candidates"])
+
+
+def test_nickname_falls_back_to_context_when_group_members_unavailable():
+    plugin = Plugin(plan())
+    plugin.qq_group_cache = SimpleNamespace(list_members=AsyncMock(return_value=[]))
+    plugin._format_context_for_llm_async = AsyncMock(
+        return_value="用户: 小胖(ID:12345): 大家好",
+    )
+    event = make_event()
+    event.group_id = "12"
+    event.message_str = "画一个小胖的版本"
+
+    candidates = asyncio.run(resolve_identity_candidates(plugin, event, event.message_str))
+
+    assert [(row["user_id"], row["kind"]) for row in candidates] == [("12345", "context_user")]
+
+
+def test_ambiguous_group_nickname_is_not_guessed():
+    plugin = Plugin(plan())
+    plugin.qq_group_cache = SimpleNamespace(list_members=AsyncMock(return_value=[
+        {"user_id": "200", "nickname": "小胖", "card": "", "names": ["小胖"]},
+        {"user_id": "300", "nickname": "小胖", "card": "", "names": ["小胖"]},
+    ]))
+    event = make_event()
+    event.group_id = "12"
+    event.message_str = "画一个小胖的版本"
+
+    candidates = asyncio.run(resolve_identity_candidates(plugin, event, event.message_str))
+
+    assert candidates == []
+
+
+def test_unresolved_nickname_is_described_without_binding():
+    response = plan(
+        prompt="画一个小胖形象的版本，文字描述人物",
+        identity_targets=[],
+        reference_roles=[],
+    )
+    plugin = Plugin(response)
+    plugin.qq_group_cache = SimpleNamespace(list_members=AsyncMock(return_value=[]))
+    event = make_event()
+    event.group_id = "12"
+    event.message_str = "画一个小胖的版本"
+
+    prompt, refs, metadata = asyncio.run(bind_generation_roles(
+        plugin, event, event.message_str, [],
+    ))
+
+    assert refs == []
+    assert metadata["identity_targets"] == []
+    plugin._collect_event_references.assert_not_awaited()
+
+
+def test_nickname_matching_does_not_split_ascii_or_short_names():
+    from astrbot_plugin_selfie_image.generation.identity_roles import _name_mentioned
+
+    assert _name_mentioned("Alice", "画一个 Alice 的版本")
+    assert not _name_mentioned("Al", "画一个 Alice 的版本")
+    assert not _name_mentioned("A", "画一个 Alice 的版本")
+    assert _name_mentioned("小胖", "画一个小胖的版本")
+    assert not _name_mentioned("胖", "画一个小胖的版本")

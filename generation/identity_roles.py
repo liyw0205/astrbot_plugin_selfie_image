@@ -16,6 +16,12 @@ from ..core.providers import ImageReference
 from ..core.utils import event_group_id, event_user_id
 from ..features.reference_collector import sender_avatar_source
 
+try:
+    from astrbot.api import logger
+except Exception:  # pragma: no cover - standalone validation
+    import logging
+    logger = logging.getLogger(__name__)
+
 MAX_ROLE_IMAGES = 16
 MAX_ROLE_INPUT_CHARS = 12000
 MAX_ROLE_OUTPUT_CHARS = 32000
@@ -84,6 +90,7 @@ IDENTITY_ROLE_SYSTEM = """你负责把当前请求中的真实身份对象和参
 只可选择 identity_candidates 中列出的 user_id；呼叫 AI 的 @ 仅表示收件人，不得作为画面主体。
 current_sender 只有请求明确表达“我/我的版本/换成我/画我”时才能选；被 @ 用户只有请求关系明确要求换成、画他/她、或与其同框时才能选。不要把引用消息作者当作当前 mention。
 identity_candidates 中的 qq_number/user_id 只有在原请求明确把它当作 QQ 号或人物账号时才可选；group_member/context_user 只有在原请求或会话上下文确实指这个人时才可选。不得把作品、网络角色或虚拟人物名误绑到同名群成员；没有头像依据的知名/虚构人物只保留文字设定，不要选择候选。只依据 original_request 与 conversation_context 判断身份，不要把 request 中工具改写补出的“我/他/某人”当成新授权。
+昵称/外号只是可选能力：只有 identity_candidates 里存在明确对应的人（来自有权限读取的群成员列表，或最近上下文中的“昵称(ID:QQ号)”）时才能绑定头像；候选里没有这个人时，identity_targets 必须返回空数组，prompt 按文字描述人物，绝不能编造 user_id 或拿昵称/外号当身份。不确定是否同一个人时也不要选。
 image_refs 的序号是本次真实图片顺序，按图像内容与请求语义区分底图、身份、表情/动作模板、服装、画风、场景或多人对象。不能混淆身份与衣服模特，不编造头像未显示的身材。
 visual_materials 标出每张图的来源（message=当前消息附图，quote=引用图，forward=转发图，extra=身份规划补充）。引用图和转发图默认是视觉材料（模板/构图/场景/服装），不是合影对象；只有原请求明确表达“和这张图里的人合影/画图里的人”时才可把该图作为同框人物。合影对象与人物身份优先来自 identity_candidates，不得因引用了机器人自己发的图就把引用图当成另一个合影对象。identity_candidates 的 kind 标明身份来源（mentioned_user=当前消息真实@，qq_number=用户输入的QQ号，group_member=群昵称/群名片，context_user=上下文指代，current_sender=当前发话人）。
 最终 prompt 使用“身份参考图N”“服装参考图N”等语义绑定，不输出昵称、平台 ID 或 CQ/At 协议标记；用户明确要求画出的标牌文字、对话文字、@字符等必须原样保留。
@@ -98,6 +105,13 @@ class IdentityRoleError(ValueError):
 
 def _get(obj: Any, key: str, default: Any = None) -> Any:
     return obj.get(key, default) if isinstance(obj, Mapping) else getattr(obj, key, default)
+
+
+def _log_identity_warning(message: str) -> None:
+    try:
+        logger.warning("[SelfieImage] %s", message)
+    except Exception:
+        pass
 
 
 def _walk_current(value: Any, output: list[Any], seen: set[int], depth: int = 0) -> None:
@@ -215,6 +229,8 @@ def _context_user_candidates(
     matches = list(_CONTEXT_USER_RE.finditer(str(context_text or "")))
     for match in reversed(matches):
         name = match.group(1).strip(" :-：")
+        if ":" in name or "：" in name:
+            name = re.split(r"[:：]", name)[-1].strip(" :-：")
         uid = match.group(2)
         if not uid or not name or uid in bots or uid in seen_ids:
             continue
@@ -226,6 +242,22 @@ def _context_user_candidates(
         if len(found) >= limit:
             break
     return found
+
+
+def _name_mentioned(name: str, text: str) -> bool:
+    """Whether a nickname/card appears as a distinct token in text."""
+    name = str(name or "").strip()
+    if len(name) < 2:
+        return False
+    haystack = str(text or "").casefold()
+    needle = name.casefold()
+    if not haystack:
+        return False
+    if re.search(r"[A-Za-z0-9_]", name):
+        return bool(re.search(
+            rf"(?<![A-Za-z0-9_]){re.escape(needle)}(?![A-Za-z0-9_])", haystack,
+        ))
+    return needle in haystack
 
 
 async def resolve_identity_candidates(
@@ -273,9 +305,7 @@ async def resolve_identity_candidates(
             members = await directory.list_members(group_id, platform_name=platform_name)
         except Exception:
             members = []
-        matched_members: list[tuple[int, str, dict[str, str]]] = []
-        lower_prompt = prompt_text.casefold()
-        lower_context = str(context_text or "").casefold() if include_context else ""
+        name_to_members: dict[str, list[dict[str, str]]] = {}
         for member in members or []:
             uid = str(member.get("user_id") or "").strip()
             if not uid or uid in bots or uid in seen_ids:
@@ -283,31 +313,48 @@ async def resolve_identity_candidates(
             names = [str(name).strip() for name in (member.get("names") or []) if str(name).strip()]
             if not names:
                 names = [str(member.get("card") or member.get("nickname") or "").strip()]
-            matched_name = next(
-                (name for name in names if len(name) >= 2 and name.casefold() in lower_prompt),
-                "",
-            )
-            if not matched_name and lower_context:
-                matched_name = next(
-                    (name for name in names if len(name) >= 2 and name.casefold() in lower_context),
-                    "",
-                )
-            if not matched_name:
+            for name in names:
+                if _name_mentioned(name, prompt_text):
+                    name_to_members.setdefault(name, []).append({
+                        "user_id": uid, "label": name, "avatar": _qq_avatar(uid),
+                        "kind": "group_member",
+                    })
+        ambiguous = {
+            name for name, rows in name_to_members.items()
+            if len({row["user_id"] for row in rows}) > 1
+        }
+        for name, rows in name_to_members.items():
+            if name in ambiguous:
                 continue
-            label = matched_name or str(member.get("card") or member.get("nickname") or "群成员")
-            matched_members.append((0 if matched_name.casefold() in lower_prompt else 1, label, {
-                "user_id": uid, "label": label, "avatar": _qq_avatar(uid),
-                "kind": "group_member",
-            }))
-        for _, _, row in sorted(matched_members, key=lambda item: item[0]):
+            row = rows[0]
             if row["user_id"] in seen_ids:
                 continue
             candidates.append(row)
             seen_ids.add(row["user_id"])
             if len(candidates) >= 24:
                 break
-    if include_context:
-        candidates.extend(_context_user_candidates(context_text, bots, seen_ids))
+    context_users = _context_user_candidates(context_text, bots, set(seen_ids))
+    if context_users:
+        context_by_name: dict[str, list[dict[str, str]]] = {}
+        for row in context_users:
+            context_by_name.setdefault(row["label"], []).append(row)
+        ambiguous_ctx = {
+            name for name, rows in context_by_name.items()
+            if len({row["user_id"] for row in rows}) > 1
+        }
+        for row in context_users:
+            # Fallback when the group member list is unavailable/unauthorized:
+            # reuse people explicitly named in recent context, but only when
+            # the current request mentions that same name.
+            if row["label"] in ambiguous_ctx:
+                continue
+            if include_context or _name_mentioned(row["label"], prompt_text):
+                if row["user_id"] in seen_ids:
+                    continue
+                candidates.append(row)
+                seen_ids.add(row["user_id"])
+                if len(candidates) >= 24:
+                    break
     return candidates[:24]
 
 
@@ -331,15 +378,21 @@ def _parse(response: Any, image_count: int, allowed_ids: set[str]) -> dict[str, 
     if not isinstance(value["identity_targets"], list) or not isinstance(value["reference_roles"], list):
         raise IdentityRoleError("人物与参考图绑定失败：角色列表格式无效。")
     used_ids = set()
+    kept_targets = []
     for target in value["identity_targets"]:
         if not isinstance(target, dict) or set(target) != {"user_id", "role", "instruction"}:
             raise IdentityRoleError("人物身份角色格式无效。")
         uid = target["user_id"]
         if not isinstance(uid, str) or uid not in allowed_ids or uid in used_ids:
-            raise IdentityRoleError("模型选择了本条消息中不可绑定的身份，未使用昵称代替头像。")
+            # Nickname/alias support is optional: an unresolved or invented
+            # identity is ignored instead of failing the whole generation.
+            _log_identity_warning("忽略不可绑定或重复的身份候选，本次不绑定该身份")
+            continue
         used_ids.add(uid)
         if any(not isinstance(target[key], str) or not target[key].strip() for key in ("role", "instruction")):
             raise IdentityRoleError("人物身份角色和使用约束不能为空。")
+        kept_targets.append(target)
+    value["identity_targets"] = kept_targets
     used_indices = set()
     for role in value["reference_roles"]:
         if not isinstance(role, dict) or set(role) != {"image_index", "role", "instruction"}:
