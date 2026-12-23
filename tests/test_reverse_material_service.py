@@ -181,3 +181,27 @@ def test_all_alternates_failed_is_error_but_later_independent_image_not_used_as_
     assert caught.value.code == "image_unavailable"
     assert [call.args[0] for call in fetch.await_args_list] == ["failed-file", "https://failed"]
     plugin._save_reverse_prompt.assert_not_called()
+
+
+def test_multiple_pure_text_forward_messages_are_organized_together():
+    plugin = host()
+    plugin._organize_text_prompt_with_llm.return_value = {
+        "prompt": "1girl, solo, silver hair", "negative_prompt": "lowres",
+    }
+    materials = bundle(
+        [{"type": "text", "data": {"text": "主正向提示词："}}],
+        [{"type": "text", "data": {"text": "1girl, solo"}}],
+        [{"type": "text", "data": {"text": "主负向提示词：lowres"}}],
+    )
+
+    outputs = run(plugin, materials, nai=True)
+
+    assert len(outputs) == 1
+    assert outputs[0][0].startswith("消息 1-3\n整理编号：ABC234")
+    plugin._organize_text_prompt_with_llm.assert_awaited_once()
+    source_text = plugin._organize_text_prompt_with_llm.await_args.args[1]
+    assert "主正向提示词" in source_text
+    assert "1girl, solo" in source_text
+    assert "主负向提示词" in source_text
+    assert source_text == materials.text
+    plugin._save_reverse_prompt.assert_called_once()

@@ -17,10 +17,13 @@ from .reverse_prompt import (
 
 
 async def organize_forward_messages(plugin, event, bundle, *, nai=False, requirements=""):
-    """Read all selected material first, then produce independent prompt records.
+    """Read all selected material first, then produce prompt records.
 
-    Download limits are explicit. A later bad message does not silently turn an
-    incomplete transcript into a successful all-record result.
+    A forward made only of text is one logical source even when transport
+    split it across several messages; image/mixed records stay per-image so
+    message text remains associated with its picture. Download limits are
+    explicit. A later bad message does not silently turn an incomplete
+    transcript into a successful all-record result.
     """
     groups_by_message = {}
     for message in bundle.messages:
@@ -29,6 +32,32 @@ async def organize_forward_messages(plugin, event, bundle, *, nai=False, require
     image_count = sum(len(groups) for groups in groups_by_message.values())
     if len(bundle.messages) > 12 or image_count > 16:
         raise ForwardMaterialError("model_limit", "材料超过一次整理的上限（12条消息/16张图片），请用消息序号选择条目。")
+    if image_count == 0 and len(bundle.messages) > 1:
+        # A split text record (for example a long prompt pushed out as
+        # several messages) is one logical source.  Organizing each fragment
+        # alone turns labels like "主正向提示词：" into an empty prompt.
+        empty = next((message.index for message in bundle.messages if not message.text), 0)
+        if empty:
+            raise ForwardMaterialError("no_material", f"第{empty}条消息没有可整理的材料，请选择其它消息。")
+        source_text = bundle.text
+        if not source_text.strip():
+            raise ForwardMaterialError("no_material", "转发记录没有可整理的文字。")
+        result = await plugin._organize_text_prompt_with_llm(
+            event, source_text, nai=nai, requirements=requirements,
+        )
+        details = result if isinstance(result, dict) else None
+        prompt = details.get("prompt", "") if details else result
+        if not prompt and not (details and details.get("character_prompts")):
+            raise ForwardMaterialError("model_empty", "转发记录未得到有效提示词。")
+        saved = await asyncio.to_thread(
+            plugin._save_reverse_prompt, event, None, prompt,
+            prompt_format="nai" if nai else "plain", details=details,
+        )
+        label, prompts = reverse_prompt_reply_parts(saved)
+        first = bundle.messages[0].index
+        last = bundle.messages[-1].index
+        yield f"消息 {first}-{last}\n" + label, prompts
+        return
     max_dimension, max_pixels, max_frames = image_validation_limits(plugin.config)
     max_bytes = plugin.config.image_max_image_size_mb * 1024 * 1024
     downloaded_sources = {}
