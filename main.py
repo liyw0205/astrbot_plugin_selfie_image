@@ -93,6 +93,7 @@ from .cos.cos_looks import (
     pick_cos_camera,
     pick_cos_look_set,
 )
+from .generation.forward_materials import forward_image_groups, forward_materials_for_llm
 from .generation.generator import generate_image_with_fallback
 from .generation.image_workflow import run_image_generation_workflow
 from .generation.counted_workflow import CountedGenerationWorkflow
@@ -118,6 +119,7 @@ from .generation.image_intent_gate import (
     judge_image_intent,
     previous_generation_info,
     replace_ai_subject,
+    sender_self_image_request,
     version_followup_request,
 )
 from .generation.image_prompt_service import ImagePromptService
@@ -5643,6 +5645,28 @@ class SelfieImagePlugin(
                 addressed = False
         if not addressed:
             return
+        # A quoted/current merged forward is material for the current image
+        # request as well: its text joins quoted_text and its images join the
+        # forward reference bucket.  Resolution is cached on the event so the
+        # gate and the actual image task share one platform read.
+        forward_material = None
+        forward_groups: List[List[str]] = []
+        try:
+            forward_material = await asyncio.wait_for(
+                forward_materials_for_llm(event), timeout=6,
+            )
+        except Exception:
+            forward_material = None
+        try:
+            forward_groups = forward_image_groups(forward_material)
+        except Exception:
+            forward_groups = []
+        if forward_material is not None:
+            forward_text = str(forward_material.text or "").strip()
+            if forward_text and forward_text not in quoted_text:
+                quoted_text = "\n\n".join(
+                    part for part in (quoted_text, forward_text) if part
+                )
         reference_sources: Dict[str, int] = {}
         identity_candidates: List[Dict[str, Any]] = []
         try:
@@ -5663,6 +5687,9 @@ class SelfieImagePlugin(
             }
         except Exception:
             has_refs = False
+        if forward_groups:
+            has_refs = True
+            reference_sources.setdefault("forward", len(forward_groups))
         try:
             from .generation.identity_roles import resolve_identity_candidates
 
@@ -5727,6 +5754,24 @@ class SelfieImagePlugin(
                     logger.info(
                         "[SelfieImage] gate AI selfie fallback: has_refs=%s mode=%s prompt=%s",
                         has_refs, mode, prompt[:160].replace("\n", " "),
+                    )
+                except Exception:
+                    pass
+        # "我的版本/我的自拍" must bind the sender's own avatar even when the
+        # semantic gate forgets use_sender_avatar.  Explicit AI/third-party
+        # subjects were excluded above and are not touched here.
+        if not subject and sender_self_image_request(raw, ai_names):
+            changed = (not use_sender_avatar) or use_ai_persona
+            use_sender_avatar = True
+            use_ai_persona = False
+            if mode != "img2img":
+                mode = "img2img"
+            if changed:
+                prompt = raw
+                try:
+                    logger.info(
+                        "[SelfieImage] gate sender identity fallback: mode=%s prompt=%s",
+                        mode, prompt[:160].replace("\n", " "),
                     )
                 except Exception:
                     pass

@@ -450,3 +450,85 @@ async def resolve_forward_materials(event: Any, **limits: Any) -> ForwardMateria
             payload = cache[key]
     finally:
         generator.close()
+
+
+LLM_FORWARD_MATERIAL_ATTR = "_selfie_llm_forward_materials"
+
+
+def forward_image_groups(material: ForwardMaterials | None) -> list[list[str]]:
+    """Image source groups from already-expanded forward material."""
+    groups: list[list[str]] = []
+    for message in material.messages if material is not None else []:
+        if message.image_groups:
+            groups.extend([list(group) for group in message.image_groups if group])
+        else:
+            groups.extend([[source] for source in message.image_sources if source])
+    return groups
+
+
+def forward_image_sources(material: ForwardMaterials | None) -> list[str]:
+    """Flat unique image sources for reference collection."""
+    return list(dict.fromkeys(
+        source for group in forward_image_groups(material) for source in group
+    ))
+
+
+def cached_forward_materials(event: Any) -> ForwardMaterials | None:
+    """Return material already resolved for this event, without I/O."""
+    try:
+        value = getattr(event, LLM_FORWARD_MATERIAL_ATTR, None)
+    except Exception:
+        return None
+    return value if isinstance(value, ForwardMaterials) else None
+
+
+def _forward_material_hint(event: Any) -> bool:
+    """Cheap structural check before asking the platform for forward content."""
+    try:
+        parser = _Parser(event)
+        message_obj = _get(event, "message_obj")
+        roots = [_get(message_obj, key) for key in ("message", "quote", "reply")]
+        roots.extend((
+            _get(event, "message"), _get(message_obj, "raw_message"),
+            _get(event, "raw_message"),
+        ))
+        for root in roots:
+            if root is None:
+                continue
+            for candidate in parser.candidates(root):
+                if parser.forward_hint(candidate):
+                    return True
+    except Exception:
+        return False
+    return False
+
+
+async def forward_materials_for_llm(event: Any) -> ForwardMaterials | None:
+    """Resolve and cache forward material once for the LLM image path.
+
+    Ordinary quoted/replied messages without a forward segment perform no I/O
+    and cache an empty result.  Failures return None so the caller can keep
+    the normal image/chat flow; the actual command path still reports errors.
+    """
+    try:
+        if hasattr(event, LLM_FORWARD_MATERIAL_ATTR):
+            value = getattr(event, LLM_FORWARD_MATERIAL_ATTR)
+            return value if isinstance(value, ForwardMaterials) else None
+    except Exception:
+        pass
+    material: ForwardMaterials | None = None
+    if _forward_material_hint(event):
+        try:
+            candidate = await resolve_forward_materials(event)
+        except Exception:
+            candidate = None
+        if (
+            candidate is not None and candidate.is_forward
+            and candidate.messages
+        ):
+            material = candidate
+    try:
+        setattr(event, LLM_FORWARD_MATERIAL_ATTR, material)
+    except Exception:
+        pass
+    return material

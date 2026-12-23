@@ -830,6 +830,7 @@ class ReferenceCollector:
         persona_path: str = "",
         context_sources: Optional[Sequence[str]] = None,
         extra_sources: Optional[Sequence[str]] = None,
+        forward_sources: Optional[Sequence[str]] = None,
         include_at_avatar: bool = False,
         include_persona: bool = False,
         allow_context_fallback: bool = False,
@@ -848,6 +849,10 @@ class ReferenceCollector:
         self.persona_path = str(persona_path or "").strip()
         self.context_sources = list(context_sources or [])
         self.extra_sources = list(extra_sources or [])
+        self.forward_sources = [
+            str(source).strip() for source in (forward_sources or [])
+            if str(source).strip()
+        ]
         self.include_at_avatar = bool(include_at_avatar)
         self.include_persona = bool(include_persona)
         self.allow_context_fallback = bool(allow_context_fallback)
@@ -877,6 +882,11 @@ class ReferenceCollector:
         else:
             buckets.setdefault("context", [])
 
+        if self.forward_sources:
+            buckets["forward"] = unique([
+                *(buckets.get("forward") or []),
+                *self.forward_sources,
+            ])
         buckets["extra"] = normalize_source_items(self.extra_sources)
         if self.include_persona and self.persona_path:
             buckets["persona"] = [self.persona_path]

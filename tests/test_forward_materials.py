@@ -7,8 +7,9 @@ from unittest.mock import AsyncMock, call
 import pytest
 
 from astrbot_plugin_selfie_image.generation.forward_materials import (
-    ForwardMaterialError, parse_forward_materials, parse_reverse_arguments,
-    resolve_forward_materials,
+    ForwardMaterialError, cached_forward_materials, forward_image_groups,
+    forward_image_sources, forward_materials_for_llm, parse_forward_materials,
+    parse_reverse_arguments, resolve_forward_materials,
 )
 from astrbot_plugin_selfie_image.generation import reverse_material_service
 from astrbot_plugin_selfie_image.main import SelfieImagePlugin
@@ -318,3 +319,39 @@ def test_empty_forward_and_invalid_reply_id_are_not_direct_input():
 def test_invalid_configuration_is_rejected(limits):
     with pytest.raises(ValueError):
         parse_forward_materials(event(), **limits)
+
+
+
+def test_forward_material_helpers_preserve_image_groups():
+    material = parse_forward_materials(event(forward(node(image("https://a", file="a")))))
+    assert forward_image_groups(material) == [["a", "https://a"]]
+    assert forward_image_sources(material) == ["a", "https://a"]
+
+
+def test_forward_materials_for_llm_resolves_once_and_caches():
+    api = SimpleNamespace(call_action=AsyncMock(return_value={
+        "status": "ok", "retcode": 0,
+        "data": {"messages": [node(text("1girl, red dress"), image("https://cdn.example/a.png"))]},
+    }))
+    host = event({"type": "reply", "chain": [{"type": "forward", "data": {"id": "fw1"}}]}, bot=api)
+
+    first = asyncio.run(forward_materials_for_llm(host))
+    second = asyncio.run(forward_materials_for_llm(host))
+
+    assert first is not None and first is second
+    assert "1girl, red dress" in first.text
+    assert forward_image_sources(first) == ["https://cdn.example/a.png"]
+    assert api.call_action.await_count == 1
+    assert cached_forward_materials(host) is first
+
+
+def test_forward_sources_enter_the_forward_reference_bucket():
+    from astrbot_plugin_selfie_image.features.reference_collector import ReferenceCollector
+
+    host = SimpleNamespace(message_obj=None, message=None, raw_message=None)
+    collector = ReferenceCollector(
+        max_bytes=1024 * 1024,
+        forward_sources=["https://cdn.example/fwd.png", "fwd-local.png"],
+    )
+    buckets = collector.collect_source_buckets(host)
+    assert buckets["forward"] == ["https://cdn.example/fwd.png", "fwd-local.png"]

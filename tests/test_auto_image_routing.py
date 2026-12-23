@@ -791,3 +791,34 @@ def test_plain_llm_route_marks_style_selfie_with_reference_as_ai_persona(tmp_pat
 
     assert route.mode == "img2img"
     assert route.use_ai_persona is True
+
+
+def test_router_resolves_quoted_forward_before_reference_collection(tmp_path):
+    from astrbot_plugin_selfie_image.generation.forward_materials import cached_forward_materials
+    from astrbot_plugin_selfie_image.generation.auto_image_router import ImageRoute
+    from tests.test_auto_image_routing import make_event, make_plugin
+
+    plugin = make_plugin(tmp_path)
+    event = make_event("画这个")
+    event.message_obj.quote = {
+        "type": "reply",
+        "chain": [{"type": "forward", "data": {"id": "fw-1"}}],
+    }
+    event.bot = SimpleNamespace(call_action=AsyncMock(return_value={
+        "status": "ok", "retcode": 0,
+        "data": {"messages": [{"type": "node", "data": {"content": [
+            {"type": "image", "data": {"url": "https://cdn.example/forward.png"}},
+        ]}}]},
+    }))
+    plugin._event_reference_images_with_stats = AsyncMock(return_value=([], 0, 0))
+
+    refs, error = asyncio.run(AutoImageRouter(plugin).references(
+        event, "画这个", ImageRoute("img2img", source="gate"),
+    ))
+
+    material = cached_forward_materials(event)
+    assert material is not None
+    assert material.image_sources == ["https://cdn.example/forward.png"]
+    assert refs == []
+    assert error == "请附上或引用需要修改的图片。"
+    assert event.bot.call_action.await_count == 1

@@ -16,6 +16,7 @@ from ..core.utils import (
 )
 from ..features.framework_persona import resolve_framework_persona
 from ..features.reference_collector import extract_structured_image_sources, sender_avatar_source
+from .forward_materials import forward_materials_for_llm
 from .image_intent_gate import ai_selfie_request
 
 
@@ -554,6 +555,12 @@ class AutoImageRouter:
     ) -> Tuple[List[ImageReference], str]:
         if route.text_only:
             return [], ""
+        # Quoted/current merged forwards are expanded once and cached on the
+        # event; the reference collector picks up their images as `forward`.
+        try:
+            await forward_materials_for_llm(event)
+        except Exception:
+            pass
         avatar = sender_avatar_source(event) if route.use_sender_avatar else ""
         if route.use_sender_avatar and not avatar:
             return [], "无法读取你的头像，请附上头像原图后再试。"

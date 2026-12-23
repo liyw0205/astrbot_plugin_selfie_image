@@ -547,3 +547,161 @@ def test_judge_payload_includes_quoted_text():
 
     payload = json.loads(plugin._call_text_llm.await_args.args[1])
     assert payload["quoted_text"] == "1girl, red dress, cherry blossoms"
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("画一个我的版本", True),
+    ("我的自拍", True),
+    ("生成一张我的自拍", True),
+    ("画一个我自己的版本", True),
+    ("画我", True),
+    ("画一个我和你合影", False),
+    ("帮我生成自拍", False),
+    ("画一个你的版本", False),
+    ("画一个女孩自拍", False),
+])
+def test_sender_self_image_request_detection(text, expected):
+    from astrbot_plugin_selfie_image.generation.image_intent_gate import sender_self_image_request
+
+    assert sender_self_image_request(text, ["心酱+个人版", "心酱"]) is expected
+
+
+def test_gate_binds_sender_for_my_version_and_overrides_ai_persona(tmp_path, monkeypatch):
+    import astrbot_plugin_selfie_image.main as main_module
+    from tests.test_auto_image_routing import make_event, make_plugin
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.image_enable_llm_tool = True
+    plugin._run_llm_image_request = AsyncMock(return_value='[IMAGE_TASK] {"accepted": true, "status": "queued"}')
+    event = make_event("画一个我的版本", images=["https://cdn.example/template.png"])
+    event.is_at_or_wake_command = True
+    event.stop_event = lambda: setattr(event, "_stopped", True)
+    event.send = AsyncMock()
+    monkeypatch.setattr(main_module, "resolve_framework_persona", AsyncMock(
+        return_value=SimpleNamespace(name="心酱+个人版"),
+    ))
+    monkeypatch.setattr(main_module, "previous_generation_info", lambda *_a, **_k: None)
+    monkeypatch.setattr(main_module, "judge_image_intent", AsyncMock(return_value={
+        "is_image": True, "mode": "img2img",
+        "prompt": "画一个AI的版本，保持参考图构图。",
+        "count": 1, "aspect_ratio": "",
+        "use_sender_avatar": False, "use_context_identity": False,
+        "use_ai_persona": True, "use_previous_image": False,
+    }))
+
+    asyncio.run(plugin.gate_llm_image_intent(event))
+
+    call = plugin._run_llm_image_request.await_args
+    route = call.kwargs["route_override"]
+    assert route.use_sender_avatar is True
+    assert route.use_ai_persona is False
+    assert route.mode == "img2img"
+    assert call.args[1] == "画一个我的版本"
+
+
+def test_gate_binds_sender_for_my_selfie(tmp_path, monkeypatch):
+    import astrbot_plugin_selfie_image.main as main_module
+    from tests.test_auto_image_routing import make_event, make_plugin
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.image_enable_llm_tool = True
+    plugin._run_llm_image_request = AsyncMock(return_value='[IMAGE_TASK] {"accepted": true, "status": "queued"}')
+    event = make_event("我的自拍")
+    event.is_at_or_wake_command = True
+    event.stop_event = lambda: setattr(event, "_stopped", True)
+    event.send = AsyncMock()
+    monkeypatch.setattr(main_module, "resolve_framework_persona", AsyncMock(
+        return_value=SimpleNamespace(name="心酱+个人版"),
+    ))
+    monkeypatch.setattr(main_module, "previous_generation_info", lambda *_a, **_k: None)
+    monkeypatch.setattr(main_module, "judge_image_intent", AsyncMock(return_value={
+        "is_image": True, "mode": "text2img", "prompt": "我的自拍",
+        "count": 1, "aspect_ratio": "",
+        "use_sender_avatar": False, "use_context_identity": False,
+        "use_ai_persona": True, "use_previous_image": False,
+    }))
+
+    asyncio.run(plugin.gate_llm_image_intent(event))
+
+    call = plugin._run_llm_image_request.await_args
+    route = call.kwargs["route_override"]
+    assert route.use_sender_avatar is True
+    assert route.use_ai_persona is False
+    assert route.mode == "img2img"
+    assert call.args[1] == "我的自拍"
+
+
+def test_gate_expands_quoted_forward_text_and_images(tmp_path, monkeypatch):
+    import astrbot_plugin_selfie_image.main as main_module
+    from tests.test_auto_image_routing import make_event, make_plugin
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.image_enable_llm_tool = True
+    plugin._run_llm_image_request = AsyncMock(return_value='[IMAGE_TASK] {"accepted": true, "status": "queued"}')
+    event = make_event("画这个")
+    event.message_obj.quote = {
+        "type": "reply",
+        "chain": [{"type": "forward", "data": {"id": "fw-1"}}],
+    }
+    event.bot = SimpleNamespace(call_action=AsyncMock(return_value={
+        "status": "ok", "retcode": 0,
+        "data": {"messages": [
+            {"type": "node", "data": {"content": [{"type": "text", "data": {"text": "1girl, red dress"}}]}},
+            {"type": "node", "data": {"content": [
+                {"type": "image", "data": {"url": "https://cdn.example/forward.png"}},
+            ]}},
+        ]},
+    }))
+    event.is_at_or_wake_command = True
+    event.stop_event = lambda: setattr(event, "_stopped", True)
+    event.send = AsyncMock()
+    monkeypatch.setattr(main_module, "resolve_framework_persona", AsyncMock(
+        return_value=SimpleNamespace(name="心酱+个人版"),
+    ))
+    monkeypatch.setattr(main_module, "previous_generation_info", lambda *_a, **_k: None)
+    judge = AsyncMock(return_value={
+        "is_image": True, "mode": "img2img", "prompt": "1girl, red dress",
+        "count": 1, "aspect_ratio": "",
+        "use_sender_avatar": False, "use_context_identity": False,
+        "use_ai_persona": False, "use_previous_image": False,
+    })
+    monkeypatch.setattr(main_module, "judge_image_intent", judge)
+
+    asyncio.run(plugin.gate_llm_image_intent(event))
+
+    assert judge.await_args.kwargs["has_refs"] is True
+    assert "1girl, red dress" in judge.await_args.kwargs["quoted_text"]
+    assert judge.await_args.kwargs["reference_sources"].get("forward") == 1
+    call = plugin._run_llm_image_request.await_args
+    assert call.args[1] == "1girl, red dress"
+    assert call.kwargs["route_override"].mode == "img2img"
+
+
+def test_reference_collector_uses_cached_forward_image_sources(tmp_path):
+    from astrbot_plugin_selfie_image.generation.forward_materials import (
+        LLM_FORWARD_MATERIAL_ATTR, parse_forward_materials,
+    )
+    from tests.test_auto_image_routing import make_event, make_plugin
+
+    plugin = make_plugin(tmp_path)
+    event = make_event("画这个")
+    material = parse_forward_materials(SimpleNamespace(
+        message_obj=SimpleNamespace(message=[{
+            "type": "forward", "data": {"content": [{
+                "type": "node", "data": {"content": [{
+                    "type": "image", "data": {"url": "https://cdn.example/fwd.png"},
+                }]},
+            }]},
+        }]),
+        quote=None, bot=None,
+    ))
+    setattr(event, LLM_FORWARD_MATERIAL_ATTR, material)
+
+    collector = asyncio.run(plugin._reference_collector(
+        event, include_at_avatar=True, filter_at_avatars=True,
+        context_hint="", allow_context_fallback=False, include_persona=False,
+        extra_sources=None, include_image_alternates=False,
+        allow_sender_avatar=False,
+    ))
+    buckets = collector.collect_source_buckets(event)
+    assert buckets["forward"] == ["https://cdn.example/fwd.png"]

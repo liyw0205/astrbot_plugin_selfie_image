@@ -55,6 +55,12 @@ _AI_SELFIE_INTENT_RE = re.compile(
     re.IGNORECASE,
 )
 _AT_MENTION_RE = re.compile(r"[@＠]([^\s，。！？!?、]{1,24})")
+_SENDER_IMAGE_SUBJECT_RE = re.compile(
+    r"我的(?:版本|同款|自拍|自拍照|自拍照片|形象照|形象)"
+    r"|我自己的(?:版本|同款|自拍|自拍照|自拍照片|形象照|形象)"
+    r"|画我(?!们|和|与|跟|同)|画(?:一个|一张|个|张)?我(?!们|和|与|跟|同)"
+    r"|把我(?:画|生成|换成|改成)|换成我(?![们])|改成我(?![们])|以我为(?:主体|原型|主角)"
+)
 _AI_SELFIE_OTHER_SUBJECT_RE = re.compile(
     r"我的?(?:自拍|脸|头像|照片|形象|样貌|长相)|我自己的?自拍|我本人的?自拍|我自己|我本人"
     r"|(?:他们|她们|(?<!其)他|她|女孩|男孩|女生|男生|美女|帅哥|小姐姐|小哥哥|女人|男人|"
@@ -175,6 +181,19 @@ def ai_selfie_request(
     if not _AI_SELFIE_INTENT_RE.search(value):
         return False
     return True
+
+
+def sender_self_image_request(text: str, ai_names: list[str] | None = None) -> bool:
+    """Whether an explicit "my version/selfie" request targets the sender.
+
+    This is the deterministic counterpart to the LLM's use_sender_avatar flag.
+    Requests that explicitly target the AI or a third-party subject are left
+    to the gate/identity rules.
+    """
+    value = str(text or "").strip()
+    if not value or not _SENDER_IMAGE_SUBJECT_RE.search(value):
+        return False
+    return not ai_self_reference(value, ai_names)
 
 
 def ai_selfie_prompt(request_text: str, *, has_refs: bool) -> str:

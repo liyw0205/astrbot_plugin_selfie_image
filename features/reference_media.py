@@ -25,6 +25,7 @@ except ImportError:  # Compatibility with older AstrBot layouts
     from astrbot.api.utils import logger
 
 from ..core.providers import ImageReference
+from ..generation.forward_materials import cached_forward_materials, forward_image_sources
 from ..generation.preview_hidden import build_hidden_preview
 from .access_policy import simple_mode_enabled_for_event
 from .reference_collector import ReferenceCollector
@@ -290,6 +291,7 @@ class ReferenceMediaMixin:
                 bot_only=bot_only,
             ),
             extra_sources=extra_sources or [],
+            forward_sources=forward_image_sources(cached_forward_materials(event)),
             include_at_avatar=include_at_avatar,
             include_persona=include_persona,
             allow_context_fallback=allow_context_fallback,
