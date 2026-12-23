@@ -64,11 +64,13 @@ GATE_SYSTEM = (
     "9b. 用户说“画一个<其他名字>的版本/同款”（例如“画一个析哩的版本”）时，这个名字是用户/群昵称/虚构角色，不是 AI。"
     "必须保留该名字，绝不能把它改写成 AI 的名字，不得令 use_ai_persona=true；有 identity_candidates 才按其绑定头像，没有则只按文字描述这个人/角色。"
     "如果请求是“画一个我的版本”，令 use_sender_avatar=true，不得使用 AI 形象。\n"
-    "10. previous_generation 表示本会话上一张成功生成的图（available=true 表示可作为参考图1使用）。"
-    "只有当当前请求明显是在那张图上继续做版本/同款/换人/改图，而当前消息又没有引用图/附图时，才令 use_previous_image=true、mode=img2img；"
-    "prompt 用“参考图1（上一张生成图）”说明保留其构图、画风、场景等视觉要素，并按当前请求替换为点名的主体。"
-    "若当前消息有新引用图/附图，不设置 use_previous_image；与上一张无关时也设为 false。"
-    "不要把“上一张生成图”当成 AI 自身形象，除非当前请求明确指 AI 自己。\n"
+    "10. previous_generation 表示本会话上一次请求可沿用的视觉上下文（available=true 时可作为参考图1）。"
+    "reference_kind=previous_template 时，参考图1是上一次请求引用/使用的模板图（不是上一张生成结果）；"
+    "reference_kind=previous_generation 时，参考图1是上一张生成图。"
+    "只有当当前请求明显是在这份上下文上继续做版本/同款/换人/改图，而当前消息又没有引用图/附图时，才令 use_previous_image=true、mode=img2img；"
+    "prompt 用“参考图1（上一次引用的图）”或“参考图1（上一张生成图）”说明保留其构图、画风、场景等视觉要素，并按当前请求替换为点名的主体。"
+    "若当前消息有新引用图/附图，不设置 use_previous_image；与上文无关时也设为 false。"
+    "不要把上一张生成图或上一次引用图当成 AI 自身形象，除非当前请求明确指 AI 自己；也不要把上一次请求中的主体身份头像当成模板。\n"
     "11. reference_sources 的 quote/forward/message 图是模板、底图或视觉素材，不代表用户点名的身份；"
     "identity_candidates 是系统解析出的真实身份（@用户、QQ号、当前用户等），其头像会另行作为身份参考图加入。"
     "当用户要求“把参考图改成/画一个<身份候选>的版本”时，prompt 只能让参考图保留构图、风格、服装等，主体身份以该候选人的头像为准；"
@@ -236,8 +238,6 @@ def previous_generation_info(
         for path in (record.get("generated_image_paths") or [])
         if str(path).strip()
     ]
-    if not paths:
-        return None
     try:
         created = float(record.get("created_ts") or 0)
     except (TypeError, ValueError):
@@ -245,19 +245,12 @@ def previous_generation_info(
     age = max(0.0, time.time() - created) if created else None
     if age is not None and age > max(0.0, float(max_age_seconds)):
         return None
-    first_path = paths[0]
+    first_path = paths[0] if paths else ""
     checker = getattr(plugin, "get_cached_image_info", None)
-    if callable(checker):
-        try:
-            info = checker(first_path)
-        except Exception:
-            info = None
-        if isinstance(info, Mapping) and info.get("exists") is False:
-            return None
     request_data = record.get("request_data") or {}
-    audit = ""
-    if isinstance(request_data, Mapping):
-        audit = str(request_data.get("audit_prompt") or "").strip()
+    if not isinstance(request_data, Mapping):
+        request_data = {}
+    audit = str(request_data.get("audit_prompt") or "").strip()
     request_text = audit or str(
         record.get("request_text")
         or record.get("original_prompt")
@@ -265,13 +258,68 @@ def previous_generation_info(
         or record.get("prompt")
         or ""
     ).strip()
+
+    def exists(path: str) -> bool:
+        if not callable(checker):
+            return True
+        try:
+            row = checker(path)
+        except Exception:
+            return True
+        return not (isinstance(row, Mapping) and row.get("exists") is False)
+
+    identity_context = request_data.get("identity_context") or {}
+    if not isinstance(identity_context, Mapping):
+        identity_context = {}
+    identity_indices = set()
+    for target in identity_context.get("identity_targets") or []:
+        if isinstance(target, Mapping):
+            try:
+                identity_indices.add(int(target.get("image_index")))
+            except (TypeError, ValueError):
+                continue
+    persona_path = str(
+        record.get("persona_reference_path") or request_data.get("persona_reference_path") or ""
+    ).strip()
+    request_paths = [
+        str(path).strip()
+        for path in (request_data.get("request_image_paths") or [])
+        if str(path).strip()
+    ]
+    template_paths: list[str] = []
+    for role in identity_context.get("reference_roles") or []:
+        if not isinstance(role, Mapping):
+            continue
+        try:
+            index = int(role.get("image_index"))
+        except (TypeError, ValueError):
+            continue
+        if index in identity_indices or not 1 <= index <= len(request_paths):
+            continue
+        role_text = f"{role.get('role') or ''} {role.get('instruction') or ''}"
+        if "主体身份" in role_text or "AI 形象" in role_text:
+            continue
+        if not re.search(r"模板|底图|场景|画风|构图|风格|服装|动作|姿势|参考", role_text):
+            continue
+        path = request_paths[index - 1]
+        if persona_path and path == persona_path:
+            continue
+        if path not in template_paths and exists(path):
+            template_paths.append(path)
+    generated_available = bool(first_path) and exists(first_path)
+    if not template_paths and not generated_available:
+        return None
+    reference_kind = "previous_template" if template_paths else "previous_generation"
     return {
         "available": True,
         "request": request_text[:500],
         "image_code": str(record.get("image_code") or ""),
         "time": str(record.get("time") or ""),
         "age_seconds": int(age) if age is not None else None,
-        "image_path": first_path,
+        "image_path": first_path if generated_available else "",
+        "template_paths": template_paths,
+        "reference_kind": reference_kind,
+        "template_available": bool(template_paths),
         "record_id": str(record.get("id") or ""),
     }
 
@@ -335,7 +383,10 @@ async def judge_image_intent(
     if previous_generation:
         payload["previous_generation"] = {
             key: value for key, value in dict(previous_generation).items()
-            if key in {"available", "request", "image_code", "time", "age_seconds"}
+            if key in {
+                "available", "request", "image_code", "time", "age_seconds",
+                "reference_kind", "template_available",
+            }
         }
     names = _ai_name_list(ai_names)
     if names:

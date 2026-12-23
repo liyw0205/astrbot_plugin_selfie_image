@@ -46,7 +46,8 @@ def _qq_avatar(user_id: str) -> str:
 
 
 async def resolve_visual_materials(
-    plugin: Any, event: Any, refs: list[ImageReference], *, previous_source: str = "",
+    plugin: Any, event: Any, refs: list[ImageReference], *,
+    previous_sources: tuple[str, ...] | list[str] = (), previous_source: str = "",
 ) -> list[dict]:
     """Label each reference with its collection origin for the role planner.
 
@@ -56,12 +57,16 @@ async def resolve_visual_materials(
     refs (identity planner additions) fall back to "extra".
     """
     materials = [{"image_index": index, "source": "extra"} for index in range(1, len(refs) + 1)]
-    previous = str(previous_source or "").strip()
+    previous = {
+        str(path).strip()
+        for path in [*(previous_sources or ()), previous_source]
+        if str(path).strip()
+    }
 
     def mark_previous() -> list[dict]:
         if previous:
             for index, ref in enumerate(refs):
-                if str(getattr(ref, "source_url", "") or "").strip() == previous:
+                if str(getattr(ref, "source_url", "") or "").strip() in previous:
                     materials[index]["source"] = "previous_generation"
         return materials
 

@@ -202,6 +202,7 @@ class ImageRoute:
     use_ai_persona: bool = False
     use_previous_image: bool = False
     previous_image_source: str = ""
+    previous_image_sources: tuple[str, ...] = ()
 
     @property
     def is_selfie(self) -> bool:
@@ -492,49 +493,55 @@ class AutoImageRouter:
         except Exception:
             return fallback
 
-    async def previous_generation_reference(self, event: Any, source: str = "") -> Optional[ImageReference]:
-        """Load the latest generated image from this chat as a visual reference."""
+    async def previous_generation_references(
+        self, event: Any, sources: tuple[str, ...] | list[str] = (),
+    ) -> List[ImageReference]:
+        """Load previous visual references (prior quote/template or generated image)."""
         plugin = self.plugin
-        selected = str(source or "").strip()
+        selected = [str(source).strip() for source in (sources or ()) if str(source).strip()]
         if not selected:
             getter = getattr(plugin, "recent_generated_record_for_event", None)
             if not callable(getter):
                 getter = getattr(plugin, "_recent_prompt_record", None)
             if not callable(getter):
-                return None
+                return []
             try:
                 record = getter(event)
             except Exception:
                 record = None
             if not isinstance(record, Mapping):
-                return None
-            paths = [
+                return []
+            selected = [
                 str(path).strip()
                 for path in (record.get("generated_image_paths") or [])
                 if str(path).strip()
-            ]
-            if not paths:
-                return None
-            selected = paths[0]
+            ][:1]
         loader = getattr(plugin, "_load_cache_image_bytes", None)
         if not callable(loader):
-            return None
-        try:
-            loaded = await asyncio.to_thread(loader, selected)
-        except Exception:
-            loaded = None
-        if not loaded:
-            return None
-        try:
-            data, mime = loaded
-        except (TypeError, ValueError):
-            return None
-        if not data:
-            return None
-        return ImageReference(
-            data=bytes(data), mime_type=str(mime or "image/png"),
-            source_url=selected,
-        )
+            return []
+        refs: List[ImageReference] = []
+        seen: set[bytes] = set()
+        for source in selected:
+            try:
+                loaded = await asyncio.to_thread(loader, source)
+            except Exception:
+                loaded = None
+            if not loaded:
+                continue
+            try:
+                data, mime = loaded
+            except (TypeError, ValueError):
+                continue
+            if not data:
+                continue
+            content = bytes(data)
+            if content in seen:
+                continue
+            seen.add(content)
+            refs.append(ImageReference(
+                data=content, mime_type=str(mime or "image/png"), source_url=source,
+            ))
+        return refs
 
     async def references(
         self, event: Any, request: str, route: ImageRoute,
@@ -559,13 +566,18 @@ class AutoImageRouter:
             identity_data = {ref.data for ref in identities}
             others = [ref for ref in collected.for_draw() if ref.data not in identity_data]
             if route.use_previous_image:
-                previous = await self.previous_generation_reference(
-                    event, route.previous_image_source,
+                previous_sources = route.previous_image_sources or (
+                    (route.previous_image_source,) if route.previous_image_source else ()
                 )
-                if previous is not None and bytes(previous.data) not in {
-                    bytes(ref.data) for ref in identities + others
-                }:
-                    others.insert(0, replace(previous, is_action_template=True))
+                loaded = await self.previous_generation_references(event, previous_sources)
+                existing = {bytes(ref.data) for ref in identities + others}
+                templates = [
+                    replace(previous, is_action_template=True)
+                    for previous in loaded
+                    if bytes(previous.data) not in existing
+                ]
+                if templates:
+                    others = templates + others
             if others and route.mode == "img2img" and re.search(
                 r"模板|表情包|我(?:的)?版|我的同款|换成我|(?:这[个种]|图中|图里)的?(?:动作|姿势)", request,
             ):
@@ -575,11 +587,10 @@ class AutoImageRouter:
         if not refs and source_count and failed_count:
             return [], self.plugin._reference_failure_message(event)
         if not refs and route.use_previous_image:
-            previous = await self.previous_generation_reference(
-                event, route.previous_image_source,
+            previous_sources = route.previous_image_sources or (
+                (route.previous_image_source,) if route.previous_image_source else ()
             )
-            if previous is not None:
-                refs = [previous]
+            refs = await self.previous_generation_references(event, previous_sources)
         if not refs and route.mode == "img2img" and not route.use_ai_persona:
             return [], "请附上或引用需要修改的图片。"
         return refs, ""
@@ -588,8 +599,9 @@ class AutoImageRouter:
     def reference_prompt(prompt: str, route: ImageRoute, refs: List[ImageReference]) -> str:
         if route.use_previous_image and refs and not route.use_sender_avatar:
             relation = (
-                "参考图1是上一张生成图（来自本会话）。按当前请求保留其构图、画风、场景或服装等视觉要素，"
-                "并把主体换成当前请求点名的身份/角色；不要机械照搬上一张图中的人物身份。"
+                "上述参考图是上下文中的上一次视觉参考（上一次请求的引用图或上一张生成图）。"
+                "按当前请求保留其构图、画风、场景或服装等视觉要素，并把主体换成当前请求点名的身份/角色；"
+                "不要机械照搬参考图中的人物身份。"
             )
             return str(prompt or "").strip() + "\n\n" + relation
         if not route.use_sender_avatar:

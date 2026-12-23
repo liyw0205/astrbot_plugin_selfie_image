@@ -724,8 +724,8 @@ def test_router_loads_previous_generated_image_when_following_context(tmp_path):
     assert [ref.data for ref in refs] == [b"previous-image"]
     assert refs[0].source_url == "generated_c1307b49e4e0b2.png"
     prompt = AutoImageRouter.reference_prompt("画一个析哩的版本", route, refs)
-    assert "参考图1是上一张生成图" in prompt
-    assert "不要机械照搬上一张图中的人物身份" in prompt
+    assert "上述参考图是上下文中的上一次视觉参考" in prompt
+    assert "不要机械照搬参考图中的人物身份" in prompt
 
 
 def test_visual_materials_mark_previous_generation_as_visual_reference(tmp_path):
@@ -764,4 +764,4 @@ def test_llm_prepare_uses_previous_generation_as_template_reference(tmp_path):
     summary = plugin.captured["summary"]
     assert summary["use_previous_image"] is True
     assert summary["generation_mode"] == "img2img"
-    assert "参考图1是上一张生成图" in summary["original_prompt"]
+    assert "上述参考图是上下文中的上一次视觉参考" in summary["original_prompt"]

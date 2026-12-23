@@ -182,6 +182,47 @@ def test_previous_generation_info_exposes_recent_request_and_image():
     assert previous_generation_info(plugin, object()) is None
 
 
+def test_previous_generation_info_extracts_prior_template_and_excludes_identity():
+    import time
+
+    from astrbot_plugin_selfie_image.generation.image_intent_gate import previous_generation_info
+
+    record = {
+        "id": "r1",
+        "generated_image_paths": ["generated_prev.png"],
+        "request_data": {
+            "audit_prompt": "画一个1106558506的版本",
+            "request_image_paths": ["request_template.png", "request_avatar.png"],
+            "identity_context": {
+                "identity_targets": [{"user_id": "1106558506", "image_index": 2}],
+                "reference_roles": [
+                    {"image_index": 1, "role": "底图/场景/画风", "instruction": "保留构图和画风"},
+                    {"image_index": 2, "role": "主体身份", "instruction": "使用头像身份"},
+                ],
+            },
+        },
+        "time": "2026-12-23 14:12:10",
+        "created_ts": time.time() - 60,
+    }
+    plugin = SimpleNamespace(
+        _last_llm_generation=lambda event: {"source_record_id": "r1"},
+        get_record_for_web=lambda record_id: record,
+        get_cached_image_info=lambda path: {"exists": True},
+    )
+
+    info = previous_generation_info(plugin, object())
+
+    assert info["template_paths"] == ["request_template.png"]
+    assert info["image_path"] == "generated_prev.png"
+    assert info["reference_kind"] == "previous_template"
+    assert info["template_available"] is True
+
+    record["request_data"]["identity_context"]["reference_roles"] = []
+    info = previous_generation_info(plugin, object())
+    assert info["template_paths"] == []
+    assert info["reference_kind"] == "previous_generation"
+
+
 def test_judge_payload_includes_previous_generation_without_internal_path():
     from astrbot_plugin_selfie_image.generation.image_intent_gate import judge_image_intent
 
@@ -205,7 +246,7 @@ def test_judge_payload_includes_previous_generation_without_internal_path():
     assert "心酱" in payload["ai_names"]
     system = plugin._call_text_llm.await_args.kwargs["system"]
     assert "previous_generation" in system and "use_previous_image" in system
-    assert "不要把“上一张生成图”当成 AI 自身形象" in system
+    assert "不要把上一张生成图或上一次引用图当成 AI 自身形象" in system
 
 
 def test_gate_uses_previous_generated_image_for_named_third_party(tmp_path, monkeypatch):
@@ -316,3 +357,49 @@ def test_gate_keeps_ai_persona_for_explicit_self_request(tmp_path, monkeypatch):
     assert route.use_ai_persona is True
     assert route.use_previous_image is False
     assert call.args[1] == "画一个心酱的版本"
+
+
+def test_gate_ignores_bot_at_avatar_and_reuses_previous_quoted_template(tmp_path, monkeypatch):
+    import astrbot_plugin_selfie_image.main as main_module
+    from tests.test_auto_image_routing import make_event, make_plugin
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.image_enable_llm_tool = True
+    plugin._run_llm_image_request = AsyncMock(return_value='[IMAGE_TASK] {"accepted": true, "status": "queued"}')
+    event = make_event("画一个木杉的版本")
+    event.self_id = "2132965351"
+    event.message_obj.message = [{"type": "at", "data": {"qq": "2132965351", "name": "心酱"}}]
+    event.is_at_or_wake_command = True
+    event.stop_event = lambda: setattr(event, "_stopped", True)
+    event.send = AsyncMock()
+    monkeypatch.setattr(main_module, "resolve_framework_persona", AsyncMock(
+        return_value=SimpleNamespace(name="心酱+个人版"),
+    ))
+    monkeypatch.setattr(main_module, "previous_generation_info", lambda *_a, **_k: {
+        "available": True, "request": "画一个1106558506的版本",
+        "image_code": "X", "time": "2026-12-23 14:12:10", "age_seconds": 7,
+        "image_path": "generated_prev.png",
+        "template_paths": ["request_template.png"],
+        "reference_kind": "previous_template", "template_available": True,
+    })
+    judge = AsyncMock(return_value={
+        "is_image": True, "mode": "img2img",
+        "prompt": "参考附图1的构图、场景与风格，画一个心酱的版本，主体为心酱。",
+        "count": 1, "aspect_ratio": "",
+        "use_sender_avatar": False, "use_context_identity": False,
+        "use_ai_persona": True, "use_previous_image": False,
+    })
+    monkeypatch.setattr(main_module, "judge_image_intent", judge)
+
+    asyncio.run(plugin.gate_llm_image_intent(event))
+
+    assert judge.await_args.kwargs["has_refs"] is False
+    assert judge.await_args.kwargs["reference_sources"] == {}
+    call = plugin._run_llm_image_request.await_args
+    route = call.kwargs["route_override"]
+    assert route.use_previous_image is True
+    assert route.previous_image_source == "request_template.png"
+    assert route.previous_image_sources == ("request_template.png",)
+    assert route.use_ai_persona is False
+    assert "木杉" in call.args[1] and "心酱" not in call.args[1]
+    event.send.assert_awaited_once()
