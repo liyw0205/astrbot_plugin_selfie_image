@@ -5626,6 +5626,11 @@ class SelfieImagePlugin(
             raw = ""
         if not raw or raw.startswith(("/", "／", "!", "！", ".")):
             return
+        quoted_text = ""
+        try:
+            quoted_text = str(extract_quote_text(event) or "").strip()
+        except Exception:
+            quoted_text = ""
         addressed = False
         try:
             addressed = bool(getattr(event, "is_at_or_wake_command", False))
@@ -5689,6 +5694,7 @@ class SelfieImagePlugin(
             reference_sources=reference_sources,
             previous_generation=previous_generation,
             ai_names=ai_names,
+            quoted_text=quoted_text,
         )
         if not decision or not decision.get("is_image"):
             return

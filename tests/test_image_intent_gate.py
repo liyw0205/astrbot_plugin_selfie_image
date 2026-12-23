@@ -123,6 +123,9 @@ def test_gate_prompt_restricts_llm_image_to_plain_modes():
     assert "use_ai_persona=true" in GATE_SYSTEM
     assert "/自拍、/看看COS、/看看腿、/合影、/看看你 是独立指令" in GATE_SYSTEM
     assert "按这个风格生成自拍" in GATE_SYSTEM
+    assert "看看自拍" in GATE_SYSTEM
+    assert "quoted_text" in GATE_SYSTEM
+    assert "只发一段具体画面" in GATE_SYSTEM
     assert "不能替代 AI 形象" in GATE_SYSTEM
 
 
@@ -416,6 +419,7 @@ def test_gate_ignores_bot_at_avatar_and_reuses_previous_quoted_template(tmp_path
     ("拍一张自拍", True),
     ("画一个你的自拍", True),
     ("画一个心酱的自拍", True),
+    ("看看自拍 穿这套", True),
     ("画一个女孩自拍", False),
     ("我的自拍", False),
     ("生成一张我的自拍", False),
@@ -492,3 +496,54 @@ def test_gate_direct_selfie_overrides_misclassified_sender_avatar(tmp_path, monk
     assert route.use_sender_avatar is False
     assert route.use_ai_persona is True
     assert "AI 自己" in call.args[1]
+
+
+def test_gate_passes_quoted_text_to_judge(tmp_path, monkeypatch):
+    import astrbot_plugin_selfie_image.main as main_module
+    from tests.test_auto_image_routing import make_event, make_plugin
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.image_enable_llm_tool = True
+    plugin._run_llm_image_request = AsyncMock(return_value='[IMAGE_TASK] {"accepted": true, "status": "queued"}')
+    event = make_event("画这个")
+    event.message_obj.quote = {
+        "type": "reply",
+        "message": [{"type": "text", "data": {"text": "1girl, red dress, cherry blossoms"}}],
+    }
+    event.is_at_or_wake_command = True
+    event.stop_event = lambda: setattr(event, "_stopped", True)
+    event.send = AsyncMock()
+    monkeypatch.setattr(main_module, "resolve_framework_persona", AsyncMock(
+        return_value=SimpleNamespace(name="心酱+个人版"),
+    ))
+    monkeypatch.setattr(main_module, "previous_generation_info", lambda *_a, **_k: None)
+    judge = AsyncMock(return_value={
+        "is_image": True, "mode": "text2img",
+        "prompt": "1girl, red dress, cherry blossoms",
+        "count": 1, "aspect_ratio": "",
+        "use_sender_avatar": False, "use_context_identity": False,
+        "use_ai_persona": False, "use_previous_image": False,
+    })
+    monkeypatch.setattr(main_module, "judge_image_intent", judge)
+
+    asyncio.run(plugin.gate_llm_image_intent(event))
+
+    assert judge.await_args.kwargs["quoted_text"] == "1girl, red dress, cherry blossoms"
+    call = plugin._run_llm_image_request.await_args
+    assert call.args[1] == "1girl, red dress, cherry blossoms"
+
+
+def test_judge_payload_includes_quoted_text():
+    from astrbot_plugin_selfie_image.generation.image_intent_gate import judge_image_intent
+
+    plugin = SimpleNamespace(
+        _call_text_llm=AsyncMock(return_value='{"is_image":false}'),
+        _recent_context_records_async=AsyncMock(return_value=[]),
+    )
+    asyncio.run(judge_image_intent(
+        plugin, None, request_text="按这个画", has_refs=False,
+        quoted_text="1girl, red dress, cherry blossoms",
+    ))
+
+    payload = json.loads(plugin._call_text_llm.await_args.args[1])
+    assert payload["quoted_text"] == "1girl, red dress, cherry blossoms"
