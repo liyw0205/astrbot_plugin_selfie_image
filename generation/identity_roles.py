@@ -215,7 +215,7 @@ async def load_identity_context(plugin: Any, event: Any, *, max_chars: int = 180
         return ""
     try:
         value = await asyncio.wait_for(
-            reader(event, count=8, max_chars=max_chars), timeout=2.0,
+            reader(event, count=15, max_chars=max_chars), timeout=2.0,
         )
     except Exception:
         return ""
@@ -333,6 +333,10 @@ async def resolve_identity_candidates(
     if context_text is None:
         context_text = await load_identity_context(plugin, event)
     prompt_text = str(prompt or "")
+    # Newest-first people explicitly named in recent context ("昵称(ID:QQ号)").
+    # Used both as a fallback candidate source and for duplicate nicknames.
+    context_users = _context_user_candidates(context_text, bots, set(seen_ids))
+    resolved_group_names: set[str] = set()
     group_id = event_group_id(event)
     directory = getattr(plugin, "qq_group_cache", None)
     if group_id and directory is not None and callable(getattr(directory, "list_members", None)):
@@ -369,11 +373,22 @@ async def resolve_identity_candidates(
             unique_rows = list({row["user_id"]: row for row in rows}.values())
             if len(unique_rows) > 1:
                 # Duplicate nicknames are ambiguous. Only disambiguate when
-                # the user quoted a message from exactly one of the members.
+                # the user quoted a message from exactly one of the members,
+                # then when exactly one of them appears in recent context
+                # (most recent speaker wins).
                 picked = [
                     row for row in unique_rows
                     if quote_uid and row["user_id"] == quote_uid
                 ]
+                if len(picked) != 1:
+                    context_order = {
+                        row["user_id"]: index for index, row in enumerate(context_users)
+                    }
+                    ranked = sorted(
+                        (row for row in unique_rows if row["user_id"] in context_order),
+                        key=lambda row: context_order[row["user_id"]],
+                    )
+                    picked = ranked[:1]
                 if len(picked) != 1:
                     continue
                 row = picked[0]
@@ -383,9 +398,9 @@ async def resolve_identity_candidates(
                 continue
             candidates.append(row)
             seen_ids.add(row["user_id"])
+            resolved_group_names.add(name.casefold())
             if len(candidates) >= 24:
                 break
-    context_users = _context_user_candidates(context_text, bots, set(seen_ids))
     if context_users:
         context_by_name: dict[str, list[dict[str, str]]] = {}
         for row in context_users:
@@ -399,6 +414,9 @@ async def resolve_identity_candidates(
             # reuse people explicitly named in recent context, but only when
             # the current request mentions that same name.
             if row["label"] in ambiguous_ctx:
+                continue
+            if row["label"].casefold() in resolved_group_names:
+                # The group directory already resolved this nickname.
                 continue
             if include_context or _name_mentioned(row["label"], prompt_text):
                 if row["user_id"] in seen_ids:

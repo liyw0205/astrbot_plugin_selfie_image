@@ -604,3 +604,41 @@ def test_duplicate_group_nickname_without_quote_evidence_stays_unbound():
     candidates = asyncio.run(resolve_identity_candidates(plugin, event, event.message_str))
 
     assert candidates == []
+
+
+def test_duplicate_nickname_falls_back_to_most_recent_context_speaker():
+    plugin = Plugin(plan())
+    plugin.qq_group_cache = SimpleNamespace(list_members=AsyncMock(return_value=[
+        {"user_id": "1713249156", "nickname": "肥肥", "card": "", "names": ["肥肥"]},
+        {"user_id": "2824134689", "nickname": "肥肥", "card": "", "names": ["肥肥"]},
+    ]))
+    plugin._format_context_for_llm_async = AsyncMock(return_value=(
+        "用户: 肥肥(ID:1713249156): 早上好\n"
+        "用户: 肥肥(ID:2824134689): 刚刚说话"
+    ))
+    event = make_event()
+    event.group_id = "12"
+    event.message_str = "画一个肥肥的版本"
+
+    candidates = asyncio.run(resolve_identity_candidates(plugin, event, event.message_str))
+
+    assert [(row["user_id"], row["kind"]) for row in candidates] == [("2824134689", "group_member")]
+
+
+def test_quoted_author_wins_over_recent_context_for_duplicate_nickname():
+    plugin = Plugin(plan())
+    plugin.qq_group_cache = SimpleNamespace(list_members=AsyncMock(return_value=[
+        {"user_id": "1713249156", "nickname": "肥肥", "card": "", "names": ["肥肥"]},
+        {"user_id": "2824134689", "nickname": "肥肥", "card": "", "names": ["肥肥"]},
+    ]))
+    plugin._format_context_for_llm_async = AsyncMock(return_value=(
+        "用户: 肥肥(ID:2824134689): 刚刚说话"
+    ))
+    event = make_event()
+    event.group_id = "12"
+    event.message_str = "画一个肥肥的版本"
+    event.message_obj.quote.sender_id = "1713249156"
+
+    candidates = asyncio.run(resolve_identity_candidates(plugin, event, event.message_str))
+
+    assert [(row["user_id"], row["kind"]) for row in candidates] == [("1713249156", "group_member")]
