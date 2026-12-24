@@ -158,11 +158,10 @@ def render_model_status_report(
         ("总成功率", rate_text, "#007eaa"),
         ("平均耗时", avg_elapsed_text, ink),
     ]
-    box(48, 296, 984, 68, "#ffffff", outline="#d9e6e8", radius=8)
     for index, (label, value, color) in enumerate(total_kpis):
-        x = 68 + index * 194
-        text(x, 304, label, 16, muted)
-        text(x, 326, value, 26, color, bold=True)
+        x = 48 + index * 202
+        text(x, 296, label, 18, muted)
+        text(x, 322, value, 32, color, bold=True)
 
     for index in range(grid_rows * 2):
         x = 48 + index % 2 * 504
