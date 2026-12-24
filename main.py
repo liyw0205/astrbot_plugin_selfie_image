@@ -5774,8 +5774,12 @@ class SelfieImagePlugin(
         # Deterministic local model hint for explicit "用 nai 模型生图" wording
         # so the LLM paraphrase cannot drop it.  Whitelist/admin enforcement is
         # still applied downstream by _ensure_llm_model_access.
-        if re.search(r"(?:用|用一?下|指定|切换成)?\s*(?:nai5|nai4(?:\.5)?|nai|novelai)\s*(?:模型)?\s*(?:来|去|生图|画)", raw, re.I):
+        negated_nai = re.search(r"(?:别|不要|不用|不想用|不要用|禁用|避免)(?:再)?\s*用?\s*(?:nai|novelai)", raw, re.I)
+        positive_nai = re.search(r"(?:用|使用|指定|切换成|换成)\s*(?:nai5|nai4(?:\.5)?|nai|novelai)\s*(?:模型)?", raw, re.I)
+        if positive_nai and not negated_nai:
             model_request = "nai5" if re.search(r"nai5", raw, re.I) else "nai"
+        elif negated_nai and is_nai_model_request(model_request):
+            model_request = ""
         indexed_prompts: list[str] = []
         if parse_prompt_index_range(raw) and re.search(r"生成|生图|画|出图", raw):
             if recent_prompt_list:
