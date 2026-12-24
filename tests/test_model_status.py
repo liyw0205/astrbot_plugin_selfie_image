@@ -236,7 +236,7 @@ def test_model_status_report_renders_a_png(tmp_path) -> None:
         assert image.getpixel((0, 0)) == (238, 247, 248)
 
 
-@pytest.mark.parametrize("count,page", [(0, 1), (1, 1), (2, 1), (6, 1), (7, 2), (7, 999)])
+@pytest.mark.parametrize("count,page", [(0, 1), (1, 1), (2, 1), (6, 1), (10, 1), (11, 2), (11, 999)])
 def test_model_status_cards_render_empty_odd_and_paginated_models(tmp_path, monkeypatch, count, page) -> None:
     from PIL import Image, ImageDraw
     from astrbot_plugin_selfie_image.main import SelfieImagePlugin
@@ -261,7 +261,7 @@ def test_model_status_cards_render_empty_odd_and_paginated_models(tmp_path, monk
     assert report is not None
     labels = [value for _, value, _ in drawn]
     if page > 1:
-        assert "unique-model-6" in labels
+        assert "unique-model-10" in labels
         assert "unique-model-0" not in labels
         assert any("7d 1" in value for value in labels)
     elif count == 0:
@@ -274,11 +274,13 @@ def test_model_status_cards_render_empty_odd_and_paginated_models(tmp_path, monk
         assert first[1] == second[1]
         assert first[0] < second[0]
     with Image.open(report) as image:
-        assert image.height <= 1524
+        assert image.height <= 1600
         # Long channel names must leave room for the adjacent status badge.
         for (x, _), value, face in drawn:
             if value.startswith("渠道名称很长"):
-                assert x + ImageDraw.Draw(image).textlength(value, font=face) < (368 if x < 500 else 872)
+                # Must not collide with the status badge on the right of the card.
+                badge_left = 428 if x < 500 else 932
+                assert x + ImageDraw.Draw(image).textlength(value, font=face) < badge_left
 
 
 def test_model_status_report_keeps_text_fallback_when_font_is_missing(tmp_path, monkeypatch) -> None:
@@ -440,3 +442,42 @@ def test_image_status_service_displays_model_recommendation_as_advice() -> None:
     )
     assert "建议优先模型（仅供参考，不会修改配置）" in text
     assert "建议：建议优先（仅供参考，不会修改配置）" in text
+
+
+@pytest.mark.parametrize("count,expected_pages,expected_slots", [
+    (1, 1, 1), (5, 1, 5), (6, 1, 6), (7, 1, 7), (9, 1, 9),
+    (10, 1, 10), (11, 2, 11), (20, 2, 20), (21, 3, 21),
+])
+def test_model_status_page_size_is_between_six_and_ten(count, expected_pages, expected_slots, tmp_path, monkeypatch):
+    from astrbot_plugin_selfie_image.generation.model_status_report import render_model_status_report
+
+    models = [{"channel": "c", "model": f"m{i}", "status": "正常", "attempts": 1, "successes": 1} for i in range(count)]
+    pages = []
+    for page in range(1, expected_pages + 1):
+        seen = []
+        # Count slots by intercepting rounded_rectangle with card width 480.
+        import PIL.ImageDraw as draw_mod
+        orig_rr = draw_mod.ImageDraw.rounded_rectangle
+        boxes = []
+        def rr(self, xy, radius=0, **kw):
+            if int(xy[2] - xy[0]) == 480 and int(xy[3] - xy[1]) == 200:
+                boxes.append(xy)
+            return orig_rr(self, xy, radius=radius, **kw)
+        monkeypatch.setattr(draw_mod.ImageDraw, "rounded_rectangle", rr)
+        img = render_model_status_report({"models": models, "window_seconds": 604800}, font_loader=lambda _s: None, error_label=lambda e: e, page=page) if False else None
+        # Use real fonts via plugin helper
+        from astrbot_plugin_selfie_image.main import SelfieImagePlugin
+        plugin = SelfieImagePlugin.__new__(SelfieImagePlugin)
+        plugin.data_dir = str(tmp_path)
+        monkeypatch.setattr(plugin, "_status_report_font", SelfieImagePlugin._status_report_font, raising=False)
+        p = plugin._render_model_status_image({"models": models, "window_seconds": 604800}, page=page)
+        assert p is not None
+        pages.append(len(boxes))
+        from PIL import Image
+        with Image.open(p) as im:
+            assert im.width == 1080
+            assert im.height <= 1660
+        monkeypatch.setattr(draw_mod.ImageDraw, "rounded_rectangle", orig_rr)
+    assert pages[:-1] == [10] * (expected_pages - 1)
+    last_count = expected_slots - (expected_pages - 1) * 10
+    assert pages[-1] == (10 if last_count > 6 else 6)

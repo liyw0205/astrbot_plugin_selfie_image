@@ -437,6 +437,83 @@ class ReferenceMediaMixin:
         return Image(file="base64://" + encoded)
 
 
+
+    async def _send_generated_image_onebot_with_id(
+        self, event: Any, component: Any, file_path: str, record: Optional[dict],
+    ) -> Any:
+        """Send an image over OneBot API directly to capture ``message_id``.
+
+        ``AstrMessageEvent.send`` returns None on aiocqhttp, so calling the
+        OneBot action directly is the only way to know which outgoing message
+        carries a given generated picture (needed for 2-minute recall).
+        Non-OneBot events or missing bot APIs return None to use ``event.send``.
+        """
+        bot = getattr(event, "bot", None)
+        call_action = getattr(bot, "call_action", None)
+        if not callable(call_action):
+            return None
+        platform_name = ""
+        getter = getattr(event, "get_platform_name", None)
+        if callable(getter):
+            try:
+                platform_name = str(getter() or "").strip().lower()
+            except Exception:
+                platform_name = ""
+        if platform_name and platform_name not in {"aiocqhttp", "onebot11", "onebot"}:
+            return None
+        try:
+            group_id = str(event.get_group_id() or "").strip()
+        except Exception:
+            group_id = ""
+        try:
+            user_id = str(event.get_sender_id() or "").strip()
+        except Exception:
+            user_id = ""
+        session = group_id or user_id
+        if not session.isdigit():
+            return None
+        action = "send_group_msg" if group_id else "send_private_msg"
+        target_key = "group_id" if group_id else "user_id"
+        target_id = int(session)
+        segments: List[dict] = []
+        try:
+            file_value = str(getattr(component, "file", "") or "").strip()
+            url_value = str(getattr(component, "url", "") or "").strip()
+            path_value = str(getattr(component, "path", "") or "").strip()
+            source = url_value or file_value or path_value
+            if not source and hasattr(component, "convert_to_base64"):
+                source = "base64://" + str(await component.convert_to_base64())
+            if source:
+                segments.append({"type": "image", "data": {"file": source}})
+            if (
+                getattr(getattr(self, "config", None), "image_show_generation_info", False)
+                and not simple_mode_enabled_for_event(getattr(self, "config", None), event)
+            ):
+                info = await asyncio.to_thread(_generated_image_info_text, file_path, record)
+                if info:
+                    segments.append({"type": "text", "data": {"text": "\n" + info}})
+            if not segments:
+                return None
+            params: Dict[str, Any] = {target_key: target_id, "message": segments}
+            self_id = str(getattr(getattr(event, "message_obj", None), "self_id", "") or getattr(event, "self_id", "") or "").strip()
+            raw = getattr(getattr(event, "message_obj", None), "raw_message", None)
+            if isinstance(raw, dict) and raw.get("self_id"):
+                params["self_id"] = raw["self_id"]
+            elif self_id:
+                params["self_id"] = self_id
+            payload = await asyncio.wait_for(call_action(action, **params), timeout=30)
+        except Exception as exc:
+            # Fall back to AstrBot's normal sender on API mismatch, without retrying a partial send.
+            logger.debug("[SelfieImage] OneBot send with receipt id fallback: %s", redact_sensitive_text(str(exc)))
+            return None
+        mid = ""
+        if isinstance(payload, dict):
+            data = payload.get("data") if isinstance(payload.get("data"), dict) else payload
+            mid = data.get("message_id") or data.get("msg_id") or ""
+        elif payload is not None and not isinstance(payload, bool):
+            mid = getattr(payload, "message_id", "") or ""
+        return {"message_id": str(mid)} if str(mid or "").strip() else None
+
     def _persona_identity_reference(self, *, allow_logo: bool = True) -> Optional[ImageReference]:
         """Return the configured persona image, optionally with logo fallback."""
         # A text persona pool deliberately has no image identity.  In that
@@ -497,23 +574,27 @@ class ReferenceMediaMixin:
                     wait_record = getattr(self, "_wait_for_image_record", None)
                     if callable(wait_record):
                         await wait_record(file_path)
-                        if remember_failures:
-                            record = await asyncio.to_thread(self._prompt_record_for_file, file_path)
-                        else:
-                            record = await asyncio.to_thread(self._redelivery_record_for_file, event, file_path)
+                    if remember_failures:
+                        record = await asyncio.to_thread(self._prompt_record_for_file, file_path)
+                    else:
+                        record = await asyncio.to_thread(self._redelivery_record_for_file, event, file_path)
                 except Exception as exc:
                     logger.warning("[SelfieImage] image code lookup failed: %s", redact_sensitive_text(str(exc)))
                 try:
                     component = await self._generated_image_component(file_path, record, event=event)
-                    result = event.chain_result([component])
-                    if (
-                        getattr(getattr(self, "config", None), "image_show_generation_info", False)
-                        and not simple_mode_enabled_for_event(getattr(self, "config", None), event)
-                    ):
-                        info = await asyncio.to_thread(_generated_image_info_text, file_path, record)
-                        if info:
-                            result.message("\n" + info)
-                    receipt = await event.send(result)
+                    receipt = await self._send_generated_image_onebot_with_id(
+                        event, component, file_path, record,
+                    )
+                    if receipt is None:
+                        result = event.chain_result([component])
+                        if (
+                            getattr(getattr(self, "config", None), "image_show_generation_info", False)
+                            and not simple_mode_enabled_for_event(getattr(self, "config", None), event)
+                        ):
+                            info = await asyncio.to_thread(_generated_image_info_text, file_path, record)
+                            if info:
+                                result.message("\n" + info)
+                        receipt = await event.send(result)
                 except Exception as exc:
                     logger.warning(
                         "[SelfieImage] image send failed: %s",

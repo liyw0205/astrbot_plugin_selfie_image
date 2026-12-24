@@ -25,23 +25,38 @@ RECOMMENDATION_COLORS = {
 }
 
 
+def status_page_size(page_size: int | None = None) -> int:
+    """Model-status page size defaults to 10 and is clamped to 1..10."""
+    if page_size is None:
+        return 10
+    try:
+        value = int(page_size)
+    except (TypeError, ValueError):
+        return 10
+    return max(1, min(10, value))
+
+
 def render_model_status_report(
     status: Mapping[str, Any],
     *,
     font_loader: Callable[[int], Any],
     error_label: Callable[[str], str],
     page: int = 1,
-    page_size: int = 6,
+    page_size: int | None = None,
 ):
     # Keep Pillow optional for installations that use the text fallback.
     from PIL import Image, ImageDraw
 
     models = [item for item in status.get("models", []) if isinstance(item, Mapping)]
-    size = max(1, int(page_size or 6))
+    size = status_page_size(page_size if page_size is not None else 10)
     page_count = max(1, math.ceil(len(models) / size))
     safe_page = max(1, min(int(page or 1), page_count))
     rows = models[(safe_page - 1) * size:safe_page * size]
-    footer_y = 384 + max(1, math.ceil(len(rows) / 2)) * 340
+    # Always reserve at least 6 card slots (3 rows) so short pages keep the
+    # same card shape via blank placeholder cards; 7-10 models use 5 rows.
+    grid_rows = 5 if len(rows) > 6 else 3
+    card_height, pitch_y = 200, 216
+    footer_y = 368 + grid_rows * pitch_y + 16
     image = Image.new("RGB", (1080, footer_y + 120), "#eef7f8")
     draw = ImageDraw.Draw(image)
     ink, muted = "#20272b", "#707b80"
@@ -71,24 +86,24 @@ def render_model_status_report(
 
     def badge(x, y, label):
         color, fill = STATUS_COLORS.get(label, ("#748088", "#edf0f1"))
-        width = int(draw.textlength(label, font=font(24))) + 40
+        width = int(draw.textlength(label, font=font(18))) + 30
         left = x - width
-        box(left, y, width, 40, fill, radius=4)
-        draw.ellipse((left + 12, y + 17, left + 18, y + 23), fill=color)
-        text(left + 26, y + 6, label, 24, color)
+        box(left, y, width, 30, fill, radius=4)
+        draw.ellipse((left + 10, y + 12, left + 16, y + 18), fill=color)
+        text(left + 22, y + 4, label, 18, color)
 
     def recommendation_badge(x, y, label):
         color, fill = RECOMMENDATION_COLORS.get(label, ("#66737a", "#edf0f1"))
-        width = int(draw.textlength(label, font=font(18))) + 24
-        box(x, y, width, 30, fill, radius=4)
-        text(x + 12, y + 5, label, 18, color)
+        width = int(draw.textlength(label, font=font(16))) + 20
+        box(x, y, width, 24, fill, radius=4)
+        text(x + 10, y + 3, label, 16, color)
 
     def history(x, y, value):
         markers = str(value or "-")[:24].ljust(24, "-")
         palette = {"■": "#2ba88a", "▲": "#e3b149", "×": "#dc7272"}
         step = (432 + 4) / 24
         for index, marker in enumerate(markers):
-            box(round(x + index * step), y, int(step - 4), 12,
+            box(round(x + index * step), y, int(step - 4), 10,
                 palette.get(marker, "#e5eae9"), radius=2)
 
     seconds = int(status.get("window_seconds") or 0)
@@ -119,29 +134,35 @@ def render_model_status_report(
         text(x, 224, label, 20, muted)
         text(x, 260, value, 48, "#007eaa" if index == 2 else ink, bold=True)
 
-    for index, item in enumerate(rows):
+    for index in range(grid_rows * 2):
         x = 48 + index % 2 * 504
-        y = 368 + index // 2 * 340
-        box(x, y, 480, 316, "#ffffff", outline="#d9e6e8")
+        y = 368 + index // 2 * pitch_y
+        if index >= len(rows):
+            # Blank placeholder keeps 6+ cards per page and stable card size.
+            box(x, y, 480, card_height, "#f6fafb", outline="#e6efef")
+            continue
+        item = rows[index]
+        box(x, y, 480, card_height, "#ffffff", outline="#d9e6e8")
         state = str(item.get("status") or "未知")
-        badge_width = int(draw.textlength(state, font=font(24))) + 40
-        text(x + 24, y + 24, item.get("channel") or "模型", 20, muted,
-             width=432 - badge_width - 16)
-        badge(x + 456, y + 16, state)
-        text(x + 24, y + 64, item.get("model") or item.get("label") or "未命名模型",
-             30, bold=True, width=432)
+        badge_width = int(draw.textlength(state, font=font(18))) + 30
+        text(x + 20, y + 16, item.get("channel") or "模型", 18, muted,
+             width=432 - badge_width - 12)
+        badge(x + 460, y + 12, state)
+        text(x + 20, y + 44, item.get("model") or item.get("label") or "未命名模型",
+             26, bold=True, width=432)
         recommendation = str(item.get("recommendation") or "").strip()
         if recommendation:
-            recommendation_badge(x + 24, y + 102, recommendation)
+            recommendation_badge(x + 20, y + 76, recommendation)
         attempts = int(item.get("attempts") or 0)
         successes = int(item.get("successes") or 0)
         rate = f"{float(item.get('success_rate') or 0) * 100:.1f}%" if attempts else "—"
         elapsed = float(item.get("average_elapsed_seconds") or 0)
-        text(x + 24, y + 136, rate, 48, bold=True)
-        text(x + 456, y + 144, f"{elapsed:.2f}s" if elapsed > 0 else "—", 30, right=True)
-        text(x + 24, y + 196, f"成功率 · {successes}/{attempts} 次", 20, muted, width=296)
-        text(x + 456, y + 196, "平均耗时", 20, muted, right=True)
-        history(x + 24, y + 232, item.get("history"))
+        rate_y = y + 104 if recommendation else y + 92
+        text(x + 20, rate_y, rate, 32, bold=True)
+        text(x + 460, rate_y + 6, f"{elapsed:.2f}s" if elapsed > 0 else "—", 22, right=True)
+        text(x + 20, y + 140, f"成功率 · {successes}/{attempts} 次", 16, muted, width=296)
+        text(x + 460, y + 140, "平均耗时", 16, muted, right=True)
+        history(x + 20, y + 162, item.get("history"))
         errors = item.get("error_categories")
         errors = errors if isinstance(errors, Mapping) else {}
         parts = [f"{error_label(str(key))} {int(value)}" for key, value in list(errors.items())[:3]]
@@ -149,28 +170,11 @@ def render_model_status_report(
         if streak:
             parts.append(f"连续失败 {streak} 次")
         error_text = " · ".join(parts) or ("尚无请求记录" if not attempts else "暂无错误")
-        text(x + 24, y + 260, error_text, 20, muted, width=432)
-        timestamp = float(item.get("last_timestamp") or 0)
-        if timestamp:
-            age = max(0, int(updated - timestamp))
-            if age < 60:
-                age_text = f"{age} 秒前"
-            elif age < 3600:
-                age_text = f"{age // 60} 分钟前"
-            elif age < 86400:
-                age_text = f"{age // 3600} 小时前"
-            else:
-                age_text = f"{age // 86400} 天前"
-            outcome = "成功" if item.get("last_success") is True else error_label(str(item.get("last_error_category") or "unknown"))
-            recent_text = f"{age_text} · {outcome}"
-        else:
-            recent_text = "尚无请求"
-        text(x + 24, y + 288, recent_text, 18, muted, width=432)
+        text(x + 20, y + 176, error_text, 16, muted, width=432)
 
-    if not rows:
-        draw.line((48, 384, 1032, 384), fill="#e3e9e8")
-        text(48, 448, "暂无模型记录", 36, bold=True)
-        text(48, 504, "配置生图模型后，运行状态将在这里显示。", 24, muted)
+    if not rows and len(models) == 0:
+        text(48, 384 + 3 * pitch_y + 28, "暂无模型记录", 28, bold=True)
+        text(48, 384 + 3 * pitch_y + 68, "配置生图模型后，运行状态将在这里显示。", 20, muted)
 
     draw.line((48, footer_y, 1032, footer_y), fill="#e3e9e8")
     text(48, footer_y + 24, "历史", 18, muted)
@@ -373,7 +377,7 @@ class ImageStatusService:
         font_loader: Callable[[int], Any],
         error_label: Callable[[str], str] | None = None,
         page: int = 1,
-        page_size: int = 6,
+        page_size: int = 10,
     ) -> str:
         image = render_model_status_report(
             status,

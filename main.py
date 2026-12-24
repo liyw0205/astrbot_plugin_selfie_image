@@ -2756,7 +2756,7 @@ class SelfieImagePlugin(
         status: Mapping[str, Any],
         *,
         page: int = 1,
-        page_size: int = 6,
+        page_size: int = 10,
     ) -> str:
         service = getattr(self, "_image_status_service", None) or ImageStatusService()
         return service.format_text(
@@ -2861,7 +2861,7 @@ class SelfieImagePlugin(
         status: Mapping[str, Any],
         *,
         page: int = 1,
-        page_size: int = 6,
+        page_size: int = 10,
     ) -> Optional[str]:
         """Render the model monitor as a self-contained QQ-friendly image."""
         if PILImage is None or ImageDraw is None or ImageFont is None:
@@ -4604,7 +4604,7 @@ class SelfieImagePlugin(
             yield reply_result(self, event, "生图模型状态暂时无法读取，请稍后再试。")
             return
         try:
-            report_path = self._render_model_status_image(status, page=page)
+            report_path = self._render_model_status_image(status, page=page, page_size=10)
         except Exception as exc:
             logger.warning("[SelfieImage] 生图模型状态图片渲染失败: %s", redact_sensitive_text(str(exc)))
             report_path = None
@@ -4617,7 +4617,7 @@ class SelfieImagePlugin(
             if image_result is not None:
                 yield image_result
                 return
-        yield reply_result(self, event, self._format_model_status_text(status, page=page))
+        yield reply_result(self, event, self._format_model_status_text(status, page=page, page_size=10))
 
     @filter.command("生图模型")
     async def cmd_image_model(self, event: AstrMessageEvent, p1: str = "", p2: str = "", p3: str = "") -> AsyncGenerator[Any, None]:
@@ -5594,6 +5594,41 @@ class SelfieImagePlugin(
             r"(?:比例|身材|姿势|真人感|质感).{0,16}(?:不对|不好|不自然).{0,16}(?:重画|重新画|再来|重来))",
             value,
         ))
+
+    @filter.command("撤回", alias={"撤回这个", "撤回这张", "删除这个", "删除这张", "不要发这个"})
+    async def cmd_recall_generated_image(
+        self, event: AstrMessageEvent, p1: str = "", p2: str = "",
+    ) -> AsyncGenerator[Any, None]:
+        """引用本机器人生成的图片，2 分钟内任何用户均可撤回。"""
+        from .generation.image_recall import handle_generated_image_recall
+
+        reply = await handle_generated_image_recall(self, event)
+        if reply:
+            event.stop_event()
+            yield reply_result(self, event, reply)
+            return
+        from .generation.image_recall import _reply_ids
+        if _reply_ids(event):
+            event.stop_event()
+            return
+        yield reply_result(self, event, "请引用 2 分钟内本机器人发出的图片后再发撤回。")
+
+    @_event_message_handler(_ALL_EVENT_MESSAGES, priority=1300)
+    async def handle_natural_image_recall(self, event: AstrMessageEvent) -> None:
+        """Recall a quoted generated image when user replies with 撤回 phrases."""
+        from .generation.image_recall import handle_generated_image_recall
+
+        try:
+            reply = await handle_generated_image_recall(self, event)
+        except Exception as exc:
+            logger.warning("[SelfieImage] 撤回处理异常: %s", redact_sensitive_text(str(exc)))
+            return
+        if reply:
+            event.stop_event()
+            try:
+                await event.send(reply_result(self, event, reply))
+            except Exception:
+                logger.debug("[SelfieImage] recall reply send failed", exc_info=True)
 
     @_event_message_handler(_ALL_EVENT_MESSAGES, priority=1000)
     async def route_natural_image_retry(self, event: AstrMessageEvent) -> None:
