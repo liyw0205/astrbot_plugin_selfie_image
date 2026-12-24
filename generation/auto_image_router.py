@@ -555,6 +555,11 @@ class AutoImageRouter:
     ) -> Tuple[List[ImageReference], str]:
         if route.text_only:
             return [], ""
+        # A gate-decided text2img request uses text as the drawing source.  Mixed
+        # forwards often contain chat stickers/memes alongside stories; their
+        # stale `file` names or URLs must not fail a text-only generation.
+        if route.mode == "text2img" and not route.use_sender_avatar and route.source == "gate":
+            return [], ""
         # Quoted/current merged forwards are expanded once and cached on the
         # event; the reference collector picks up their images as `forward`.
         try:

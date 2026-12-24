@@ -84,6 +84,7 @@ GATE_SYSTEM = (
     "7. 保留原请求中的昵称、外号、人名与 QQ 号，不要把它们改写成形容词或别的角色名"
     "（例如“肥肥的版本”里的“肥肥”可能是群成员昵称，不要改写成“胖乎乎”）。\n"
     "8. LLM 生图只支持 text2img 和 img2img 两种模式：text2img=文字生成新画面；img2img=用参考图/头像/图中角色改图、换风格、做版本。"
+    "用户要求把引用/合并记录里的多个不同事情、场景或梗分别出图（例如“给里面两件事生成两个动漫情景图”）时，用可选字段 prompts 返回一组互相独立的完整绘图提示词（每条只描述一件事/一个场景，最多 4 条），count 等于 prompts 数量，mode 按是否需要参考图决定；普通单场景留 prompts=[]。"
     "不要输出 selfie/group/cos/legs/look 模式；/自拍、/看看COS、/看看腿、/合影、/看看你 是独立指令，有各自的模板和规则，LLM 生图不进入、不套用这些指令流程。\n"
     "9. 只有当当前请求明确要 AI 自己时（你/你的版本/你的同款/你的自拍/看看自拍/看看你/看看COS/看看腿/与AI合影，或明确说 AI/机器人/助手 或 ai_names 中 AI 名字的版本/同款/自拍等，或直接对 AI 说“生成自拍/拍一张自拍/按这个风格生成自拍”且未点名其他人）才令 use_ai_persona=true；"
     "mode 仍用 text2img（无参考图）或 img2img（有参考图）；系统会自动读取形象设置图或人设作为 AI 身份参考，以普通生图方式完成。"
@@ -105,7 +106,7 @@ GATE_SYSTEM = (
     "12. 不要凭空写“参考图1/附图1”来引用不存在的图片：只有 has_reference_images=true、use_previous_image=true 或 use_ai_persona=true 时才可能有图。"
     "use_ai_persona=true 时，该形象图由系统自动加入，只用于 AI 主体身份，不要把它的构图/场景当模板。若同时 has_reference_images=true，引用图/附图是风格、构图、服装或场景模板，不能替代 AI 形象，prompt 必须写 AI 自己为主体而不是照搬参考图中人物的身份外貌。\n"
     "只输出一个 JSON 对象：\n"
-    '{"is_image":true|false,"mode":"text2img|img2img","prompt":"发给生图工具的提示词","count":1,"aspect_ratio":"",'
+    '{"is_image":true|false,"mode":"text2img|img2img","prompt":"发给生图工具的提示词","prompts":[],"count":1,"aspect_ratio":"",'
     '"use_sender_avatar":false,"use_context_identity":false,"use_ai_persona":false,"use_previous_image":false}\n'
     "is_image=false 时其余字段可省略。prompt 保持简洁，保留主体、场景、动作、构图、参考图关系，"
     "不要带 @/CQ 平台标记；用户明确要画面里的文字才保留。"
@@ -567,14 +568,29 @@ def parse_gate_decision(reply: Any) -> dict[str, Any] | None:
     prompt = str(data.get("prompt") or "").strip()
     if not prompt:
         return None
+    raw_prompts = data.get("prompts")
+    prompts: list[str] = []
+    if isinstance(raw_prompts, list):
+        for item in raw_prompts:
+            text_item = str(item or "").strip()
+            if text_item:
+                prompts.append(text_item[:2000])
+            if len(prompts) >= 4:
+                break
     try:
         count = max(1, min(10, int(data.get("count") or 1)))
     except Exception:
         count = 1
+    if len(prompts) >= 2:
+        count = len(prompts)
+        prompt = prompts[0]
+    else:
+        prompts = []
     return {
         "is_image": True,
         "mode": mode,
         "prompt": prompt[:2000],
+        "prompts": prompts,
         "count": count,
         "aspect_ratio": str(data.get("aspect_ratio") or "").strip()[:16],
         "use_sender_avatar": data.get("use_sender_avatar") is True,

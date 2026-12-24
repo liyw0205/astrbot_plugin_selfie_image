@@ -210,3 +210,72 @@ def test_raw_image_to_image_uses_forward_images_and_text(tmp_path):
     captured.update(start_task.await_args.kwargs)
     assert captured.get("summary", {}).get("original_prompt") == "把这张图改成赛博朋克风格"
     assert captured.get("summary", {}).get("reference_image_count") == 1
+
+
+def test_network_story_forward_generates_multiple_scenes_without_stickers(tmp_path, monkeypatch):
+    """Reproduce group 885883955: story forward mixed with chat stickers."""
+    import astrbot_plugin_selfie_image.main as main_module
+    from tests.test_auto_image_routing import make_plugin
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.image_enable_llm_tool = True
+    captured = {}
+
+    async def fake_run(event, *args, **kwargs):
+        from astrbot_plugin_selfie_image.generation.auto_image_router import AutoImageRouter
+        captured['args'] = args
+        captured['kwargs'] = kwargs
+        refs, err = await AutoImageRouter(plugin).references(
+            event, kwargs.get('prompt') or args[0], kwargs['route_override'],
+        )
+        captured['refs'] = refs
+        captured['ref_err'] = err
+        return '[IMAGE_TASK] {"accepted": true, "status": "queued"}'
+    plugin._run_llm_image_request = fake_run
+
+    class Reply:
+        type = 'reply'
+        def __init__(self, cid, chain):
+            self.id, self.chain, self.message, self.message_str = cid, chain, chain, ''
+
+    class Fwd:
+        type = 'forward'
+        def __init__(self, fid):
+            self.id, self.data, self.content = fid, {'id': fid}, None
+
+    ev = SimpleNamespace(
+        message_str='给里面两件事生成两个动漫情景图',
+        message_obj=SimpleNamespace(
+            message=[Reply('1086055134', [Fwd('7722771796246389764')])],
+            raw_message={'self_id': 2132965351, 'message': [{'type': 'reply', 'data': {'id': '1086055134'}}]},
+        ),
+        unified_msg_origin='default:GroupMessage:885883955',
+        is_at_or_wake_command=True, send=AsyncMock(), stop_event=lambda: None,
+    )
+    ev.bot = SimpleNamespace(call_action=AsyncMock(return_value={
+        'status': 'ok', 'retcode': 0,
+        'data': {'messages': [
+            {'sender': {'user_id': 1}, 'message': [
+                {'type': 'image', 'data': {'file': 'sticker_hash.gif', 'url': 'https://multimedia.nt.qq.com.cn/x.gif'}},
+            ]},
+            {'sender': {'user_id': 1}, 'message': [{'type': 'text', 'data': {'text': '故事一：急诊抢救室实习'}}]},
+            {'sender': {'user_id': 1}, 'message': [{'type': 'text', 'data': {'text': '故事二：另一件事'}}]},
+        ]},
+    }))
+    monkeypatch.setattr(main_module, 'resolve_framework_persona', AsyncMock(return_value=SimpleNamespace(name='心酱+个人版')))
+    monkeypatch.setattr(main_module, 'previous_generation_info', lambda *_a, **_k: None)
+    monkeypatch.setattr(main_module, 'judge_image_intent', AsyncMock(return_value={
+        'is_image': True, 'mode': 'text2img',
+        'prompt': '情景1提示词',
+        'prompts': ['情景1提示词：走廊抱女儿', '情景2提示词：第二个故事画面'],
+        'count': 2, 'aspect_ratio': '',
+        'use_sender_avatar': False, 'use_context_identity': False,
+        'use_ai_persona': False, 'use_previous_image': False,
+    }))
+
+    asyncio.run(plugin.gate_llm_image_intent(ev))
+
+    assert captured['ref_err'] == ''
+    assert captured['refs'] == []
+    assert captured['args'][1] == 2
+    assert captured['kwargs']['prompt_variants'] == ['情景1提示词：走廊抱女儿', '情景2提示词：第二个故事画面']

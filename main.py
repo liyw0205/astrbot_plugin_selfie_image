@@ -5762,7 +5762,11 @@ class SelfieImagePlugin(
         if not decision or not decision.get("is_image"):
             return
         prompt = str(decision.get("prompt") or "")
-        count = int(decision.get("count") or 1)
+        prompt_variants = [
+            str(item).strip() for item in (decision.get("prompts") or [])
+            if str(item or "").strip()
+        ][:4]
+        count = len(prompt_variants) if len(prompt_variants) >= 2 else int(decision.get("count") or 1)
         aspect = str(decision.get("aspect_ratio") or "")
         mode = str(decision.get("mode") or "text2img")
         use_ai_persona = bool(decision.get("use_ai_persona"))
@@ -5887,6 +5891,7 @@ class SelfieImagePlugin(
         result = await self._run_llm_image_request(
             event, prompt, count, aspect, "", "", "", "",
             original_prompt=raw, route_override=route,
+            prompt_variants=prompt_variants if len(prompt_variants) >= 2 else None,
         )
         reply = self._gate_reply_text(str(result or ""))
         if reply:
@@ -5987,6 +5992,7 @@ class SelfieImagePlugin(
         force_plain_image: bool = False,
         selfie_tool: bool = False,
         route_override: Optional[ImageRoute] = None,
+        prompt_variants: Optional[List[str]] = None,
     ) -> Optional[str]:
         # Bound the whole preflight, not just individual model calls. Once a
         # durable task exists its runtime is independent of this tool call.
@@ -5997,6 +6003,7 @@ class SelfieImagePlugin(
                 original_prompt=original_prompt, reference_images=reference_images,
                 retry_context=retry_context, force_plain_image=force_plain_image,
                 selfie_tool=selfie_tool, route_override=route_override,
+                prompt_variants=prompt_variants,
             ), timeout=90)
         except asyncio.TimeoutError:
             existing = existing_event_task(self, event)
@@ -6021,6 +6028,7 @@ class SelfieImagePlugin(
         force_plain_image: bool = False,
         selfie_tool: bool = False,
         route_override: Optional[ImageRoute] = None,
+        prompt_variants: Optional[List[str]] = None,
     ) -> Optional[str]:
         from .generation.request_identity import existing_event_task, llm_task_response
         existing = existing_event_task(self, event)
@@ -6200,6 +6208,7 @@ class SelfieImagePlugin(
                 model_request=model,
                 original_prompt=original_prompt,
                 reference_fidelity=str((retry_context or {}).get("reference_fidelity") or ""),
+                special_preset_variants=list(prompt_variants) if prompt_variants else None,
             )
 
         task = await start_command_task_async(self,
@@ -6207,6 +6216,7 @@ class SelfieImagePlugin(
             source="llm-generate-image",
             summary={
                 "original_prompt": prompt,
+                "prompt_variants": list(prompt_variants) if prompt_variants else [],
                 "raw_original_prompt": original_prompt,
                 "raw_user_request": raw_user_request,
                 "aspect_ratio": aspect,

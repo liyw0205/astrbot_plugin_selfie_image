@@ -763,3 +763,57 @@ def test_quoted_text_draw_subject_guard(current, expected):
     from astrbot_plugin_selfie_image.generation.image_intent_gate import quoted_text_draw_subject
 
     assert quoted_text_draw_subject("喵宝，画无限大的塔菲", current) == expected
+
+
+def test_parse_gate_decision_supports_multiple_scene_prompts():
+    from astrbot_plugin_selfie_image.generation.image_intent_gate import parse_gate_decision
+
+    decision = parse_gate_decision('{"is_image": true, "mode": "text2img", "prompt": "scene1", "prompts": ["scene1 prompt", "scene2 prompt"], "count": 1, "aspect_ratio": "", "use_sender_avatar": false, "use_context_identity": false, "use_ai_persona": false, "use_previous_image": false}')
+    assert decision is not None
+    assert decision["prompts"] == ["scene1 prompt", "scene2 prompt"]
+    assert decision["count"] == 2
+    assert decision["prompt"] == "scene1 prompt"
+
+
+def test_gate_passes_scene_prompts_as_variants_and_ignores_stickers(tmp_path, monkeypatch):
+    import astrbot_plugin_selfie_image.main as main_module
+    from tests.test_auto_image_routing import make_event, make_plugin
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.image_enable_llm_tool = True
+    plugin._run_llm_image_request = AsyncMock(return_value='[IMAGE_TASK] {"accepted": true, "status": "queued"}')
+    event = make_event("给里面两件事生成两个动漫情景图")
+    event.message_obj.quote = {"type": "reply", "chain": [{"type": "forward", "data": {"id": "fw-stories"}}]}
+    event.bot = SimpleNamespace(call_action=AsyncMock(return_value={
+        "status": "ok", "retcode": 0,
+        "data": {"messages": [
+            {"type": "node", "data": {"content": [{"type": "image", "data": {"file": "sticker.gif", "url": "https://example/sticker.gif"}}]}},
+            {"type": "node", "data": {"content": [{"type": "text", "data": {"text": "故事A：医院里丈夫抱着女儿。"}}]}},
+            {"type": "node", "data": {"content": [{"type": "text", "data": {"text": "故事B：另一件事。"}}]}},
+        ]},
+    }))
+    event.is_at_or_wake_command = True
+    event.stop_event = lambda: setattr(event, "_stopped", True)
+    event.send = AsyncMock()
+    monkeypatch.setattr(main_module, "resolve_framework_persona", AsyncMock(return_value=SimpleNamespace(name="心酱+个人版")))
+    monkeypatch.setattr(main_module, "previous_generation_info", lambda *_a, **_k: None)
+    monkeypatch.setattr(main_module, "judge_image_intent", AsyncMock(return_value={
+        "is_image": True, "mode": "text2img",
+        "prompt": "故事A动漫图",
+        "prompts": ["故事A动漫图：医院走廊丈夫抱女儿", "故事B动漫图：第二个情景"],
+        "count": 2, "aspect_ratio": "",
+        "use_sender_avatar": False, "use_context_identity": False,
+        "use_ai_persona": False, "use_previous_image": False,
+    }))
+
+    asyncio.run(plugin.gate_llm_image_intent(event))
+
+    call = plugin._run_llm_image_request.await_args
+    assert call.args[2] == 2
+    assert call.kwargs["prompt_variants"] == ["故事A动漫图：医院走廊丈夫抱女儿", "故事B动漫图：第二个情景"]
+    route = call.kwargs["route_override"]
+    assert route.mode == "text2img"
+    # Even though forward has sticker images, gate text2img collects no refs and never fails on them.
+    from astrbot_plugin_selfie_image.generation.auto_image_router import AutoImageRouter
+    refs, err = asyncio.run(AutoImageRouter(plugin).references(event, "故事A", route))
+    assert refs == [] and err == ""
