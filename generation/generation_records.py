@@ -368,6 +368,10 @@ def build_model_status(
     for item in models:
         if item["status"] not in {"正常", "未使用"}:
             alerts.append(f"{item['label']}：{item['status']}")
+    total_attempts = sum(int(item["attempts"]) for item in models)
+    total_successes = sum(int(item["successes"]) for item in models)
+    total_failures = sum(int(item["failures"]) for item in models)
+    overall_success_rate = (total_successes / total_attempts) if total_attempts else 0.0
     return {
         "window_seconds": safe_window,
         "updated_at": current,
@@ -378,6 +382,10 @@ def build_model_status(
         "available_count": sum(1 for item in models if item["status"] in {"正常", "降级"} and item["successes"] > 0),
         "alert_count": sum(1 for item in models if item["status"] not in {"正常", "未使用"}),
         "unused_count": sum(1 for item in models if item["status"] == "未使用"),
+        "total_attempts": total_attempts,
+        "total_successes": total_successes,
+        "total_failures": total_failures,
+        "overall_success_rate": round(overall_success_rate, 4),
         "alerts": alerts,
         "recommended_models": [
             item["label"] for item in models if item["recommendation"] == "建议优先"

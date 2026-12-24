@@ -56,7 +56,7 @@ def render_model_status_report(
     # same card shape via blank placeholder cards; 7-10 models use 5 rows.
     grid_rows = 5 if len(rows) > 6 else 3
     card_height, pitch_y = 200, 216
-    footer_y = 368 + grid_rows * pitch_y + 16
+    footer_y = 384 + grid_rows * pitch_y + 16
     image = Image.new("RGB", (1080, footer_y + 120), "#eef7f8")
     draw = ImageDraw.Draw(image)
     ink, muted = "#20272b", "#707b80"
@@ -131,12 +131,42 @@ def render_model_status_report(
     ]
     for index, (label, value) in enumerate(kpis):
         x = 48 + index * 252
-        text(x, 224, label, 20, muted)
-        text(x, 260, value, 48, "#007eaa" if index == 2 else ink, bold=True)
+        text(x, 212, label, 18, muted)
+        text(x, 238, value, 40, "#007eaa" if index == 2 else ink, bold=True)
+
+    # Overall window totals (not per-model): attempts / successes / failures / rate.
+    total_attempts = int(status.get("total_attempts") or sum(int(m.get("attempts") or 0) for m in models))
+    total_successes = int(status.get("total_successes") or sum(int(m.get("successes") or 0) for m in models))
+    total_failures = int(status.get("total_failures") or max(0, total_attempts - total_successes))
+    overall_rate = status.get("overall_success_rate")
+    if overall_rate is None:
+        overall_rate = (total_successes / total_attempts) if total_attempts else 0.0
+    rate_text = f"{float(overall_rate) * 100:.1f}%" if total_attempts else "—"
+    elapsed_sum = 0.0
+    elapsed_weight = 0
+    for m in models:
+        attempts = int(m.get("attempts") or 0)
+        avg = float(m.get("average_elapsed_seconds") or 0)
+        if attempts and avg > 0:
+            elapsed_sum += avg * attempts
+            elapsed_weight += attempts
+    avg_elapsed_text = f"{(elapsed_sum / elapsed_weight):.1f}s" if elapsed_weight else "—"
+    total_kpis = [
+        ("总请求", total_attempts, ink),
+        ("成功数", total_successes, "#078568"),
+        ("失败数", total_failures, "#cd4346" if total_failures else muted),
+        ("总成功率", rate_text, "#007eaa"),
+        ("平均耗时", avg_elapsed_text, ink),
+    ]
+    box(48, 296, 984, 68, "#ffffff", outline="#d9e6e8", radius=8)
+    for index, (label, value, color) in enumerate(total_kpis):
+        x = 68 + index * 194
+        text(x, 304, label, 16, muted)
+        text(x, 326, value, 26, color, bold=True)
 
     for index in range(grid_rows * 2):
         x = 48 + index % 2 * 504
-        y = 368 + index // 2 * pitch_y
+        y = 384 + index // 2 * pitch_y
         if index >= len(rows):
             # Blank placeholder keeps 6+ cards per page and stable card size.
             box(x, y, 480, card_height, "#f6fafb", outline="#e6efef")
@@ -264,6 +294,13 @@ class ImageStatusService:
             updated_text = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(float(updated)))
         except (TypeError, ValueError, OverflowError, OSError):
             updated_text = "未知"
+        txt_attempts = int(status.get("total_attempts") or sum(int(m.get("attempts") or 0) for m in models))
+        txt_successes = int(status.get("total_successes") or sum(int(m.get("successes") or 0) for m in models))
+        txt_failures = int(status.get("total_failures") or max(0, txt_attempts - txt_successes))
+        txt_rate = status.get("overall_success_rate")
+        if txt_rate is None:
+            txt_rate = (txt_successes / txt_attempts) if txt_attempts else 0.0
+        txt_rate_text = f"{float(txt_rate) * 100:.2f}%" if txt_attempts else "—"
         lines = [
             "生图模型运行状态",
             f"统计窗口：{window_label}",
@@ -273,6 +310,7 @@ class ImageStatusService:
             f"模型总数：{int(status.get('model_count') or 0)}　渠道总数：{int(status.get('channel_count') or 0)}",
             f"可用模型：{int(status.get('available_count') or 0)}　告警模型：{int(status.get('alert_count') or 0)}　未使用：{int(status.get('unused_count') or 0)}",
             "",
+            f"窗口总计：请求 {txt_attempts} 次，成功 {txt_successes}，失败 {txt_failures}，成功率 {txt_rate_text}",
             f"第 {safe_page}/{page_count} 页",
         ]
         recommended = [

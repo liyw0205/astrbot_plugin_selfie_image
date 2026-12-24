@@ -481,3 +481,20 @@ def test_model_status_page_size_is_between_six_and_ten(count, expected_pages, ex
     assert pages[:-1] == [10] * (expected_pages - 1)
     last_count = expected_slots - (expected_pages - 1) * 10
     assert pages[-1] == (10 if last_count > 6 else 6)
+
+
+def test_model_status_totals_aggregate_all_models_not_page_only():
+    from astrbot_plugin_selfie_image.generation.generation_records import build_model_status
+    from astrbot_plugin_selfie_image.generation.model_status_report import ImageStatusService
+
+    now = 1_800_000_000
+    events = []
+    for i in range(12):
+        events.append({"timestamp": now - 10 * i - 1, "media_type": "image", "channel": "c1", "model": f"m{i%3}", "success": i % 2 == 0, "elapsed_seconds": 10.0, "error_category": "" if i % 2 == 0 else "timeout"})
+    status = build_model_status(events, enabled_targets=[], window_seconds=86400, now=now)
+    assert status["total_attempts"] == 12
+    assert status["total_successes"] == 6
+    assert status["total_failures"] == 6
+    assert status["overall_success_rate"] == 0.5
+    text = ImageStatusService().format_text(status, page=1)
+    assert "窗口总计：请求 12 次，成功 6，失败 6，成功率 50.00%" in text
