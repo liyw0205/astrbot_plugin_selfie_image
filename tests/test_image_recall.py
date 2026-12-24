@@ -68,30 +68,51 @@ def test_normal_user_can_recall_within_two_minutes():
 
     result = asyncio.run(handle_generated_image_recall(plugin, event))
 
-    assert result == "已撤回这张图片。"
+    assert result == "好，已经撤掉了。"
     calls = [c.args[0] for c in event.bot.call_action.await_args_list]
     assert "delete_msg" in calls
     assert plugin._records[0]["delivery_messages"] == []
 
 
-def test_expired_image_cannot_be_recalled():
+def test_old_image_still_calls_delete_msg_and_lets_platform_decide():
+    # 机器人是群管理员/群主时，平台允许撤回较早的消息，本地不应提前拦截。
     now = time.time()
     records = [{
-        "id": "r1", "created_ts": now - 200,
+        "id": "r1", "created_ts": now - 1800,
         "delivery_messages": [{"scope": "default:GroupMessage:709223435", "message_id": "555001"}],
     }]
     plugin = make_plugin(records)
 
     async def call_action(action, **kwargs):
         if action == "get_msg":
-            return {"time": int(now - 180), "sender": {"user_id": 2132965351}, "message": [{"type": "image"}]}
+            return {"time": int(now - 1800), "sender": {"user_id": 2132965351}, "message": [{"type": "image"}]}
         return {}
 
     event = make_event("撤回", "555001")
     event.bot = SimpleNamespace(call_action=AsyncMock(side_effect=call_action))
     result = asyncio.run(handle_generated_image_recall(plugin, event))
-    assert "超过 2 分钟" in result
-    assert not any(c.args[0] == "delete_msg" for c in event.bot.call_action.await_args_list)
+    assert result == "好，已经撤掉了。"
+    assert any(c.args[0] == "delete_msg" for c in event.bot.call_action.await_args_list)
+
+
+def test_platform_reject_recall_returns_friendly_message():
+    now = time.time()
+    records = [{
+        "id": "r1", "created_ts": now - 300,
+        "delivery_messages": [{"scope": "default:GroupMessage:709223435", "message_id": "555001"}],
+    }]
+    plugin = make_plugin(records)
+
+    async def call_action(action, **kwargs):
+        if action == "get_msg":
+            return {"time": int(now - 300), "sender": {"user_id": 2132965351}, "message": [{"type": "image"}]}
+        raise RuntimeError("retcode=1200 message is too old to recall")
+
+    event = make_event("撤回这个", "555001")
+    event.bot = SimpleNamespace(call_action=AsyncMock(side_effect=call_action))
+    result = asyncio.run(handle_generated_image_recall(plugin, event))
+    assert result == "这张没能撤掉，可能是发出去太久了，也可能是我这边权限不够。"
+    assert "retcode" not in result and "权限" in result
 
 
 def test_quoting_other_users_message_does_not_recall():

@@ -5599,7 +5599,7 @@ class SelfieImagePlugin(
     async def cmd_recall_generated_image(
         self, event: AstrMessageEvent, p1: str = "", p2: str = "",
     ) -> AsyncGenerator[Any, None]:
-        """引用本机器人生成的图片，2 分钟内任何用户均可撤回。"""
+        """引用本机器人生成的图片撤回，能否撤回以平台权限与时限为准。"""
         from .generation.image_recall import handle_generated_image_recall
 
         reply = await handle_generated_image_recall(self, event)
@@ -5611,7 +5611,7 @@ class SelfieImagePlugin(
         if _reply_ids(event):
             event.stop_event()
             return
-        yield reply_result(self, event, "请引用 2 分钟内本机器人发出的图片后再发撤回。")
+        yield reply_result(self, event, "引用一张我发的生成图再跟我说撤回就行。")
 
     @_event_message_handler(_ALL_EVENT_MESSAGES, priority=1300)
     async def handle_natural_image_recall(self, event: AstrMessageEvent) -> None:

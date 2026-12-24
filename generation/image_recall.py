@@ -1,15 +1,13 @@
-"""Recall a bot-generated image within 2 minutes on any user's quote request."""
+"""Recall a bot-generated image on request; the platform decides if it is allowed."""
 
 from __future__ import annotations
 
 import asyncio
-import time
 from collections.abc import Mapping
 from typing import Any
 
-from ..core.utils import event_group_id, redact_sensitive_text
+from ..core.utils import redact_sensitive_text
 
-RECALL_WINDOW_SECONDS = 120
 RECALL_PHRASES = frozenset({
     "撤回", "撤回这个", "撤回这张", "撤回图片", "撤回这张图", "撤回这张图片", "撤回撤回",
     "删除这个", "删除这张", "删除图片", "删掉这个", "删掉这张", "不要发这个", "别发这个",
@@ -86,25 +84,6 @@ def _reply_ids(event: Any) -> list[str]:
     return ids
 
 
-def _record_created_ts(record: Mapping[str, Any]) -> float:
-    for key in ("created_ts", "timestamp", "time_ts"):
-        try:
-            value = float(record.get(key) or 0)
-        except (TypeError, ValueError):
-            continue
-        if value > 10_000_000_000:
-            value /= 1000.0
-        if value > 0:
-            return value
-    try:
-        time_str = str(record.get("time") or "").strip()
-        if time_str:
-            return time.mktime(time.strptime(time_str, "%Y-%m-%d %H:%M:%S"))
-    except (ValueError, OverflowError):
-        pass
-    return 0.0
-
-
 async def handle_generated_image_recall(plugin: Any, event: Any) -> str | None:
     """Attempt to recall a quoted bot image; return reply text when handled."""
     phrase = recall_command_text(event)
@@ -120,10 +99,9 @@ async def handle_generated_image_recall(plugin: Any, event: Any) -> str | None:
     if not callable(call_action):
         call_action = getattr(getattr(bot, "api", None), "call_action", None)
     if not callable(call_action):
-        return "当前平台不支持撤回图片消息。"
+        return "这边暂时撤不了，平台不支持撤回消息。"
 
     scope = plugin._context_session_key(event) if hasattr(plugin, "_context_session_key") else ""
-    group_id = event_group_id(event)
     with plugin._records_lock:
         records = [
             dict(record) for record in plugin._iter_generation_records(summary=True)
@@ -181,13 +159,6 @@ async def handle_generated_image_recall(plugin: Any, event: Any) -> str | None:
             ) if isinstance(msg_parts, (list, tuple)) else False
             if not has_image:
                 return None
-            try:
-                msg_ts = float(payload.get("time") or 0)
-            except (TypeError, ValueError):
-                msg_ts = 0.0
-            if msg_ts and not 0 <= time.time() - msg_ts <= RECALL_WINDOW_SECONDS:
-                return "这张生成图已经超过 2 分钟，无法撤回了。"
-            # Only recall a message that maps to one of our generation records.
             linked: Mapping[str, Any] | None = None
             raw_text = str(payload.get("raw_message") or "")
             if isinstance(msg_parts, list):
@@ -202,38 +173,16 @@ async def handle_generated_image_recall(plugin: Any, event: Any) -> str | None:
                     linked = record
                     break
             if linked is not None:
-                sent_time_by_mid[str(reply_id)] = msg_ts
                 candidates.append((linked, str(reply_id)))
 
     if not candidates:
-        # Don't talk in chat when someone quotes a non-generated image saying 撤回.
+        # 引用非本机器人生成图时保持安静，不打扰聊天。
         return None
 
-    now = time.time()
-    # Prefer the actual platform message timestamp over record creation time
-    # (tasks can wait in queue, so record creation can be older than sending).
-    for _record, mid in list(candidates)[:4]:
-        try:
-            params: dict[str, Any] = {"message_id": int(mid)}
-            raw = getattr(getattr(event, "message_obj", None), "raw_message", None)
-            if isinstance(raw, Mapping) and raw.get("self_id"):
-                params["self_id"] = raw["self_id"]
-            payload = await asyncio.wait_for(call_action("get_msg", **params), timeout=4)
-            data = payload.get("data") if isinstance(payload, Mapping) and isinstance(payload.get("data"), Mapping) else payload
-            if isinstance(data, Mapping) and data.get("time"):
-                sent_time_by_mid[mid] = float(data["time"])
-        except Exception:
-            pass
-    expired = True
-    already = True
+    attempted = False
     for record, mid in candidates:
-        created = sent_time_by_mid.get(mid) or _record_created_ts(record)
-        if created and 0 <= now - created <= RECALL_WINDOW_SECONDS:
-            expired = False
-        else:
-            continue
         try:
-            await asyncio.wait_for(call_action("delete_msg", message_id=int(mid)), timeout=8)
+            await asyncio.wait_for(call_action("delete_msg", message_id=int(mid)), timeout=10)
         except Exception as exc:
             logger_msg = redact_sensitive_text(str(exc))[:120]
             try:
@@ -241,8 +190,9 @@ async def handle_generated_image_recall(plugin: Any, event: Any) -> str | None:
                 logger.warning(f"[SelfieImage] 撤回图片失败 id={mid}: {logger_msg}")
             except Exception:
                 pass
-            return "撤回失败：平台拒绝了撤回请求（机器人需要撤回自身消息的权限，或该消息已超过可撤回时限）。"
-        # Remove recalled message id from delivery list to prevent double recall.
+            return "这张没能撤掉，可能是发出去太久了，也可能是我这边权限不够。"
+        attempted = True
+        # 移除已撤回的投递记录，避免同一条消息重复处理。
         try:
             with plugin._records_lock:
                 for row in list(getattr(plugin, "_records", []) or []):
@@ -266,8 +216,10 @@ async def handle_generated_image_recall(plugin: Any, event: Any) -> str | None:
                     save_json_file(plugin.records_path, {"records": plugin._records})
         except Exception:
             pass
-        already = False
 
+    if attempted:
+        return "好，已经撤掉了。"
+    return "这条刚才已经撤掉了。"
     if already:
         if expired:
             return "这张生成图已经超过 2 分钟，无法撤回了。"
