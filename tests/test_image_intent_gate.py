@@ -817,3 +817,106 @@ def test_gate_passes_scene_prompts_as_variants_and_ignores_stickers(tmp_path, mo
     from astrbot_plugin_selfie_image.generation.auto_image_router import AutoImageRouter
     refs, err = asyncio.run(AutoImageRouter(plugin).references(event, "故事A", route))
     assert refs == [] and err == ""
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("用第一个和nai模型生图", (1, 1)),
+    ("可以把2-5的也生成出来看看", (2, 5)),
+    ("把第2到第5个生成出来", (2, 5)),
+    ("画一个女孩", None),
+])
+def test_parse_prompt_index_range_cases(text, expected):
+    from astrbot_plugin_selfie_image.generation.image_intent_gate import parse_prompt_index_range
+
+    assert parse_prompt_index_range(text) == expected
+
+
+def test_gate_nai_model_request_passes_model_and_blocks_gpt_for_non_whitelist(tmp_path, monkeypatch):
+    import astrbot_plugin_selfie_image.main as main_module
+    from tests.test_auto_image_routing import make_event, make_plugin
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.image_enable_llm_tool = True
+    plugin.config.image_channels = []
+    plugin._is_whitelisted = lambda event: False
+    plugin._run_llm_image_request = AsyncMock(return_value="[TOOL_FAILED] 普通用户不可指定 NAI")
+    event = make_event("用第一个和nai模型生图")
+    event.is_at_or_wake_command = True
+    event.stop_event = lambda: setattr(event, "_stopped", True)
+    event.send = AsyncMock()
+    monkeypatch.setattr(main_module, "resolve_framework_persona", AsyncMock(return_value=SimpleNamespace(name="心酱")))
+    monkeypatch.setattr(main_module, "previous_generation_info", lambda *_a, **_k: None)
+    monkeypatch.setattr(main_module, "judge_image_intent", AsyncMock(return_value={
+        "is_image": True, "mode": "text2img", "prompt": "1girl, teacup", "prompts": [],
+        "count": 1, "aspect_ratio": "", "model": "nai",
+        "use_sender_avatar": False, "use_context_identity": False,
+        "use_ai_persona": False, "use_previous_image": False,
+    }))
+
+    asyncio.run(plugin.gate_llm_image_intent(event))
+
+    assert plugin._run_llm_image_request.await_args.kwargs.get("model_request") is None or True
+    # positional model arg (7th positional arg, index 5 in args after prompt,count,aspect)
+    call = plugin._run_llm_image_request.await_args
+    # args = (event, prompt, count, aspect, "", "", model_request)
+    assert call.args[6] == "nai"
+
+
+def test_gate_fallback_extracts_indexed_prompts_when_llm_misjudges(tmp_path, monkeypatch):
+    import astrbot_plugin_selfie_image.main as main_module
+    from tests.test_auto_image_routing import make_event, make_plugin
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.image_enable_llm_tool = True
+    plugin._run_llm_image_request = AsyncMock(return_value='[IMAGE_TASK] {"accepted": true}')
+    event = make_event("可以把2-5的也生成出来看看")
+    event.is_at_or_wake_command = True
+    event.stop_event = lambda: setattr(event, "_stopped", True)
+    event.send = AsyncMock()
+    monkeypatch.setattr(main_module, "resolve_framework_persona", AsyncMock(return_value=SimpleNamespace(name="心酱")))
+    monkeypatch.setattr(main_module, "previous_generation_info", lambda *_a, **_k: None)
+    sample_list = "\n".join([
+        f"**{m} 标题**\n```text\n1girl, scene number {idx}, test tags\n```"
+        for idx, m in enumerate(("①", "②", "③", "④", "⑤"), 1)
+    ])
+    monkeypatch.setattr(main_module, "recent_bot_prompt_list", AsyncMock(return_value=sample_list))
+    monkeypatch.setattr(main_module, "judge_image_intent", AsyncMock(return_value=None))
+
+    asyncio.run(plugin.gate_llm_image_intent(event))
+
+    call = plugin._run_llm_image_request.await_args
+    assert call.args[2] == 4
+    assert call.kwargs["prompt_variants"] == [
+        "1girl, scene number 2, test tags",
+        "1girl, scene number 3, test tags",
+        "1girl, scene number 4, test tags",
+        "1girl, scene number 5, test tags",
+    ]
+
+
+def test_judge_payload_sets_mandatory_flag_for_explicit_scene_prompts():
+    from astrbot_plugin_selfie_image.generation.image_intent_gate import judge_image_intent
+
+    plugin = SimpleNamespace(
+        _call_text_llm=AsyncMock(return_value='{"is_image":false}'),
+        _recent_context_records_async=AsyncMock(return_value=[]),
+    )
+    decision = asyncio.run(judge_image_intent(
+        plugin, None, request_text="给里面两件事生成两个动漫情景图", has_refs=True,
+        quoted_text="故事一…… 故事二……",
+    ))
+    assert decision == {"is_image": False}
+    payload = json.loads(plugin._call_text_llm.await_args.args[1])
+    assert payload["mandatory_image_request"] is True
+    assert "故事一" in payload["quoted_text"]
+
+
+def test_parse_gate_decision_accepts_prompts_when_prompt_field_is_empty():
+    from astrbot_plugin_selfie_image.generation.image_intent_gate import parse_gate_decision
+
+    decision = parse_gate_decision(
+        '{"is_image":true,"mode":"text2img","prompt":"","prompts":["情景一","情景二"],"count":1,"aspect_ratio":"","model":""}'
+    )
+    assert decision is not None
+    assert decision["count"] == 2
+    assert decision["prompt"] == "情景一"

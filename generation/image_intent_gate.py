@@ -104,10 +104,14 @@ GATE_SYSTEM = (
     "当用户要求“把参考图改成/画一个<身份候选>的版本”时，prompt 只能让参考图保留构图、风格、服装等，主体身份以该候选人的头像为准；"
     "禁止写“参考图1中的人物作为<身份>”“以参考图1人物为身份基础”，不要自行编造身份候选人的外貌细节。\n"
     "12. 不要凭空写“参考图1/附图1”来引用不存在的图片：只有 has_reference_images=true、use_previous_image=true 或 use_ai_persona=true 时才可能有图。"
+    "13. 指定模型：用户明确要求“用 nai 模型生图 / 用 nai 画 / 用 NovelAI”时，令 model=\"nai\"（指定 nai5 时 model=\"nai5\"）；未指定模型时 model=\"\"，不要随意猜其他模型名。"
+    "14. 用户说“用第一个…生图”“把2-5的也生成出来看看”“剩下的一起画”时，表示把 recent_prompt_list 或最近机器人列出的对应编号提示词画出来。从 recent_prompt_list 中按编号提取对应条目的**完整提示词原文**放进 prompts（去掉外围```代码框和说明句），条数即为 count（如2-5共4条，count=4）。prompts 里只能放绘图提示词，绝不能放“可以把2-5的也生成出来看看”这类用户指令原话；若无法找到对应原文则令 is_image=false。"
+    "mandatory_image_request=true 表示系统已确认当前消息是明确的出图指令，is_image 必须为 true，不得返回 false。"
+    "15. 用户明确指令把合并记录里的故事/事件“生成情景图/画成动漫情景图/画成图”（如“给里面两件事生成两个动漫情景图”）时，is_image 必须为 true：这是出图命令，不要因为故事内容沉重或夹杂群友吐槽话而判 false。把故事拆成用户指定数量（如两件事/两个=2条）的画面场景，分别写成完整绘图提示词放进 prompts（count 等于条数），mode=text2img（情景描述是文字来源，不混入聊天记录里的表情包图）。"
     "use_ai_persona=true 时，该形象图由系统自动加入，只用于 AI 主体身份，不要把它的构图/场景当模板。若同时 has_reference_images=true，引用图/附图是风格、构图、服装或场景模板，不能替代 AI 形象，prompt 必须写 AI 自己为主体而不是照搬参考图中人物的身份外貌。\n"
     "只输出一个 JSON 对象：\n"
     '{"is_image":true|false,"mode":"text2img|img2img","prompt":"发给生图工具的提示词","prompts":[],"count":1,"aspect_ratio":"",'
-    '"use_sender_avatar":false,"use_context_identity":false,"use_ai_persona":false,"use_previous_image":false}\n'
+    '"use_sender_avatar":false,"use_context_identity":false,"use_ai_persona":false,"use_previous_image":false,"model":""}\n'
     "is_image=false 时其余字段可省略。prompt 保持简洁，保留主体、场景、动作、构图、参考图关系，"
     "不要带 @/CQ 平台标记；用户明确要画面里的文字才保留。"
 )
@@ -197,6 +201,217 @@ def quoted_text_draw_subject(
     if not re.match(r"^(?:画|生成|来|做)", q) and len(q) >= 6 and not re.search(r"[吗?？]$", q):
         return q
     return ""
+
+
+_SELECT_INDEX_HINT_RE = re.compile(
+    r"(?:第\s*\d+\s*(?:个|条|张|项)?|把\s*\d+|\b\d+\s*[-~～—至到]\s*\d+|"
+    r"(?:一|二|两|三|四|五|六|七|八|九|十)个都|剩下\S{0,4}|剩下的)",
+)
+
+
+def clean_forward_text_for_gate(material: Any) -> str:
+    """Render expanded forward messages as readable continuous text.
+
+    Shorter than ``[消息 N] ...`` framing: chat stories split into 50 tiny
+    one-line messages become continuous paragraphs instead of looking like a
+    pile of disjoint fragments.
+    """
+    parts: list[str] = []
+    for message in (getattr(material, "messages", None) or []):
+        text = str(getattr(message, "text", "") or "").strip()
+        if text:
+            parts.append(text)
+    joined = "\n".join(parts)
+    return joined[:8000]
+
+
+async def recent_bot_prompt_list(plugin: Any, event: Any, request_text: str = "") -> str:
+    """Fetch the bot's recent prompt-list reply (including forward/JSON cards).
+
+    Only called when the user's message refers to numbered items (e.g. "把2-5
+    生成出来", "用第一个").  Returns a compact numbered text block.
+    """
+    cur = str(request_text or "").strip()
+    if not _SELECT_INDEX_HINT_RE.search(cur):
+        return ""
+    bot = getattr(event, "bot", None)
+    call_action = getattr(bot, "call_action", None)
+    if not callable(call_action):
+        call_action = getattr(getattr(bot, "api", None), "call_action", None)
+    if not callable(call_action):
+        return ""
+    group_id = ""
+    try:
+        group_id = str(event.get_group_id() or "").strip()
+    except Exception:
+        group_id = ""
+    sender = ""
+    try:
+        sender = str(event.get_sender_id() or "").strip()
+    except Exception:
+        sender = ""
+    routing: dict[str, Any] = {}
+    message_obj = getattr(event, "message_obj", None)
+    for owner in (getattr(message_obj, "raw_message", None), getattr(event, "raw_message", None)):
+        if isinstance(owner, dict) and owner.get("self_id"):
+            routing["self_id"] = owner["self_id"]
+            break
+    self_id = str(routing.get("self_id") or getattr(message_obj, "self_id", "") or getattr(event, "self_id", "") or "")
+    if group_id:
+        action, params = "get_group_msg_history", {"group_id": int(group_id) if group_id.isdigit() else group_id, "count": 30}
+    elif sender:
+        action, params = "get_friend_msg_history", {"user_id": int(sender) if sender.isdigit() else sender, "count": 30}
+    else:
+        return ""
+    try:
+        resp = await asyncio.wait_for(call_action(action, **params, **routing), timeout=6)
+    except Exception:
+        return ""
+    data = resp.get("data") if isinstance(resp, dict) and isinstance(resp.get("data"), dict) else resp
+    messages = (data.get("messages") if isinstance(data, dict) else None) or []
+    if not isinstance(messages, list):
+        return ""
+    # Find the most recent bot message carrying a prompt list or forward list.
+    candidates: list[Any] = []
+    for msg in reversed(messages):
+        if not isinstance(msg, dict):
+            continue
+        uid = str(msg.get("user_id") or (msg.get("sender") or {}).get("user_id") or "")
+        if self_id and uid != self_id:
+            continue
+        if msg.get("sender") and (msg.get("sender") or {}).get("user_id"):
+            uid2 = str((msg.get("sender") or {}).get("user_id"))
+            if self_id and uid2 != self_id:
+                continue
+        segs = msg.get("message") if isinstance(msg.get("message"), list) else []
+        has_fwd = any(
+            isinstance(s, dict) and (
+                s.get("type") == "forward"
+                or (s.get("type") == "json" and "multimsg" in str((s.get("data") or {}).get("data") or ""))
+            )
+            for s in segs
+        )
+        raw_txt = str(msg.get("raw_message") or "") + " " + "".join(
+            str((s.get("data") or {}).get("text") or "") for s in segs if isinstance(s, dict) and s.get("type") == "text"
+        )
+        looks_list = bool(re.search(r"(?:①|1[\.、)]|提示词|1girl,|画师)", raw_txt)) and len(raw_txt) > 120
+        if has_fwd or looks_list:
+            candidates.append((msg, has_fwd))
+        if len(candidates) >= 2:
+            break
+
+    from .forward_materials import parse_forward_materials, ForwardMaterialError
+    blocks: list[str] = []
+    for msg, has_fwd in candidates:
+        fake_ev = SimpleNamespace(
+            message_obj=SimpleNamespace(
+                message=msg.get("message") if isinstance(msg.get("message"), list) else [],
+                quote=None, reply=None, raw_message=msg,
+            ),
+            message=msg.get("message"),
+            raw_message=msg,
+            bot=bot,
+        )
+        try:
+            if has_fwd:
+                # Need get_forward_msg for unresolved JSON/forward IDs; do a tiny inline expansion via resolve on a non-cached stub.
+                from .forward_materials import resolve_forward_materials
+                mat = await asyncio.wait_for(resolve_forward_materials(fake_ev), timeout=8)
+                body = "\n\n".join(m.text for m in mat.messages if m.text)
+            else:
+                body = str(msg.get("raw_message") or "")
+            if body.strip():
+                blocks.append(body.strip()[:6000])
+        except Exception:
+            continue
+        if blocks:
+            break
+    return "\n\n".join(blocks)[:9000]
+
+
+_CIRCLED_NUMS = {
+    "①": 1, "②": 2, "③": 3, "④": 4, "⑤": 5, "⑥": 6, "⑦": 7, "⑧": 8, "⑨": 9, "⑩": 10,
+}
+_CN_NUMS = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
+
+
+def parse_prompt_index_range(text: str) -> tuple[int, int] | None:
+    """Parse "2-5" or "第2到第5" or "第一个" into an inclusive 1-based range."""
+    value = str(text or "")
+    m = re.search(r"(\d{1,2})\s*[-~～—至到]\s*(\d{1,2})", value)
+    if m:
+        a, b = int(m.group(1)), int(m.group(2))
+        if 1 <= a <= b <= 30:
+            return a, b
+    m2 = re.search(r"第?\s*([一二两三四五六七八九十\d]{1,3})\s*(?:个|条|张)?\s*(?:到|至|-|~)\s*第?\s*([一二两三四五六七八九十\d]{1,3})\s*(?:个|条|张)?", value)
+    if m2:
+        a = _CN_NUMS.get(m2.group(1), int(m2.group(1)) if m2.group(1).isdigit() else 0)
+        b = _CN_NUMS.get(m2.group(2), int(m2.group(2)) if m2.group(2).isdigit() else 0)
+        if 1 <= a <= b <= 30:
+            return a, b
+    m3 = re.search(r"第\s*([一二两三四五六七八九十\d]{1,3})\s*(?:个|条|张|项)", value)
+    if m3 and re.search(r"(?:也|再)?(?:生成|生图|画|来一)", value):
+        a = _CN_NUMS.get(m3.group(1), int(m3.group(1)) if m3.group(1).isdigit() else 0)
+        if 1 <= a <= 30:
+            return a, a
+    return None
+
+
+def extract_indexed_prompts_from_text(text: str, request_text: str) -> list[str]:
+    """Extract prompt entries from a numbered/bulleted prompt list by range.
+
+    Recognises markers like ``①``/``**① 标题**``/``1.`` and fenced code blocks.
+    Each returned string is the drawing prompt (fences and titles removed).
+    """
+    body = str(text or "")
+    rng = parse_prompt_index_range(request_text)
+    if not body.strip() or not rng:
+        return []
+    markers: list[tuple[int, int, int]] = []  # (start_pos, end_pos, index)
+    # Scan outside fenced code blocks so digits inside prompts never count as markers.
+    in_fence = False
+    for line_start in range(len(body) + 1):
+        pass
+    offset = 0
+    for line in body.splitlines(keepends=True):
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            in_fence = not in_fence
+        elif not in_fence:
+            m_circle = re.search(r"[①②③④⑤⑥⑦⑧⑨⑩]", line)
+            m_num = re.match(r"^\s*(?:\*\*)?([1-9]|10)[\.、)](?:\s+|$)(.+)$", line)
+            if m_circle:
+                markers.append((offset + m_circle.start(), offset + m_circle.end(), _CIRCLED_NUMS[m_circle.group(0)]))
+            elif m_num:
+                # Avoid matching ordinary prose like "1. 今天天气不错" when we have prompt-like blocks; keep all, chunks filter below.
+                markers.append((offset, offset + len(line.rstrip("\n")), int(m_num.group(1))))
+        offset += len(line)
+
+    entries: dict[int, str] = {}
+    for pos, (start_pos, end_pos, number) in enumerate(markers):
+        # Chunk runs until the next marker with a different number (or next marker of same/different index).
+        stop = markers[pos + 1][0] if pos + 1 < len(markers) else len(body)
+        chunk = body[start_pos:stop]
+        fenced = re.findall(r"```[a-zA-Z]*\n(.*?)```", chunk, re.S)
+        candidates = [b.strip() for b in fenced if len(b.strip()) >= 15]
+        if not candidates:
+            lines = [ln.strip() for ln in chunk.splitlines() if ln.strip()]
+            # drop heading lines containing title-only text before first prompt
+            cleaned = []
+            for ln in lines[1:] if len(lines) > 1 else lines:
+                if ln.startswith(("想改哪", "还是那", "代码片段")):
+                    continue
+                cleaned.append(ln.strip("` "))
+            chunk_text = "\n".join(cleaned).strip()
+            if len(chunk_text) >= 15:
+                candidates = [chunk_text]
+        if candidates and number not in entries:
+            entries[number] = candidates[0]
+    result = []
+    for idx in range(rng[0], rng[1] + 1):
+        if idx in entries:
+            result.append(entries[idx])
+    return result[:6]
 
 
 def ai_selfie_request(
@@ -506,19 +721,29 @@ async def judge_image_intent(
     previous_generation: dict[str, Any] | None = None,
     ai_names: list[str] | None = None,
     quoted_text: str = "",
+    recent_prompt_list: str = "",
 ) -> dict[str, Any] | None:
     """One bounded LLM request; returns a validated decision or None on failure."""
     caller = getattr(plugin, "_call_text_llm", None)
     if not callable(caller):
         return None
     context = await collect_gate_context(plugin, event)
+    req = str(request_text or "").strip()
+    mandatory = bool(
+        re.search(r"生成\s*[两二三四五\d]+\s*(?:个|张)?\s*(?:动漫)?情景图", req)
+        or re.search(r"(?:画成|生成|做成)(?:两|二|2)?(?:张|个)?(?:动漫)?情景图", req)
+    )
     payload = {
-        "current_message": str(request_text or "")[:2000],
+        "current_message": req[:2000],
         "has_reference_images": bool(has_refs),
         "recent_context": context,
     }
+    if mandatory:
+        payload["mandatory_image_request"] = True
     if quoted_text:
-        payload["quoted_text"] = str(quoted_text)[:4000]
+        payload["quoted_text"] = str(quoted_text)[:6000]
+    if recent_prompt_list:
+        payload["recent_prompt_list"] = str(recent_prompt_list)[:9000]
     if identity_candidates:
         payload["identity_candidates"] = [
             {"label": str(item.get("label") or ""), "kind": str(item.get("kind") or "")}
@@ -566,8 +791,6 @@ def parse_gate_decision(reply: Any) -> dict[str, Any] | None:
     if mode not in {"text2img", "img2img"}:
         return None
     prompt = str(data.get("prompt") or "").strip()
-    if not prompt:
-        return None
     raw_prompts = data.get("prompts")
     prompts: list[str] = []
     if isinstance(raw_prompts, list):
@@ -577,14 +800,18 @@ def parse_gate_decision(reply: Any) -> dict[str, Any] | None:
                 prompts.append(text_item[:2000])
             if len(prompts) >= 4:
                 break
+    if not prompt and prompts:
+        prompt = prompts[0]
+    if not prompt:
+        return None
     try:
         count = max(1, min(10, int(data.get("count") or 1)))
     except Exception:
         count = 1
-    if len(prompts) >= 2:
+    if prompts:
         count = len(prompts)
         prompt = prompts[0]
-    else:
+    if len(prompts) < 2:
         prompts = []
     return {
         "is_image": True,
@@ -597,4 +824,5 @@ def parse_gate_decision(reply: Any) -> dict[str, Any] | None:
         "use_context_identity": data.get("use_context_identity") is True,
         "use_ai_persona": data.get("use_ai_persona") is True,
         "use_previous_image": data.get("use_previous_image") is True,
+        "model": str(data.get("model") or "").strip()[:60],
     }

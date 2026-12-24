@@ -114,6 +114,10 @@ from .generation.auto_image_router import (
 )
 from .generation.image_intent_gate import (
     ai_selfie_prompt,
+    clean_forward_text_for_gate,
+    extract_indexed_prompts_from_text,
+    parse_prompt_index_range,
+    recent_bot_prompt_list,
     ai_selfie_request,
     gate_rejects_ai_persona,
     judge_image_intent,
@@ -5698,11 +5702,17 @@ class SelfieImagePlugin(
         except Exception:
             forward_groups = []
         if forward_material is not None:
-            forward_text = str(forward_material.text or "").strip()
+            forward_text = clean_forward_text_for_gate(forward_material)
             if forward_text and forward_text not in quoted_text:
                 quoted_text = "\n\n".join(
                     part for part in (quoted_text, forward_text) if part
                 )
+        recent_prompt_list = ""
+        if forward_material is None or not quoted_text or parse_prompt_index_range(raw) or re.search(r"剩下|第\s*[一二两三四五六七八九十\d]", raw):
+            try:
+                recent_prompt_list = await recent_bot_prompt_list(self, event, raw)
+            except Exception:
+                recent_prompt_list = ""
         reference_sources: Dict[str, int] = {}
         identity_candidates: List[Dict[str, Any]] = []
         try:
@@ -5758,15 +5768,40 @@ class SelfieImagePlugin(
             previous_generation=previous_generation,
             ai_names=ai_names,
             quoted_text=quoted_text,
+            recent_prompt_list=recent_prompt_list,
         )
+        model_request = str((decision or {}).get("model") or "").strip()
+        # Deterministic local model hint for explicit "用 nai 模型生图" wording
+        # so the LLM paraphrase cannot drop it.  Whitelist/admin enforcement is
+        # still applied downstream by _ensure_llm_model_access.
+        if re.search(r"(?:用|用一?下|指定|切换成)?\s*(?:nai5|nai4(?:\.5)?|nai|novelai)\s*(?:模型)?\s*(?:来|去|生图|画)", raw, re.I):
+            model_request = "nai5" if re.search(r"nai5", raw, re.I) else "nai"
+        indexed_prompts: list[str] = []
+        if parse_prompt_index_range(raw) and re.search(r"生成|生图|画|出图", raw):
+            if recent_prompt_list:
+                indexed_prompts = extract_indexed_prompts_from_text(recent_prompt_list, raw)
         if not decision or not decision.get("is_image"):
-            return
+            if indexed_prompts:
+                # LLM missed a clear "把2-5也生成出来" over a numbered prompt
+                # list: use the exact extracted prompts rather than falling
+                # through to the main chat model (which often cannot draw).
+                decision = {
+                    "is_image": True, "mode": "text2img", "prompt": indexed_prompts[0],
+                    "count": len(indexed_prompts), "aspect_ratio": "",
+                    "use_sender_avatar": False, "use_context_identity": False,
+                    "use_ai_persona": False, "use_previous_image": False,
+                }
+                prompt_variants = indexed_prompts
+            else:
+                return
         prompt = str(decision.get("prompt") or "")
-        prompt_variants = [
+        prompt_variants = indexed_prompts or [
             str(item).strip() for item in (decision.get("prompts") or [])
             if str(item or "").strip()
         ][:4]
-        count = len(prompt_variants) if len(prompt_variants) >= 2 else int(decision.get("count") or 1)
+        if len(prompt_variants) >= 1:
+            prompt = prompt_variants[0]
+        count = len(prompt_variants) if prompt_variants else int(decision.get("count") or 1)
         aspect = str(decision.get("aspect_ratio") or "")
         mode = str(decision.get("mode") or "text2img")
         use_ai_persona = bool(decision.get("use_ai_persona"))
@@ -5846,6 +5881,11 @@ class SelfieImagePlugin(
         # Quoting a pure-text prompt ("喵宝，画无限大的塔菲") and saying
         # "你也画一个" is a text2img request for that quoted subject, not a
         # request to reuse an unrelated earlier picture in this chat.
+        if prompt_variants and (indexed_prompts or parse_prompt_index_range(raw)):
+            use_previous_image = False
+            use_ai_persona = False
+            use_sender_avatar = False
+            mode = "text2img"
         quoted_subject = quoted_text_draw_subject(quoted_text, raw, ai_names)
         if (
             quoted_subject
@@ -5889,9 +5929,9 @@ class SelfieImagePlugin(
             ),
         )
         result = await self._run_llm_image_request(
-            event, prompt, count, aspect, "", "", "", "",
+            event, prompt, count, aspect, "", "", model_request, "",
             original_prompt=raw, route_override=route,
-            prompt_variants=prompt_variants if len(prompt_variants) >= 2 else None,
+            prompt_variants=prompt_variants if prompt_variants else None,
         )
         reply = self._gate_reply_text(str(result or ""))
         if reply:
@@ -6217,6 +6257,7 @@ class SelfieImagePlugin(
             summary={
                 "original_prompt": prompt,
                 "prompt_variants": list(prompt_variants) if prompt_variants else [],
+                "user_prompt": prompt,
                 "raw_original_prompt": original_prompt,
                 "raw_user_request": raw_user_request,
                 "aspect_ratio": aspect,
