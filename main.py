@@ -118,6 +118,7 @@ from .generation.image_intent_gate import (
     gate_rejects_ai_persona,
     judge_image_intent,
     previous_generation_info,
+    quoted_text_draw_subject,
     replace_ai_subject,
     sender_self_image_request,
     version_followup_request,
@@ -5838,6 +5839,20 @@ class SelfieImagePlugin(
             # current reference must build on the previous visual context.
             use_previous_image = True
             mode = "img2img"
+        # Quoting a pure-text prompt ("喵宝，画无限大的塔菲") and saying
+        # "你也画一个" is a text2img request for that quoted subject, not a
+        # request to reuse an unrelated earlier picture in this chat.
+        quoted_subject = quoted_text_draw_subject(quoted_text, raw, ai_names)
+        if (
+            quoted_subject
+            and not forward_groups
+            and not has_refs
+        ):
+            use_previous_image = False
+            use_ai_persona = False
+            use_sender_avatar = False
+            mode = "text2img"
+            prompt = quoted_subject
         if use_previous_image:
             if has_refs or not previous_sources:
                 use_previous_image = False

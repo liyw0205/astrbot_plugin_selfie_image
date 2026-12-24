@@ -92,7 +92,7 @@ GATE_SYSTEM = (
     "10. previous_generation 表示本会话上一次请求可沿用的视觉上下文（available=true 时可作为参考图1）。"
     "reference_kind=previous_template 时，参考图1是上一次请求引用/使用的模板图（不是上一张生成结果）；"
     "reference_kind=previous_generation 时，参考图1是上一张生成图。"
-    "只有当当前请求明显是在这份上下文上继续做版本/同款/换人/改图，而当前消息又没有引用图/附图时，才令 use_previous_image=true、mode=img2img；"
+    "只有当当前请求明显是在这份上下文上继续做版本/同款/换人/改图（或明确说“按上一张/刚才那张图/这张图的风格构图”），而当前消息又没有引用图/附图时，才令 use_previous_image=true、mode=img2img；如果用户引用的是纯文字画题（如“画无限大的塔菲”）并说“你也画一个/画一个”，这是按文字文生图，use_previous_image 必须为 false。"
     "prompt 用“参考图1（上一次引用的图）”或“参考图1（上一张生成图）”说明保留其构图、画风、场景等视觉要素，并按当前请求替换为点名的主体。"
     "若当前消息有新引用图/附图，不设置 use_previous_image；与上文无关时也设为 false。"
     "不要把上一张生成图或上一次引用图当成 AI 自身形象，除非当前请求明确指 AI 自己；也不要把上一次请求中的主体身份头像当成模板。\n"
@@ -143,6 +143,57 @@ def ai_self_reference(text: str, ai_names: list[str] | None = None) -> bool:
         if name.casefold() in normal:
             return True
     return False
+
+
+# Short follow-up words like "你也画一个" carry the real subject in the quote.
+_SHORT_DRAW_FOLLOWUP_RE = re.compile(
+    r"^(?:请|麻烦|帮我|给我)?\s*(?:你|您)?(?:也)?\s*(?:再|来)?\s*"
+    r"(?:画|生成|来|出|做|整)?\s*(?:一个|一张|个|张|一版|一幅|张图)?\s*[吧呀啊呢嘛哦~～！!。.]*$",
+)
+_EXPLICIT_PREVIOUS_VISUAL_CUE_RE = re.compile(
+    r"(?:上一张|上张|刚才那张|刚那张|前一张|之前那张|这张图|这张|原图|底图|模板图|参考图|"
+    r"上一幅|这张图里|图中人物|图里人物|按这个图|照这张图|把图里|把这张)",
+)
+_QUOTED_DRAW_SUBJECT_RE = re.compile(
+    r"^(?:画(?:一个|一张|个|张)?|来(?:一个|一张|个|张)|生成(?:一个|一张)?|画个|整一个)\s*(.+?)\s*[吧呀啊呢嘛~～！!。.]*$",
+)
+
+
+def quoted_text_draw_subject(
+    quoted_text: str, current_text: str, ai_names: list[str] | None = None,
+) -> str:
+    """Extract a standalone text-only drawing subject from a pure-text quote.
+
+    Example: quoting "喵宝，画无限大的塔菲" and saying "你也画一个" returns
+    "无限大的塔菲".  Returns "" when the current message itself names an
+    explicit visual reference to a previous picture, or when there is no
+    concrete drawing subject in the quoted text.
+    """
+    q = str(quoted_text or "").strip()
+    cur = str(current_text or "").strip()
+    if not q or _EXPLICIT_PREVIOUS_VISUAL_CUE_RE.search(cur):
+        return ""
+    if "图片" in cur and re.search(r"(?:按|用|参考|结合|搭配)", cur):
+        return ""
+    # Current text may itself name a new topic or version; let the LLM handle that.
+    if cur and not _SHORT_DRAW_FOLLOWUP_RE.match(cur):
+        return ""
+    # Strip leading short address / vocative such as "喵宝，" or "心酱：".
+    parts = re.split(r"[，,:：\s]+", q, maxsplit=1)
+    candidates = [q]
+    if len(parts) == 2 and len(parts[0]) <= 8:
+        candidates.append(parts[1].strip())
+    for candidate in candidates:
+        match = _QUOTED_DRAW_SUBJECT_RE.match(candidate)
+        if match:
+            subject = match.group(1).strip(" \t，,。.!！")
+            if 1 <= len(subject) <= 200 and not _EXPLICIT_PREVIOUS_VISUAL_CUE_RE.search(subject):
+                return subject
+    # Plain prompt text (tags / long description) without a draw verb is also usable
+    # directly when current message is a short draw follow-up.
+    if not re.match(r"^(?:画|生成|来|做)", q) and len(q) >= 6 and not re.search(r"[吗?？]$", q):
+        return q
+    return ""
 
 
 def ai_selfie_request(

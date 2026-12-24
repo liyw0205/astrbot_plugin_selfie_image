@@ -705,3 +705,61 @@ def test_reference_collector_uses_cached_forward_image_sources(tmp_path):
     ))
     buckets = collector.collect_source_buckets(event)
     assert buckets["forward"] == ["https://cdn.example/fwd.png"]
+
+
+def test_quote_text_draw_followup_ignores_unrelated_previous_template(tmp_path, monkeypatch):
+    import astrbot_plugin_selfie_image.main as main_module
+    from tests.test_auto_image_routing import make_event, make_plugin
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.image_enable_llm_tool = True
+    plugin._run_llm_image_request = AsyncMock(return_value='[IMAGE_TASK] {"accepted": true, "status": "queued"}')
+    # Quote "喵宝，画无限大的塔菲" (pure text) and say "你也画一个"
+    event = make_event("你也画一个")
+    quote = {
+        "type": "reply", "id": "555",
+        "message": [{"type": "text", "data": {"text": "喵宝，画无限大的塔菲"}}],
+        "message_str": "喵宝，画无限大的塔菲",
+    }
+    event.message_obj.quote = quote
+    event.message_obj.message.append(quote)
+    event.is_at_or_wake_command = True
+    event.stop_event = lambda: setattr(event, "_stopped", True)
+    event.send = AsyncMock()
+    monkeypatch.setattr(main_module, "resolve_framework_persona", AsyncMock(
+        return_value=SimpleNamespace(name="心酱+个人版"),
+    ))
+    monkeypatch.setattr(main_module, "previous_generation_info", lambda *_a, **_k: {
+        "available": True, "request": "之前某张图", "image_code": "OLD001",
+        "image_path": "generated_old.png", "template_paths": ["request_template.png"],
+        "reference_kind": "previous_template", "template_available": True,
+    })
+    # Simulate the LLM gate making the exact mistake observed in group 1040935367.
+    monkeypatch.setattr(main_module, "judge_image_intent", AsyncMock(return_value={
+        "is_image": True, "mode": "img2img",
+        "prompt": "参考图1（上一次引用的模板图）的风格与构图，画「无限大的塔菲」",
+        "count": 1, "aspect_ratio": "",
+        "use_sender_avatar": False, "use_context_identity": False,
+        "use_ai_persona": False, "use_previous_image": True,
+    }))
+
+    asyncio.run(plugin.gate_llm_image_intent(event))
+
+    call = plugin._run_llm_image_request.await_args
+    route = call.kwargs["route_override"]
+    assert route.use_previous_image is False
+    assert route.mode == "text2img"
+    assert call.args[1] == "无限大的塔菲"
+
+
+@pytest.mark.parametrize("current,expected", [
+    ("你也画一个", "无限大的塔菲"),
+    ("也画一个", "无限大的塔菲"),
+    ("画一个", "无限大的塔菲"),
+    ("你也画一个，参考刚才那张图", ""),
+    ("按这张图的风格画", ""),
+])
+def test_quoted_text_draw_subject_guard(current, expected):
+    from astrbot_plugin_selfie_image.generation.image_intent_gate import quoted_text_draw_subject
+
+    assert quoted_text_draw_subject("喵宝，画无限大的塔菲", current) == expected
