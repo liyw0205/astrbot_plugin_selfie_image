@@ -52,11 +52,12 @@ def test_non_whitelist_natural_nai_request_is_blocked_not_fallback_to_gpt(model_
         plain_result=lambda v: v,
     )
 
-    out = asyncio.run(plugin._run_llm_image_request(
+    out = asyncio.run(plugin.gate_llm_image_intent(event)) if False else asyncio.run(plugin._run_llm_image_request(
         event, "1girl", count=1, model=model_hint,
         route_override=ImageRoute("text2img", source="gate"),
     ))
 
+    # Direct tool-call path still refuses NAI for non-whitelisted users (never falls back to GPT).
     assert out is not None and "NAI" in out
     assert calls == []
 
@@ -127,3 +128,57 @@ def test_negated_nai_phrase_does_not_force_nai_model(tmp_path, monkeypatch):
 
     asyncio.run(plugin.gate_llm_image_intent(event))
     assert plugin._run_llm_image_request.call_args.args[6] == ""
+
+
+
+def test_non_whitelist_natural_language_nai_returns_to_framework_without_message(tmp_path, monkeypatch):
+    import astrbot_plugin_selfie_image.main as main_module
+    from tests.test_auto_image_routing import make_event, make_plugin
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.image_enable_llm_tool = True
+    plugin._is_whitelisted = lambda event: False
+    plugin._run_llm_image_request = AsyncMock()
+    event = make_event("用 nai 模型画一个女孩")
+    event.is_at_or_wake_command = True
+    event.stop_event = Mock()
+    event.send = AsyncMock()
+    monkeypatch.setattr(main_module, "resolve_framework_persona", AsyncMock(return_value=SimpleNamespace(name="心酱")))
+    monkeypatch.setattr(main_module, "previous_generation_info", lambda *_a, **_k: None)
+    monkeypatch.setattr(main_module, "judge_image_intent", AsyncMock(return_value={
+        "is_image": True, "mode": "text2img", "prompt": "1girl", "prompts": [],
+        "count": 1, "aspect_ratio": "", "model": "nai",
+        "use_sender_avatar": False, "use_context_identity": False,
+        "use_ai_persona": False, "use_previous_image": False,
+    }))
+
+    asyncio.run(plugin.gate_llm_image_intent(event))
+
+    plugin._run_llm_image_request.assert_not_awaited()
+    event.stop_event.assert_not_called()
+    event.send.assert_not_awaited()
+
+
+def test_view_nai_prompt_is_allowed_for_ordinary_non_whitelist_user():
+    plugin = object.__new__(SelfieImagePlugin)
+    plugin._permission_denied_message = Mock(return_value="")
+    plugin._is_whitelisted = lambda event: False
+    called = []
+
+    async def fake_reverse(self, event, requirements="", *, nai=False):
+        called.append(nai)
+        yield "ok"
+    # Call cmd_view_nai_prompt with _cmd_reverse_image_prompt stubbed
+    async def fake_cmd(self, event, requirements="", *, nai=False):
+        called.append(nai)
+        yield "ok"
+
+    from types import MethodType
+    plugin._cmd_reverse_image_prompt = MethodType(fake_cmd, plugin)
+    out = asyncio.run(_collect_async(plugin.cmd_view_nai_prompt(SimpleNamespace())))
+    assert called == [True]
+    assert out == ["ok"]
+
+
+async def _collect_async(gen):
+    return [item async for item in gen]

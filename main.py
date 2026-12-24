@@ -5780,6 +5780,10 @@ class SelfieImagePlugin(
             model_request = "nai5" if re.search(r"nai5", raw, re.I) else "nai"
         elif negated_nai and is_nai_model_request(model_request):
             model_request = ""
+        if model_request and is_nai_model_request(model_request) and not self._nai_models_allowed(event):
+            # Non-whitelisted natural-language NAI requests are handed back to
+            # AstrBot's normal LLM chat instead of sending a rejection notice.
+            return
         indexed_prompts: list[str] = []
         if parse_prompt_index_range(raw) and re.search(r"生成|生图|画|出图", raw):
             if recent_prompt_list:

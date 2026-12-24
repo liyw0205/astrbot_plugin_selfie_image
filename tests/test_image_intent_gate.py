@@ -855,10 +855,34 @@ def test_gate_nai_model_request_passes_model_and_blocks_gpt_for_non_whitelist(tm
 
     asyncio.run(plugin.gate_llm_image_intent(event))
 
-    assert plugin._run_llm_image_request.await_args.kwargs.get("model_request") is None or True
-    # positional model arg (7th positional arg, index 5 in args after prompt,count,aspect)
+    # Non-whitelisted natural-language NAI requests yield silently to framework LLM chat.
+    plugin._run_llm_image_request.assert_not_awaited()
+    event.send.assert_not_awaited()
+
+
+def test_gate_whitelisted_nai_request_passes_model_param(tmp_path, monkeypatch):
+    import astrbot_plugin_selfie_image.main as main_module
+    from tests.test_auto_image_routing import make_event, make_plugin
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.image_enable_llm_tool = True
+    plugin._is_whitelisted = lambda event: True
+    plugin._run_llm_image_request = AsyncMock(return_value="[IMAGE_TASK] {}")
+    event = make_event("用 nai 模型画一个女孩")
+    event.is_at_or_wake_command = True
+    event.stop_event = lambda: setattr(event, "_stopped", True)
+    event.send = AsyncMock()
+    monkeypatch.setattr(main_module, "resolve_framework_persona", AsyncMock(return_value=SimpleNamespace(name="心酱")))
+    monkeypatch.setattr(main_module, "previous_generation_info", lambda *_a, **_k: None)
+    monkeypatch.setattr(main_module, "judge_image_intent", AsyncMock(return_value={
+        "is_image": True, "mode": "text2img", "prompt": "1girl, teacup", "prompts": [],
+        "count": 1, "aspect_ratio": "", "model": "nai",
+        "use_sender_avatar": False, "use_context_identity": False,
+        "use_ai_persona": False, "use_previous_image": False,
+    }))
+
+    asyncio.run(plugin.gate_llm_image_intent(event))
     call = plugin._run_llm_image_request.await_args
-    # args = (event, prompt, count, aspect, "", "", model_request)
     assert call.args[6] == "nai"
 
 

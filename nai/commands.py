@@ -70,10 +70,12 @@ class NaiCommandMixin:
         command = "随机nai" + ("5" if v5_only else "") + ("生图" if generate else "提示词")
         label = MODEL_LABELS[model]
         pool = getattr(self.config, "image_random_nai_pool", "sfw") or "sfw"
+        if generate and not self._is_whitelisted(event):
+            # Non-whitelisted users get no plugin rejection notice; let AstrBot
+            # handle this message as ordinary chat with the main LLM.
+            return
         self._claim_media_command_event(event)
         denied = self._permission_denied_message(event)
-        if generate and not self._is_whitelisted(event):
-            denied = f"仅白名单用户可以使用 /{command}。"
         if denied:
             yield reply_result(self, event, denied)
             return

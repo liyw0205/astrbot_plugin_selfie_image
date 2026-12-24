@@ -231,8 +231,14 @@ def test_invalid_arguments_and_permission_do_not_submit_task(command, handler):
     assert len(result) == 1 and '用法' in result[0]
     p._permission_denied_message.return_value = '没有权限'
     p._is_whitelisted.return_value = False
+    p._claim_media_command_event.reset_mock()
     result = asyncio.run(consume(getattr(p, handler)(event('/' + command))))
-    assert len(result) == 1
+    if handler in ('cmd_random_nai_image', 'cmd_random_nai5_image'):
+        # Non-whitelisted generation commands silently yield to framework LLM chat.
+        assert result == []
+        p._claim_media_command_event.assert_not_called()
+    else:
+        assert len(result) == 1
     p.start_command_image_task.assert_not_called()
 
 
