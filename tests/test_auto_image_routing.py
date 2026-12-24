@@ -822,3 +822,28 @@ def test_router_resolves_quoted_forward_before_reference_collection(tmp_path):
     assert refs == []
     assert error == "请附上或引用需要修改的图片。"
     assert event.bot.call_action.await_count == 1
+
+
+def test_reference_prompt_same_subject_repeat_keeps_identity_not_replaces():
+    from astrbot_plugin_selfie_image.generation.auto_image_router import AutoImageRouter, ImageRoute
+    from astrbot_plugin_selfie_image.core.providers import ImageReference
+
+    refs = [ImageReference(data=b"img")]
+    route = ImageRoute("img2img", use_previous_image=True)
+    out = AutoImageRouter.reference_prompt("参考图1，保持同一人物，再来两张", route, refs)
+    assert "保持参考图中同一人物的主体身份" in out
+    assert "把主体换成当前请求点名的身份" not in out
+
+    other = AutoImageRouter.reference_prompt("参考图1，换个人继续画", route, refs)
+    assert "把画面主体换成另一个不同的人物形象" in other
+
+
+def test_reference_prompt_version_request_still_replaces_subject():
+    from astrbot_plugin_selfie_image.generation.auto_image_router import AutoImageRouter, ImageRoute
+    from astrbot_plugin_selfie_image.core.providers import ImageReference
+
+    refs = [ImageReference(data=b"img")]
+    route = ImageRoute("img2img", use_previous_image=True)
+    out = AutoImageRouter.reference_prompt("参考图1，画一个析哩的版本", route, refs)
+    assert "把主体换成当前请求点名的身份/角色" in out
+    assert "保持参考图中同一人物" not in out

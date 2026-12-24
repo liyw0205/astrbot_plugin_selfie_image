@@ -5861,8 +5861,8 @@ class SelfieImagePlugin(
                 use_previous_image = False
         try:
             logger.info(
-                "[SelfieImage] gate decision: has_refs=%s mode=%s use_ai_persona=%s use_previous_image=%s previous_kind=%s previous_sources=%d prompt=%s",
-                has_refs, mode, use_ai_persona, use_previous_image,
+                "[SelfieImage] gate decision: has_refs=%s mode=%s use_ai_persona=%s use_sender_avatar=%s use_previous_image=%s previous_kind=%s previous_sources=%d prompt=%s",
+                has_refs, mode, use_ai_persona, use_sender_avatar, use_previous_image,
                 str((previous_generation or {}).get("reference_kind") or ""),
                 len(previous_sources),
                 prompt[:160].replace("\n", " "),

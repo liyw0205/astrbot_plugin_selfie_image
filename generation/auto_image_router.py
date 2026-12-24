@@ -611,12 +611,39 @@ class AutoImageRouter:
     @staticmethod
     def reference_prompt(prompt: str, route: ImageRoute, refs: List[ImageReference]) -> str:
         if route.use_previous_image and refs and not route.use_sender_avatar:
-            relation = (
-                "上述参考图是上下文中的上一次视觉参考（上一次请求的引用图或上一张生成图）。"
-                "按当前请求保留其构图、画风、场景或服装等视觉要素，并把主体换成当前请求点名的身份/角色；"
-                "不要机械照搬参考图中的人物身份。"
+            text = str(prompt or "").strip()
+            # Only pure repetition of the same subject ("再来两张" / "保持同一人物")
+            # keeps the prior identity.  Version requests such as "画一个X的版本"
+            # continue to follow the replace-subject rule unchanged.
+            same_subject = bool(
+                re.search(r"(?:保持同一人物|同一主体|同一个人|保持原来的人物)", text)
+                or (
+                    re.search(r"(?:再来|再画|再出)(?:两|三|四|五|六|七|八|九|十|\d+)?张", text)
+                    and not re.search(r"版本|同款|换成|主体换|换个人", text)
+                )
             )
-            return str(prompt or "").strip() + "\n\n" + relation
+            if same_subject:
+                cleaned = re.sub(r"(?:再来|再画|再出)(?:两|三|四|五|六|七|八|九|十|\d+)?张(?=[,，\s]|$)[,，\s]*", "", text).strip() or text
+                relation = (
+                    "上述参考图是上下文中的上一张生成图或模板，本次是延续同一主体的再创作。"
+                    "保持参考图中同一人物的主体身份、特征与整体画风，按当前要求重新出图；"
+                    "不要替换成其他人物。"
+                )
+            elif re.search(r"(?:换个人|换人|换成另一个)", text) and not re.search(r"版本|同款", text):
+                cleaned = text
+                relation = (
+                    "上述参考图是上下文中的上一张生成图或模板。"
+                    "保留其画风、构图与场景氛围，把画面主体换成另一个不同的人物形象；"
+                    "不要把原图人物的身份照搬给新主体。"
+                )
+            else:
+                cleaned = text
+                relation = (
+                    "上述参考图是上下文中的上一次视觉参考（上一次请求的引用图或上一张生成图）。"
+                    "按当前请求保留其构图、画风、场景或服装等视觉要素，并把主体换成当前请求点名的身份/角色；"
+                    "不要机械照搬参考图中的人物身份。"
+                )
+            return cleaned + "\n\n" + relation
         if route.use_ai_persona and refs:
             relation = (
                 "上述参考图只作风格、构图、服装或场景参考，不要当成 AI 的身份或照搬其中人物的脸；"
