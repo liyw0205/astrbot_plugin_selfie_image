@@ -11,6 +11,8 @@ container with no own material is not a message; an empty leaf node still is.
 from __future__ import annotations
 
 import asyncio
+import html
+import json
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -101,6 +103,8 @@ def _kind(value: Any) -> str:
         return "reply"
     if name in {"node", "nodes", "forward", "forwardmessage", "mergedforward"}:
         return "nodes" if name == "nodes" else "node" if name == "node" else "forward"
+    if name in {"json", "jsonmessage"}:
+        return "json"
     return name
 
 
@@ -126,6 +130,43 @@ def _resource_id(value: Any, *, reply: bool = False) -> str:
             raw = _get(owner, key)
             if raw is not None and not isinstance(raw, (Mapping, list, tuple, bool)) and str(raw).strip():
                 return str(raw).strip()
+    if not reply:
+        resid = _json_forward_resid(value)
+        if resid:
+            return resid
+    return ""
+
+
+def _json_payload(value: Any) -> dict | None:
+    """Parse a OneBot/Ark ``json`` message segment's card payload."""
+    for owner in (_data(value), value):
+        raw = _get(owner, "data")
+        if isinstance(raw, Mapping):
+            if raw.get("app") or _get(_get(raw, "meta"), "detail"):
+                return dict(raw)
+            continue
+        if isinstance(raw, str) and raw.strip().startswith("{"):
+            text = html.unescape(raw.strip())
+            try:
+                parsed = json.loads(text)
+            except Exception:
+                continue
+            if isinstance(parsed, dict):
+                return parsed
+    return None
+
+
+def _json_forward_resid(value: Any) -> str:
+    """Extract ``meta.detail.resid`` from a QQ multimsg JSON card."""
+    payload = _json_payload(value)
+    if not payload:
+        return ""
+    app = str(payload.get("app") or "").lower()
+    meta = payload.get("meta") if isinstance(payload.get("meta"), Mapping) else {}
+    detail = meta.get("detail") if isinstance(meta.get("detail"), Mapping) else {}
+    resid = str(detail.get("resid") or "").strip()
+    if resid and ("multimsg" in app or detail.get("source") or detail.get("summary")):
+        return resid
     return ""
 
 
@@ -209,7 +250,7 @@ class _Parser:
             raise ForwardMaterialError("cycle", "引用或转发记录存在循环，无法安全展开。")
         active.add(id(value))
         try:
-            if _kind(value) in {"reply", "forward", "nodes", "node"}:
+            if _kind(value) in {"reply", "forward", "nodes", "node", "json"}:
                 return [value]
             children = list(value) if isinstance(value, (list, tuple)) else [
                 _get(value, key) for key in ("message", "content", "quote", "reply", "raw_data", "data")
@@ -224,6 +265,8 @@ class _Parser:
             return False
         if _kind(value) in {"forward", "nodes", "node"}:
             return True
+        if _kind(value) == "json":
+            return bool(_json_forward_resid(value))
         if _kind(value) == "reply":
             return self.forward_hint(_body(value), depth + 1)
         if isinstance(value, (list, tuple)):
@@ -283,6 +326,13 @@ class _Parser:
                     yield from self.remote("get_msg", _resource_id(value, reply=True), path, depth)
             else:
                 yield from self.message(body, path, depth + 1, fallback=str(_get(value, "message_str") or ""))
+        elif kind == "json":
+            resid = _json_forward_resid(value)
+            if resid:
+                self.result.is_forward = True
+                yield from self.remote("get_forward_msg", resid, path, depth)
+            else:
+                yield from self.message(body or [], path, depth + 1)
         elif kind in {"forward", "nodes"}:
             self.result.is_forward = True
             if body is None:
@@ -344,7 +394,7 @@ class _Parser:
             if id(value) in self.active_objects:
                 raise ForwardMaterialError("cycle", "引用或转发记录存在循环，无法安全展开。")
             kind = _kind(value)
-            if kind in {"forward", "node", "nodes"}:
+            if kind in {"forward", "node", "nodes"} or (kind == "json" and _json_forward_resid(value)):
                 nested.append(value)
                 return
             if kind == "reply":
@@ -467,10 +517,19 @@ def forward_image_groups(material: ForwardMaterials | None) -> list[list[str]]:
 
 
 def forward_image_sources(material: ForwardMaterials | None) -> list[str]:
-    """Flat unique image sources for reference collection."""
-    return list(dict.fromkeys(
-        source for group in forward_image_groups(material) for source in group
-    ))
+    """One preferred source per forwarded image for reference collection.
+
+    Forward parser groups contain alternates of the *same* image (file + url).
+    Feeding every alternate into a non-alternate reference collector would
+    download and pass the same picture twice.
+    """
+    chosen: list[str] = []
+    for group in forward_image_groups(material):
+        locals_first = [s for s in group if not str(s).lower().startswith(("http://", "https://"))]
+        pick = locals_first[0] if locals_first else group[0]
+        if pick not in chosen:
+            chosen.append(pick)
+    return chosen
 
 
 def cached_forward_materials(event: Any) -> ForwardMaterials | None:
@@ -532,3 +591,53 @@ async def forward_materials_for_llm(event: Any) -> ForwardMaterials | None:
     except Exception:
         pass
     return material
+
+
+async def fill_command_prompt_from_forward(
+    event: Any, message: str, *, allow_index: bool = False,
+) -> tuple[str, str]:
+    """Fill an inline command prompt from a referenced merged forward.
+
+    Returns ``(message, error_message)``.  Ordinary non-forward messages are a
+    no-op.  Expansion runs at most once per event and is cached on it.
+    """
+    text = str(message or "").strip()
+    material = cached_forward_materials(event)
+    if material is None:
+        if not _forward_material_hint(event):
+            return text, ""
+        try:
+            material = await resolve_forward_materials(event)
+        except ForwardMaterialError as exc:
+            return text, str(exc) or "无法读取合并转发内容。"
+        except Exception:
+            return text, "平台暂时无法读取合并转发内容，请稍后重新发送记录。"
+        try:
+            setattr(event, LLM_FORWARD_MATERIAL_ATTR, material)
+        except Exception:
+            pass
+    forward_text = "\n\n".join(
+        item.text for item in material.messages if item.text
+    ).strip()
+    if not forward_text:
+        return text, ""
+    if allow_index:
+        try:
+            index, rest = parse_reverse_arguments(text)
+        except ForwardMaterialError:
+            index, rest = None, text
+        if index is not None:
+            try:
+                selected = material.select(index)
+            except ForwardMaterialError as exc:
+                return text, str(exc)
+            selected_text = "\n\n".join(
+                item.text for item in selected.messages if item.text
+            ).strip()
+            forward_text = selected_text or forward_text
+            text = rest
+    if not text:
+        return forward_text, ""
+    # Keep the forward's original line breaks (e.g. positive + blank line +
+    # negative prompt); merge_quoted_prompt collapses them when merging options.
+    return f"{forward_text}\n{text}", ""

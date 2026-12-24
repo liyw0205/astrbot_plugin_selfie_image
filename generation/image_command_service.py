@@ -8,6 +8,7 @@ from typing import Any, AsyncGenerator, Dict, List, Optional
 from ..core.prompt_data import PromptDataError
 from ..core.prompt_pack import PromptPackError
 from ..core.utils import extract_command_message
+from .forward_materials import fill_command_prompt_from_forward
 from ..features.qq_markdown import reply_result
 from ..prompts.command_parser import REFERENCE_ASPECT
 from ..prompts.random_image_pool import (
@@ -113,6 +114,10 @@ class ImageCommandService:
         plugin._claim_media_command_event(event)
         fallback = " ".join(item for item in fallback_parts if item).strip()
         message = extract_command_message(event, ("画", "生图"), fallback, include_quote_text=True)
+        message, forward_error = await fill_command_prompt_from_forward(event, message)
+        if forward_error and not message:
+            yield reply_result(plugin, event, f"暂时无法读取合并转发内容：{forward_error}")
+            return
         full_request = message
         message, requested_count = plugin._extract_command_count(message, allow_trailing=True)
         original_prompt = message
@@ -223,6 +228,10 @@ class ImageCommandService:
         plugin._claim_media_command_event(event)
         fallback = " ".join(item for item in fallback_parts if item).strip()
         message = extract_command_message(event, "文生图", fallback, include_quote_text=True)
+        message, forward_error = await fill_command_prompt_from_forward(event, message)
+        if forward_error and not message:
+            yield reply_result(plugin, event, f"暂时无法读取合并转发内容：{forward_error}")
+            return
         message, requested_count = plugin._extract_command_count(message, allow_trailing=True)
         original_prompt = message
         message, template_values, template_randomize, _ = plugin._render_command_template(message)
@@ -298,6 +307,10 @@ class ImageCommandService:
         plugin._claim_media_command_event(event)
         fallback = " ".join(item for item in fallback_parts if item).strip()
         message = extract_command_message(event, "图生图", fallback, include_quote_text=True)
+        message, forward_error = await fill_command_prompt_from_forward(event, message)
+        if forward_error and not message:
+            yield reply_result(plugin, event, f"暂时无法读取合并转发内容：{forward_error}")
+            return
         message, requested_count = plugin._extract_command_count(message, allow_trailing=True)
         original_prompt = message
         error = plugin._quota_error_message(event, requested_count) or plugin._rate_limit_error_message(event)

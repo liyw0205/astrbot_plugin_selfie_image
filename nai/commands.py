@@ -187,6 +187,14 @@ class NaiCommandMixin:
                 re.IGNORECASE,
             )
             message = (match.group(1) if match else raw_text).strip()
+        # A merged-forward reply (including QQ's json multimsg card) carries
+        # its prompt text inside forward nodes, not Reply.message_str.
+        from ..generation.forward_materials import fill_command_prompt_from_forward
+
+        message, forward_error = await fill_command_prompt_from_forward(event, message)
+        if forward_error and not message:
+            yield reply_result(self, event, f"暂时无法读取合并转发内容：{forward_error}")
+            return
         try:
             message, seed = extract_nai_seed(message)
         except ValueError as exc:

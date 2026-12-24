@@ -325,7 +325,7 @@ def test_invalid_configuration_is_rejected(limits):
 def test_forward_material_helpers_preserve_image_groups():
     material = parse_forward_materials(event(forward(node(image("https://a", file="a")))))
     assert forward_image_groups(material) == [["a", "https://a"]]
-    assert forward_image_sources(material) == ["a", "https://a"]
+    assert forward_image_sources(material) == ["a"]
 
 
 def test_forward_materials_for_llm_resolves_once_and_caches():
@@ -355,3 +355,90 @@ def test_forward_sources_enter_the_forward_reference_bucket():
     )
     buckets = collector.collect_source_buckets(host)
     assert buckets["forward"] == ["https://cdn.example/fwd.png", "fwd-local.png"]
+
+
+def _json_card(resid="resid-123"):
+    import json
+    card = {
+        "app": "com.tencent.multimsg",
+        "meta": {"detail": {"resid": resid, "source": "群聊的聊天记录", "summary": "查看1条转发消息"}},
+    }
+    return {"type": "json", "data": {"data": json.dumps(card, ensure_ascii=False)}}
+
+
+def test_json_multimsg_card_resolves_via_resid():
+    api = SimpleNamespace(call_action=AsyncMock(return_value={
+        "status": "ok", "retcode": 0,
+        "data": {"messages": [{"sender": {"user_id": 1}, "message": [text("1girl, red dress")]}]},
+    }))
+    host = event({"type": "reply", "id": "1853831208", "chain": [_json_card()]}, bot=api)
+
+    result = resolve(host)
+
+    assert result.is_forward is True
+    assert "1girl, red dress" in result.text
+    api.call_action.assert_awaited_once_with("get_forward_msg", id="resid-123")
+
+
+def test_non_forward_json_card_is_not_a_forward_material():
+    host = event({"type": "json", "data": {"data": '{"app":"com.tencent.miniapp","meta":{}}'}})
+    with pytest.raises(ForwardMaterialError) as caught:
+        parse_forward_materials(host)
+    assert caught.value.code == "no_material"
+
+
+def test_fill_command_prompt_from_forward_uses_json_card_and_caches():
+    from astrbot_plugin_selfie_image.generation.forward_materials import fill_command_prompt_from_forward
+
+    api = SimpleNamespace(call_action=AsyncMock(return_value={
+        "status": "ok", "retcode": 0,
+        "data": {"messages": [node(text("1girl, red dress"))]},
+    }))
+    host = event({"type": "reply", "id": "99", "chain": [_json_card()]}, bot=api)
+
+    first, err1 = asyncio.run(fill_command_prompt_from_forward(host, ""))
+    second, err2 = asyncio.run(fill_command_prompt_from_forward(host, "--ar 16:9"))
+
+    assert err1 == "" and err2 == ""
+    assert "1girl, red dress" in first
+    assert "1girl, red dress" in second and "--ar 16:9" in second
+    assert api.call_action.await_count == 1
+
+
+def test_nai_command_uses_json_multimsg_forward_prompt(tmp_path, monkeypatch):
+    from astrbot_plugin_selfie_image.nai import commands as nai_commands
+    from tests.test_nai_commands import plugin_for_nai
+
+    monkeypatch.setattr(nai_commands.prompt_pack, "require_or_start", lambda *_a: True)
+    plugin, captured = plugin_for_nai(tmp_path)
+    api = SimpleNamespace(call_action=AsyncMock(return_value={
+        "status": "ok", "retcode": 0,
+        "data": {"messages": [node(text("1girl, solo, blue hair, cherry blossoms"))]},
+    }))
+
+    class NaiEvent:
+        message_str = "nai"
+        unified_msg_origin = "session-a"
+        bot = api
+
+        def __init__(self):
+            self.message_obj = SimpleNamespace(
+                message=[{"type": "reply", "id": "1853831208", "chain": [_json_card()]}],
+            )
+
+        def plain_result(self, value):
+            return value
+
+        def get_sender_id(self):
+            return "user"
+
+    host = NaiEvent()
+
+    async def run():
+        return [item async for item in plugin.cmd_nai(host)]
+
+    messages = asyncio.run(run())
+
+    assert messages and "请输入提示词" not in messages[0]
+    assert "NAI 正在生成" in messages[0]
+    assert "1girl, solo, blue hair, cherry blossoms" in captured["summary"]["user_prompt"]
