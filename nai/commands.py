@@ -234,11 +234,17 @@ class NaiCommandMixin:
         size_request = prompt
         prompt, _, _ = self._parse_prompt_options(prompt)
         prompt = strip_nai_size_hint(prompt)
+        # Text-only quoted prompts (e.g. someone else's prompt text containing
+        # "这张" or "别删") must not pull historical context images or avatars
+        # from chat history into NAI image-to-text.  Only use images when the
+        # user actually attached/quoted an image, asked for a reference image,
+        # or supplied no prompt at all.
+        allow_context_images = _nai_allows_reference_images(event, prompt)
         refs, source_count, failed_count = await self._event_reference_images_with_stats(
             event,
-            include_at_avatar=True,
-            context_hint=prompt,
-            allow_context_fallback=True,
+            include_at_avatar=allow_context_images,
+            context_hint=prompt if allow_context_images else "",
+            allow_context_fallback=allow_context_images,
             include_persona=False,
         )
         if not refs and source_count and failed_count:
@@ -351,3 +357,37 @@ class NaiCommandMixin:
         )
         if progress:
             yield reply_result(self, event, progress)
+
+
+def _nai_allows_reference_images(event, prompt: str) -> bool:
+    """Decide whether NAI should collect reference images for this request."""
+    from ..features.reference_collector import extract_structured_image_sources
+
+    # If user supplied a non-empty text prompt, only use reference images when
+    # there are actual attached/quoted images or explicit visual-reference words.
+    text = str(prompt or "").strip()
+    if not text:
+        return True
+    try:
+        buckets = extract_structured_image_sources(event, include_at_avatar=False)
+    except Exception:
+        buckets = {}
+    if buckets.get("message") or buckets.get("quote"):
+        return True
+    if text and re.search(
+        r"(?:参考(?:图|上一|刚才|这张)|上一张|刚才那张|这张图|这张图里|原图|底图|头像|立绘参考|画风参考|参考画风)",
+        text, re.I,
+    ):
+        return True
+    # Explicit non-bot @ mention in the current message (not inside quote body)
+    # can still supply an avatar reference when requested.
+    try:
+        from ..core.utils import extract_command_mention_ids, event_user_id
+        ids = extract_command_mention_ids(event) or set()
+        sender = str(event_user_id(event) or "")
+        ids = {str(i) for i in ids if str(i) and str(i) != "all" and str(i) != sender}
+        if ids:
+            return True
+    except Exception:
+        pass
+    return False
