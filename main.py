@@ -5600,6 +5600,56 @@ class SelfieImagePlugin(
             value,
         ))
 
+    @_event_message_handler(_ALL_EVENT_MESSAGES, priority=1250)
+    async def handle_bare_management_command(self, event: AstrMessageEvent) -> None:
+        """Execute bare task/status/cancel commands without '/' instead of drawing.
+
+        Users often type "@心酱 生图任务" expecting the task list; without a
+        slash AstrBot treats it as ordinary text and the image-intent gate would
+        misread it as a drawing prompt from the recent conversation.
+        """
+        if event is None:
+            return
+        raw = str(getattr(event, "message_str", "") or "").strip()
+        if not raw:
+            try:
+                raw = str(extract_event_text(event) or "").strip()
+            except Exception:
+                raw = ""
+        if not raw or raw.startswith(("/", "／", "!", "！", ".")):
+            return
+        # Strip leading @mention tokens (plain or protocol form).
+        text = re.sub(r"^(?:\s*(?:@\S+|\[At:[^\]]+\]|\[CQ:at,[^\]]+\]))\s*", "", raw).strip()
+        if not text or text.startswith(("/", "／")):
+            return
+        cmd = None
+        arg_text = ""
+        for name in ("生图记录状态", "生图任务", "生图状态", "生图取消"):
+            if text == name or text.startswith(name + " ") or text.startswith(name + "　"):
+                cmd = name
+                arg_text = text[len(name):].strip()
+                break
+        if cmd is None:
+            return
+        event.stop_event()
+        try:
+            if cmd == "生图任务":
+                async for item in self.cmd_image_tasks(event, arg_text, ""):
+                    await event.send(item)
+            elif cmd in {"生图状态", "生图记录状态"}:
+                # Call the same logic via cmd_image_model_status with p1/p2 tokens.
+                tokens = [tok for tok in re.split(r"[\s,，]+", arg_text) if tok]
+                p1 = tokens[0] if len(tokens) > 0 else ""
+                p2 = tokens[1] if len(tokens) > 1 else ""
+                # extract_command_message falls back to fallback when no command prefix exists
+                async for item in self.cmd_image_model_status(event, p1, p2):
+                    await event.send(item)
+            else:
+                async for item in self.cmd_image_task_cancel(event, arg_text, ""):
+                    await event.send(item)
+        except Exception as exc:
+            logger.warning("[SelfieImage] 管理指令执行失败: %s", redact_sensitive_text(str(exc)))
+
     @filter.command("撤回", alias={"撤回这个", "撤回这张", "删除这个", "删除这张", "不要发这个"})
     async def cmd_recall_generated_image(
         self, event: AstrMessageEvent, p1: str = "", p2: str = "",
@@ -5667,6 +5717,11 @@ class SelfieImagePlugin(
         except Exception:
             raw = ""
         if not raw or raw.startswith(("/", "／", "!", "！", ".")):
+            return
+        # Non-slash management queries ("生图任务", "生图状态") are task/status
+        # queries, never image-generation prompts from prior chat context.
+        bare_clean = re.sub(r"^(?:\s*@\S+)\s*", "", raw).strip()
+        if re.match(r"^(?:生图任务|生图状态|生图记录状态|生图取消|生图模型|生图帮助)(?:\s|$)", bare_clean):
             return
         quoted_text = ""
         try:
