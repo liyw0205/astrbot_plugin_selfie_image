@@ -13,6 +13,9 @@ ANIME_STYLE_LABELS = {
     "anime_dreamy": "动漫-少女梦幻",
     "anime_manga_ink": "动漫-漫画墨线",
     "anime_painterly": "动漫-厚涂电影感",
+    "anime_cool_translucent": "动漫-清冷通透",
+    "anime_refined_cel": "动漫-精致赛璐璐",
+    "anime_shinkai": "动漫-新海诚",
 }
 ANIME_APPEARANCE_TYPES = frozenset(ANIME_STYLE_LABELS)
 ANIME_STYLE_ALIASES = {
@@ -28,6 +31,13 @@ ANIME_STYLE_ALIASES.update({
     "少女梦幻": "anime_dreamy",
     "漫画墨线": "anime_manga_ink",
     "厚涂电影感": "anime_painterly",
+    "通透浅色调": "anime_cool_translucent",
+    "清冷浅色调": "anime_cool_translucent",
+    "冷白通透": "anime_cool_translucent",
+    "通透赛璐璐": "anime_refined_cel",
+    "细线赛璐璐": "anime_refined_cel",
+    "新海誠": "anime_shinkai",
+    "shinkai": "anime_shinkai",
 })
 ANIME_GENERAL_TYPE_ALIASES = {
     "cartoon": "anime", "2d": "anime", "动漫": "anime", "动画": "anime", "二次元": "anime",
@@ -70,6 +80,21 @@ ANIME_STYLE_PROMPTS_ZH = {
         "电影感动漫厚涂插画，丰富但有序的笔触色层、细腻色彩过渡与统一的戏剧性场景光线；"
         "面部、发型、服装结构和关键轮廓保持清楚，不混入 3D 渲染或真人摄影。"
     ),
+    "anime_cool_translucent": (
+        "清冷通透的浅色调精致二次元插画，低饱和冷白与淡青配色，干净细线稿搭配柔和赛璐璐与轻透渐变，"
+        "肤色通透带柔和高光，画面轻盈空灵、留白充足；保留五官、发丝与服装细节，"
+        "不混入真人摄影、厚涂或复古胶片颗粒。"
+    ),
+    "anime_refined_cel": (
+        "精致通透的日系赛璐璐动漫插画，干净纤细线稿、平涂色块配柔和分层阴影与清透高光，"
+        "色彩明亮通透、边缘利落；保留五官、发丝与服装细节，"
+        "不混入复古胶片颗粒、厚涂或真人摄影质感。"
+    ),
+    "anime_shinkai": (
+        "新海诚电影感动漫插画，超写实通透天空与层叠积雨云、强烈体积光与镜头光晕、"
+        "饱和蓝天与黄昏暖光、细腻湿润的空气感与强烈明暗对比，背景刻画精致、人物清秀；"
+        "保留当前场景、服装与人物身份，不混入真人摄影或厚涂。"
+    ),
 }
 ANIME_STYLE_PROMPTS_EN = {
     "anime": (
@@ -105,6 +130,22 @@ ANIME_STYLE_PROMPTS_EN = {
         "Cinematic painterly anime illustration with rich but organized brushwork, nuanced color transitions, "
         "and unified dramatic scene lighting. Keep faces, hair, outfit structure, and key contours readable; avoid 3D rendering and photography."
     ),
+    "anime_cool_translucent": (
+        "Cool translucent light-toned refined anime illustration with a low-saturation palette of cold white and pale cyan, "
+        "clean thin line art blended with soft cel shading and light airy gradients, luminous fair skin with gentle highlights, "
+        "and an airy, spacious composition with ample negative space. Keep facial features, hair, and clothing legible; "
+        "avoid live-action photography, painterly rendering, and retro film grain."
+    ),
+    "anime_refined_cel": (
+        "Refined translucent Japanese cel-shaded anime illustration with clean thin line art, flat color blocks, "
+        "soft layered shadows, and clear luminous highlights, bright translucent colors, and crisp edges. "
+        "Keep facial, hair, and clothing details legible; avoid retro film grain, painterly rendering, and live-action photography."
+    ),
+    "anime_shinkai": (
+        "Makoto Shinkai-style cinematic anime illustration with hyper-detailed luminous skies and towering cumulus clouds, "
+        "strong volumetric light and lens flare, saturated blue skies and warm golden-hour glow, a delicate moist atmosphere, "
+        "and high-contrast lighting. Keep the selected scene, outfit, and identity; avoid live-action photography and painterly rendering."
+    ),
 }
 ANIME_STYLE_OPENING_EN = {
     "anime": "soft Kyoto Animation-like anime",
@@ -115,15 +156,21 @@ ANIME_STYLE_OPENING_EN = {
     "anime_dreamy": "dreamy shoujo anime",
     "anime_manga_ink": "Japanese manga-ink anime",
     "anime_painterly": "cinematic painterly anime",
+    "anime_cool_translucent": "cool translucent light-toned anime",
+    "anime_refined_cel": "refined translucent cel-shaded anime",
+    "anime_shinkai": "Makoto Shinkai-style cinematic anime",
 }
 ANIME_STYLE_REQUEST_PATTERNS = {
-    "anime_cel": (r"赛璐璐(?:动漫|动画|风格|画风|插画)?", r"\bcel[- ]shad(?:ed|ing)(?:\s+anime)?\b"),
+    "anime_cel": (r"(?<!精致)(?<!通透)(?<!细线)赛璐璐(?:动漫|动画|风格|画风|插画)?", r"\bcel[- ]shad(?:ed|ing)(?:\s+anime)?\b"),
     "anime_retro_cel": (r"复古赛璐璐|复古(?:日漫|动画)(?:风格|画风)?", r"\bretro\s+(?:cel[- ]anime|anime)\b"),
     "anime_clean_line": (r"现代清线|清线(?:动漫|日漫|插画)?", r"\bclean[- ]line\s+(?:japanese\s+)?anime\b"),
     "anime_watercolor": (r"水彩淡彩|水彩(?:动漫|日漫|插画)?", r"\bwatercolou?r\s+(?:japanese\s+)?anime\b"),
     "anime_dreamy": (r"少女梦幻|梦幻系日漫", r"\b(?:dreamy\s+shoujo|shoujo\s+anime)\b"),
     "anime_manga_ink": (r"漫画墨线|墨线(?:漫画|动漫|插画)?", r"\b(?:manga[- ]ink|inked\s+manga)\b"),
     "anime_painterly": (r"厚涂电影感|动漫厚涂|电影感厚涂", r"\b(?:painterly\s+anime|cinematic\s+painterly)\b"),
+    "anime_cool_translucent": (r"清冷通透|通透浅色调|清冷浅色调|冷白通透", r"\b(?:cool|translucent|airy)\s+(?:light[- ]toned\s+)?anime\b"),
+    "anime_refined_cel": (r"精致赛璐璐|通透赛璐璐|细线赛璐璐", r"\brefined\s+(?:translucent\s+)?cel[- ]shad(?:ed|ing)(?:\s+anime)?\b"),
+    "anime_shinkai": (r"新海诚|新海誠", r"\bmakoto\s+shinkai\b|\bshinkai\s+(?:style|anime)\b"),
 }
 ANIME_CEL_STYLE_ZH = ANIME_STYLE_PROMPTS_ZH["anime_cel"]
 ANIME_CEL_STYLE_EN = ANIME_STYLE_PROMPTS_EN["anime_cel"]
@@ -220,6 +267,9 @@ _ANIME_STYLE_ADAPTATIONS = {
     "anime_dreamy": ("少女梦幻动漫插画", "柔和粉彩明暗", "dreamy shoujo anime illustration", "soft pastel skin tones"),
     "anime_manga_ink": ("漫画墨线动漫插画", "墨线网点明暗", "manga-ink anime illustration", "ink-and-screentone skin tones"),
     "anime_painterly": ("厚涂电影感动漫插画", "厚涂色彩明暗", "cinematic painterly anime illustration", "painterly skin tones"),
+    "anime_cool_translucent": ("清冷通透动漫插画", "通透冷白明暗", "cool translucent anime illustration", "luminous cool skin tones"),
+    "anime_refined_cel": ("精致赛璐璐动漫插画", "通透分层明暗", "refined cel-shaded anime illustration", "cel-shaded skin tones"),
+    "anime_shinkai": ("新海诚电影感动漫插画", "通透体积光明暗", "Makoto Shinkai-style cinematic anime illustration", "cinematic luminous skin tones"),
 }
 
 

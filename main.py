@@ -5296,6 +5296,14 @@ class SelfieImagePlugin(
             ("少女梦幻", "anime_dreamy"),
             ("漫画墨线", "anime_manga_ink"),
             ("厚涂电影感", "anime_painterly"),
+            ("精致赛璐璐", "anime_refined_cel"),
+            ("通透赛璐璐", "anime_refined_cel"),
+            ("细线赛璐璐", "anime_refined_cel"),
+            ("清冷通透", "anime_cool_translucent"),
+            ("通透浅色调", "anime_cool_translucent"),
+            ("新海诚", "anime_shinkai"),
+            ("新海誠", "anime_shinkai"),
+            ("shinkai", "anime_shinkai"),
             ("赛璐璐", "anime_cel"),
             ("偏柔光京阿尼", "anime"),
             ("二次元", "anime"),
@@ -5318,7 +5326,8 @@ class SelfieImagePlugin(
             yield reply_result(self, event,
                 "请发送图片、引用图片，或在指令后附带图片链接。\n"
                 "类型可设为：自动、真人、真人-emoji、真人-白色圆块、动漫-偏柔光京阿尼、动漫-赛璐璐、"
-                "动漫-复古赛璐璐、动漫-现代清线、动漫-水彩淡彩、动漫-少女梦幻、动漫-漫画墨线、动漫-厚涂电影感。"
+                "动漫-复古赛璐璐、动漫-现代清线、动漫-水彩淡彩、动漫-少女梦幻、动漫-漫画墨线、"
+                "动漫-厚涂电影感、动漫-清冷通透、动漫-精致赛璐璐、动漫-新海诚。"
             )
             return
         max_bytes = self.config.image_max_image_size_mb * 1024 * 1024
