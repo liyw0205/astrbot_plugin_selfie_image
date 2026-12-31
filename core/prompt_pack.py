@@ -63,13 +63,28 @@ PACK_SPECS = {
         "command_hint": "/nai、/随机nai提示词、/随机nai生图",
         "detail": "NAI 4.5 / NAI 5 常规随机提示词、画师串与参考图规则",
     },
+    "anima_characters": {
+        "label": "Anima 角色库",
+        "archive": "anima_characters_pack.zip",
+        "paths": ("anima_characters/**",),
+        "command_hint": "/查看nai提示词 --anima",
+        "detail": "anima-tagger 离线 Danbooru 角色库：角色标签与常见外观",
+        "extensions": (".json", ".md", ".gz", ".npz"),
+        "max_member_bytes": 8 * 1024 * 1024,
+        "max_archive_bytes": 16 * 1024 * 1024,
+    },
 }
 PACK_IDS = tuple(PACK_SPECS)
 
+# Mirrors follow fls-go's one-click installer probes (2026-12-30), with
+# GitHub itself kept as the final fallback.  The first five are prefix
+# accelerators: append the complete https://github.com/... URL.
 MIRRORS = (
+    ("gh.monlor", "https://gh.monlor.com/https://github.com/"),
     ("gh-proxy", "https://gh-proxy.com/https://github.com/"),
-    ("ghfast", "https://ghfast.top/https://github.com/"),
-    ("ghproxy", "https://ghproxy.net/https://github.com/"),
+    ("edgeone", "https://edgeone.gh-proxy.org/https://github.com/"),
+    ("gh-proxy.org", "https://gh-proxy.org/https://github.com/"),
+    ("ghproxy.net", "https://ghproxy.net/https://github.com/"),
     ("github", "https://github.com/"),
 )
 
@@ -114,6 +129,31 @@ def normalize_pack(pack: str) -> str:
     return value
 
 
+def _pack_spec(pack: str) -> Mapping[str, Any]:
+    try:
+        return PACK_SPECS[normalize_pack(pack)]
+    except PromptPackError:
+        return {}
+
+
+def _pack_max_member_bytes(pack: str) -> int:
+    spec = _pack_spec(pack)
+    return int(spec.get("max_member_bytes") or MAX_MEMBER_BYTES)
+
+
+def _pack_max_archive_bytes(pack: str) -> int:
+    spec = _pack_spec(pack)
+    return int(spec.get("max_archive_bytes") or MAX_ARCHIVE_BYTES)
+
+
+def _manifest_member_allowed(pack: str, name: str) -> bool:
+    spec = _pack_spec(pack)
+    if name == "LICENSE":
+        return bool(spec.get("extensions"))
+    extensions = tuple(spec.get("extensions") or (".json", ".md"))
+    return name.endswith(extensions)
+
+
 def pack_label(pack: str) -> str:
     return str(PACK_SPECS[normalize_pack(pack)]["label"])
 
@@ -143,6 +183,10 @@ def _pack_markers(pack: str, root: Path) -> tuple[Path, ...]:
         return (root / "looks" / "index.json",)
     if pack == "random_image":
         return (root / "index.json",)
+    if pack == "anima_characters":
+        return tuple(root / name for name in (
+            "meta.json", "characters.json.gz", "tags.json.gz", "character_tags.npz",
+        ))
     return tuple(root / name for name in (
         "random_nai45_1.json", "random_nai45_2.json",
         "random_nai5_1.json", "random_nai5_2.json",
@@ -287,6 +331,10 @@ def _activate(pack: str, resolved: Path) -> None:
             from ..nai import random_prompts
             if random_prompts.data_path() != resolved:
                 random_prompts.configure_data_path(resolved)
+        elif pack == "anima_characters":
+            from ..generation import anima_character_db
+            if anima_character_db.data_path() != resolved:
+                anima_character_db.configure_data_path(resolved)
     except Exception as exc:
         logger.exception("提示词包激活失败: pack=%s path=%s", pack, resolved)
         raise PromptPackError(f"{pack_label(pack)}数据读取失败：{exc}") from exc
@@ -301,6 +349,9 @@ def _deactivate(pack: str) -> None:
         elif pack == "random_nai_sfw":
             from ..nai import random_prompts
             random_prompts.configure_data_path(None)
+        elif pack == "anima_characters":
+            from ..generation import anima_character_db
+            anima_character_db.configure_data_path(None)
         elif pack == "cos":
             from ..cos import cos_looks, cos_looks_loader
             cos_looks_loader.clear_catalog_state()
@@ -334,6 +385,7 @@ def _stream_to_file(
     timeout: int,
     progress: Callable[[int, int], None] | None = None,
     should_stop: Callable[[], bool] | None = None,
+    max_bytes: int = MAX_ARCHIVE_BYTES,
 ) -> int:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     total = 0
@@ -345,7 +397,7 @@ def _stream_to_file(
                 total = int(response.headers.get("Content-Length") or 0)
             except (TypeError, ValueError):
                 total = 0
-            if total > MAX_ARCHIVE_BYTES:
+            if total > max_bytes:
                 raise PromptPackError("资源体积异常")
             with destination.open("wb") as handle:
                 while True:
@@ -358,7 +410,7 @@ def _stream_to_file(
                         break
                     last_data = time.monotonic()
                     written += len(chunk)
-                    if written > MAX_ARCHIVE_BYTES:
+                    if written > max_bytes:
                         raise PromptPackError("资源体积超过上限")
                     handle.write(chunk)
                     if progress:
@@ -436,6 +488,7 @@ def _download_with_fallback(
     should_stop: Callable[[], bool] | None,
     expected_bytes: Any = None,
     mirror_order: list[tuple[str, str]] | None = None,
+    max_bytes: int = MAX_ARCHIVE_BYTES,
 ) -> str:
     errors: list[str] = []
     order = list(mirror_order or _PREFERRED_MIRRORS or MIRRORS)
@@ -468,7 +521,10 @@ def _download_with_fallback(
             })
 
         try:
-            _stream_to_file(url, destination, timeout=timeout, progress=on_progress, should_stop=should_stop)
+            _stream_to_file(
+                url, destination, timeout=timeout, progress=on_progress,
+                should_stop=should_stop, max_bytes=max_bytes,
+            )
             globals()["_PREFERRED_MIRRORS"] = [(label, base)] + [
                 (other, other_base) for other, other_base in MIRRORS if other != label
             ]
@@ -491,7 +547,7 @@ def _validate_manifest(pack: str, value: Any) -> dict[str, Any]:
         raise PromptPackError("清单缺少压缩包信息")
     if archive.get("name") != pack_archive(pack):
         raise PromptPackError("清单压缩包名称不匹配")
-    if type(archive.get("size")) is not int or not 0 < archive["size"] <= MAX_ARCHIVE_BYTES:
+    if type(archive.get("size")) is not int or not 0 < archive["size"] <= _pack_max_archive_bytes(pack):
         raise PromptPackError("清单压缩包体积非法")
     digest = archive.get("sha256")
     if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
@@ -500,13 +556,16 @@ def _validate_manifest(pack: str, value: Any) -> dict[str, Any]:
     if not isinstance(files, Mapping) or not files or len(files) > MAX_FILES:
         raise PromptPackError("清单文件列表非法")
     for name, info in files.items():
-        if not isinstance(name, str) or not _safe_member(name) or not name.endswith((".json", ".md")):
+        if (
+            not isinstance(name, str) or not _safe_member(name)
+            or not _manifest_member_allowed(pack, name)
+        ):
             raise PromptPackError(f"清单包含非法文件：{name}")
         if not isinstance(info, Mapping):
             raise PromptPackError(f"清单条目格式错误：{name}")
         size = info.get("size")
         file_digest = info.get("sha256")
-        if type(size) is not int or not 0 < size <= MAX_MEMBER_BYTES:
+        if type(size) is not int or not 0 < size <= _pack_max_member_bytes(pack):
             raise PromptPackError(f"清单文件体积非法：{name}")
         if not isinstance(file_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", file_digest):
             raise PromptPackError(f"清单文件哈希非法：{name}")
@@ -520,6 +579,7 @@ def _safe_member(name: str) -> bool:
 
 def _extract(archive: Path, manifest: Mapping[str, Any], target: Path) -> None:
     expected = manifest["files"]
+    member_limit = _pack_max_member_bytes(str(manifest.get("pack") or ""))
     root = target.parent
     temp = Path(tempfile.mkdtemp(prefix=".pack-", dir=root.parent))
     try:
@@ -536,7 +596,7 @@ def _extract(archive: Path, manifest: Mapping[str, Any], target: Path) -> None:
                 name = info.filename
                 if not _safe_member(name):
                     raise PromptPackError(f"压缩包包含非法路径：{name}")
-                if info.file_size > MAX_MEMBER_BYTES:
+                if info.file_size > member_limit:
                     raise PromptPackError(f"{name}：解压体积超限")
                 total += info.file_size
                 if total > MAX_TOTAL_BYTES:
@@ -576,6 +636,8 @@ def _extract(archive: Path, manifest: Mapping[str, Any], target: Path) -> None:
 
 def _legacy_file_allowed(pack: str, path: Path) -> bool:
     if not path.is_file():
+        return False
+    if pack == "anima_characters":
         return False
     if pack == "cos":
         return path.suffix == ".json" and "research" not in path.parts
@@ -690,15 +752,17 @@ def install(data_dir: str | os.PathLike[str], pack: str, *, timeout: int = 120, 
         mirror_order = probe_mirrors(
             asset=f"{pack}_manifest.json", timeout=timeout, should_stop=should_stop,
         )
+        archive_limit = _pack_max_archive_bytes(pack)
         _download_with_fallback(
             f"{pack}_manifest.json", destination=manifest_path, timeout=timeout,
             report=report, should_stop=should_stop, mirror_order=mirror_order,
+            max_bytes=archive_limit,
         )
         manifest = _validate_manifest(pack, json.loads(manifest_path.read_text(encoding="utf-8")))
         _download_with_fallback(
             pack_archive(pack), destination=archive_path, timeout=timeout, report=report,
             should_stop=should_stop, expected_bytes=manifest["archive"]["size"],
-            mirror_order=mirror_order,
+            mirror_order=mirror_order, max_bytes=archive_limit,
         )
         if _sha256_file(archive_path) != manifest["archive"]["sha256"]:
             raise PromptPackError("压缩包整体哈希校验失败")
@@ -881,5 +945,10 @@ def clear_data_caches() -> None:
         from ..cos import cos_looks
         if getattr(cos_looks, "COS_LOOK_SETS", None):
             cos_looks._sync_loader_state()
+    except Exception:
+        pass
+    try:
+        from ..generation import anima_character_db
+        anima_character_db.clear_cache()
     except Exception:
         pass

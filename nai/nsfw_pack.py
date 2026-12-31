@@ -32,10 +32,13 @@ BASE_URL = f"https://github.com/{REPO}/releases/download/{RELEASE_TAG}"
 ARCHIVE_URL = f"{BASE_URL}/{ASSET_NAME}"
 MANIFEST_URL = f"{BASE_URL}/{MANIFEST_NAME}"
 
-# Ordered fastest-first after probing; the empty prefix is GitHub itself.
+# Mirrors follow fls-go's one-click installer probes (2026-12-30); the empty
+# prefix is GitHub itself and stays as the final fallback.
 MIRRORS: tuple[tuple[str, str], ...] = (
+    ("gh.monlor", "https://gh.monlor.com/"),
     ("gh-proxy", "https://gh-proxy.com/"),
-    ("ghfast", "https://ghfast.top/"),
+    ("edgeone", "https://edgeone.gh-proxy.org/"),
+    ("gh-proxy.org", "https://gh-proxy.org/"),
     ("ghproxy.net", "https://ghproxy.net/"),
     ("github", ""),
 )

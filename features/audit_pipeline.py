@@ -309,16 +309,33 @@ class AuditMixin:
             reverse_prompt_instruction, text_prompt_instruction,
         )
 
+        character_notes, library_state = "", ""
+        anchored: list[str] = []
+        if anima:
+            from ..generation import anima_character_db
+            notes, characters, library_state = anima_character_db.anchor_context(
+                getattr(self, "data_dir", ""),
+                anima_character_db.merged_text(requirements, source_text),
+            )
+            character_notes = notes
+            anchored = [row["character"] for row in characters if row.get("character")]
+
         if image is None:
             configured = ""
             instruct = (
-                anima_text_prompt_instruction(source_text, requirements=requirements)
+                anima_text_prompt_instruction(
+                    source_text, requirements=requirements,
+                    character_notes=character_notes,
+                )
                 if anima else text_prompt_instruction(source_text, nai=nai, requirements=requirements)
             )
         else:
             configured = str(getattr(self.config, "image_reverse_prompt_model", "") or "").strip()
             instruct = (
-                anima_reverse_prompt_instruction(requirements=requirements)
+                anima_reverse_prompt_instruction(
+                    requirements=requirements,
+                    character_notes=character_notes,
+                )
                 if anima else reverse_prompt_instruction(nai=nai, requirements=requirements)
             )
             image = prepare_vision_image_data(image)
@@ -332,6 +349,12 @@ class AuditMixin:
             parse_anima_prompt_response(response)
             if anima else parse_reverse_prompt_response(response, nai=nai)
         )
+        if anima:
+            from ..generation import anima_character_db
+            result = anima_character_db.annotate_result(
+                result, getattr(self, "data_dir", ""),
+                state=library_state, anchors=anchored,
+            )
         if not result:
             raise RuntimeError("所选模型没有返回有效提示词")
         return result

@@ -3,7 +3,8 @@ let PROMPT_PACK_STATUS = {};
     const PROMPT_PACK_UI = {
       cos: {id:'Cos', packet:'cos', label:'COS 数据包'},
       random_image: {id:'Random', packet:'random_image', label:'随机提示词数据包'},
-      random_nai_sfw: {id:'NaiSfw', packet:'random_nai_sfw', label:'常规 NAI 提示词数据包'}
+      random_nai_sfw: {id:'NaiSfw', packet:'random_nai_sfw', label:'常规 NAI 提示词数据包'},
+      anima_characters: {id:'AnimaCharacters', packet:'anima_characters', label:'Anima 角色库数据包'}
     };
     function promptPackUi(key) {
       return PROMPT_PACK_UI[key] || null;

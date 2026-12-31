@@ -182,7 +182,11 @@ def test_remove_suppresses_bundled_fallback_until_redownload(tmp_path, monkeypat
 
 
 def test_probe_mirrors_orders_by_measured_speed(monkeypatch):
-    speeds = {"gh-proxy": 1.0, "ghfast": 50.0, "ghproxy": 20.0, "github": 5.0}
+    labels = [label for label, _base in prompt_pack.MIRRORS]
+    slowest, fastest, middle, direct = labels[0], labels[1], labels[2], labels[-1]
+    speeds = {slowest: 1.0, fastest: 50.0, middle: 20.0, direct: 5.0}
+    for label in labels:
+        speeds.setdefault(label, 3.0)
 
     def fake_head(url, *, timeout, max_bytes=65536):
         label = next(label for label, base in prompt_pack.MIRRORS if url.startswith(base))
@@ -190,18 +194,20 @@ def test_probe_mirrors_orders_by_measured_speed(monkeypatch):
 
     monkeypatch.setattr(prompt_pack, "_stream_to_head", fake_head)
     order = prompt_pack.probe_mirrors(asset="cos_manifest.json", timeout=5)
-    assert [label for label, _base in order] == ["ghfast", "ghproxy", "github", "gh-proxy"]
+    assert [label for label, _base in order] == sorted(labels, key=lambda label: (-speeds[label], label))
 
 
 def test_probe_mirrors_skips_unreachable_sources(monkeypatch):
+    skipped_label, skipped_base = prompt_pack.MIRRORS[1]
+
     def fake_head(url, *, timeout, max_bytes=65536):
-        if "ghfast" in url:
+        if url.startswith(skipped_base):
             raise prompt_pack.PromptPackError("HTTP 503")
         return 4096, 10.0
 
     monkeypatch.setattr(prompt_pack, "_stream_to_head", fake_head)
     order = prompt_pack.probe_mirrors(asset="cos_manifest.json", timeout=5)
-    assert all(label != "ghfast" for label, _base in order)
+    assert all(label != skipped_label for label, _base in order)
     assert len(order) == len(prompt_pack.MIRRORS) - 1
 
 

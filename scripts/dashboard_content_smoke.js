@@ -205,6 +205,7 @@ async function main() {
         cos:{pack:'cos',label:'COS 池',installed:true,bundled_fallback:false,release:'prompt-packs-v1',files:68,command_hint:'/看看COS',download_task:null},
         random_image:{pack:'random_image',label:'随机提示词',installed:true,bundled_fallback:false,release:'prompt-packs-v1',files:18,command_hint:'/随机提示词、/随机生图',download_task:null},
         random_nai_sfw:{pack:'random_nai_sfw',label:'NAI 常规提示词',installed:true,bundled_fallback:false,release:'prompt-packs-v1',files:6,command_hint:'/随机nai提示词',download_task:null},
+        anima_characters:{pack:'anima_characters',label:'Anima 角色库',installed:true,bundled_fallback:false,release:'prompt-packs-v1',files:5,command_hint:'/查看nai提示词 --anima',download_task:null},
       }}}));return;
     }
     if(url.pathname==='/api/nai-prompts/nsfw/status') {
@@ -483,6 +484,10 @@ async function main() {
             await until(`$('promptPack${packKey}Status').textContent.includes('已安装')`);
             await check(label+' prompt pack status visible '+kind,`!$('promptPack${packKey}Download').hidden===false`);
             await check(label+' installed prompt pack hides download '+kind,`$('promptPack${packKey}Download').hidden&&$('promptPack${packKey}Cancel').hidden&&$('promptPack${packKey}Delete').hidden`);
+          }
+          if(kind==='NaiPrompts') {
+            await until("$('promptPackAnimaCharactersStatus').textContent.includes('已安装')");
+            await check(label+' anima character pack listed',"!$('promptPackAnimaCharactersDownload').hidden&&$('promptPackAnimaCharactersDelete').hidden");
           }
           if(kind==='Cos') {
             const cosLabelsFit="[...$('presetCosManagerSeries').options].slice(1).every(option=>option.text===option.value+'（37）')";

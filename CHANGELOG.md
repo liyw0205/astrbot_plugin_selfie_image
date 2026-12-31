@@ -1,5 +1,15 @@
 # 更新日志
 
+## 2.2.12 - 2026-12-31
+
+### Anima 角色库接入发布与懒下载，资源下载换用可用加速源
+
+- 新增可选数据包 **Anima 角色库**（`anima_characters`，约 5.8 MB，取自 Vincent54122/anima-tagger 的 MIT 离线 Danbooru 角色库）：首次 `/查看nai提示词 --anima` 自动测速下载，也可在「预设管理 → NAI 提示词」手动下载或删除；未下载完成时照常输出，不阻塞。
+- 角色库使用纯标准库解析（gzip + json + zipfile/npy），不引入 numpy、tokenizers、onnxruntime 等重型依赖，服务器内存占用小。
+- `--anima` 反推与文字整理会查询角色库：文字或要求中提到的已知角色，自动把角色名锚定到标准 Danbooru 标签，并参考库中该角色的发色、发型、瞳色与常见服饰；结果说明标注"离线角色库已锚定：…"，首次下载中会提示稍后再试。
+- 数据包下载源更新为 fls-go 一键安装脚本 2026-12-30 实测可用的前缀加速源：gh.monlor.com、gh-proxy.com、edgeone.gh-proxy.org、gh-proxy.org、ghproxy.net，仍然并发测速挑选最快源，失败回退 GitHub 直连；移除不可达的 ghfast.top。NSFW 提示词包下载同步更新。
+- 数据包清单校验按包类型放宽扩展名与单文件体积上限（Anima 角色库允许 .gz/.npz 与 8 MB 单文件），其余数据包规则不变。
+
 ## 2.2.11 - 2026-12-31
 
 ### 查看nai提示词支持 Anima 混合提示词模式

@@ -22,6 +22,8 @@ PACKS = {
     "random_image": ("data/random_image", "random_image"),
     "random_nai_sfw": ("data/nai", "nai"),
 }
+# Packs with their own builder/source verification (e.g. third-party data).
+SEPARATE_BUILD_PACKS = {"anima_characters"}
 INCLUDE_PATTERNS = {
     "cos": lambda path: path.is_file() and path.suffix == ".json" and "research" not in path.parts,
     "random_image": lambda path: path.is_file() and path.suffix in {".json", ".md"},
@@ -58,6 +60,9 @@ def build(out_dir: Path) -> dict:
         "packs": {},
     }
     for pack in PACK_SPECS:
+        if pack in SEPARATE_BUILD_PACKS:
+            print(f"{pack}: skipped (build with scripts/build_anima_character_pack.py)")
+            continue
         files = collect(pack)
         if not files:
             raise SystemExit(f"{pack}: source data is empty")

@@ -122,7 +122,9 @@ def reverse_prompt_instruction(*, nai: bool = False, requirements: str = "") -> 
 ANIMA_MAX_PROMPT_LENGTH = 12000
 
 
-def anima_reverse_prompt_instruction(*, requirements: str = "") -> str:
+def anima_reverse_prompt_instruction(
+    *, requirements: str = "", character_notes: str = "",
+) -> str:
     """Instruction for the anima-tagger hybrid format: tag stream + English NL."""
     text = (
         "请根据这张图片，按 Anima / Krea2 / MOSS Image 提示词规范反推一个英文混合提示词。"
@@ -147,6 +149,14 @@ def anima_reverse_prompt_instruction(*, requirements: str = "") -> str:
             "\n\n本次额外识图要求：\n" + requirements
             + "\n\n按本次要求调整关注重点、描述范围和提示词内容；未指定的部分沿用上述规则。"
             "仍按上述字段和 Anima 混合格式输出，无法确认的信息不编造。"
+        )
+    if character_notes:
+        text += (
+            "\n\n离线角色库锚定参考（Danbooru 常见设定，括号内为作品名）：\n" + character_notes
+            + "\n\n以上条目来自离线角色库；仅当画面或本次要求确实指向该角色时，才在标签流使用该角色名"
+            "（对应角色标签直接写角色名，作品名已隐含），并参考其中的发色、发型、瞳色和常见服饰。"
+            "不得仅因这些条目而给画面补上未出现或本次要求排除的角色、服装与配饰；"
+            "画面未对应任何已知角色时按原创处理，不指定角色名。"
         )
     return text
 
@@ -184,7 +194,9 @@ def text_prompt_instruction(source_text: str, *, nai: bool = False, requirements
     }, ensure_ascii=False)
 
 
-def anima_text_prompt_instruction(source_text: str, *, requirements: str = "") -> str:
+def anima_text_prompt_instruction(
+    source_text: str, *, requirements: str = "", character_notes: str = "",
+) -> str:
     """Organize existing text into the Anima hybrid format without an image."""
     text = (
         "请将输入文字整理成 Anima / Krea2 / MOSS Image 提示词格式。本次没有提供图片，"
@@ -203,6 +215,13 @@ def anima_text_prompt_instruction(source_text: str, *, requirements: str = "") -
             "requirements": str(requirements or "").strip(),
         }, ensure_ascii=False)
     )
+    if character_notes:
+        text += (
+            "\n\n离线角色库锚定参考（Danbooru 常见设定，括号内为作品名）：\n" + character_notes
+            + "\n\n以上条目来自离线角色库；仅当输入文字确实指定了该角色时，才在标签流使用该角色名，"
+            "并参考其中的发色、发型、瞳色和常见服饰。"
+            "文字未指定角色时按原创处理，不擅自添加角色名，也不补入未提到的外观或服饰。"
+        )
     return text
 
 
@@ -283,6 +302,7 @@ def reverse_prompt_reply_parts(record: Mapping) -> tuple[str, tuple[str, ...]]:
     text_only = record.get("input_type") == "text"
     details = record.get("prompt_details")
     source = details.get("prompt_source") if isinstance(details, Mapping) else ""
+    library_note = anima_library_note(details)
     if record.get("prompt_format") == "anima":
         label = (
             f"整理编号：{record['image_code']}\nLLM Anima 文本整理结果。" if text_only else
@@ -293,6 +313,8 @@ def reverse_prompt_reply_parts(record: Mapping) -> tuple[str, tuple[str, ...]]:
         label += "\n格式：Anima 混合提示词（英文标签流 + 英文自然语言）\n" + reverse_prompt_description(
             details if isinstance(details, Mapping) else {}, text_only=text_only,
         )
+        if library_note:
+            label += "\n" + library_note
         label += "\n以下为可复制提示词。"
         return label, (str(record["prompt"]),)
     if record.get("prompt_format") == "nai" and source == "metadata":
@@ -339,6 +361,20 @@ def reverse_prompt_reply_parts(record: Mapping) -> tuple[str, tuple[str, ...]]:
     if negative:
         prompts += (negative,)
     return label, prompts
+
+
+def anima_library_note(details: Any) -> str:
+    """Human note about the optional offline character library."""
+    if not isinstance(details, Mapping):
+        return ""
+    state = str(details.get("character_library") or "")
+    anchors = [str(name) for name in details.get("character_anchors") or () if name]
+    parts: list[str] = []
+    if anchors:
+        parts.append("离线角色库已锚定：" + "、".join(anchors[:3]))
+    if state == "downloading":
+        parts.append("Anima 角色库首次下载中，本次先不使用角色锚定；稍后再试即可。")
+    return "；".join(parts)
 
 
 
