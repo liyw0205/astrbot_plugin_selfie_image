@@ -94,6 +94,22 @@ class NaiArtistPresetManager(ImagePresetManager):
             seed[name] = {"prompt": prompt, "description": str(row.get("description") or "")}
         return seed
 
+    def _legacy_builtin_removals(self) -> Dict[str, str]:
+        """Earlier bundled artist presets that are no longer shipped."""
+        return {
+            "奈夫 naff": "artist:y naf, [artist:chronozbergh]",
+            "cunnyfunky": (
+                "artist:ask (askani), [artist:mika pikazo], [artist:wlop], "
+                "realistic skin, subsurface lighting, volumetric lighting, painterly, thick paint"
+            ),
+        }
+
+    def _legacy_builtin_replacements(self) -> Dict[str, str]:
+        """Older bundled prompt whose fixed label should upgrade in place."""
+        return {
+            "鬼针草": "artist:oniharigusa, [artist:ke-ta], [artist:shimiba ryonosuke]",
+        }
+
     def find_artist(self, name: str) -> Tuple[str, str]:
         for key, preset in self.list():
             if key.casefold() == str(name or "").strip().casefold():

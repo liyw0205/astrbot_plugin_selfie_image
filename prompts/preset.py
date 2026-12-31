@@ -138,6 +138,14 @@ class ImagePresetManager:
     def _builtin_seed() -> Dict[str, Dict[str, str]]:
         return _default_seed()
 
+    def _legacy_builtin_removals(self) -> Dict[str, str]:
+        """Exact old built-in prompts removed from stored copies on load."""
+        return LEGACY_BUILTIN_PROMPT_REMOVALS
+
+    def _legacy_builtin_replacements(self) -> Dict[str, str]:
+        """Name -> exact old built-in prompt that should upgrade to the new seed."""
+        return LEGACY_BUILTIN_PROMPT_REPLACEMENTS
+
     def _preset_from_payload(self, payload: Dict[str, object]) -> ImagePreset:
         return ImagePreset(
             prompt=str(payload.get("prompt") or "").strip(),
@@ -240,7 +248,7 @@ class ImagePresetManager:
         # Seed missing built-in defaults and upgrade only exact legacy defaults.
         seed = self._load_builtin_seed()
         dirty = False
-        for name, retired_prompt in LEGACY_BUILTIN_PROMPT_REMOVALS.items():
+        for name, retired_prompt in self._legacy_builtin_removals().items():
             existing = presets.get(name)
             if existing is not None and existing.prompt == retired_prompt:
                 presets.pop(name)
@@ -259,7 +267,7 @@ class ImagePresetManager:
                     "description": str((value or {}).get("description") or key).strip(),
                 })
                 dirty = True
-            elif existing.prompt == LEGACY_BUILTIN_PROMPT_REPLACEMENTS.get(key) or (
+            elif existing.prompt == self._legacy_builtin_replacements().get(key) or (
                 key == "废图修复" and existing.prompt != prompt
                 and hashlib.sha256(existing.prompt.encode("utf-8")).hexdigest() == _PREVIOUS_REPAIR_SHA256
             ):
