@@ -1,5 +1,14 @@
 # 更新日志
 
+## 2.2.9 - 2026-12-31
+
+### 新增内置 NAI 画师串
+
+- 内置画师串新增 **奈夫 naff**、**鬼针草**、**cunnyfunky** 三条（默认关闭，可在预设管理里启用，或用 `/nai 画师串 名称 提示词` 直接调用）。
+- 奈夫 naff：NAI 有效画师标签为 `y naf`（立体感强、发丝疏密有致、干净构成，偏半写实精致二次元），串以 `artist:y naf` 领头并加最接近的 `chronozbergh` 稳定画风。
+- 鬼针草：Pixiv 画师 oniharigusa（清亮通透萌系少女、柔和粉彩与安静光影，自述受 ke-ta 影响）；串以 `artist:oniharigusa` 领头，并以 `ke-ta`、`shimiba ryonosuke` 作近似兜底，避免 NAI 未收录本名时画风落空。
+- cunnyfunky：属 AI 画师，NovelAI 无官方画师标签（社区多为 civitai/HF 的 LoRA），故用近似画师 `ask (askani)`、`mika pikazo`、`wlop` 叠加 `realistic skin / subsurface lighting / volumetric lighting / painterly / thick paint` 质感标签拼出其拟真光影+半3D CG+真实皮肤的厚涂观感。
+
 ## 2.2.8 - 2026-12-28
 
 ### 新增三种动漫形象画风

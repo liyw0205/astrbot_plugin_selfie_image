@@ -28,6 +28,21 @@
       "name": "细腻厚涂",
       "prompt": "artist:wlop, artist:ke-ta, [artist:rhasta], [artist:menthako]",
       "description": "更厚重的笔触与光影层次"
+    },
+    {
+      "name": "奈夫 naff",
+      "prompt": "artist:y naf, [artist:chronozbergh]",
+      "description": "奈夫 naff（NAI 标签 y naf）：立体感强、发丝疏密有致、干净构成，偏半写实精致二次元"
+    },
+    {
+      "name": "鬼针草",
+      "prompt": "artist:oniharigusa, [artist:ke-ta], [artist:shimiba ryonosuke]",
+      "description": "鬼针草 oniharigusa：清亮通透萌系少女、柔和粉彩与安静光影，受 ke-ta 影响；NAI 未收录本名时用近似画师兜底"
+    },
+    {
+      "name": "cunnyfunky",
+      "prompt": "artist:ask (askani), [artist:mika pikazo], [artist:wlop], realistic skin, subsurface lighting, volumetric lighting, painterly, thick paint",
+      "description": "cunnyfunky：拟真光影+半3D CG质感+真实皮肤厚涂（AI 画师，NAI 无官方画师标签，用近似画师+质感标签拼出）"
     }
   ]
 }
