@@ -511,12 +511,12 @@ class PromptLookupMixin:
                 row["input_type"] = "text"
             else:
                 row["md5"] = hashlib.md5(image).hexdigest()
-            if prompt_format == "nai" or details is not None:
+            if prompt_format in {"nai", "anima"} or details is not None:
                 fields = dict(details or {})
                 negative = str(fields.pop("negative_prompt", "") or "")
-                if prompt_format == "nai":
-                    row["prompt_format"] = "nai"
-                    row["negative_prompt"] = negative
+                if prompt_format in {"nai", "anima"}:
+                    row["prompt_format"] = prompt_format
+                    row["negative_prompt"] = negative if prompt_format == "nai" else ""
                 fields.pop("prompt", None)
                 row["prompt_details"] = fields
             self._prompt_reverse_records = [row, *self._reverse_prompt_rows()][:100]

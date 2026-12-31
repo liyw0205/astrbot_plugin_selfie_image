@@ -280,23 +280,47 @@ class AuditMixin:
             event, None, nai=nai, requirements=requirements, source_text=source_text,
         )
 
+    async def _reverse_anima_image_prompt_with_llm(
+        self, event: Optional[AstrMessageEvent], image: bytes, *, requirements: str = "",
+    ) -> Dict[str, str]:
+        """Reverse an image into the Anima hybrid format (tag stream + English NL)."""
+        return await self._reverse_prompt_with_llm(
+            event, image, anima=True, requirements=requirements,
+        )
+
+    async def _organize_anima_text_with_llm(
+        self, event: Optional[AstrMessageEvent], source_text: str, *, requirements: str = "",
+    ) -> Dict[str, str]:
+        """Organize text into the Anima hybrid format without an image."""
+        return await self._reverse_prompt_with_llm(
+            event, None, anima=True, requirements=requirements, source_text=source_text,
+        )
+
     async def _reverse_prompt_with_llm(
         self, event: Optional[AstrMessageEvent], image: Optional[bytes], *, nai: bool = False,
-        requirements: str = "", source_text: str = "",
+        anima: bool = False, requirements: str = "", source_text: str = "",
     ) -> str | Dict[str, str]:
         """Make one bounded request for image reversal or text organization."""
         if event is None:
             raise RuntimeError("当前会话不可用，无法调用 LLM 整理提示词。")
         from ..generation.reverse_prompt import (
-            parse_reverse_prompt_response, reverse_prompt_instruction, text_prompt_instruction,
+            anima_reverse_prompt_instruction, anima_text_prompt_instruction,
+            parse_anima_prompt_response, parse_reverse_prompt_response,
+            reverse_prompt_instruction, text_prompt_instruction,
         )
 
         if image is None:
             configured = ""
-            instruct = text_prompt_instruction(source_text, nai=nai, requirements=requirements)
+            instruct = (
+                anima_text_prompt_instruction(source_text, requirements=requirements)
+                if anima else text_prompt_instruction(source_text, nai=nai, requirements=requirements)
+            )
         else:
             configured = str(getattr(self.config, "image_reverse_prompt_model", "") or "").strip()
-            instruct = reverse_prompt_instruction(nai=nai, requirements=requirements)
+            instruct = (
+                anima_reverse_prompt_instruction(requirements=requirements)
+                if anima else reverse_prompt_instruction(nai=nai, requirements=requirements)
+            )
             image = prepare_vision_image_data(image)
         request_timeout = REVERSE_PROMPT_TIMEOUT_SECONDS if image is not None else 60
         response = await self._call_auxiliary_model(
@@ -304,7 +328,10 @@ class AuditMixin:
             timeout=request_timeout,
             allow_provider_fallback=False,
         )
-        result = parse_reverse_prompt_response(response, nai=nai)
+        result = (
+            parse_anima_prompt_response(response)
+            if anima else parse_reverse_prompt_response(response, nai=nai)
+        )
         if not result:
             raise RuntimeError("所选模型没有返回有效提示词")
         return result

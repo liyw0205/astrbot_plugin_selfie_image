@@ -4459,14 +4459,21 @@ class SelfieImagePlugin(
         yield reply_result(self, event, "稍等，我整理一下提示词。")
         from .generation.forward_materials import resolve_forward_materials, parse_reverse_arguments, ForwardMaterialError
         from .generation.reverse_material_service import organize_forward_messages
+        from .generation.anima_prompt import extract_anima_option
+        anima = False
         try:
             message_index, requirements = parse_reverse_arguments(requirements)
+            if nai:
+                anima, requirements = extract_anima_option(requirements)
             material = await resolve_forward_materials(event)
             if message_index is not None and not material.messages:
                 raise ForwardMaterialError("no_material", "消息序号用于选择转发或引用记录，请先提供记录。")
             material = material.select(message_index)
             if material.is_forward or message_index is not None:
-                async for label, prompts in organize_forward_messages(self, event, material, nai=nai, requirements=requirements):
+                extra = {"anima": True} if anima else {}
+                async for label, prompts in organize_forward_messages(
+                    self, event, material, nai=nai, requirements=requirements, **extra,
+                ):
                     yield reply_result(self, event, label)
                     yield reply_result(self, event, "", code_blocks=prompts)
                 return
@@ -4504,7 +4511,16 @@ class SelfieImagePlugin(
         image = refs[0].data if refs else None
         organizing = image is None
         try:
-            if image is None:
+            if anima:
+                if image is None:
+                    result = await self._organize_anima_text_with_llm(
+                        event, source_text, requirements=requirements if quoted_text else "",
+                    )
+                else:
+                    result = await self._reverse_anima_image_prompt_with_llm(
+                        event, image, requirements=requirements,
+                    )
+            elif image is None:
                 result = await self._organize_text_prompt_with_llm(
                     event, source_text, nai=nai, requirements=requirements if quoted_text else "",
                 )
@@ -4536,7 +4552,7 @@ class SelfieImagePlugin(
             return
         saved = await asyncio.to_thread(
             self._save_reverse_prompt, event, image, prompt,
-            prompt_format="nai" if nai else "plain", details=details,
+            prompt_format=("anima" if anima else ("nai" if nai else "plain")), details=details,
         )
         label, prompts = reverse_prompt_reply_parts(saved)
         yield reply_result(self, event, label)
