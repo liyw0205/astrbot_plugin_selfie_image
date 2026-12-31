@@ -2088,7 +2088,7 @@ _COS_STAGING_TERMS_RE = re.compile(
     re.IGNORECASE,
 )
 _COS_MULTI_PERSON_NUM = "两二三四五六七八九十几"
-_COS_MULTI_PERSON_CLASS = f"[{_COS_MULTI_PERSON_NUM}1-9几]"
+_COS_MULTI_PERSON_CLASS = f"[{_COS_MULTI_PERSON_NUM}2-9几]"
 _COS_MULTI_PERSON_RE = re.compile(
     rf"(?:{_COS_MULTI_PERSON_CLASS}\s*(?:个|名|位)\s*"
     rf"(?:人|角色|少女|少年|女生|男生|女性|男主|女主|主角|女神)"
