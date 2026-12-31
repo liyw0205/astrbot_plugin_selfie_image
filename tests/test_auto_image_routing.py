@@ -656,6 +656,38 @@ def test_plain_questions_get_no_image_or_code_tools(tmp_path, text):
     assert IMAGE_REQUEST_EXECUTION_RULE not in req.system_prompt
 
 
+@pytest.mark.parametrize("text", [
+    "可以画了",
+    "可以画了呀",
+    "照着这张画",
+    "画一个1009029787他的版本",
+    "按这张图改一下",
+    "把字幕去掉",
+    "开始画吧",
+])
+def test_natural_image_turns_keep_generate_image_tool(tmp_path, text):
+    from astrbot_plugin_selfie_image.generation.auto_image_router import IMAGE_REQUEST_EXECUTION_RULE
+
+    plugin = make_plugin(tmp_path)
+    plugin.config.schedule_inject_into_chat = False
+    tools = SimpleNamespace(tools=[
+        SimpleNamespace(name="generate_image"),
+        SimpleNamespace(name="retry_last_generation"),
+        SimpleNamespace(name="astrbot_execute_shell"),
+    ])
+    req = SimpleNamespace(system_prompt="base", func_tool=tools)
+    event = make_event(text)
+    event.self_id = "bot-id"
+    event.message_obj = SimpleNamespace(
+        message=[{"type": "at", "data": {"qq": "bot-id", "name": "心酱"}}],
+        quote=SimpleNamespace(message=[]),
+    )
+    asyncio.run(plugin.inject_image_tool_rules(event, req))
+
+    assert "generate_image" in [tool.name for tool in req.func_tool.tools]
+    assert IMAGE_REQUEST_EXECUTION_RULE in req.system_prompt
+
+
 def test_explicit_code_request_keeps_code_tools(tmp_path):
     plugin = make_plugin(tmp_path)
     plugin.config.schedule_inject_into_chat = False

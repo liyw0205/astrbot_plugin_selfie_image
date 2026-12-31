@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 from ..prompts.random_image_pool import random_image_categories
 
 
-HELP_IMAGE_LAYOUT_VERSION = "2026-12-31-anima-characters-v21"
+HELP_IMAGE_LAYOUT_VERSION = "2026-12-31-llm-image-tools-v22"
 WIDTH = 2200
 MARGIN = 56
 GAP = 28
