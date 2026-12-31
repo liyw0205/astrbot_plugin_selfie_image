@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import Any, AsyncGenerator, Callable, Dict, List, Optional, Tuple
 
 from ..cos.cos_looks import (
+    COS_MULTI_PERSON_GUIDANCE,
+    cos_script_requests_multi_person,
     find_cos_look_prompts,
     cos_query_has_series_constraint,
     format_cos_look_list,
@@ -445,6 +447,9 @@ class SelfieWorkflowService:
             expanded_extra, preset_aspect, preset_resolution, preset_name = (
                 plugin._expand_cos_user_text_with_preset(raw_extra)
             )
+        if cos_script_requests_multi_person(expanded_extra) or cos_script_requests_multi_person(raw_extra):
+            yield reply_result(plugin, event, COS_MULTI_PERSON_GUIDANCE)
+            return
         has_refs = bool(self.extract_image_sources(event, include_at_avatar=True))
         suppress_cos_pose = (
             preset_name == "动作预设" or prompt_preset_group(preset_name) == "action"

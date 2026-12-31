@@ -1795,6 +1795,7 @@ def pick_cos_variation(
     camera: str = "",
     use_combinations: bool = False,
     suppress_pose: bool = False,
+    staging_owned: bool = False,
 ) -> Dict[str, Any]:
     """Pick a compatible scene and pose, honoring explicit user constraints."""
     profile = cos_look_compatibility(cos_id)
@@ -1807,6 +1808,12 @@ def pick_cos_variation(
     avoided_scenes = _as_id_set(avoid_scenes) | _as_id_set(avoid_scene)
     requested_pose = "user" if suppress_pose else _requested_cos_pose(extra_request)
     requested_scene = _requested_cos_scene(extra_request)
+    if staging_owned:
+        # A full staging script replaces the random scene/pose draw; injecting
+        # both would contradict the user's own camera and composition.
+        requested_pose = "user"
+        if not requested_scene:
+            requested_scene = "user"
     selection_notice = ""
     rejected_pose_ids: set[str] = set()
     handheld_requested = (
@@ -2073,6 +2080,60 @@ def keep_cos_outfit_requested(text: str) -> bool:
         marker in compact
         for marker in ("保持服饰", "服装不变", "不换衣服", "保持套装", "保持cos", "只换姿势", "只换场景", "只换镜头")
     )
+
+
+_COS_STAGING_TERMS_RE = re.compile(
+    r"(?:镜头|机位|取景|景别|构图|仰拍|俯拍|贴地|广角|长焦|慢门|失重|倒悬|倒挂|吸附|悬浮|重力|"
+    r"残像|剪影|镜像|镜面|倒影|画框|阵列|光轨|替身)",
+    re.IGNORECASE,
+)
+_COS_MULTI_PERSON_NUM = "两二三四五六七八九十几"
+_COS_MULTI_PERSON_CLASS = f"[{_COS_MULTI_PERSON_NUM}1-9几]"
+_COS_MULTI_PERSON_RE = re.compile(
+    rf"(?:{_COS_MULTI_PERSON_CLASS}\s*(?:个|名|位)\s*"
+    rf"(?:人|角色|少女|少年|女生|男生|女性|男主|女主|主角|女神)"
+    rf"|{_COS_MULTI_PERSON_CLASS}\s*(?:个|名|位)(?=\s*(?:角色|少女|少年|女生|男生|女性|男主|女主|主角|女神))"
+    rf"|{_COS_MULTI_PERSON_CLASS}人|多人|双人|群像|全员|众人|各自|姐妹们?|她们|他们|我们"
+    r"|合影|合照|同框)"
+)
+_COS_DUPLICATE_FORMS_RE = re.compile(
+    r"残像|剪影|镜像|镜面|倒影|替身|分身|多重曝光|光轨"
+)
+
+COS_MULTI_PERSON_GUIDANCE = (
+    "看看COS 固定生成单人 COS 换装成片；这条要求多人同框，按原模板出不来画面。"
+    "多人剧情请用「画 3 完整画面描述」直接按原文出图，想和同伴一起入镜用「合影」。"
+)
+
+
+def cos_script_owns_staging(text: str) -> bool:
+    """Whether free-form text describes its own camera/scene script.
+
+    A single loose word (``俯拍``) is still handled by the normal pose and
+    framing terms. Two or more staging markers mean the request is a full
+    staging script, so the random scene/pose clauses must not fight it.
+    """
+    compact = re.sub(r"\s+", "", str(text or ""))
+    if not compact:
+        return False
+    return len(_COS_STAGING_TERMS_RE.findall(compact)) >= 2
+
+
+def cos_script_requests_multi_person(text: str) -> bool:
+    """Whether free-form text explicitly asks for several visible subjects."""
+    compact = re.sub(r"\s+", "", str(text or ""))
+    if not compact:
+        return False
+    if _COS_MULTI_PERSON_RE.search(compact) and not re.search(
+        r"(?:单|一)\s*(?:人|对|个|名|位)\s*(?:主角|角色|人)?", compact
+    ):
+        return True
+    return False
+
+
+def cos_script_uses_duplicate_forms(text: str) -> bool:
+    """Whether the script asks for after-images or reflections of one subject."""
+    return bool(_COS_DUPLICATE_FORMS_RE.search(re.sub(r"\s+", "", str(text or ""))))
 
 
 COS_LOOK_CATEGORY_TERMS = (
@@ -3291,6 +3352,15 @@ def build_cos_look_action(
     requested_pose = "user" if suppress_cos_pose else _requested_cos_pose(extra_request)
     requested_scene = _requested_cos_scene(extra_request)
     requested_orientation = _requested_cos_orientation(extra_request)
+    script_staging = (
+        (not preset_staging)
+        and not requested_pose
+        and not requested_scene
+        and cos_script_owns_staging(extra_request)
+    )
+    if script_staging:
+        requested_pose = "user"
+        requested_scene = "user"
     framing_detection_text = _strip_parsed_cos_request_terms(
         extra_request,
         requested_pose=requested_pose,
@@ -3325,6 +3395,7 @@ def build_cos_look_action(
         camera=requested_camera or camera_kind,
         use_combinations=True,
         suppress_pose=suppress_cos_pose,
+        staging_owned=script_staging,
     )
     recline_handheld_fallback = bool(
         camera_kind == "selfie"
@@ -3548,6 +3619,11 @@ def build_cos_look_action(
     ).strip(" ，,、；;")
     if extra and extra not in base:
         base += f" 用户补充要求优先：{extra}。"
+    if script_staging and cos_script_uses_duplicate_forms(extra_request):
+        base += (
+            " 用户补充要求里的残像、剪影、镜像、倒影、替身与阵列均按同一主角的多重形态、"
+            "反射或投影处理，不算新增独立人物，主角身份保持不变。"
+        )
     framing_id = str(framing_choice.get("view_id") or "")
     return (
         base
