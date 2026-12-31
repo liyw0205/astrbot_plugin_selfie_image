@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 from ..prompts.random_image_pool import random_image_categories
 
 
-HELP_IMAGE_LAYOUT_VERSION = "2026-12-11-nai-seed-v19"
+HELP_IMAGE_LAYOUT_VERSION = "2026-12-31-anima-mode-v20"
 WIDTH = 2200
 MARGIN = 56
 GAP = 28
