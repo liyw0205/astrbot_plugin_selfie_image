@@ -137,30 +137,38 @@ def composite_performance_score(
     *,
     reference_seconds: float = 20.0,
     shrink_samples: int = 10,
+    elapsed_samples: Optional[Any] = None,
 ) -> float:
     """Blend reliability and speed into one comparable ranking score.
 
-    Success dominates (70%) while average elapsed contributes 30% against a
-    reference latency.  Sparse samples shrink toward the neutral 0.5 so a
-    single lucky attempt cannot outrank a proven channel.
+    Success dominates (70%) while average elapsed contributes 30%. Speed uses
+    a continuous reciprocal curve ``1 / (1 + elapsed/reference)`` so 5s and
+    19s differ, and missing elapsed gets neutral speed (0.5) instead of the
+    maximum 1.0. Sparse samples shrink toward 0.5.
     """
-    try:
-        rate = max(0.0, min(1.0, float(success_rate or 0.0)))
-    except (TypeError, ValueError):
-        rate = 0.0
-    try:
-        elapsed = max(0.0, float(average_elapsed_seconds or 0.0))
-    except (TypeError, ValueError):
-        elapsed = 0.0
-    reference = max(1.0, float(reference_seconds or 20.0))
-    speed = 1.0 if elapsed <= 0 else max(0.0, min(1.0, reference / elapsed))
-    base = rate * 0.7 + speed * 0.3
-    try:
-        samples = max(0, int(attempts or 0))
-    except (TypeError, ValueError):
-        samples = 0
-    weight = min(1.0, samples / float(max(1, int(shrink_samples or 10))))
-    return round(base * weight + 0.5 * (1.0 - weight), 4)
+    from .scheduling import composite_score_value
+
+    return composite_score_value(
+        success_rate,
+        average_elapsed_seconds,
+        attempts,
+        reference_seconds=reference_seconds,
+        shrink_samples=shrink_samples,
+        elapsed_samples=elapsed_samples,
+    )
+
+
+def _percentile(values: List[float], percent: float) -> float:
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    if len(ordered) == 1:
+        return round(ordered[0], 2)
+    position = (len(ordered) - 1) * percent
+    lower = int(math.floor(position))
+    upper = min(len(ordered) - 1, lower + 1)
+    fraction = position - lower
+    return round(ordered[lower] + (ordered[upper] - ordered[lower]) * fraction, 2)
 
 
 def build_model_status(
@@ -172,6 +180,7 @@ def build_model_status(
     window_seconds: int = 7 * 24 * 60 * 60,
     now: Optional[float] = None,
     bucket_count: int = MODEL_STATUS_BUCKETS,
+    strategy: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Aggregate persisted model attempts into a compact monitoring payload.
 
@@ -224,11 +233,21 @@ def build_model_status(
             continue
         identity = _status_event_identity(raw)
         row = ensure(identity)
+        category = str(raw.get("error_category") or "unknown").strip() or "unknown"
+        # Cooldown / model-concurrency skips never contacted the upstream and
+        # must not count as real attempts or failures (matches channel health).
+        try:
+            cooldown_skip = float(raw.get("cooldown_remaining_seconds") or 0) > 0
+        except (TypeError, ValueError):
+            cooldown_skip = False
+        if category.strip().lower() in {"cooldown", "model_concurrency"} or (not raw.get("success") and cooldown_skip):
+            row.setdefault("skipped_attempts", 0)
+            row["skipped_attempts"] += 1
+            continue
         success = bool(raw.get("success"))
         row["attempts"] += 1
         row["successes"] += int(success)
         row["failures"] += int(not success)
-        category = str(raw.get("error_category") or "unknown").strip() or "unknown"
         row["_events"].append((timestamp, success, category))
         if not success:
             categories = row["error_categories"]
@@ -240,6 +259,9 @@ def build_model_status(
         if elapsed > 0:
             row["elapsed_seconds"] += elapsed
             row["elapsed_count"] += 1
+            if success:
+                row.setdefault("success_elapsed_values", []).append(elapsed)
+                row["success_elapsed_seconds"] = float(row.get("success_elapsed_seconds") or 0.0) + elapsed
         if timestamp >= row["last_timestamp"]:
             row["last_timestamp"] = timestamp
         bucket = min(
@@ -276,11 +298,26 @@ def build_model_status(
 
     models: List[Dict[str, Any]] = []
     for identity, row in aggregates.items():
+        from .scheduling import ERROR_GROUP_NAMES, classify_error_group
+
         attempts = int(row["attempts"])
         successes = int(row["successes"])
         failures = int(row["failures"])
         success_rate = successes / attempts if attempts else 0.0
         average_elapsed = row["elapsed_seconds"] / row["elapsed_count"] if row["elapsed_count"] else 0.0
+        success_elapsed_values = list(row.get("success_elapsed_values") or [])
+        success_avg_elapsed = (
+            sum(success_elapsed_values) / len(success_elapsed_values)
+            if success_elapsed_values
+            else 0.0
+        )
+        error_groups = {name: 0 for name in ERROR_GROUP_NAMES}
+        timeout_count = 0
+        for category_name, count in row["error_categories"].items():
+            group = classify_error_group(category_name)
+            error_groups[group] += int(count)
+            if group == "timeout":
+                timeout_count += int(count)
         ordered_events = sorted(row["_events"], key=lambda item: item[0])
         if ordered_events:
             latest_timestamp, latest_success, latest_event_category = ordered_events[-1]
@@ -352,6 +389,17 @@ def build_model_status(
             recommendation_rank = 3
             reason_category = latest_category or (next(iter(category_counts), "unknown"))
             recommendation_reason = f"成功率 {success_rate * 100:.1f}%，主要错误：{reason_category}"
+        channel_health_state = health_by_channel.get(row["channel"], {})
+        inflight = 0
+        concurrency_limit = 0
+        if isinstance(channel_health_state, Mapping):
+            for key in ("inflight", "active_requests", "active"):
+                if channel_health_state.get(key) is not None:
+                    try:
+                        inflight = max(0, int(channel_health_state.get(key) or 0))
+                    except (TypeError, ValueError):
+                        inflight = 0
+                    break
         models.append(
             {
                 "channel": row["channel"],
@@ -359,11 +407,25 @@ def build_model_status(
                 "label": row["label"],
                 "provider_type": row["provider_type"],
                 "status": status,
+                "enabled": identity in configured,
                 "attempts": attempts,
                 "successes": successes,
                 "failures": failures,
                 "success_rate": round(success_rate, 4),
                 "average_elapsed_seconds": round(average_elapsed, 2),
+                "success_average_elapsed_seconds": round(success_avg_elapsed, 2)
+                if success_elapsed_values
+                else None,
+                "elapsed_samples": len(success_elapsed_values),
+                "p50": _percentile(success_elapsed_values, 0.50) if success_elapsed_values else None,
+                "p95": _percentile(success_elapsed_values, 0.95) if success_elapsed_values else None,
+                "p50_seconds": _percentile(success_elapsed_values, 0.50) if success_elapsed_values else None,
+                "p95_seconds": _percentile(success_elapsed_values, 0.95) if success_elapsed_values else None,
+                "timeout_count": timeout_count,
+                "timeout_rate": round(timeout_count / attempts, 4) if attempts else 0.0,
+                "inflight": inflight,
+                "concurrency_limit": concurrency_limit,
+                "error_groups": error_groups,
                 "last_timestamp": row["last_timestamp"],
                 "last_success": row["last_success"],
                 "last_error_category": row["last_error_category"],
@@ -377,21 +439,30 @@ def build_model_status(
                 "recommendation_rank": recommendation_rank,
                 "recommendation_reason": recommendation_reason,
                 "composite_score": composite_performance_score(
-                    success_rate, average_elapsed, attempts
+                    success_rate,
+                    success_avg_elapsed if success_elapsed_values else None,
+                    attempts,
+                    elapsed_samples=len(success_elapsed_values),
                 ),
             }
         )
-    # 启用的模型永远排在未启用之前，其余按成功率+平均耗时的综合评分排序；
+    # 启用的模型永远排在未启用之前，其余按成功率+成功耗时的综合评分排序；
     # 评分相同再按用户配置的模型优先级，最后才按名称稳定兜底。
-    models.sort(
-        key=lambda item: (
-            not item["configured"],
-            -float(item["composite_score"]),
-            item["priority_index"],
-            item["channel"],
-            item["model"],
+    # ``strategy`` 只影响展示排名，不会改写用户优先级或自动路由配置。
+    if strategy is not None and str(strategy).strip().lower() not in {"", "composite"}:
+        from .scheduling import rank_status_rows
+
+        models = rank_status_rows(models, strategy=strategy, now=current, priority=model_priority)
+    else:
+        models.sort(
+            key=lambda item: (
+                not item["configured"],
+                -float(item["composite_score"]),
+                item["priority_index"],
+                item["channel"],
+                item["model"],
+            )
         )
-    )
     if any(item["status"] in {"异常", "断流", "验证失败", "限流"} for item in models):
         overall_status = "异常"
     elif any(item["status"] == "降级" for item in models):
@@ -783,6 +854,7 @@ def build_generation_metrics(
                     "http_statuses": {},
                     "elapsed_seconds": 0.0,
                     "elapsed_count": 0,
+                    "success_elapsed_values": [],
                 },
             )
             model_bucket["attempts"] += 1
@@ -796,6 +868,8 @@ def build_generation_metrics(
             if attempt_elapsed > 0:
                 model_bucket["elapsed_seconds"] += attempt_elapsed
                 model_bucket["elapsed_count"] += 1
+                if attempt_success:
+                    model_bucket["success_elapsed_values"].append(attempt_elapsed)
             if not attempt_success:
                 category = str(attempt.get("error_category") or "unknown").strip() or "unknown"
                 categories = model_bucket["error_categories"]
@@ -819,6 +893,11 @@ def build_generation_metrics(
         for attempt in attempts:
             if not isinstance(attempt, Mapping):
                 continue
+            category_raw = str(attempt.get("error_category") or "").strip().lower()
+            if category_raw in {"cooldown", "model_concurrency"} or (
+                not attempt.get("success") and (attempt.get("cooldown_remaining_seconds") or 0)
+            ):
+                continue
             channel = str(
                 attempt.get("channel") or attempt.get("provider_type") or "unknown"
             ).strip() or "unknown"
@@ -833,6 +912,7 @@ def build_generation_metrics(
                     "elapsed_count": 0,
                     "error_categories": {},
                     "fallbacks": 0,
+                    "success_elapsed_values": [],
                 },
             )
             channel_bucket["attempts"] += 1
@@ -846,6 +926,8 @@ def build_generation_metrics(
             channel_bucket["elapsed_seconds"] += attempt_elapsed
             if attempt_elapsed > 0:
                 channel_bucket["elapsed_count"] += 1
+                if success_attempt:
+                    channel_bucket["success_elapsed_values"].append(attempt_elapsed)
             if not success_attempt:
                 category = str(attempt.get("error_category") or "unknown")
                 category_counts[category] = category_counts.get(category, 0) + 1
@@ -944,27 +1026,57 @@ def build_generation_metrics(
 
     def performance_row(values: Mapping[str, Any], denominator_key: str) -> Dict[str, Any]:
         """Expose average elapsed plus one composite ranking score per row."""
+        from .scheduling import ERROR_GROUP_NAMES, classify_error_group
+
         elapsed_sum = max(0.0, float(values.get("elapsed_seconds") or 0.0))
         elapsed_count = max(0, int(values.get("elapsed_count") or 0))
         average_elapsed = elapsed_sum / elapsed_count if elapsed_count else 0.0
         attempts = max(0, int(values.get(denominator_key) or 0))
         success = max(0, int(values.get("success") or 0))
         success_rate = (success / attempts) if attempts else 0.0
+        success_values = list(values.get("success_elapsed_values") or [])
+        success_avg = sum(success_values) / len(success_values) if success_values else None
+        categories_map = values.get("error_categories") if isinstance(values.get("error_categories"), Mapping) else {}
+        error_groups = {name: 0 for name in ERROR_GROUP_NAMES}
+        timeout_count = 0
+        for cat, count in categories_map.items():
+            group = classify_error_group(cat)
+            error_groups[group] += int(count)
+            if group == "timeout":
+                timeout_count += int(count)
         row = {
             key: value
             for key, value in values.items()
-            if key not in {"elapsed_seconds", "elapsed_count", "success_rate", "composite_score"}
+            if key not in {"elapsed_seconds", "elapsed_count", "success_rate", "composite_score", "success_elapsed_values"}
         }
         row.update(
             {
                 "elapsed_seconds": round(elapsed_sum, 2),
                 "elapsed_count": elapsed_count,
                 "average_elapsed_seconds": round(average_elapsed, 2),
+                "success_average_elapsed_seconds": round(success_avg, 4) if success_avg is not None else None,
+                "success_elapsed_samples": len(success_values),
+                "p50": _percentile(success_values, 0.50) if success_values else None,
+                "p95": _percentile(success_values, 0.95) if success_values else None,
+                "error_groups": error_groups,
+                "timeout_count": timeout_count,
+                "timeout_rate": round(timeout_count / attempts, 4) if attempts else 0.0,
                 "success_rate": round(success_rate, 4),
-                "composite_score": composite_performance_score(success_rate, average_elapsed, attempts),
+                "composite_score": composite_performance_score(
+                    success_rate,
+                    success_avg if success_avg is not None else None,
+                    attempts,
+                    elapsed_samples=len(success_values),
+                ),
             }
         )
         return row
+
+    from .scheduling import ERROR_GROUP_NAMES, classify_error_group
+
+    top_error_groups = {name: 0 for name in ERROR_GROUP_NAMES}
+    for cat, count in category_counts.items():
+        top_error_groups[classify_error_group(cat)] += int(count)
 
     return {
         "retained_records": total_records,
@@ -975,6 +1087,7 @@ def build_generation_metrics(
         "failed_images": failed,
         "status_counts": status_counts,
         "error_categories": category_counts,
+        "error_groups": top_error_groups,
         "models": {name: performance_row(values, "records") for name, values in model_counts.items()},
         "model_attempts": {
             name: performance_row(values, "attempts") for name, values in model_attempt_counts.items()
