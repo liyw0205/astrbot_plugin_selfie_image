@@ -9,6 +9,7 @@ from ..prompts.command_parser import (
     expand_cos_user_text_with_preset,
     expand_user_text_with_preset,
     extract_command_count,
+    extract_model_option,
     extract_template_options,
     normalize_count,
     normalize_preset_input,
@@ -59,6 +60,10 @@ class ImagePromptService:
             allow_attached=allow_attached,
             allow_trailing=allow_trailing,
         )
+
+    def extract_model_option(self, text: str) -> Tuple[str, str]:
+        """Strip a ``-model`` option from a generation command."""
+        return extract_model_option(text)
 
     def render_command_template(self, text: str) -> Tuple[str, Dict[str, str], bool, List[str]]:
         """Render known variables without consuming provider-specific options."""

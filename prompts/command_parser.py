@@ -235,6 +235,42 @@ def extract_template_options(text: str) -> Tuple[str, dict[str, str], bool]:
     return re.sub(r"\s+", " ", cleaned).strip(), values, randomize
 
 
+MODEL_OPTION_PATTERN = re.compile(
+    r"(?<!\S)-{1,2}(?:model|模型)(?:\s*=\s*|\s+)"
+    r"(?P<value>\"[^\"]*\"|'[^']*'|[^\s]+)"
+)
+
+
+def extract_model_option(text: str) -> Tuple[str, str]:
+    """Pull a model selection option out of a generation command.
+
+    Examples::
+
+        ``/画 -model 神秘模型 雪夜少女``      -> ("雪夜少女", "神秘模型")
+        ``/文生图 --model=lyzm/gpt-image-2.6 猫`` -> ("猫", "lyzm/gpt-image-2.6")
+
+    A bare model name is matched by the caller against every enabled channel,
+    so no channel is required; ``channel/model`` pins one channel.  Only the
+    first option is honoured and the remaining text keeps its other options.
+    """
+    raw = str(text or "")
+    model = ""
+
+    def replace(match: re.Match[str]) -> str:
+        nonlocal model
+        if model:
+            return match.group(0)
+        value = str(match.group("value") or "").strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
+            value = value[1:-1].strip()
+        if value:
+            model = value
+        return " "
+
+    cleaned = MODEL_OPTION_PATTERN.sub(replace, raw)
+    return re.sub(r"\s+", " ", cleaned).strip(), model
+
+
 def normalize_count(count: Any, max_count: int) -> int:
     try:
         value = int(float(str(count).strip()))

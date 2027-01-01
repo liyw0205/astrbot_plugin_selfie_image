@@ -120,6 +120,11 @@ class ImageCommandService:
             return
         full_request = message
         message, requested_count = plugin._extract_command_count(message, allow_trailing=True)
+        message, model_request = plugin._extract_model_option(message)
+        model_error = plugin._command_model_error(event, model_request)
+        if model_error:
+            yield reply_result(plugin, event, model_error)
+            return
         original_prompt = message
         error = plugin._quota_error_message(event, requested_count) or plugin._rate_limit_error_message(event)
         if error:
@@ -195,6 +200,7 @@ class ImageCommandService:
                 passthrough=True,
                 special_preset_variants=rendered_special_variants,
                 original_prompt=original_prompt,
+                model_request=model_request,
             )
 
         await start_command_task_async(plugin,
@@ -233,6 +239,11 @@ class ImageCommandService:
             yield reply_result(plugin, event, f"暂时无法读取合并转发内容：{forward_error}")
             return
         message, requested_count = plugin._extract_command_count(message, allow_trailing=True)
+        message, model_request = plugin._extract_model_option(message)
+        model_error = plugin._command_model_error(event, model_request)
+        if model_error:
+            yield reply_result(plugin, event, model_error)
+            return
         original_prompt = message
         message, template_values, template_randomize, _ = plugin._render_command_template(message)
         error = plugin._quota_error_message(event, requested_count) or plugin._rate_limit_error_message(event)
@@ -279,6 +290,7 @@ class ImageCommandService:
                 passthrough=True,
                 special_preset_variants=rendered_special_variants,
                 original_prompt=original_prompt,
+                model_request=model_request,
             )
 
         await start_command_task_async(plugin,
@@ -312,6 +324,11 @@ class ImageCommandService:
             yield reply_result(plugin, event, f"暂时无法读取合并转发内容：{forward_error}")
             return
         message, requested_count = plugin._extract_command_count(message, allow_trailing=True)
+        message, model_request = plugin._extract_model_option(message)
+        model_error = plugin._command_model_error(event, model_request)
+        if model_error:
+            yield reply_result(plugin, event, model_error)
+            return
         original_prompt = message
         error = plugin._quota_error_message(event, requested_count) or plugin._rate_limit_error_message(event)
         if error:
@@ -360,6 +377,7 @@ class ImageCommandService:
                 passthrough=True,
                 special_preset_variants=special_variants,
                 original_prompt=original_prompt,
+                model_request=model_request,
             )
 
         await start_command_task_async(plugin,

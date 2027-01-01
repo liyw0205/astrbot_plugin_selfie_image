@@ -1322,6 +1322,9 @@ class SelfieImagePlugin(
             allow_trailing=allow_trailing,
         )
 
+    def _extract_model_option(self, text: str) -> Tuple[str, str]:
+        return self._get_image_prompt_service().extract_model_option(text)
+
     def _render_command_template(self, text: str) -> Tuple[str, Dict[str, str], bool, List[str]]:
         return self._get_image_prompt_service().render_command_template(text)
 
@@ -3022,6 +3025,24 @@ class SelfieImagePlugin(
         )
         return routed, resolved_model, match_mode
 
+    def _command_model_error(self, event: Optional[AstrMessageEvent], model_request: str) -> str:
+        """Validate an explicit ``-model`` option before a command starts generating."""
+        text = str(model_request or "").strip()
+        if not text:
+            return ""
+        access_error = self._ensure_llm_model_access(event, text)
+        if access_error:
+            return access_error
+        targets = list(self._resolve_generation_targets(event) or [])
+        routed, _, match_mode = self._resolve_model_request_targets(targets, text)
+        if routed and match_mode not in {"unmatched", "default"}:
+            return ""
+        from .features.model_selection import available_model_labels
+
+        labels = available_model_labels(routed or targets)[:8]
+        hint = "、".join(labels) if labels else "没有已启用的生图模型"
+        return f"没有找到可用的生图模型「{text}」，请用 -model 指定其中之一：{hint}。"
+
     def _model_request_record_context(
         self,
         task_id: str,
@@ -4441,6 +4462,43 @@ class SelfieImagePlugin(
         async for result in self._cmd_reverse_image_prompt(event, requirements, nai=True):
             yield result
 
+    def _prefer_recorded_original_references(
+        self, event: AstrMessageEvent, refs: List[ImageReference]
+    ) -> List[ImageReference]:
+        """Lead with our stored original file so embedded NAI metadata survives QQ transcoding.
+
+        A quoted ``生图编号`` message reaches the plugin as a re-encoded copy whose PNG
+        text chunks were stripped, which silently pushed metadata reads into a vision
+        reverse.  The generation record keeps the delivered file, so use those bytes.
+        """
+        if not refs:
+            return refs
+        reply_ids = self._quoted_reply_ids(event)
+        if not reply_ids and not extract_quote_text(event):
+            return refs
+        try:
+            record, _reason, _candidates = self._lookup_prompt_image(event, refs, reply_ids)
+        except Exception as exc:
+            logger.debug("[SelfieImage] 回查生成记录原图失败: %s", str(exc)[:120])
+            return refs
+        if not isinstance(record, Mapping):
+            return refs
+        paths = [str(item or "").strip() for item in (record.get("generated_image_paths") or [])]
+        if not any(paths):
+            return refs
+        existing = {bytes(ref.data) for ref in refs}
+        originals: List[ImageReference] = []
+        for relative in paths:
+            loaded = self._load_cache_image_bytes(relative)
+            if not loaded:
+                continue
+            data, mime = loaded
+            if not data or data in existing:
+                continue
+            existing.add(data)
+            originals.append(ImageReference(data=data, mime_type=mime, source_url=relative))
+        return originals + list(refs) if originals else refs
+
     async def _cmd_reverse_image_prompt(
         self, event: AstrMessageEvent, requirements: str = "", *, nai: bool = False,
     ) -> AsyncGenerator[Any, None]:
@@ -4507,6 +4565,7 @@ class SelfieImagePlugin(
             if len(alternatives) != len(refs):
                 yield reply_result(self, event, "当前消息含多张不同图片，请分别引用或提供转发记录并选择消息序号；未只处理第一张。")
                 return
+        refs = await asyncio.to_thread(self._prefer_recorded_original_references, event, refs)
         source_text = quoted_text or requirements
         if not refs and not source_text:
             yield reply_result(self, event, f"请引用或附带图片或文字，或在 /{command} 后输入待整理内容。")
