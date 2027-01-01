@@ -66,11 +66,6 @@
       return text.replace(/^auxiliary:/i, '');
     }
 
-    function rhThumbFallbackUrl(path) {
-      if (typeof cacheImageUrl === 'function') return cacheImageUrl(path);
-      return `/api/cache-image?path=${encodeURIComponent(path)}`;
-    }
-
     function rhApplyThumbnailSrc(root) {
       if (!root) return;
       // Only images still carrying a data-rh-cache-path (not yet assigned src).
@@ -86,7 +81,9 @@
           img.hidden = true;
           if (placeholder) { placeholder.hidden = false; placeholder.textContent = '缓存已清理'; }
         }, {once: true});
-        img.src = rhThumbFallbackUrl(path);
+        getProtectedMediaVariant(path, 'thumbnail').then(entry => {
+          if (img.isConnected) img.src = protectedMediaUrl(entry);
+        }).catch(() => img.dispatchEvent(new Event('error')));
       };
       if (typeof window.IntersectionObserver !== 'function') {
         imgs.forEach(assign);

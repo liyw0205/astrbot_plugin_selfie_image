@@ -155,7 +155,11 @@ async function main() {
       const readsAfterLoad = calls.length;
       await evaluate("navigateToTab('base'); navigateToTab('selfie');");
       assert.equal(calls.length, readsAfterLoad, 'quick tab switches refetched fresh state');
-      assert.deepEqual(await evaluate("Array.from($('selfieAppearanceType').options, option => option.value)"), ['auto', 'real', 'real_emoji', 'real_white_circle', 'anime', 'anime_cel']);
+      assert.deepEqual(await evaluate("Array.from($('selfieAppearanceType').options, option => option.value)"), [
+        'auto', 'real', 'real_emoji', 'real_white_circle', 'anime', 'anime_cel', 'anime_retro_cel',
+        'anime_clean_line', 'anime_watercolor', 'anime_dreamy', 'anime_manga_ink', 'anime_painterly',
+        'anime_cool_translucent', 'anime_refined_cel', 'anime_shinkai',
+      ]);
       const dailyReads = calls.filter(call => call.path === '/api/selfie-profile/ensure-today').length;
       const poolBeforeAppearance = JSON.stringify(state.image_pool);
       const appearanceLabels = {real_emoji:'真人-emoji', real:'真人', real_white_circle:'真人-白色圆块', anime:'动漫-偏柔光京阿尼', anime_cel:'动漫-赛璐璐'};

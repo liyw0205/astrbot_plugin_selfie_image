@@ -9,6 +9,7 @@
       SELECT_PICKER = null;
       SELECT_PICKER_OBSERVER.disconnect();
       $('selectPickerModal').classList.remove('show');
+      if (typeof syncDialogAccessibility === 'function') syncDialogAccessibility();
       select?.setAttribute('aria-expanded', 'false');
       if (select?.isConnected && !select.matches(':disabled')) select.focus({preventScroll:true});
     }

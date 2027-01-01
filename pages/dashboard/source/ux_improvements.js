@@ -1,6 +1,13 @@
     /* Unified dialog focus, dark theme, touch accessibility and save feedback.
      * Standalone module: never alters plugin business configuration. */
     const DIALOG_FOCUS_STACK = [];
+    const dialogOpeners = new WeakMap();
+    document.addEventListener('focusin', event => {
+      const mask = event.target.closest('.modal-mask.show');
+      if (mask && event.relatedTarget && !mask.contains(event.relatedTarget)) {
+        dialogOpeners.set(mask, event.relatedTarget);
+      }
+    }, true);
     const FOCUSABLE_SELECTOR = [
       'a[href]', 'button:not(:disabled)', 'input:not(:disabled):not([type="hidden"])',
       'select:not(:disabled)', 'textarea:not(:disabled)', '[tabindex]:not([tabindex="-1"])',
@@ -9,7 +16,7 @@
       return [...modal.querySelectorAll(FOCUSABLE_SELECTOR)].filter(el => {
         if (el.closest('[hidden]') || el.closest('[inert]')) return false;
         const style = getComputedStyle(el);
-        return style.display !== 'none' && style.visibility !== 'hidden';
+        return style.display !== 'none' && style.visibility !== 'hidden' && el.getClientRects().length > 0;
       });
     }
     function topVisibleModal() {
@@ -40,7 +47,7 @@
       if (!modal || !modal.classList.contains('show')) return;
       const existing = DIALOG_FOCUS_STACK.findIndex(item => item.modal === modal);
       if (existing >= 0) return;
-      const active = document.activeElement;
+      const active = modal.id === 'selectPickerModal' ? SELECT_PICKER : dialogOpeners.get(modal) || document.activeElement;
       DIALOG_FOCUS_STACK.push({modal, returnFocus: active && active !== document.body ? active : null});
       syncDialogAccessibility();
       const currentFocus = document.activeElement;
@@ -55,8 +62,10 @@
     function deactivateDialog(modal) {
       const idx = DIALOG_FOCUS_STACK.findIndex(item => item.modal === modal);
       const entry = idx >= 0 ? DIALOG_FOCUS_STACK.splice(idx, 1)[0] : null;
+      dialogOpeners.delete(modal);
       syncDialogAccessibility();
-      if (!topVisibleModal() && entry?.returnFocus?.isConnected) {
+      const top = topVisibleModal();
+      if (entry?.returnFocus?.isConnected && (!top || top.contains(entry.returnFocus))) {
         try { entry.returnFocus.focus({preventScroll: true}); } catch (_) {}
       } else if (topVisibleModal()) {
         const other = DIALOG_FOCUS_STACK.filter(item => item.modal.classList.contains('show')).at(-1);
@@ -69,17 +78,8 @@
     document.addEventListener('keydown', event => {
       const modal = topVisibleModal();
       if (!modal) return;
-      if (event.key === 'Escape') {
-        const pickerOpen = typeof SELECT_PICKER !== 'undefined' && Boolean(SELECT_PICKER);
-        if (pickerOpen || modal.id === 'confirmModal' || modal.id === 'metricAlertSettingsModal') return; // own handlers
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        const closeBtn = modal.querySelector('.modal-close, [data-modal-close], .modal-head button, .modal-actions button.secondary');
-        if (closeBtn && closeBtn.id !== 'selectPickerClose') closeBtn.click();
-        else modal.classList.remove('show');
-        if (!modal.classList.contains('show')) deactivateDialog(modal);
-        return;
-      }
+      // Escape is handled by each dialog's existing close action. Those
+      // actions also release parent dialogs and resolve pending promises.
       if (event.key !== 'Tab') return;
       if (typeof SELECT_PICKER !== 'undefined' && SELECT_PICKER && modal.id === 'selectPickerModal') return; // picker handles own Tab
       const focusable = dialogFocusable(modal);

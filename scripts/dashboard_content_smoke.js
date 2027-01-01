@@ -483,11 +483,11 @@ async function main() {
           if(packKey) {
             await until(`$('promptPack${packKey}Status').textContent.includes('已安装')`);
             await check(label+' prompt pack status visible '+kind,`!$('promptPack${packKey}Download').hidden===false`);
-            await check(label+' installed prompt pack hides download '+kind,`$('promptPack${packKey}Download').hidden&&$('promptPack${packKey}Cancel').hidden&&$('promptPack${packKey}Delete').hidden`);
+            await check(label+' installed external pack permits removal '+kind,`$('promptPack${packKey}Download').hidden&&$('promptPack${packKey}Cancel').hidden&&!$('promptPack${packKey}Delete').hidden`);
           }
           if(kind==='NaiPrompts') {
             await until("$('promptPackAnimaCharactersStatus').textContent.includes('已安装')");
-            await check(label+' anima character pack listed',"!$('promptPackAnimaCharactersDownload').hidden&&$('promptPackAnimaCharactersDelete').hidden");
+            await check(label+' installed external anima pack permits removal',"$('promptPackAnimaCharactersDownload').hidden&&$('promptPackAnimaCharactersCancel').hidden&&!$('promptPackAnimaCharactersDelete').hidden");
           }
           if(kind==='Cos') {
             const cosLabelsFit="[...$('presetCosManagerSeries').options].slice(1).every(option=>option.text===option.value+'（37）')";

@@ -1295,7 +1295,8 @@
     }
     body.authed #pageNav button:hover { background: #f6f7ff !important; border-color: #c7cdfc !important; }
     body.authed #pageNav button::first-letter { color: inherit; }
-    body.authed #pageNav button::before { color: var(--primary) !important; }
+    body.authed #pageNav button::before { color: #5964f2 !important; }
+    :root[data-theme="dark"] body.authed #pageNav button::before { color: #86ccf5 !important; }
     body.authed #pageNav button::after {
       content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
       background: inherit; transition: inset 180ms ease; pointer-events: none;
@@ -1551,19 +1552,7 @@
       color: var(--text) !important;
       border-color: rgba(226, 232, 240, 0.24) !important;
     }
-    button:not(.secondary):not(.danger):not(.ok):not(.bento-tile):not(.icon-button),
-    button:not(.secondary):not(.danger):not(.ok):not(.bento-tile):not(.icon-button):hover {
-      background-color: var(--primary-strong) !important;
-      border-color: var(--primary-strong) !important;
-      color: #ffffff !important;
-    }
-    :root[data-theme="light"] .bento-tile, :root[data-theme="light"] .bento-tile:hover,
-    :root:not([data-theme="dark"]) .bento-tile, :root:not([data-theme="dark"]) .bento-tile:hover {
-      background-color: #f4f5ff !important;
-      border-color: #dcdff5 !important;
-      color: #1a1b27 !important;
-    }
-    .bento-tile span { color: #56596b !important; }
+    :root[data-theme="dark"] button.primary { background: #265897; color: #ffffff; }
     :root[data-theme="dark"] .bento-tile, :root[data-theme="dark"] .bento-tile:hover {
       background-color: #252e3a !important;
       border-color: rgba(226, 232, 240, 0.2) !important;
@@ -2101,12 +2090,13 @@
         <h3>生图模型优先级</h3>
         <p class="muted">候选范围：有优先级时只用优先级模型，未设置时使用全部启用模型。顺序会依次重试，随机只选一个，固定只用候选模型 1。</p>
         <div class="grid">
-          <div><label>模型调用模式</label><select id="imageModelCallMode" onchange="onImageModelCallModeChange()"><option value="sequence">顺序</option><option value="random">随机</option><option value="fixed">固定</option></select></div>
+          <div><label for="imageModelCallMode">模型调用模式</label><select id="imageModelCallMode" onchange="onImageModelCallModeChange()"><option value="sequence">顺序</option><option value="composite">综合</option><option value="speed">速度优先</option><option value="stability">稳定优先</option><option value="random">随机</option><option value="fixed">固定</option></select></div>
           <label><input type="checkbox" id="allowCrossModelFallback" onchange="scheduleFormAutoSave()"> 仅指定普通模型名时允许跨模型回退</label>
           <div class="priority-model-picker"><div><label>渠道选择</label><select id="priorityChannel"></select></div><div><label>模型选择</label><select id="priorityPicker"></select></div></div>
           <div><label>操作</label><div class="actions" style="margin-top:0"><button id="addPriorityBtn" class="secondary" type="button" onclick="addPriority('image')">加入</button><button id="clearPriorityBtn" class="secondary" type="button" onclick="clearPriority('image')">清空</button></div></div>
         </div>
         <textarea id="priorityList" style="display:none"></textarea>
+        <p class="muted">综合、速度和稳定模式根据最近 1 小时和 24 小时的请求表现排序。状态页展示排名不会修改这里的顺序。</p>
         <div id="priorityRows" class="model-list"></div>
       </div>
       <div id="channelStatus" class="status" style="margin-top:12px"></div>
@@ -4388,7 +4378,8 @@ Source prompt:
 
         $('priorityList').value = (CONFIG.enabled_image_model_priority || []).join('\n');
         if ($('allowCrossModelFallback')) $('allowCrossModelFallback').checked = CONFIG.allow_cross_model_fallback === true;
-        if ($('imageModelCallMode')) $('imageModelCallMode').value = ['sequence','random','fixed'].includes(CONFIG.image_model_call_mode) ? CONFIG.image_model_call_mode : 'sequence';
+        if ($('imageModelCallMode')) $('imageModelCallMode').value = ['composite','speed','stability'].includes(CONFIG.image_schedule_strategy)
+          ? CONFIG.image_schedule_strategy : CONFIG.image_model_call_mode || 'sequence';
         renderAllChannelLists();
         refreshModelSelectors();
         renderAllPriorityRows();
@@ -4453,8 +4444,14 @@ Source prompt:
       prunePriorityList('image');
       CONFIG.enabled_image_model_priority = textList('priorityList');
       if ($('allowCrossModelFallback')) CONFIG.allow_cross_model_fallback = $('allowCrossModelFallback').checked;
-      CONFIG.image_model_call_mode = ($('imageModelCallMode') && $('imageModelCallMode').value) || 'sequence';
+      Object.assign(CONFIG, selectedRoutingSettings());
       return CONFIG;
+    }
+    function selectedRoutingSettings() {
+      const mode = $('imageModelCallMode')?.value || CONFIG.image_model_call_mode || 'sequence';
+      const ranked = ['composite', 'speed', 'stability'].includes(mode);
+      return {image_model_call_mode: ranked ? 'sequence' : mode,
+        image_schedule_strategy: ranked ? mode : 'manual'};
     }
     let CACHE_MODELS_PAGE = 1;
     function uniq(values) {
@@ -5413,6 +5410,7 @@ Source prompt:
           'image_channels',
           'enabled_image_model_priority',
           'image_model_call_mode',
+          'image_schedule_strategy',
         ],
       });
       setChannelModalSaving(false);
@@ -5625,7 +5623,8 @@ Source prompt:
       setPriorityItems(kind, items);
     }
     function onImageModelCallModeChange() {
-      CONFIG.image_model_call_mode = ($('imageModelCallMode') && $('imageModelCallMode').value) || 'sequence';
+      Object.assign(CONFIG, selectedRoutingSettings());
+      renderAllChannelLists();
       renderPriorityRows('image');
       scheduleChannelListAutoSave();
     }
@@ -5740,7 +5739,7 @@ Source prompt:
         const attr = (mode === 'chat' || mode === 'vision')
           ? `data-model-test="${mode}"` : `data-model-capability="${mode}"`;
         const icon = AUXILIARY_TEST_ICONS[mode]
-          ? `<svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="${AUXILIARY_TEST_ICONS[mode]}"/></svg>` : '';
+          ? `<svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">${AUXILIARY_TEST_ICONS[mode]}</svg>` : '';
         return `<button type="button" class="select-picker-model-test" ${attr} data-model-id="${escapeHtml(option.value)}" title="检测${label}：${escapeHtml(option.text)}（${escapeHtml(result)}）" aria-label="检测${label}：${escapeHtml(option.text)}" aria-busy="${pending}" ${pending ? 'disabled' : ''}>${icon}${label}<small>${escapeHtml(result)}</small></button>`;
       }).join('');
     }
@@ -6239,7 +6238,7 @@ Source prompt:
           // Quiet autosave for form and channel-list changes
           quiet: reason === 'form' || reason === 'channel-list',
           patchDomains: reason === 'form'
-            ? ['permission', 'image', 'schedule', 'enabled_image_model_priority', 'image_model_call_mode', 'allow_cross_model_fallback']
+            ? ['permission', 'image', 'schedule', 'enabled_image_model_priority', 'image_model_call_mode', 'image_schedule_strategy', 'allow_cross_model_fallback']
             : null,
         });
       }, options.delay != null ? options.delay : (reason === 'form' ? 900 : 650));
@@ -6632,7 +6631,7 @@ Source prompt:
       return {
         image_channels: copy(CONFIG.image_channels),
         enabled_image_model_priority: $('priorityList') ? textList('priorityList') : copy(CONFIG.enabled_image_model_priority),
-        image_model_call_mode: ($('imageModelCallMode') && $('imageModelCallMode').value) || CONFIG.image_model_call_mode || 'sequence',
+        ...selectedRoutingSettings(),
       };
     }
     async function persistChannelListSnapshot(snapshot, mutationSeq = ++CONFIG_MUTATION_SEQ) {
@@ -9000,7 +8999,7 @@ Source prompt:
           };
         } else {
           const res = variant === 'thumbnail'
-            ? await fetch(cacheImageThumbnailUrlSized(mediaPath, 'small'), {headers: headers()})
+            ? await fetch(previewUrl, {headers: headers()})
             : await fetch(cacheImagePreviewUrl(key), {headers: headers()});
           let data;
           try { data = await res.json(); } catch (_) { data = null; }
@@ -12036,14 +12035,10 @@ Source prompt:
     }
     </script>
     <script>
-    const SELFIE_LAZY_MODULES = {
-      backup: [],
-      presets: [],
-      studio: [],
-    };
     const SELFIE_LAZY_LOADED = new Set();
     function ensureLazyModule(chunk) {
       if (SELFIE_LAZY_LOADED.has(chunk)) return;
+      if (chunk === 'studio') ensureLazyModule('presets');
       const blocks = document.querySelectorAll(`script[data-lazy-chunk="${chunk}"]`);
       if (!blocks.length) return;
       const tag = document.createElement('script');
@@ -12102,11 +12097,10 @@ Source prompt:
       ['studioRenderCanvas', false], ['studioRun', true], ['studioSave', true], ['studioStopPoll', false],
       ['studioUploadFile', true], ['studioZoomAt', false],
     ]);
-    const _origEnsureLazyModule = ensureLazyModule;
-    ensureLazyModule = function (chunk) {
-      if (chunk === 'studio') _origEnsureLazyModule('presets');
-      return _origEnsureLazyModule(chunk);
-    };
+    // The wardrobe shares the archive importer and exporter with backups.
+    document.addEventListener('click', event => {
+      if (event.target.closest('#exportWardrobe, #importWardrobeBtn')) ensureLazyModule('backup');
+    }, true);
     </script>
     <script type="application/x-selfie-lazy" data-lazy-chunk="backup">
     let BACKUP_OPTIONS = [];
@@ -14360,7 +14354,17 @@ let PROMPT_PACK_STATUS = {};
         });
       } catch (error) {
         naiPoolFailure = error.status === 409 ? '，配置冲突，请核对后重新应用' : '，保存未确认，请刷新核对';
-        await loadConfig(true);
+        showToast(naiPoolFailure.slice(1), 'bad');
+        // Recheck only this field. Keep the old revision on conflict so a
+        // pending form write cannot overwrite a different administrator's changes.
+        try {
+          const current = (await api('/api/config')).data?.image?.random_nai_pool;
+          if (['sfw','nsfw'].includes(current)) {
+            CONFIG.image = {...CONFIG.image, random_nai_pool:current};
+            rememberConfigServerSnapshot({...CONFIG_SERVER_SNAPSHOT,
+              image:{...CONFIG_SERVER_SNAPSHOT.image, random_nai_pool:current}});
+          }
+        } catch (_) { /* keep the most recent confirmed selection */ }
         return false;
       } finally {
         naiSavingPool = '';
@@ -15879,7 +15883,7 @@ let PROMPT_PACK_STATUS = {};
         param: '参数不兼容', timeout: '超时', network: '网络错误', server: '上游服务错误',
         rate_limit: '请求限流', unknown: '未知错误', fatal: '不可重试错误',
       };
-      const CM_MODE_LABELS = { sequence: '顺序', random: '随机', fixed: '固定' };
+      const CM_MODE_LABELS = { sequence: '顺序', random: '随机', fixed: '固定', composite: '综合', speed: '速度优先', stability: '稳定优先' };
 
       const cmState = {
         bound: false,
@@ -16202,6 +16206,9 @@ let PROMPT_PACK_STATUS = {};
       function cmPriorityModeSummary() {
         const items = cmPriorityItems();
         const mode = cmCallMode();
+        if (['composite','speed','stability'].includes(mode)) {
+          return `按${CM_MODE_LABELS[mode]}调度${items.length ? '优先级列表中的启用模型' : '全部启用模型'}，保留手动排列顺序。`;
+        }
         if (!items.length) return `当前未设置优先级：自动调度回退到全部已启用模型（${CM_MODE_LABELS[mode]}模式${mode === 'random' ? '随机 1 个' : mode === 'fixed' ? '取第 1 个' : '按顺序尝试'}）。`;
         if (mode === 'fixed') return `优先级列表非空：固定模式只调度列表中的首个可用模型（其余仅可显式指定）。`;
         if (mode === 'random') return `优先级列表非空：随机模式仅从优先级列表已启用模型中抽取 1 个。`;
@@ -16921,7 +16928,13 @@ let PROMPT_PACK_STATUS = {};
         if (!ch) return;
         const safe = cmBuildSanitizedCopy(ch, $('cmCopyName').value.trim(), false);
         safe.api_key = cmHasStoredSecret(ch) ? '******' : '';
-        delete safe.api_keys;
+        const publicFields = new Set(['name','enabled','provider_type','model','enabled_models',
+          'image_to_text_models','prompt_en_models','concurrency_limit','protocol_lock','api_key','base_url']);
+        for (const key of Object.keys(safe)) if (!publicFields.has(key)) delete safe[key];
+        try {
+          const url = new URL(safe.base_url);
+          safe.base_url = ['http:', 'https:'].includes(url.protocol) ? url.origin : '';
+        } catch (_) { delete safe.base_url; }
         const text = JSON.stringify(safe, null, 2);
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
@@ -16984,7 +16997,11 @@ let PROMPT_PACK_STATUS = {};
         // confirmAction 等待期间，更早排队的自动保存可能已用服务端响应整体替换 CONFIG（含 image_channels 数组）。
         // 因此在确认返回后重新获取当前最新数组，紧挨着 scheduleChannelListAutoSave（同步取快照）插入，避免写入过期引用。
         const freshList = channelListFor(src.kind) || [];
-        const freshSource = freshList.find(item => item.id === src.id) || freshList[src.index] || sourceCh;
+        const freshSource = freshList.find(item => item.id === src.id);
+        if (!freshSource || freshSource.name !== src.name || freshList.some(item => item.name === name)) {
+          cmNotify('源渠道已变化或副本名称重复，请重新选择并确认', 'bad');
+          return;
+        }
         const freshIndex = Math.max(0, freshList.indexOf(freshSource));
         const prevCopyNames = new Set(freshList.map(item => item.name));
         const copy = cmBuildSanitizedCopy(freshSource, name, false);
@@ -17458,6 +17475,7 @@ let PROMPT_PACK_STATUS = {};
       SELECT_PICKER = null;
       SELECT_PICKER_OBSERVER.disconnect();
       $('selectPickerModal').classList.remove('show');
+      if (typeof syncDialogAccessibility === 'function') syncDialogAccessibility();
       select?.setAttribute('aria-expanded', 'false');
       if (select?.isConnected && !select.matches(':disabled')) select.focus({preventScroll:true});
     }
@@ -18145,11 +18163,6 @@ let PROMPT_PACK_STATUS = {};
       return text.replace(/^auxiliary:/i, '');
     }
 
-    function rhThumbFallbackUrl(path) {
-      if (typeof cacheImageUrl === 'function') return cacheImageUrl(path);
-      return `/api/cache-image?path=${encodeURIComponent(path)}`;
-    }
-
     function rhApplyThumbnailSrc(root) {
       if (!root) return;
       // Only images still carrying a data-rh-cache-path (not yet assigned src).
@@ -18165,7 +18178,9 @@ let PROMPT_PACK_STATUS = {};
           img.hidden = true;
           if (placeholder) { placeholder.hidden = false; placeholder.textContent = '缓存已清理'; }
         }, {once: true});
-        img.src = rhThumbFallbackUrl(path);
+        getProtectedMediaVariant(path, 'thumbnail').then(entry => {
+          if (img.isConnected) img.src = protectedMediaUrl(entry);
+        }).catch(() => img.dispatchEvent(new Event('error')));
       };
       if (typeof window.IntersectionObserver !== 'function') {
         imgs.forEach(assign);
@@ -18728,6 +18743,13 @@ let PROMPT_PACK_STATUS = {};
     /* Unified dialog focus, dark theme, touch accessibility and save feedback.
      * Standalone module: never alters plugin business configuration. */
     const DIALOG_FOCUS_STACK = [];
+    const dialogOpeners = new WeakMap();
+    document.addEventListener('focusin', event => {
+      const mask = event.target.closest('.modal-mask.show');
+      if (mask && event.relatedTarget && !mask.contains(event.relatedTarget)) {
+        dialogOpeners.set(mask, event.relatedTarget);
+      }
+    }, true);
     const FOCUSABLE_SELECTOR = [
       'a[href]', 'button:not(:disabled)', 'input:not(:disabled):not([type="hidden"])',
       'select:not(:disabled)', 'textarea:not(:disabled)', '[tabindex]:not([tabindex="-1"])',
@@ -18736,7 +18758,7 @@ let PROMPT_PACK_STATUS = {};
       return [...modal.querySelectorAll(FOCUSABLE_SELECTOR)].filter(el => {
         if (el.closest('[hidden]') || el.closest('[inert]')) return false;
         const style = getComputedStyle(el);
-        return style.display !== 'none' && style.visibility !== 'hidden';
+        return style.display !== 'none' && style.visibility !== 'hidden' && el.getClientRects().length > 0;
       });
     }
     function topVisibleModal() {
@@ -18767,7 +18789,7 @@ let PROMPT_PACK_STATUS = {};
       if (!modal || !modal.classList.contains('show')) return;
       const existing = DIALOG_FOCUS_STACK.findIndex(item => item.modal === modal);
       if (existing >= 0) return;
-      const active = document.activeElement;
+      const active = modal.id === 'selectPickerModal' ? SELECT_PICKER : dialogOpeners.get(modal) || document.activeElement;
       DIALOG_FOCUS_STACK.push({modal, returnFocus: active && active !== document.body ? active : null});
       syncDialogAccessibility();
       const currentFocus = document.activeElement;
@@ -18782,8 +18804,10 @@ let PROMPT_PACK_STATUS = {};
     function deactivateDialog(modal) {
       const idx = DIALOG_FOCUS_STACK.findIndex(item => item.modal === modal);
       const entry = idx >= 0 ? DIALOG_FOCUS_STACK.splice(idx, 1)[0] : null;
+      dialogOpeners.delete(modal);
       syncDialogAccessibility();
-      if (!topVisibleModal() && entry?.returnFocus?.isConnected) {
+      const top = topVisibleModal();
+      if (entry?.returnFocus?.isConnected && (!top || top.contains(entry.returnFocus))) {
         try { entry.returnFocus.focus({preventScroll: true}); } catch (_) {}
       } else if (topVisibleModal()) {
         const other = DIALOG_FOCUS_STACK.filter(item => item.modal.classList.contains('show')).at(-1);
@@ -18796,17 +18820,8 @@ let PROMPT_PACK_STATUS = {};
     document.addEventListener('keydown', event => {
       const modal = topVisibleModal();
       if (!modal) return;
-      if (event.key === 'Escape') {
-        const pickerOpen = typeof SELECT_PICKER !== 'undefined' && Boolean(SELECT_PICKER);
-        if (pickerOpen || modal.id === 'confirmModal' || modal.id === 'metricAlertSettingsModal') return; // own handlers
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        const closeBtn = modal.querySelector('.modal-close, [data-modal-close], .modal-head button, .modal-actions button.secondary');
-        if (closeBtn && closeBtn.id !== 'selectPickerClose') closeBtn.click();
-        else modal.classList.remove('show');
-        if (!modal.classList.contains('show')) deactivateDialog(modal);
-        return;
-      }
+      // Escape is handled by each dialog's existing close action. Those
+      // actions also release parent dialogs and resolve pending promises.
       if (event.key !== 'Tab') return;
       if (typeof SELECT_PICKER !== 'undefined' && SELECT_PICKER && modal.id === 'selectPickerModal') return; // picker handles own Tab
       const focusable = dialogFocusable(modal);

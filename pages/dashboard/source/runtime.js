@@ -1163,7 +1163,8 @@ Source prompt:
 
         $('priorityList').value = (CONFIG.enabled_image_model_priority || []).join('\n');
         if ($('allowCrossModelFallback')) $('allowCrossModelFallback').checked = CONFIG.allow_cross_model_fallback === true;
-        if ($('imageModelCallMode')) $('imageModelCallMode').value = ['sequence','random','fixed'].includes(CONFIG.image_model_call_mode) ? CONFIG.image_model_call_mode : 'sequence';
+        if ($('imageModelCallMode')) $('imageModelCallMode').value = ['composite','speed','stability'].includes(CONFIG.image_schedule_strategy)
+          ? CONFIG.image_schedule_strategy : CONFIG.image_model_call_mode || 'sequence';
         renderAllChannelLists();
         refreshModelSelectors();
         renderAllPriorityRows();
@@ -1228,6 +1229,12 @@ Source prompt:
       prunePriorityList('image');
       CONFIG.enabled_image_model_priority = textList('priorityList');
       if ($('allowCrossModelFallback')) CONFIG.allow_cross_model_fallback = $('allowCrossModelFallback').checked;
-      CONFIG.image_model_call_mode = ($('imageModelCallMode') && $('imageModelCallMode').value) || 'sequence';
+      Object.assign(CONFIG, selectedRoutingSettings());
       return CONFIG;
+    }
+    function selectedRoutingSettings() {
+      const mode = $('imageModelCallMode')?.value || CONFIG.image_model_call_mode || 'sequence';
+      const ranked = ['composite', 'speed', 'stability'].includes(mode);
+      return {image_model_call_mode: ranked ? 'sequence' : mode,
+        image_schedule_strategy: ranked ? mode : 'manual'};
     }

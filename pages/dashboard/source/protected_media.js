@@ -377,7 +377,7 @@
           };
         } else {
           const res = variant === 'thumbnail'
-            ? await fetch(cacheImageThumbnailUrlSized(mediaPath, 'small'), {headers: headers()})
+            ? await fetch(previewUrl, {headers: headers()})
             : await fetch(cacheImagePreviewUrl(key), {headers: headers()});
           let data;
           try { data = await res.json(); } catch (_) { data = null; }

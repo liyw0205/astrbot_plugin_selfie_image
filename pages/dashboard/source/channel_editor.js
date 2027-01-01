@@ -955,6 +955,7 @@
           'image_channels',
           'enabled_image_model_priority',
           'image_model_call_mode',
+          'image_schedule_strategy',
         ],
       });
       setChannelModalSaving(false);
@@ -1167,7 +1168,8 @@
       setPriorityItems(kind, items);
     }
     function onImageModelCallModeChange() {
-      CONFIG.image_model_call_mode = ($('imageModelCallMode') && $('imageModelCallMode').value) || 'sequence';
+      Object.assign(CONFIG, selectedRoutingSettings());
+      renderAllChannelLists();
       renderPriorityRows('image');
       scheduleChannelListAutoSave();
     }

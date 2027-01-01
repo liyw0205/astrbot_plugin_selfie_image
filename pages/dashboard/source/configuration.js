@@ -449,7 +449,7 @@
           // Quiet autosave for form and channel-list changes
           quiet: reason === 'form' || reason === 'channel-list',
           patchDomains: reason === 'form'
-            ? ['permission', 'image', 'schedule', 'enabled_image_model_priority', 'image_model_call_mode', 'allow_cross_model_fallback']
+            ? ['permission', 'image', 'schedule', 'enabled_image_model_priority', 'image_model_call_mode', 'image_schedule_strategy', 'allow_cross_model_fallback']
             : null,
         });
       }, options.delay != null ? options.delay : (reason === 'form' ? 900 : 650));
@@ -842,7 +842,7 @@
       return {
         image_channels: copy(CONFIG.image_channels),
         enabled_image_model_priority: $('priorityList') ? textList('priorityList') : copy(CONFIG.enabled_image_model_priority),
-        image_model_call_mode: ($('imageModelCallMode') && $('imageModelCallMode').value) || CONFIG.image_model_call_mode || 'sequence',
+        ...selectedRoutingSettings(),
       };
     }
     async function persistChannelListSnapshot(snapshot, mutationSeq = ++CONFIG_MUTATION_SEQ) {

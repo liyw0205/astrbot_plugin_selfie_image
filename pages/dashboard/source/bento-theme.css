@@ -246,7 +246,8 @@
     }
     body.authed #pageNav button:hover { background: #f6f7ff !important; border-color: #c7cdfc !important; }
     body.authed #pageNav button::first-letter { color: inherit; }
-    body.authed #pageNav button::before { color: var(--primary) !important; }
+    body.authed #pageNav button::before { color: #5964f2 !important; }
+    :root[data-theme="dark"] body.authed #pageNav button::before { color: #86ccf5 !important; }
     body.authed #pageNav button::after {
       content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
       background: inherit; transition: inset 180ms ease; pointer-events: none;

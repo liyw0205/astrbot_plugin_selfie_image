@@ -85,7 +85,7 @@
         const attr = (mode === 'chat' || mode === 'vision')
           ? `data-model-test="${mode}"` : `data-model-capability="${mode}"`;
         const icon = AUXILIARY_TEST_ICONS[mode]
-          ? `<svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="${AUXILIARY_TEST_ICONS[mode]}"/></svg>` : '';
+          ? `<svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">${AUXILIARY_TEST_ICONS[mode]}</svg>` : '';
         return `<button type="button" class="select-picker-model-test" ${attr} data-model-id="${escapeHtml(option.value)}" title="检测${label}：${escapeHtml(option.text)}（${escapeHtml(result)}）" aria-label="检测${label}：${escapeHtml(option.text)}" aria-busy="${pending}" ${pending ? 'disabled' : ''}>${icon}${label}<small>${escapeHtml(result)}</small></button>`;
       }).join('');
     }

@@ -55,19 +55,7 @@
       color: var(--text) !important;
       border-color: rgba(226, 232, 240, 0.24) !important;
     }
-    button:not(.secondary):not(.danger):not(.ok):not(.bento-tile):not(.icon-button),
-    button:not(.secondary):not(.danger):not(.ok):not(.bento-tile):not(.icon-button):hover {
-      background-color: var(--primary-strong) !important;
-      border-color: var(--primary-strong) !important;
-      color: #ffffff !important;
-    }
-    :root[data-theme="light"] .bento-tile, :root[data-theme="light"] .bento-tile:hover,
-    :root:not([data-theme="dark"]) .bento-tile, :root:not([data-theme="dark"]) .bento-tile:hover {
-      background-color: #f4f5ff !important;
-      border-color: #dcdff5 !important;
-      color: #1a1b27 !important;
-    }
-    .bento-tile span { color: #56596b !important; }
+    :root[data-theme="dark"] button.primary { background: #265897; color: #ffffff; }
     :root[data-theme="dark"] .bento-tile, :root[data-theme="dark"] .bento-tile:hover {
       background-color: #252e3a !important;
       border-color: rgba(226, 232, 240, 0.2) !important;

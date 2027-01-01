@@ -8,7 +8,7 @@
         param: '参数不兼容', timeout: '超时', network: '网络错误', server: '上游服务错误',
         rate_limit: '请求限流', unknown: '未知错误', fatal: '不可重试错误',
       };
-      const CM_MODE_LABELS = { sequence: '顺序', random: '随机', fixed: '固定' };
+      const CM_MODE_LABELS = { sequence: '顺序', random: '随机', fixed: '固定', composite: '综合', speed: '速度优先', stability: '稳定优先' };
 
       const cmState = {
         bound: false,
@@ -331,6 +331,9 @@
       function cmPriorityModeSummary() {
         const items = cmPriorityItems();
         const mode = cmCallMode();
+        if (['composite','speed','stability'].includes(mode)) {
+          return `按${CM_MODE_LABELS[mode]}调度${items.length ? '优先级列表中的启用模型' : '全部启用模型'}，保留手动排列顺序。`;
+        }
         if (!items.length) return `当前未设置优先级：自动调度回退到全部已启用模型（${CM_MODE_LABELS[mode]}模式${mode === 'random' ? '随机 1 个' : mode === 'fixed' ? '取第 1 个' : '按顺序尝试'}）。`;
         if (mode === 'fixed') return `优先级列表非空：固定模式只调度列表中的首个可用模型（其余仅可显式指定）。`;
         if (mode === 'random') return `优先级列表非空：随机模式仅从优先级列表已启用模型中抽取 1 个。`;
@@ -1050,7 +1053,13 @@
         if (!ch) return;
         const safe = cmBuildSanitizedCopy(ch, $('cmCopyName').value.trim(), false);
         safe.api_key = cmHasStoredSecret(ch) ? '******' : '';
-        delete safe.api_keys;
+        const publicFields = new Set(['name','enabled','provider_type','model','enabled_models',
+          'image_to_text_models','prompt_en_models','concurrency_limit','protocol_lock','api_key','base_url']);
+        for (const key of Object.keys(safe)) if (!publicFields.has(key)) delete safe[key];
+        try {
+          const url = new URL(safe.base_url);
+          safe.base_url = ['http:', 'https:'].includes(url.protocol) ? url.origin : '';
+        } catch (_) { delete safe.base_url; }
         const text = JSON.stringify(safe, null, 2);
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
@@ -1113,7 +1122,11 @@
         // confirmAction 等待期间，更早排队的自动保存可能已用服务端响应整体替换 CONFIG（含 image_channels 数组）。
         // 因此在确认返回后重新获取当前最新数组，紧挨着 scheduleChannelListAutoSave（同步取快照）插入，避免写入过期引用。
         const freshList = channelListFor(src.kind) || [];
-        const freshSource = freshList.find(item => item.id === src.id) || freshList[src.index] || sourceCh;
+        const freshSource = freshList.find(item => item.id === src.id);
+        if (!freshSource || freshSource.name !== src.name || freshList.some(item => item.name === name)) {
+          cmNotify('源渠道已变化或副本名称重复，请重新选择并确认', 'bad');
+          return;
+        }
         const freshIndex = Math.max(0, freshList.indexOf(freshSource));
         const prevCopyNames = new Set(freshList.map(item => item.name));
         const copy = cmBuildSanitizedCopy(freshSource, name, false);

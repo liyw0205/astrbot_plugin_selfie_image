@@ -242,7 +242,17 @@
         });
       } catch (error) {
         naiPoolFailure = error.status === 409 ? '，配置冲突，请核对后重新应用' : '，保存未确认，请刷新核对';
-        await loadConfig(true);
+        showToast(naiPoolFailure.slice(1), 'bad');
+        // Recheck only this field. Keep the old revision on conflict so a
+        // pending form write cannot overwrite a different administrator's changes.
+        try {
+          const current = (await api('/api/config')).data?.image?.random_nai_pool;
+          if (['sfw','nsfw'].includes(current)) {
+            CONFIG.image = {...CONFIG.image, random_nai_pool:current};
+            rememberConfigServerSnapshot({...CONFIG_SERVER_SNAPSHOT,
+              image:{...CONFIG_SERVER_SNAPSHOT.image, random_nai_pool:current}});
+          }
+        } catch (_) { /* keep the most recent confirmed selection */ }
         return false;
       } finally {
         naiSavingPool = '';
