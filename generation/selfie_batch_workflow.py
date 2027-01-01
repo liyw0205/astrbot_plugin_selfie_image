@@ -23,6 +23,7 @@ from ..cos.leg_focus import (
     parse_requested_legwear,
 )
 from ..features.reference_collector import CosReferenceSelection
+from ..features.model_selection import strip_natural_model_hint
 from .identity_roles import (
     IdentityRoleError, MAX_ROLE_IMAGES, MAX_ROLE_INPUT_CHARS,
     apply_role_bindings, bind_generation_roles, current_identity_candidates,
@@ -429,6 +430,18 @@ class SelfieBatchWorkflow:
     async def _run_one(self, index: int) -> Dict[str, Any]:
         plugin = self.plugin
         action = self.round_actions[index]
+        requested_model = str(self.model_request or "").strip()
+        is_llm_source = str(self.source or "").startswith("llm-")
+        if requested_model:
+            # A queued batch can outlive the channel settings or access rights
+            # checked at admission. Validate each shot before preparing references.
+            validate = getattr(plugin, "_command_model_error", None)
+            if callable(validate):
+                error = validate(self.event, requested_model)
+                if error:
+                    return {"success": False, "error": error, "files": []}
+            if is_llm_source:
+                action = strip_natural_model_hint(action, requested_model)
         aspect = self.aspect
         if not aspect and has_group_composition_contract(action):
             aspect = requested_group_aspect_ratio(
@@ -457,16 +470,13 @@ class SelfieBatchWorkflow:
                 self.event, action, self.extra_refs, cos_selection=selection,
             )
         prompt, identity_context = await self._bind_final_roles(prompt, refs, selection)
-        reference_fidelity = ""
         route_context = {
-            "requested_model": str(self.model_request or "").strip(),
+            "requested_model": requested_model,
             **group_outfit_record_context(action),
         }
         route_context_builder = getattr(plugin, "_model_request_record_context", None)
-        is_llm_source = str(self.source or "").startswith("llm-")
         llm_target_resolver = getattr(plugin, "_resolve_llm_generation_targets", None)
         filtered_llm_targets = is_llm_source and callable(llm_target_resolver) and hasattr(plugin, "config")
-        requested_model = str(self.model_request or "").strip()
         explicit_resolver = getattr(plugin, "_explicit_model_targets", None)
         if requested_model and callable(explicit_resolver):
             # A named model is a deliberate override, so any enabled channel counts
@@ -479,15 +489,15 @@ class SelfieBatchWorkflow:
                 else []
             )
         if filtered_llm_targets:
-            target_pool = llm_target_resolver(self.event, target_pool, self.model_request)
+            target_pool = llm_target_resolver(self.event, target_pool, requested_model)
         routed_targets, _, _ = plugin._resolve_model_request_targets(
-            target_pool, self.model_request
+            target_pool, requested_model
         )
         if callable(route_context_builder):
             route_context.update(route_context_builder(
                 self.task_id,
                 self.total,
-                self.model_request,
+                requested_model,
                 self.event,
                 target_pool,
             ))
@@ -499,7 +509,7 @@ class SelfieBatchWorkflow:
             aspect,
             self.resolution,
             refs,
-            targets=routed_targets if str(self.model_request or "").strip() or filtered_llm_targets else None,
+            targets=routed_targets if requested_model or filtered_llm_targets else None,
             source=self.source,
             audit_user_id=event_user_id(self.event),
             event=self.event,

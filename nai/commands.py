@@ -28,7 +28,7 @@ from ..prompts.prompt_translation import parse_prompt_en_response
 from ..generation.task_service import start_command_task_async
 from .prompts import compose_nai_prompt, extract_artist_request, select_nai_targets, select_random_nai_targets
 from .random_prompts import (
-    MODEL_LABELS, POOL_LABELS, format_random_nai_prompt, parse_random_nai_count, sample_random_nai_prompts,
+    MODEL_LABELS, POOL_LABELS, format_random_nai_prompt, normalize_pool, parse_random_nai_count, sample_random_nai_prompts,
 )
 from .reference import resolve_reference_prompt
 from .size import resolve_nai_prompt_size, strip_nai_size_hint
@@ -69,7 +69,7 @@ class NaiCommandMixin:
         model = "nai5" if v5_only else "nai4.5"
         command = "随机nai" + ("5" if v5_only else "") + ("生图" if generate else "提示词")
         label = MODEL_LABELS[model]
-        pool = getattr(self.config, "image_random_nai_pool", "sfw") or "sfw"
+        pool = normalize_pool(getattr(self.config, "image_random_nai_pool", "sfw"))
         if generate and not self._is_whitelisted(event):
             # Non-whitelisted users get no plugin rejection notice; let AstrBot
             # handle this message as ordinary chat with the main LLM.
@@ -93,12 +93,7 @@ class NaiCommandMixin:
                 if error:
                     yield reply_result(self, event, error)
                     return
-            if pool == "nsfw":
-                items = sample_random_nai_prompts(model, count, pool, getattr(self, "data_dir", ""))
-            else:
-                items = sample_random_nai_prompts(
-                    model, count, pool, getattr(self, "data_dir", ""),
-                )
+            items = sample_random_nai_prompts(model, count, pool, getattr(self, "data_dir", ""))
         except (ValueError, PromptDataError, PromptPackError) as exc:
             yield reply_result(self, event, str(exc))
             return
@@ -125,12 +120,15 @@ class NaiCommandMixin:
         aspect = f"{width}:{height}"
         source = "command-random-nai5" if v5_only else "command-random-nai"
 
+        def prompt_source(item):
+            return {"nai_prompt_pool": pool, "nai_prompt_id": item.id, "nai_prompt_version": item.model}
+
         async def runner(task_id):
             async def run_one(index):
                 item = items[index]
                 record_context = {"task_id": task_id, "requested_count": count, "nai_size": size,
                     "negative_prompt": item.negative, "nai_character_prompts": item.character_data(),
-                    "random_nai_prompt_id": item.id, "random_nai_model": model}
+                    "random_nai_prompt_id": item.id, "random_nai_model": model, **prompt_source(item)}
                 if seed is not None:
                     record_context["seed"] = seed
                 return await self._run_image_generation(
@@ -151,10 +149,10 @@ class NaiCommandMixin:
             "original_prompt": items[0].positive, "raw_original_prompt": message,
             "aspect_ratio": aspect, "resolution": size, "nai_size": size,
             "requested_count": count, "generation_mode": "text2img", "reference_image_count": 0,
-            "random_nai_model": model, "random_nai_pool": pool,
+            "random_nai_model": model, "random_nai_pool": pool, **prompt_source(items[0]),
             **({"seed": seed} if seed is not None else {}),
             "models": [target.label for target in targets],
-            "random_prompt_items": [{"id": item.id, "title": item.title, "model": model} for item in items],
+            "random_prompt_items": [{"id": item.id, "title": item.title, "model": model, **prompt_source(item)} for item in items],
         }, runner=runner)
         if progress:
             yield reply_result(self, event, progress)

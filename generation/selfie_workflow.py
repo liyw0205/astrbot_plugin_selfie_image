@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any, AsyncGenerator, Callable, Dict, List, Optional, Tuple
 
 from ..cos.cos_looks import (
@@ -32,6 +33,7 @@ from ..prompts.group_prompt_pool import (
     group_composition_aspect_ratio, has_group_composition_contract,
 )
 from .image_prompt_service import ImagePromptService
+from ..prompts.command_parser import ParsedImageCommand
 
 
 class SelfieWorkflowService:
@@ -124,6 +126,93 @@ class SelfieWorkflowService:
                 refs.append(wardrobe_ref)
         return refs
 
+    def _safe_count(self, value: Any) -> int:
+        try:
+            return self.plugin._normalize_count(value)
+        except Exception:
+            try:
+                return max(1, min(100, int(value)))
+            except Exception:
+                return 1
+
+    def _prepare_selfie_raw_message(
+        self,
+        event: Any,
+        command_names: Any,
+        fallback_args: str,
+        auto_request: Any,
+        parsed_command: Optional[ParsedImageCommand],
+        *,
+        allow_attached: bool = False,
+    ) -> Tuple[str, int, Optional[ParsedImageCommand]]:
+        """Return (raw_extra, requested_count, parsed_command) for selfie entries.
+
+        Count/model controls come from current-turn input only (either inline
+        via ``parsed_command`` or a plain ``auto_request`` string).  Quoted or
+        forwarded ``material_prompt`` is used as the prompt body when the user
+        supplied only controls, never parsed for counts.
+        """
+        plugin = self.plugin
+        from ..prompts.command_parser import extract_model_option, build_parsed_image_command
+        from dataclasses import replace as _dc_replace
+
+        if isinstance(auto_request, ParsedImageCommand):
+            if parsed_command is None:
+                parsed_command = auto_request
+            auto_request = None
+        if auto_request is None and parsed_command is None:
+            parsed_command = ImagePromptService(plugin).cached_image_command(
+                event, command_names, fallback_args, allow_attached=allow_attached,
+            )
+        if parsed_command is not None and auto_request is None:
+            material = parsed_command.material_prompt
+            body = parsed_command.inline_prompt
+            from ..prompts.command_parser import inline_typed_prose, apply_inline_options_to_material
+            inline_prompt_str = lambda pc: pc.inline_prompt if pc else ''
+            prompt_text = (
+                apply_inline_options_to_material(
+                    body,
+                    re.sub(r"(?<!\S)-c(?:\s*[=:]\s*|\s+)[0-9０-９]{1,3}(?:张|次|幅)?(?=\s|$)", " ", material),
+                )
+                if material and not inline_typed_prose(body)
+                else parsed_command.prompt
+            )
+            if not material and self.extract_command_message is not extract_command_message:
+                # Keep patched ``extract_command_message`` hooks working when
+                # no structured quote text was available on ``event``.
+                fallback_text = self.extract_command_message(
+                    event, command_names, fallback_args, include_quote_text=True,
+                )
+                from ..prompts.command_parser import parse_inline_image_controls
+                fb_body, _, _, _ = parse_inline_image_controls(fallback_text, 100)
+                if fb_body and not inline_typed_prose(body):
+                    prompt_text = fb_body
+                elif fb_body and prompt_text and fb_body not in prompt_text:
+                    prompt_text = f"{prompt_text} {fb_body}".strip()
+            elif not prompt_text.strip() and material:
+                prompt_text = material
+            # COS list/page commands (``全部 2``) use their trailing digit as
+            # a page selector, which ``look_cos`` handles before generation.
+            return prompt_text, self._safe_count(parsed_command.requested_count), _dc_replace(
+                parsed_command, prompt=prompt_text,
+            )
+        raw_message = str(auto_request or self.extract_command_message(
+            event, command_names, fallback_args, include_quote_text=True
+        ) or "").strip()
+        flags = {"allow_attached": True} if allow_attached else {"allow_trailing": True}
+        raw_extra, requested_count = plugin._extract_command_count(raw_message, **flags)
+        raw_extra, model_req = extract_model_option(raw_extra)
+        synthetic = _dc_replace(
+            parsed_command or ParsedImageCommand(),
+            inline_prompt=raw_extra,
+            prompt=raw_extra,
+            requested_count=requested_count,
+            model_request=model_req or (parsed_command.model_request if parsed_command else ""),
+            count_source="explicit_option" if "-c" in raw_message.lower() else (parsed_command.count_source if parsed_command else "legacy_count"),
+            prompt_source=parsed_command.prompt_source if parsed_command else "inline",
+        )
+        return raw_extra, requested_count, synthetic
+
     def _resolve_action_options(
         self,
         event: Any,
@@ -191,18 +280,28 @@ class SelfieWorkflowService:
         filter_at_avatars: bool = True,
         raw_original_prompt: Optional[str] = None,
         message_refs_override: Optional[List[ImageReference]] = None,
+        parsed_command: Optional[ParsedImageCommand] = None,
     ) -> AsyncGenerator[Any, None]:
         plugin = self.plugin
         plugin._claim_media_command_event(event)
-        message = (
-            message_override.strip()
-            if message_override
-            else self.extract_command_message(event, command_name, fallback, include_quote_text=True)
-        )
+        if parsed_command is None and not message_override and self.extract_command_message is extract_command_message:
+            parsed_command = ImagePromptService(plugin).cached_image_command(
+                event, command_name, fallback,
+                allow_attached=any(str(n).lower() == "看看cos" for n in ((command_name,) if isinstance(command_name, str) else command_name)),
+            )
+        if message_override:
+            message = message_override.strip()
+        elif parsed_command is not None:
+            message = parsed_command.prompt
+        else:
+            message = self.extract_command_message(event, command_name, fallback, include_quote_text=True)
         if requested_count_override > 0:
             requested_count = plugin._normalize_count(requested_count_override)
+        elif parsed_command is not None:
+            requested_count = self._safe_count(parsed_command.requested_count)
         else:
             message, requested_count = plugin._extract_command_count(message)
+        model_request = str(parsed_command.model_request or "").strip() if parsed_command is not None else ""
 
         error = plugin._quota_error_message(event, requested_count) or plugin._rate_limit_error_message(event)
         if error:
@@ -282,6 +381,7 @@ class SelfieWorkflowService:
                 suppress_cos_pose=suppress_cos_pose,
                 cos_selection=selection,
                 reference_selection=selection.summary() if selection else None,
+                model_request=model_request,
             )
 
         await start_command_task_async(plugin,
@@ -303,6 +403,8 @@ class SelfieWorkflowService:
                 "use_selfie_reference": True,
                 "special_preset_variants": rebuild_special_preset_variants,
                 "preset_name": str(preset_name or "").strip(),
+                "count_source": parsed_command.count_source if parsed_command is not None else "",
+                "prompt_source": parsed_command.prompt_source if parsed_command is not None else "",
             },
             runner=runner,
             reference_images=plugin._selfie_reference_images(action, extra_refs, selection),
@@ -310,14 +412,13 @@ class SelfieWorkflowService:
         if progress:
             yield reply_result(plugin, event, progress)
 
-    async def selfie(self, event: Any, *fallback_parts: str, auto_request: Optional[str] = None) -> AsyncGenerator[Any, None]:
+    async def selfie(self, event: Any, *fallback_parts: str, auto_request: Any = None, parsed_command: Optional[ParsedImageCommand] = None) -> AsyncGenerator[Any, None]:
         """Prepare and dispatch the /自拍 command without changing its plugin hook."""
         plugin = self.plugin
         fallback_args = " ".join(item for item in fallback_parts if item).strip()
-        raw_message = auto_request if auto_request is not None else self.extract_command_message(
-            event, ("自拍", "看看"), fallback_args, include_quote_text=True
+        raw_extra, requested_count, parsed_command = self._prepare_selfie_raw_message(
+            event, ("自拍", "看看"), fallback_args, auto_request, parsed_command,
         )
-        raw_extra, requested_count = plugin._extract_command_count(raw_message, allow_trailing=True)
         special_variants, preset_aspect, preset_resolution, preset_name = (
             plugin._expand_dynamic_preset_variants(raw_extra, requested_count)
         )
@@ -345,17 +446,17 @@ class SelfieWorkflowService:
             rebuild_extra_request=expanded_extra,
             rebuild_special_preset_variants=special_variants,
             raw_original_prompt=raw_extra,
+            **({"parsed_command": parsed_command} if parsed_command is not None else {}),
         ):
             yield item
 
-    async def look_legs(self, event: Any, *fallback_parts: str, auto_request: Optional[str] = None) -> AsyncGenerator[Any, None]:
+    async def look_legs(self, event: Any, *fallback_parts: str, auto_request: Any = None, parsed_command: Optional[ParsedImageCommand] = None) -> AsyncGenerator[Any, None]:
         """Parse the leg-focus command before using the shared selfie handler."""
         plugin = self.plugin
         fallback_args = " ".join(item for item in fallback_parts if item).strip()
-        raw_message = auto_request if auto_request is not None else self.extract_command_message(
-            event, "看看腿", fallback_args, include_quote_text=True
+        raw_extra, requested_count, parsed_command = self._prepare_selfie_raw_message(
+            event, "看看腿", fallback_args, auto_request, parsed_command,
         )
-        raw_extra, requested_count = plugin._extract_command_count(raw_message, allow_trailing=True)
         special_variants, preset_aspect, preset_resolution, preset_name = (
             plugin._expand_dynamic_preset_variants(raw_extra, requested_count)
         )
@@ -386,10 +487,11 @@ class SelfieWorkflowService:
             rebuild_extra_request=expanded_extra,
             rebuild_special_preset_variants=special_variants,
             raw_original_prompt=raw_extra,
+            **({"parsed_command": parsed_command} if parsed_command is not None else {}),
         ):
             yield item
 
-    async def look_cos(self, event: Any, *fallback_parts: str, auto_request: Optional[str] = None) -> AsyncGenerator[Any, None]:
+    async def look_cos(self, event: Any, *fallback_parts: str, auto_request: Any = None, parsed_command: Optional[ParsedImageCommand] = None) -> AsyncGenerator[Any, None]:
         """Resolve COS set constraints and dynamic presets before dispatch."""
         plugin = self.plugin
         from ..core import prompt_pack
@@ -401,12 +503,13 @@ class SelfieWorkflowService:
             yield reply_result(plugin, event, str(exc))
             return
         fallback_args = " ".join(item for item in fallback_parts if item).strip()
-        raw_message = auto_request if auto_request is not None else self.extract_command_message(
-            event, "看看COS", fallback_args, include_quote_text=True
-        )
-        if not raw_message and auto_request is None:
+        if isinstance(auto_request, ParsedImageCommand):
+            raw_message = auto_request.inline_prompt or auto_request.prompt
+        elif auto_request is not None:
+            raw_message = str(auto_request or "").strip()
+        else:
             raw_message = self.extract_command_message(
-                event, "看看cos", fallback_args, include_quote_text=True
+                event, ("看看COS", "看看cos"), fallback_args, include_quote_text=True,
             )
         list_page = parse_cos_look_list_request(raw_message)
         if list_page is not None:
@@ -434,7 +537,10 @@ class SelfieWorkflowService:
             if item.get("prompt"):
                 yield reply_result(plugin, event, str(item["prompt"]), code_block=True)
             return
-        raw_extra, requested_count = plugin._extract_command_count(raw_message, allow_attached=True)
+        raw_extra, requested_count, parsed_command = self._prepare_selfie_raw_message(
+            event, ("看看COS", "看看cos"), fallback_args, auto_request, parsed_command,
+            allow_attached=True,
+        )
         if cos_query_has_series_constraint(raw_extra) and not match_cos_look_sets(raw_extra):
             yield reply_result(plugin, event, "未找到匹配的 COS 作品系列或套装，请检查作品名称后重试。")
             return
@@ -478,17 +584,17 @@ class SelfieWorkflowService:
             rebuild_special_preset_variants=special_preset_variants,
             suppress_cos_pose=suppress_cos_pose,
             raw_original_prompt=raw_extra,
+            **({"parsed_command": parsed_command} if parsed_command is not None else {}),
         ):
             yield item
 
-    async def look_you(self, event: Any, *fallback_parts: str, auto_request: Optional[str] = None) -> AsyncGenerator[Any, None]:
+    async def look_you(self, event: Any, *fallback_parts: str, auto_request: Any = None, parsed_command: Optional[ParsedImageCommand] = None) -> AsyncGenerator[Any, None]:
         """Prepare the third-person selfie command before shared dispatch."""
         plugin = self.plugin
         fallback_args = " ".join(item for item in fallback_parts if item).strip()
-        raw_message = auto_request if auto_request is not None else self.extract_command_message(
-            event, "看看你", fallback_args, include_quote_text=True
+        raw_extra, requested_count, parsed_command = self._prepare_selfie_raw_message(
+            event, "看看你", fallback_args, auto_request, parsed_command,
         )
-        raw_extra, requested_count = plugin._extract_command_count(raw_message, allow_trailing=True)
         special_variants, preset_aspect, preset_resolution, preset_name = (
             plugin._expand_dynamic_preset_variants(raw_extra, requested_count)
         )
@@ -516,20 +622,21 @@ class SelfieWorkflowService:
             rebuild_extra_request=expanded_extra,
             rebuild_special_preset_variants=special_variants,
             raw_original_prompt=raw_extra,
+            **({"parsed_command": parsed_command} if parsed_command is not None else {}),
         ):
             yield item
 
     async def group_selfie(
-        self, event: Any, *fallback_parts: str, auto_request: Optional[str] = None,
+        self, event: Any, *fallback_parts: str, auto_request: Any = None,
         auto_reference_images: Optional[List[ImageReference]] = None,
+        parsed_command: Optional[ParsedImageCommand] = None,
     ) -> AsyncGenerator[Any, None]:
         """Prepare group-photo references and dispatch the shared selfie handler."""
         plugin = self.plugin
         fallback = " ".join(item for item in fallback_parts if item).strip()
-        raw_message = auto_request if auto_request is not None else self.extract_command_message(
-            event, ("合影", "合照"), fallback, include_quote_text=True
+        raw_message, requested_count, parsed_command = self._prepare_selfie_raw_message(
+            event, ("合影", "合照"), fallback, auto_request, parsed_command,
         )
-        raw_message, requested_count = plugin._extract_command_count(raw_message, allow_trailing=True)
         special_variants, preset_aspect, preset_resolution, preset_name = (
             plugin._expand_dynamic_preset_variants(raw_message, requested_count)
         )
@@ -561,5 +668,6 @@ class SelfieWorkflowService:
             rebuild_special_preset_variants=special_variants,
             raw_original_prompt=raw_message,
             message_refs_override=auto_reference_images,
+            **({"parsed_command": parsed_command} if parsed_command is not None else {}),
         ):
             yield item

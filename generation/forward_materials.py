@@ -593,13 +593,63 @@ async def forward_materials_for_llm(event: Any) -> ForwardMaterials | None:
     return material
 
 
+async def forward_command_material_text(
+    event: Any, inline_text: str = "", *, allow_index: bool = False,
+) -> tuple[str, bool, str]:
+    """Resolve merged-forward text as *material* only (never parse its controls).
+
+    Returns ``(forward_text, is_forward_material, error_message)``.  ``inline_text``
+    is used only for an optional message-index selector (``2 新场景``); the
+    forward body is never merged in front of current-turn controls.
+    """
+    text = str(inline_text or "").strip()
+    material = cached_forward_materials(event)
+    if material is None:
+        if not _forward_material_hint(event):
+            return "", False, ""
+        try:
+            material = await resolve_forward_materials(event)
+        except ForwardMaterialError as exc:
+            return "", False, str(exc) or "无法读取合并转发内容。"
+        except Exception:
+            return "", False, "平台暂时无法读取合并转发内容，请稍后重新发送记录。"
+        try:
+            setattr(event, LLM_FORWARD_MATERIAL_ATTR, material)
+        except Exception:
+            pass
+    if not material.messages and not getattr(material, "is_forward", False):
+        # Ordinary quoted image/reply without forward text: do not treat plain
+        # quote text as forward material here (handled separately by quote text).
+        if not getattr(material, "quote_requested", False):
+            return "", False, ""
+    selected_messages = material.messages
+    rest = text
+    if allow_index and text:
+        try:
+            index, remainder = parse_reverse_arguments(text)
+        except ForwardMaterialError:
+            index, remainder = None, text
+        if index is not None:
+            try:
+                selected = material.select(index)
+            except ForwardMaterialError as exc:
+                return "", True, str(exc)
+            selected_messages = selected.messages
+            rest = remainder
+    forward_text = "\n\n".join(item.text for item in selected_messages if item.text).strip()
+    has_forward = bool(getattr(material, "is_forward", False) or _forward_material_hint(event))
+    return forward_text, has_forward, ""
+
+
 async def fill_command_prompt_from_forward(
     event: Any, message: str, *, allow_index: bool = False,
 ) -> tuple[str, str]:
     """Fill an inline command prompt from a referenced merged forward.
 
-    Returns ``(message, error_message)``.  Ordinary non-forward messages are a
-    no-op.  Expansion runs at most once per event and is cached on it.
+    Returns ``(message, error_message)``.  Current-turn ``message`` is placed
+    *before* forward text (separated by a blank line) so the user's own words
+    lead and forward numbers are not mistaken for a leading batch count by
+    callers that still inspect the combined string.
     """
     text = str(message or "").strip()
     material = cached_forward_materials(event)
@@ -638,6 +688,4 @@ async def fill_command_prompt_from_forward(
             text = rest
     if not text:
         return forward_text, ""
-    # Keep the forward's original line breaks (e.g. positive + blank line +
-    # negative prompt); merge_quoted_prompt collapses them when merging options.
-    return f"{forward_text}\n{text}", ""
+    return f"{text}\n\n{forward_text}", ""

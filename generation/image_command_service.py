@@ -2,19 +2,26 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 import re
-from typing import Any, AsyncGenerator, Dict, List, Optional
+from typing import Any, AsyncGenerator, Dict, List, Optional, Tuple
 
 from ..core.prompt_data import PromptDataError
 from ..core.prompt_pack import PromptPackError
-from ..core.utils import extract_command_message
-from .forward_materials import fill_command_prompt_from_forward
+from ..core.utils import (
+    _clean_generation_prompt_mentions,
+    clean_quoted_material_prompt,
+    extract_command_message,
+    extract_quote_text,
+)
+from ..prompts.command_parser import ParsedImageCommand, REFERENCE_ASPECT
+from .forward_materials import forward_command_material_text
 from ..features.qq_markdown import reply_result
-from ..prompts.command_parser import REFERENCE_ASPECT
 from ..prompts.random_image_pool import (
     parse_random_request, random_prompt_metadata, sample_random_image_prompts,
 )
 from .auto_image_router import AutoImageRouter
+from .image_prompt_service import ImagePromptService
 from .task_service import start_command_task_async
 
 
@@ -23,6 +30,38 @@ class ImageCommandService:
 
     def __init__(self, plugin: Any) -> None:
         self.plugin = plugin
+
+    async def _parse_event_image_command(
+        self,
+        event: Any,
+        command: Any,
+        fallback: str,
+        *,
+        allow_attached: bool = False,
+    ) -> Tuple[Optional[ParsedImageCommand], str]:
+        """Parse controls from inline input only; treat quote/forward as data."""
+        plugin = self.plugin
+        inline = _clean_generation_prompt_mentions(
+            extract_command_message(event, command, fallback, include_quote_text=False)
+        )
+        quote_material = _clean_generation_prompt_mentions(
+            clean_quoted_material_prompt(extract_quote_text(event))
+        )
+        forward_text, is_forward, forward_error = await forward_command_material_text(event, inline)
+        material = forward_text if (is_forward and forward_text) else quote_material
+        has_forward = bool(is_forward and forward_text)
+        service = ImagePromptService(plugin)
+        parsed = service.cached_image_command(
+            event,
+            command,
+            fallback,
+            allow_attached=allow_attached,
+            material_prompt=material,
+            has_forward_material=has_forward,
+        )
+        if not parsed.inline_prompt and not parsed.material_prompt and not parsed.prompt and forward_error:
+            return None, forward_error
+        return parsed, ""
 
     async def random_image(self, event: Any, *fallback_parts: str) -> AsyncGenerator[Any, None]:
         """Draw distinct bundled prompts as text-to-image, regardless of their content."""
@@ -113,20 +152,13 @@ class ImageCommandService:
         plugin = self.plugin
         plugin._claim_media_command_event(event)
         fallback = " ".join(item for item in fallback_parts if item).strip()
-        message = extract_command_message(event, ("画", "生图"), fallback, include_quote_text=True)
-        message, forward_error = await fill_command_prompt_from_forward(event, message)
-        if forward_error and not message:
-            yield reply_result(plugin, event, f"暂时无法读取合并转发内容：{forward_error}")
+        parsed, parse_error = await self._parse_event_image_command(event, ("画", "生图"), fallback)
+        if parsed is None:
+            yield reply_result(plugin, event, f"暂时无法读取合并转发内容：{parse_error}")
             return
-        full_request = message
-        typed_inline = extract_command_message(event, ("画", "生图"), fallback, include_quote_text=False)
-        # Quoted, merged or forwarded text is prompt data, not command syntax:
-        # a leading ``4 adult anime women`` must never become the image count.
-        message, requested_count = plugin._extract_command_count(
-            message, allow_trailing=True,
-            allow_legacy=bool(plugin._typed_prompt_body(typed_inline)),
-        )
-        message, model_request = plugin._extract_model_option(message)
+        message = parsed.prompt
+        requested_count = parsed.requested_count
+        model_request = parsed.model_request
         model_error = plugin._command_model_error(event, model_request)
         if model_error:
             yield reply_result(plugin, event, model_error)
@@ -144,8 +176,19 @@ class ImageCommandService:
                 "selfie": "selfie", "group": "group_selfie", "cos": "look_cos",
                 "legs": "look_legs", "look": "look_you",
             }[route.mode])
-            request = re.sub(r"^(?:看看COS|看看腿|看看你|自拍|合影|合照)\s*", "", full_request, flags=re.I)
-            workflow_options = {"auto_request": request}
+            request_body = re.sub(
+                r"^(?:看看COS|看看腿|看看你|自拍|合影|合照)\s*",
+                "", parsed.inline_prompt, flags=re.I,
+            ).strip() or parsed.prompt
+            selfie_parsed = replace(
+                parsed,
+                inline_prompt=request_body,
+                prompt=request_body,
+            )
+            workflow_options = {
+                "auto_request": selfie_parsed,
+                "parsed_command": selfie_parsed,
+            }
             if route.use_sender_avatar:
                 refs, ref_error = await router.references(event, original_prompt, route)
                 if ref_error:
@@ -224,6 +267,8 @@ class ImageCommandService:
                 "template_randomize": template_randomize,
                 "template_unresolved": rendered.get("unresolved") or [],
                 "preset_name": preset_name,
+                "count_source": parsed.count_source,
+                "prompt_source": parsed.prompt_source,
                 "generation_mode": "img2img" if refs else "text2img",
                 "routing_source": route.source,
                 "use_sender_avatar": route.use_sender_avatar,
@@ -239,17 +284,13 @@ class ImageCommandService:
         plugin = self.plugin
         plugin._claim_media_command_event(event)
         fallback = " ".join(item for item in fallback_parts if item).strip()
-        message = extract_command_message(event, "文生图", fallback, include_quote_text=True)
-        message, forward_error = await fill_command_prompt_from_forward(event, message)
-        if forward_error and not message:
-            yield reply_result(plugin, event, f"暂时无法读取合并转发内容：{forward_error}")
+        parsed, parse_error = await self._parse_event_image_command(event, "文生图", fallback)
+        if parsed is None:
+            yield reply_result(plugin, event, f"暂时无法读取合并转发内容：{parse_error}")
             return
-        typed_inline = extract_command_message(event, "文生图", fallback, include_quote_text=False)
-        message, requested_count = plugin._extract_command_count(
-            message, allow_trailing=True,
-            allow_legacy=bool(plugin._typed_prompt_body(typed_inline)),
-        )
-        message, model_request = plugin._extract_model_option(message)
+        message = parsed.prompt
+        requested_count = parsed.requested_count
+        model_request = parsed.model_request
         model_error = plugin._command_model_error(event, model_request)
         if model_error:
             yield reply_result(plugin, event, model_error)
@@ -317,6 +358,8 @@ class ImageCommandService:
                 "template_unresolved": rendered.get("unresolved") or [],
                 "preset_name": preset_name,
                 "special_preset_variants": rendered_special_variants,
+                "count_source": parsed.count_source,
+                "prompt_source": parsed.prompt_source,
             },
             runner=runner,
         )
@@ -328,17 +371,13 @@ class ImageCommandService:
         plugin = self.plugin
         plugin._claim_media_command_event(event)
         fallback = " ".join(item for item in fallback_parts if item).strip()
-        message = extract_command_message(event, "图生图", fallback, include_quote_text=True)
-        message, forward_error = await fill_command_prompt_from_forward(event, message)
-        if forward_error and not message:
-            yield reply_result(plugin, event, f"暂时无法读取合并转发内容：{forward_error}")
+        parsed, parse_error = await self._parse_event_image_command(event, "图生图", fallback)
+        if parsed is None:
+            yield reply_result(plugin, event, f"暂时无法读取合并转发内容：{parse_error}")
             return
-        typed_inline = extract_command_message(event, "图生图", fallback, include_quote_text=False)
-        message, requested_count = plugin._extract_command_count(
-            message, allow_trailing=True,
-            allow_legacy=bool(plugin._typed_prompt_body(typed_inline)),
-        )
-        message, model_request = plugin._extract_model_option(message)
+        message = parsed.prompt
+        requested_count = parsed.requested_count
+        model_request = parsed.model_request
         model_error = plugin._command_model_error(event, model_request)
         if model_error:
             yield reply_result(plugin, event, model_error)
@@ -406,6 +445,8 @@ class ImageCommandService:
                 "reference_image_count": len(refs),
                 "special_preset_variants": special_variants,
                 "preset_name": preset_name,
+                "count_source": parsed.count_source,
+                "prompt_source": parsed.prompt_source,
             },
             runner=runner,
             reference_images=refs,

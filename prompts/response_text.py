@@ -9,6 +9,50 @@ from collections.abc import Callable
 from ..core.utils import redact_sensitive_text
 
 
+_RETRY_MESSAGES = {
+    "model_unavailable": "重绘需要的文本模型暂不可用。请检查模型配置后再试，本次未提交重绘。",
+    "model_call_failed": "整理重绘要求时，文本模型调用失败。请稍后再试，本次未提交重绘。",
+    "image_call_failed": "整理重绘要求时，带图调用失败。请稍后再试或检查模型的图片输入设置，本次未提交重绘。",
+    "invalid_output": "模型返回的重绘方案不完整或格式有误。请换个说法再试，本次未提交重绘。",
+    "invalid_input": "重绘材料无法处理。请精简要求或减少参考图后再试，本次未提交重绘。",
+    "reference_invalid": "没有找到可用的原图或参考图。请重新上传图片，或换个说法描述完整画面，本次未提交重绘。",
+    "identity_binding": "人物和参考图的关系没能确认。请换个说法说明每张图对应谁，或补一张清晰头像，本次未提交生图。",
+    "generation_failed": "图片生成失败。请查看任务详情中的失败原因，再决定是否重试。",
+    "delivery_unknown": "图片已生成，发送回执未知。请先查看聊天记录，避免重复生成。",
+    "preparation_timeout": "读取图片或整理重绘要求超时。请先查看生图任务，避免重复提交。",
+}
+
+
+def retry_error_message(code: str) -> str:
+    """Select fixed chat text without forwarding provider responses or prompts."""
+    return _RETRY_MESSAGES.get(code, "重绘准备失败。请检查原图和修改要求，本次未提交重绘。")
+
+
+def retry_error_code(text: str) -> str:
+    """Classify legacy errors that reach the chat formatter as plain strings."""
+    if any(token in text for token in ("回执未知", "投递结果未知", "发送结果未知", "delivery_unknown")):
+        return "delivery_unknown"
+    if "重绘规划或引用读取超时" in text:
+        return "preparation_timeout"
+    if any(token in text for token in ("引用图片已失效", "引用图片读取失败", "参考图已失效", "参考图片数据无效")):
+        return "reference_invalid"
+    if "重绘规划失败" in text or "重绘计划" in text:
+        if any(token in text for token in ("没有可用的原始画面", "没有可用参考图片", "缺少有效图片数据")):
+            return "reference_invalid"
+        if any(token in text for token in ("输入过长", "历史修订数据", "参考图片最多")):
+            return "invalid_input"
+        if "未配置" in text or "模型不可用" in text:
+            return "model_unavailable"
+        if "带图调用失败" in text:
+            return "image_call_failed"
+        if "调用失败" in text:
+            return "model_call_failed"
+        return "invalid_output"
+    if text.strip("。！! ") in {"生图失败", "图片生成失败", "生成失败", "generation_failed"}:
+        return "generation_failed"
+    return ""
+
+
 def command_model_name(value: str) -> str:
     """Return only the model portion for chat command captions."""
     text = str(value or "").strip()
@@ -163,20 +207,23 @@ def friendly_user_error_message(
     text = str(error or "").strip()
     if not text:
         return fallback or "我刚刚没抓稳这个感觉，换个方向再试试好不好。"
+    code = retry_error_code(text)
+    if code:
+        return retry_error_message(code)
     # Internal identity/planning diagnostics (candidate IDs, mention checks,
     # retry-plan validation) must never be shown in chat. Keep the technical
     # detail in logs and give the user a short, actionable sentence instead.
     internal_markers = (
         "人物与参考图绑定失败", "不可绑定的身份", "未使用昵称代替头像",
         "平台身份标记", "身份规划", "身份参考图", "完整提示词超长",
-        "参考图片数据无效", "重绘规划失败", "重绘计划", "输出无效",
+        "输出无效",
         "模型选择了", "已有身份绑定", "候选列表",
         "身份角色", "图片角色", "参考图角色", "参考图序号",
         "选中身份头像", "无法安全读取选中身份头像", "人物头像加入后",
         "模型返回了无效", "必须包含 image_index", "绑定材料",
     )
     if any(marker in text for marker in internal_markers):
-        return "这次没画成，人物和参考图没对上；换个说法或补一张清晰头像再试试吧。"
+        return retry_error_message("identity_binding")
     audit_reason = re.search(r"(?:提示词审核未通过|图片内容审核未通过)[：:]\s*([\s\S]*)", text)
     if audit_reason:
         text = audit_reason.group(1).strip()

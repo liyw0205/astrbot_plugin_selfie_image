@@ -319,6 +319,19 @@ def addressee_is_other_member(event: Any, bot_ids: Any = None) -> bool:
 
 
 def routing_request(event: Any, fallback: str) -> str:
+    try:
+        from ..core.utils import extract_event_text
+        from .image_prompt_service import cached_image_command
+        # Only use the command parse when the user actually sent a slash command
+        # in this message. For LLM tool calls the user text may be a chat message
+        # while ``fallback`` is the tool's explicit prompt argument.
+        raw_text = extract_event_text(event) or ""
+        is_command = bool(re.match(r"^\s*(?:@[^\s@]+\s+)*[/!！.]?\s*(?:画|生图|文生图|图生图)(?:\s|$)", raw_text))
+        parsed = cached_image_command(event) if is_command else None
+        if parsed is not None and is_command:
+            return parsed.inline_prompt or parsed.prompt or fallback
+    except Exception:
+        pass
     commands = ("画", "生图")
     if extract_command_mention_ids(event, commands) is not None:
         command_text = extract_command_message(event, commands, include_quote_text=True)

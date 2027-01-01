@@ -11,8 +11,15 @@ from __future__ import annotations
 
 import json
 import re
+import time
+import uuid
 from collections.abc import Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
+
+from ..prompts.response_text import retry_error_code, retry_error_message
+from .request_identity import generation_request_key
 
 
 MAX_RETRY_PLAN_INPUT_CHARS = 24_000
@@ -70,6 +77,99 @@ preserve/change 是字符串数组；reference_roles 中 image_index 必须为�
 
 class RetryPlanError(ValueError):
     """A retry cannot safely be submitted using the available planning result."""
+
+    def __init__(self, detail: str, *, code: str = "") -> None:
+        super().__init__(detail)
+        self.code = code or retry_error_code(detail) or "invalid_output"
+        self.user_message = retry_error_message(self.code)
+        self.diagnostic = {"code": self.code}
+
+
+# A mutable, request-local slot lets the framework report the actual provider
+# from inside asyncio.wait_for, without changing the text caller's signature.
+_PROVIDER: ContextVar[dict[str, str] | None] = ContextVar("retry_provider", default=None)
+_LAST_PROVIDER: ContextVar[str] = ContextVar("retry_last_provider", default="unknown")
+
+
+@contextmanager
+def retry_provider_scope():
+    """Track the provider used by nested text calls within one retry operation."""
+    existing = _PROVIDER.get()
+    if existing is not None:
+        yield existing
+        return
+    slot: dict[str, str] = {}
+    token = _PROVIDER.set(slot)
+    try:
+        yield slot
+    finally:
+        _PROVIDER.reset(token)
+
+
+def note_retry_provider(provider: Any) -> None:
+    slot = _PROVIDER.get()
+    label = None
+    if slot is None:
+        pass
+    else:
+        if provider is None:
+            slot["provider"] = "unavailable"
+            label = "unavailable"
+        else:
+            try:
+                if not isinstance(provider, str):
+                    config = getattr(provider, "provider_config", None)
+                    provider = _field(config, "id") or _field(provider, "id") or "unknown"
+                if (not re.fullmatch(r"[\w.-]{1,48}(?:/[\w.-]{1,48})?", provider)
+                        or re.search(r"(?i)sk-|token|secret|api[_-]?key|[\w-]{32}", provider)):
+                    provider = "redacted"
+                slot["provider"] = provider
+                label = provider
+            except Exception:
+                slot["provider"] = "unknown"
+                label = "unknown"
+    if label is None:
+        if provider is None:
+            label = "unavailable"
+        else:
+            try:
+                if not isinstance(provider, str):
+                    config = getattr(provider, "provider_config", None)
+                    provider = _field(config, "id") or _field(provider, "id") or "unknown"
+                label = provider if re.fullmatch(r"[\w.-]{1,48}(?:/[\w.-]{1,48})?", str(provider)) and not re.search(
+                    r"(?i)sk-|token|secret|api[_-]?key|[\w-]{32}", str(provider)) else "redacted"
+            except Exception:
+                label = "unknown"
+    _LAST_PROVIDER.set(label)
+
+
+def retry_failure(
+    plugin: Any, event: Any, code: str, *, cause: Exception | None = None,
+    started: float | None = None,
+) -> RetryPlanError:
+    """Build log-safe facts for preflight errors even before a task exists."""
+    error = cause if isinstance(cause, RetryPlanError) else RetryPlanError(retry_error_message(code), code=code)
+    try:
+        key = generation_request_key(plugin, event)
+    except Exception:
+        key = ""
+    facts = error.diagnostic
+    facts["request_id"] = key or uuid.uuid4().hex
+    facts["provider"] = (_PROVIDER.get() or {}).get("provider", "unknown")
+    if facts["provider"] == "unknown":
+        facts["provider"] = _LAST_PROVIDER.get()
+    facts["elapsed_ms"] = round((time.monotonic() - started) * 1000) if started is not None else None
+    root = cause.__cause__ if cause and cause.__cause__ else cause
+    if root is not None:
+        facts["reason"] = (
+            "timeout" if isinstance(root, TimeoutError) else
+            "connection" if isinstance(root, ConnectionError) else
+            "json" if isinstance(root, json.JSONDecodeError) else error.code
+        )
+        status = getattr(root, "status_code", None) or getattr(root, "status", None)
+        if type(status) is int and 100 <= status <= 599:
+            facts["http_status"] = status
+    return error
 
 
 def _field(obj: Any, key: str) -> Any:
@@ -189,7 +289,7 @@ def _parse_plan(response: Any, reference_count: int) -> dict[str, Any]:
         text = fenced.group(1)
     try:
         plan = json.loads(text, object_pairs_hook=_unique_object, parse_constant=_reject_constant)
-    except (ValueError, TypeError) as exc:
+    except (ValueError, TypeError, RecursionError) as exc:
         raise RetryPlanError("重绘规划失败：文本模型返回了无效 JSON。") from exc
     required = {"prompt", "generation_mode", "preserve", "change", "reference_roles", "aspect_ratio"}
     if not isinstance(plan, dict) or set(plan) != required:
@@ -249,6 +349,20 @@ async def plan_retry(
     Never substitutes history images for missing input refs, retries the LLM,
     or pretends that the old prompt is a successful semantic revision.
     """
+    started = time.monotonic()
+    token = _PROVIDER.set({})
+    try:
+        return await _plan_semantic_retry(plugin, event, base_prompt, feedback, refs, source_record)
+    except RetryPlanError as exc:
+        retry_failure(plugin, event, exc.code, cause=exc, started=started)
+        raise
+    finally:
+        _PROVIDER.reset(token)
+
+
+async def _plan_semantic_retry(
+    plugin: Any, event: Any, base_prompt: str, feedback: str, refs: Any, source_record: Any,
+) -> dict[str, Any]:
     caller = getattr(plugin, "_call_text_llm", None)
     if not callable(caller):
         raise RetryPlanError("重绘规划失败：未配置可用的文本模型。")
@@ -273,7 +387,7 @@ async def plan_retry(
     }
     try:
         request = json.dumps(payload, ensure_ascii=False)
-    except (TypeError, ValueError) as exc:
+    except (TypeError, ValueError, RecursionError) as exc:
         raise RetryPlanError("重绘规划失败：历史修订数据无法读取。") from exc
     if len(request) > MAX_RETRY_PLAN_INPUT_CHARS:
         raise RetryPlanError("重绘规划失败：重绘规划输入过长，未静默截断。")
@@ -283,5 +397,10 @@ async def plan_retry(
             timeout=60, allow_provider_fallback=False,
         )
     except Exception as exc:
-        raise RetryPlanError("重绘规划失败：文本模型调用失败，本次未提交重绘；请检查模型配置。") from exc
+        raise RetryPlanError(
+            "重绘规划失败：文本模型调用失败，本次未提交重绘。",
+            code="image_call_failed" if images else "model_call_failed",
+        ) from exc
+    if not response and (_PROVIDER.get() or {}).get("provider") == "unavailable":
+        raise RetryPlanError("重绘规划失败：未配置可用的文本模型。")
     return _parse_plan(response, len(images))

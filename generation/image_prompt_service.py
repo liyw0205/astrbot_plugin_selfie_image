@@ -2,9 +2,18 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
+from ..core.utils import (
+    REFERENCE_IMAGE_COMMANDS,
+    _clean_generation_prompt_mentions,
+    _command_inline_text,
+    clean_quoted_material_prompt,
+    extract_quote_text,
+)
 from ..prompts.command_parser import (
+    ParsedImageCommand,
+    build_parsed_image_command,
     command_tokens_for_count,
     expand_cos_user_text_with_preset,
     expand_user_text_with_preset,
@@ -22,6 +31,128 @@ from ..prompts.command_parser import (
     typed_prompt_body,
 )
 from ..prompts.group_prompt_pool import requested_group_aspect_ratio
+
+CACHED_IMAGE_COMMAND_ATTR = "_selfie_cached_image_command"
+_DEFAULT_COMMAND_NAMES = (*REFERENCE_IMAGE_COMMANDS, "看看cos")
+
+
+def _infer_command_names(event: Any) -> Tuple[str, ...]:
+    from ..core.utils import extract_event_text
+
+    text = extract_event_text(event) or ""
+    import re
+
+    stripped = re.sub(r"^\s*(?:@[^\s@]+\s*)+", "", text)
+    match = re.match(r"^[/!！.]?([^\s]+)", stripped)
+    if match:
+        head = match.group(1)
+        for name in _DEFAULT_COMMAND_NAMES:
+            if head.lower() == name.lower():
+                return (name,)
+    return ()
+
+
+def cached_image_command(
+    event: Any,
+    command: Any = None,
+    fallback: str = "",
+    *,
+    allow_attached: Optional[bool] = None,
+    allow_trailing: bool = True,
+    max_count: Optional[int] = None,
+    material_prompt: Optional[str] = None,
+    has_forward_material: Optional[bool] = None,
+    plugin: Any = None,
+) -> Optional[ParsedImageCommand]:
+    """Return cached current-turn :class:`ParsedImageCommand` for ``event``.
+
+    Never performs I/O and never parses quoted/forward text for controls.
+    Returns ``None`` when ``event`` is ``None`` or (without an explicit
+    ``command``) when the event carries no recognized image command and no
+    previously cached parse.
+    """
+    if event is None:
+        return None
+    cache: Dict[Any, ParsedImageCommand] = {}
+    try:
+        existing = getattr(event, CACHED_IMAGE_COMMAND_ATTR, None)
+        if isinstance(existing, dict):
+            cache = existing
+        elif isinstance(existing, ParsedImageCommand) and command is None:
+            return existing
+    except Exception:
+        pass
+
+    names: Tuple[str, ...]
+    if command is not None:
+        names = (command,) if isinstance(command, str) else tuple(command)
+    else:
+        names = _infer_command_names(event)
+        if not names:
+            for value in cache.values():
+                if isinstance(value, ParsedImageCommand):
+                    return value
+            return None
+        for cached_key in cache:
+            if isinstance(cached_key, tuple) and names[0].lower() in cached_key:
+                if material_prompt is None and has_forward_material is None and not fallback:
+                    return cache[cached_key]
+
+    key = tuple(str(name).lower() for name in names)
+    if material_prompt is None and has_forward_material is None and key in cache and not fallback:
+        return cache[key]
+
+    if max_count is None:
+        max_count = 1000
+        if plugin is not None:
+            try:
+                max_count = int(plugin.config.image_max_batch_count)
+            except Exception:
+                pass
+
+    allow_attached_flag = (
+        bool(allow_attached)
+        if allow_attached is not None
+        else any(name.lower() == "看看cos" for name in names)
+    )
+    inline_raw = _command_inline_text(event, names, fallback)
+    inline = _clean_generation_prompt_mentions(inline_raw)
+    quote_raw = extract_quote_text(event)
+    quote_clean = _clean_generation_prompt_mentions(clean_quoted_material_prompt(quote_raw))
+
+    material = material_prompt
+    is_forward = bool(has_forward_material)
+    if material is None:
+        try:
+            from .forward_materials import cached_forward_materials
+
+            fwd = cached_forward_materials(event)
+            if fwd is not None and (getattr(fwd, "is_forward", False) or getattr(fwd, "messages", None)):
+                fwd_text = "\n\n".join(m.text for m in fwd.messages if m.text).strip()
+                if fwd_text and getattr(fwd, "is_forward", False):
+                    material = fwd_text
+                    is_forward = True
+        except Exception:
+            pass
+        if material is None:
+            material = quote_clean
+            is_forward = False
+    material_clean = _clean_generation_prompt_mentions(str(material or "").strip())
+
+    parsed = build_parsed_image_command(
+        inline or fallback.strip(),
+        material_clean,
+        int(max_count),
+        allow_attached=allow_attached_flag,
+        allow_trailing=allow_trailing,
+        has_forward_material=is_forward,
+    )
+    try:
+        cache[key] = parsed
+        setattr(event, CACHED_IMAGE_COMMAND_ATTR, cache)
+    except Exception:
+        pass
+    return parsed
 
 
 class ImagePromptService:
@@ -67,6 +198,20 @@ class ImagePromptService:
     def extract_model_option(self, text: str) -> Tuple[str, str]:
         """Strip a ``-model`` option from a generation command."""
         return extract_model_option(text)
+
+    def cached_image_command(
+        self,
+        event: Any,
+        command: Any = None,
+        fallback: str = "",
+        **kwargs: Any,
+    ) -> Optional[ParsedImageCommand]:
+        """Return current-turn parsed command controls, never from material."""
+        config = getattr(self.plugin, "config", None)
+        max_count = getattr(config, "image_max_batch_count", None)
+        if max_count is not None:
+            kwargs.setdefault("max_count", max_count)
+        return cached_image_command(event, command, fallback, **kwargs)
 
     def typed_prompt_body(self, text: str) -> str:
         """Return only the prompt content the user typed themselves."""

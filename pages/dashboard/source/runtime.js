@@ -1162,6 +1162,7 @@ Source prompt:
         if ($('imagePromptEnTemplate')) $('imagePromptEnTemplate').value = String(img.image_prompt_en_template || '').trim() || DEFAULT_IMAGE_PROMPT_EN_TEMPLATE;
 
         $('priorityList').value = (CONFIG.enabled_image_model_priority || []).join('\n');
+        if ($('allowCrossModelFallback')) $('allowCrossModelFallback').checked = CONFIG.allow_cross_model_fallback === true;
         if ($('imageModelCallMode')) $('imageModelCallMode').value = ['sequence','random','fixed'].includes(CONFIG.image_model_call_mode) ? CONFIG.image_model_call_mode : 'sequence';
         renderAllChannelLists();
         refreshModelSelectors();
@@ -1226,6 +1227,7 @@ Source prompt:
       collectChannels();
       prunePriorityList('image');
       CONFIG.enabled_image_model_priority = textList('priorityList');
+      if ($('allowCrossModelFallback')) CONFIG.allow_cross_model_fallback = $('allowCrossModelFallback').checked;
       CONFIG.image_model_call_mode = ($('imageModelCallMode') && $('imageModelCallMode').value) || 'sequence';
       return CONFIG;
     }

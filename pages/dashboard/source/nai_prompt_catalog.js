@@ -31,7 +31,19 @@
     function naiPool() {
       return NAI_PROMPT_POOL === 'nsfw' ? 'nsfw' : 'sfw';
     }
+    let naiSavingPool = '', naiPoolFailure = '', naiStatusSeq = 0;
     function renderNaiPoolStatus() {
+      const active = $('presetNaiPoolActive'), apply = $('presetNaiPoolApply');
+      const serverSnapshot = typeof CONFIG_SERVER_SNAPSHOT !== 'undefined' ? CONFIG_SERVER_SNAPSHOT : null;
+      const confirmed = serverSnapshot?.image?.random_nai_pool === 'nsfw' ? 'nsfw' : 'sfw';
+      const available = naiPool() !== 'nsfw' || NAI_NSFW_STATUS?.installed;
+      if (apply) apply.disabled = !!naiSavingPool || !available || !serverSnapshot || confirmed === naiPool();
+      if (active) {
+        const missing = confirmed === 'nsfw' && NAI_NSFW_STATUS && !NAI_NSFW_STATUS.installed;
+        active.textContent = `命令用池：${serverSnapshot ? confirmed.toUpperCase() : '待确认'}`
+          + (missing ? '（包不可用）' : '') + (naiSavingPool ? `，正在保存 ${naiSavingPool.toUpperCase()}…` : naiPoolFailure);
+        active.classList.toggle('bad', !!naiPoolFailure || !!missing);
+      }
       const wrap = $('presetNaiPoolStatus');
       if (!wrap) return;
       const status = NAI_NSFW_STATUS;
@@ -55,17 +67,19 @@
       const counts = status.counts || {};
       const total = Number(counts['nai4.5'] || 0) + Number(counts['nai5'] || 0);
       const size = (Number(status.total_bytes || 0) / 1024 / 1024).toFixed(1);
-      wrap.textContent = `已安装 · ${Number(status.files || 0)} 个分片 · ${total} 条 · ${size} MB`
-        + (status.active ? ' · 当前生效' : '');
+      wrap.textContent = `已安装 · ${Number(status.files || 0)} 个分片 · ${total} 条 · ${size} MB`;
     }
     async function loadNaiNsfwStatus(force = false) {
       if (NAI_NSFW_STATUS && !force) { renderNaiPoolStatus(); return NAI_NSFW_STATUS; }
       if (NAI_NSFW_STATUS_REQUEST && !force) return NAI_NSFW_STATUS_REQUEST;
+      const seq = ++naiStatusSeq;
       const request = (async () => {
         try {
           const response = await api('/api/nai-prompts/nsfw/status');
+          if (seq !== naiStatusSeq) return NAI_NSFW_STATUS;
           NAI_NSFW_STATUS = response.data || null;
         } catch (error) {
+          if (seq !== naiStatusSeq) return NAI_NSFW_STATUS;
           NAI_NSFW_STATUS = {installed:false, error:error.message || 'NSFW 包状态读取失败'};
         } finally {
           if (NAI_NSFW_STATUS_REQUEST === request) NAI_NSFW_STATUS_REQUEST = null;
@@ -128,13 +142,13 @@
           showToast(task.message || 'NSFW 提示词包已安装', 'ok');
         } else if (task.status === 'failed' || task.status === 'cancelled') {
           safeStorageRemove('selfieNaiNsfwDownloadTask');
+          await loadNaiNsfwStatus(true);
           const wrap = $('presetNaiPoolStatus');
           if (wrap) {
             wrap.textContent = task.status === 'cancelled' ? '下载已取消' : (task.message || task.error || '下载失败');
             wrap.classList.toggle('bad', task.status === 'failed');
           }
           if (task.status === 'failed') showToast(task.message || task.error || '下载失败', 'bad');
-          await loadNaiNsfwStatus(true);
         } else {
           renderNaiPoolStatus();
         }
@@ -211,31 +225,42 @@
       }
     }
     async function persistNaiPoolChoice(pool) {
-      if (typeof persistConfigNow !== 'function') return;
+      if (typeof CONFIG_SERVER_SNAPSHOT === 'undefined' || naiSavingPool || !CONFIG_SERVER_SNAPSHOT || !['sfw','nsfw'].includes(pool)) return false;
+      if (pool === 'nsfw' && !NAI_NSFW_STATUS?.installed) return false;
+      naiSavingPool = pool;
+      naiPoolFailure = '';
+      renderNaiPoolStatus();
       try {
-        await persistConfigNow(false, '', {
-          quiet: true, toast: false, toastError: true,
-          patch: {image: {random_nai_pool: pool === 'nsfw' ? 'nsfw' : 'sfw'}},
+        return await enqueueConfigWrite(async () => {
+          const res = await api('/api/config', {method:'POST', body:JSON.stringify(configWriteBody({image:{random_nai_pool:pool}}))});
+          if (!res.data?.image || res.data.image.random_nai_pool !== pool) throw new Error('服务端未确认提示词池');
+          if (Number(res.revision) > 0) CONFIG_REVISION = Number(res.revision);
+          rememberConfigServerSnapshot(res.data);
+          CONFIG.image = {...CONFIG.image, random_nai_pool:pool};
+          showToast(`命令用池已设为 ${pool.toUpperCase()}`, 'ok');
+          return true;
         });
       } catch (error) {
-        showToast(error.message || '切换提示词池失败', 'bad');
+        naiPoolFailure = error.status === 409 ? '，配置冲突，请核对后重新应用' : '，保存未确认，请刷新核对';
+        await loadConfig(true);
+        return false;
+      } finally {
+        naiSavingPool = '';
+        renderNaiPoolStatus();
       }
     }
     async function switchNaiPool(pool) {
       NAI_PROMPT_POOL = pool === 'nsfw' ? 'nsfw' : 'sfw';
       NAI_POOL_USER_SET = true;
+      renderNaiPoolStatus();
       if ($('presetNaiPromptPool')) $('presetNaiPromptPool').value = NAI_PROMPT_POOL;
       clearNaiPromptCache();
       await loadNaiNsfwStatus();
       if (NAI_PROMPT_POOL === 'nsfw' && !NAI_NSFW_STATUS?.installed) {
-        $('presetNaiPromptList').innerHTML = '<div class="status">点击「下载 NSFW 包」后可浏览；下载完成后随机 NAI 命令会自动切换。</div>';
+        $('presetNaiPromptList').innerHTML = '<div class="status">下载 NSFW 包后可浏览。要用于随机命令，请再点击「设为命令用池」。</div>';
         $('presetNaiPromptPager').innerHTML = '';
         presetManagerStatus('NSFW 提示词包未安装');
         return;
-      }
-      await persistNaiPoolChoice(NAI_PROMPT_POOL);
-      if (typeof CONFIG === 'object' && CONFIG) {
-        CONFIG.image = {...(CONFIG.image || {}), random_nai_pool: NAI_PROMPT_POOL};
       }
       await loadManagedNaiPrompts();
     }

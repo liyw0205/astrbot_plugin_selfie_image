@@ -268,6 +268,7 @@
           }
           rememberConfigServerSnapshot(CONFIG);
           markConfigLoaded();
+          if (typeof renderNaiPoolStatus === 'function' && typeof NAI_NSFW_STATUS !== 'undefined' && NAI_NSFW_STATUS) renderNaiPoolStatus();
           fillForms();
           renderProxyList();
           return CONFIG;
@@ -301,6 +302,9 @@
         const before = JSON.stringify(baseline[key]);
         const after = JSON.stringify(current[key]);
         if (before !== after) patch[key] = cloneConfigValue(current[key]);
+        // Only the explicit pool action writes this field. An older autosave
+        // snapshot may still be queued when the pool change is acknowledged.
+        if (key === 'image' && patch.image) delete patch.image.random_nai_pool;
       }
       return patch;
     }
@@ -317,7 +321,7 @@
     }
     async function reloadConfigAfterConflict() {
       CONFIG_MUTATION_SEQ += 1;
-      await loadConfig();
+      await loadConfig(true);
       showToast('配置已被其他页面更新，已重新读取，请确认后再保存', 'info');
     }
     async function exportJsonConfig() {
@@ -445,7 +449,7 @@
           // Quiet autosave for form and channel-list changes
           quiet: reason === 'form' || reason === 'channel-list',
           patchDomains: reason === 'form'
-            ? ['permission', 'image', 'schedule', 'enabled_image_model_priority', 'image_model_call_mode']
+            ? ['permission', 'image', 'schedule', 'enabled_image_model_priority', 'image_model_call_mode', 'allow_cross_model_fallback']
             : null,
         });
       }, options.delay != null ? options.delay : (reason === 'form' ? 900 : 650));

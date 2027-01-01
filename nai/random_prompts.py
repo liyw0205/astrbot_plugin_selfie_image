@@ -147,6 +147,7 @@ def _build_items(rows: list[dict], model: str, label: str) -> tuple[RandomNaiPro
 def clear_random_nai_cache() -> None:
     load_random_nai_prompts.cache_clear()
     load_random_nai_nsfw_prompts.cache_clear()
+    _sfw_candidates.cache_clear()
 
 
 def parse_random_nai_count(message: str, maximum: int, command: str) -> int:
@@ -165,14 +166,50 @@ def _sfw_data_complete(path: Path) -> bool:
     return True
 
 
+# A conservative tag screen, not an image safety guarantee. Never inspect
+# negative captions, which commonly list exactly the terms being excluded.
+_EXPLICIT_TAG = re.compile(
+    r"\b(?:nsfw|uncensored|explicit|porn(?:ographic|ography)?|nude|naked|nudity|topless|bottomless|"
+    r"nipples?|areolae?|genitals?|penis|pussy|vagina|anus|breasts out|sex|intercourse|"
+    r"fellatio|blowjob|masturbation|orgasm|ejaculation|cum|dildo|penetration)\b"
+    r"|裸体|全裸|露点|露乳|乳头|性器官|性交|色情"
+)
+_WEIGHT = re.compile(r"([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*::|::")
+
+
+def _has_explicit_positive(text: str) -> bool:
+    text = unicodedata.normalize("NFKC", text).casefold().replace("_", " ")
+    if not _EXPLICIT_TAG.search(text):
+        return False
+    # A positive subgroup inside a negative/zero-weight group is still excluded.
+    enabled = [True]
+    start = 0
+    for marker in _WEIGHT.finditer(text):
+        if enabled[-1] and _EXPLICIT_TAG.search(text, start, marker.start()):
+            return True
+        if marker[1] is not None:
+            enabled.append(enabled[-1] and float(marker[1]) > 0)
+        elif len(enabled) > 1:
+            enabled.pop()
+        start = marker.end()
+    return enabled[-1] and bool(_EXPLICIT_TAG.search(text, start))
+
+
+@lru_cache(maxsize=2)
+def _sfw_candidates(items: tuple[RandomNaiPrompt, ...]) -> tuple[RandomNaiPrompt, ...]:
+    return tuple(item for item in items if not _has_explicit_positive(item.positive)
+                 and not any(_has_explicit_positive(c.prompt) for c in item.character_prompts))
+
+
 def sample_random_nai_prompts(model: str, count: int, pool: str = "sfw", data_dir: str = "") -> tuple[RandomNaiPrompt, ...]:
-    if normalize_pool(pool) == "nsfw":
+    pool = normalize_pool(pool)
+    if pool == "nsfw":
         items = load_random_nai_nsfw_prompts(model, data_dir)
     else:
         if data_dir and not _sfw_data_complete(data_path()):
             ensure_sfw_available(data_dir)
         try:
-            items = load_random_nai_prompts(model)
+            items = _sfw_candidates(load_random_nai_prompts(model))
         except PromptDataError as exc:
             if data_dir:
                 from ..core import prompt_pack
@@ -180,6 +217,8 @@ def sample_random_nai_prompts(model: str, count: int, pool: str = "sfw", data_di
                     prompt_pack.corrupt_pack_message(data_dir, "random_nai_sfw", exc)
                 ) from exc
             raise
+    if not items:
+        raise PromptDataError(f"{MODEL_LABELS[model]} {POOL_LABELS[pool]}池没有可用提示词，请检查提示词包。")
     if count < 1 or count > len(items):
         raise ValueError(f"该版本仅有 {len(items)} 条提示词，请减少数量。")
     return tuple(random.sample(items, count))

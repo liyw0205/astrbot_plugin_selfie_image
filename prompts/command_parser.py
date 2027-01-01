@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from typing import Any, Iterable, List, Tuple
 
 from ..core.utils import normalize_aspect_ratio_value, normalize_image_aspect_value, normalize_image_resolution_value, parse_image_dimensions
@@ -625,6 +626,249 @@ def merge_quoted_prompt(inline: str, quoted: str, *, allow_attached_count: bool 
         quoted = _PROMPT_RESOLUTION_FIELD_RE.sub(" ", quoted)
         quoted = _PROMPT_RESOLUTION_TIER_RE.sub(" ", quoted)
     return " ".join(f"{quoted} {inline}".split())
+
+
+@dataclass(frozen=True)
+class ParsedImageCommand:
+    """Current-turn image command controls separated from quoted material.
+
+    ``inline_prompt`` holds the user's own prompt text after removing current
+    count/model controls.  ``material_prompt`` is quoted or forwarded text kept
+    verbatim as prompt data (never re-scanned for ``-c`` or legacy counts).
+    ``prompt`` is the prompt body downstream preset/template expansion should
+    use; ``count_source`` and ``prompt_source`` describe provenance for records.
+    """
+
+    inline_prompt: str = ""
+    material_prompt: str = ""
+    prompt: str = ""
+    requested_count: int = 1
+    model_request: str = ""
+    count_source: str = "default"
+    prompt_source: str = "inline"
+
+
+def _extract_inline_count_with_source(
+    text: str,
+    max_count: int,
+    *,
+    allow_attached: bool = False,
+    allow_trailing: bool = True,
+) -> Tuple[str, int, str]:
+    """Mirror :func:`extract_command_count` on current-turn text with provenance."""
+    tokens = command_tokens_for_count(text)
+    if not tokens:
+        return "", 1, "default"
+    remaining, count = extract_explicit_count_option(tokens)
+    if count:
+        return " ".join(remaining).strip(), normalize_count(count, max_count), "explicit_option"
+    prefix_length = 3 if allow_trailing or allow_attached else 2
+    for index in range(min(prefix_length, len(tokens))):
+        if re.search(r"[,，]|::", tokens[index]):
+            break
+        if index and tokens[index - 1].startswith("-"):
+            continue
+        if is_prompt_quantity(tokens, index):
+            continue
+        count = parse_count_token(tokens[index])
+        if not count and allow_attached:
+            remainder, count = split_attached_count_token(tokens[index])
+            if count:
+                rest = [token for pos, token in enumerate(tokens) if pos != index]
+                if remainder:
+                    rest.insert(index, remainder)
+                return " ".join(rest).strip(), normalize_count(count, max_count), "legacy_attached"
+            continue
+        if count:
+            rest = [token for pos, token in enumerate(tokens) if pos != index]
+            return " ".join(rest).strip(), normalize_count(count, max_count), "legacy_count"
+    return " ".join(tokens).strip(), 1, "default"
+
+
+def parse_inline_image_controls(
+    inline_text: str,
+    max_count: int,
+    *,
+    allow_attached: bool = False,
+    allow_trailing: bool = True,
+) -> Tuple[str, int, str, str]:
+    """Parse count and ``-model`` controls from current-turn text only.
+
+    Returns ``(body, requested_count, model_request, count_source)``.  Material
+    from quotes or forwards must never be passed to this function.
+    """
+    raw = str(inline_text or "").strip()
+    body, count, count_source = _extract_inline_count_with_source(
+        raw,
+        max_count,
+        allow_attached=allow_attached,
+        allow_trailing=allow_trailing,
+    )
+    body, model_request = extract_model_option(body)
+    return body, count, model_request, count_source
+
+
+def inline_typed_prose(text: str) -> str:
+    """Return current-turn text with controls (count/model/aspect/format/template) removed."""
+    body = re.sub(r"(?:张|次|幅|组)\s*$", "", str(text or "").strip()).strip()
+    try:
+        body, _ = extract_output_format(body)
+    except ValueError:
+        pass
+    body, _, _ = parse_prompt_options(body)
+    body, _values, _random = extract_template_options(body)
+    return re.sub(r"(?:张|次|幅|组)\s*$", "", body.strip()).strip()
+
+
+def build_parsed_image_command(
+    inline_text: str,
+    material_prompt: str,
+    max_count: int,
+    *,
+    allow_attached: bool = False,
+    allow_trailing: bool = True,
+    has_forward_material: bool = False,
+) -> ParsedImageCommand:
+    """Assemble a :class:`ParsedImageCommand` before merging materials.
+
+    Count and ``-model`` come exclusively from ``inline_text``.  Prompt text
+    uses ``inline_prompt`` when the user wrote prose this turn; otherwise the
+    quoted/forward ``material_prompt`` supplies the prose without being parsed
+    for controls (so a leading ``4`` in material stays in the prompt).
+    """
+    material = re.sub(r"[ \t]+", " ", str(material_prompt or "").strip())
+    body, count, model_request, count_source = parse_inline_image_controls(
+        inline_text,
+        max_count,
+        allow_attached=allow_attached,
+        allow_trailing=allow_trailing,
+    )
+    prose = inline_typed_prose(body)
+    material_kind = "forward" if has_forward_material else "quote"
+
+    if prose and material:
+        # User supplied their own prose this turn: current text leads, material
+        # is separate (only forward supplements join by default; quoted text is
+        # available separately via ``material_prompt`` like before).
+        if has_forward_material:
+            prompt = f"{body}\n{material}".strip()
+        else:
+            prompt = body
+        prompt_source = "inline"
+    elif prose:
+        prompt = body
+        prompt_source = "inline"
+    elif material:
+        # Apply non-count, non-model option overrides (aspect/resolution/format)
+        # on the material's option controls without scanning it for counts.
+        cleaned_material_body = re.sub(r"(?<!\S)-c(?:\s*[=:]\s*|\s+)[0-9０-９]{1,3}(?:张|次|幅)?(?=\s|$)", " ", material)
+        # Command option tokens inside material are prompt noise, never controls
+        # and never drawing text. Strip ``-model X`` / ``--model X`` as well.
+        cleaned_material_body = re.sub(r"(?<!\S)--?model(?:\s*[=:]\s*|\s+)(?:\"[^\"]*\"|'[^']*'|\S+)", " ", cleaned_material_body)
+        cleaned_material_body = re.sub(r"\s+", " ", cleaned_material_body).strip()
+        prompt = apply_inline_options_to_material(body, cleaned_material_body)
+        prompt_source = material_kind
+    else:
+        prompt = body
+        prompt_source = material_kind if material else ("inline_controls" if str(inline_text or "").strip() else "empty")
+
+    return ParsedImageCommand(
+        inline_prompt=body,
+        material_prompt=material,
+        prompt=prompt,
+        requested_count=count,
+        model_request=model_request,
+        count_source=count_source,
+        prompt_source=prompt_source,
+    )
+
+
+def _inline_option_suffix(inline_text: str) -> str:
+    """Extract only current-turn ``--option`` controls to override material."""
+    text = str(inline_text or "")
+    options: List[str] = []
+    for match in _PROMPT_OPTION_RE.finditer(text):
+        if match.group(2):
+            options.append(f"--{match.group(1)} {match.group(2)}")
+    if _COMMAND_RESOLUTION_RE.search(text):
+        for match in _COMMAND_RESOLUTION_RE.finditer(text):
+            options.append(f"--res {match.group(1)}")
+    return " ".join(options)
+
+
+def apply_inline_options_to_material(body_without_count: str, material: str) -> str:
+    """Override material geometry/format options with current-turn options.
+
+    Only option tokens are read from ``material`` for override purposes; bare
+    numbers and ``-c`` inside material are never extracted as counts.  Current
+    count controls never touch material digits.
+    """
+    overrides: List[str] = []
+    inline_text = str(body_without_count or "")
+    for match in _PROMPT_OPTION_RE.finditer(inline_text):
+        key = match.group(1).lower().replace("-", "_")
+        if key in _ASPECT_OPTIONS | _RESOLUTION_OPTIONS | {"format", "output_format"} and match.group(2):
+            overrides.append(f"--{match.group(1)} {match.group(2)}")
+    for match in _COMMAND_RESOLUTION_RE.finditer(inline_text):
+        overrides.append(f"--res {match.group(1)}")
+    try:
+        inline_fmt_clean, inline_fmt = extract_output_format(inline_text)
+    except ValueError:
+        inline_fmt_clean, inline_fmt = inline_text, ""
+    if inline_fmt and "--format" not in " ".join(overrides).lower():
+        overrides.append(f"--format {inline_fmt}")
+
+    # Strip conflicting option tokens from material while preserving its prose
+    # and leading digits (including ``4 adult anime women``).
+    cleaned_material = material
+    override_keys = set()
+    for opt in overrides:
+        key = opt.split()[0].lstrip("-").lower().replace("-", "_")
+        if key in _ASPECT_OPTIONS:
+            override_keys |= _ASPECT_OPTIONS
+        elif key in _RESOLUTION_OPTIONS:
+            override_keys |= _RESOLUTION_OPTIONS
+        elif key in {"format", "output_format"}:
+            override_keys |= {"format", "output_format"}
+
+    if override_keys:
+        cleaned_material = _COMMAND_RESOLUTION_RE.sub(" ", cleaned_material) if override_keys & _RESOLUTION_OPTIONS else cleaned_material
+
+        def _keep(match: re.Match[str]) -> str:
+            key = match.group(1).lower().replace("-", "_")
+            if key in override_keys and match.group(2):
+                return " "
+            return match.group(0)
+
+        cleaned_material = _PROMPT_OPTION_RE.sub(_keep, cleaned_material)
+        if override_keys & {"format", "output_format"}:
+            cleaned_material = _OUTPUT_FORMAT_RE.sub(" ", cleaned_material)
+        # Preserve template options and whitespace collapse
+        cleaned_material = re.sub(r"\s+", " ", cleaned_material).strip()
+
+    result = cleaned_material
+    if overrides:
+        result = f"{cleaned_material} {' '.join(overrides)}".strip()
+    # Template variable overrides from inline (e.g. ``--场景 海边``) are already
+    # in body_without_count only if no geometry options; append any non-geometry
+    # template options so inline still wins.
+    inline_templates, _ = _non_geometry_template_options(inline_text)
+    if inline_templates:
+        result = f"{result} {inline_templates}".strip()
+    return result
+
+
+def _non_geometry_template_options(text: str) -> Tuple[str, bool]:
+    found: List[str] = []
+    pattern = re.compile(
+        r"(?<!\S)--(?P<name>[^\s=]+)(?:\s*=\s*|\s+)(?P<value>\"[^\"]*\"|'[^']*'|[^\s]+)"
+    )
+    for match in pattern.finditer(str(text or "")):
+        raw_name = match.group("name")
+        key = TEMPLATE_OPTION_ALIASES.get(raw_name, TEMPLATE_OPTION_ALIASES.get(raw_name.lower(), ""))
+        if key:
+            found.append(match.group(0))
+    return " ".join(found), bool(found)
 
 
 def parse_prompt_options(

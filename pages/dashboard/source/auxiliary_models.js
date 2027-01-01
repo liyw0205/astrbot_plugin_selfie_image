@@ -1,5 +1,13 @@
     const AUXILIARY_MODEL_SELECT_IDS = new Set(['promptAuditModel', 'outputAuditModel', 'ocrModel', 'reversePromptModel', 'promptEnModel']);
     const AUXILIARY_MODEL_TEST_PENDING = new Set();
+    const AUX_RESULTS = new Map();
+    const AUX_LABELS = {chat:'文本', vision:'识图', json:'JSON', tools:'工具'};
+    const AUX_STATES = {unknown:'未检测', temporary:'暂时失败', unsupported:'不支持', supported:'通过'};
+    function auxiliaryResultText(modelId, mode) {
+      const item = AUX_RESULTS.get(modelId)?.[mode];
+      if (!item?.checked_at) return '未检测';
+      return `${AUX_STATES[item.status]} ${Number(item.elapsed_seconds).toFixed(2)}s`;
+    }
     /* Lucide static 0.468.0 MessageSquare and Image, ISC License.
      * Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022
      * as part of Feather (MIT). All other copyright (c) for Lucide are held
@@ -19,6 +27,16 @@
       chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
       vision: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
     };
+    if (!window.__selfieCapabilityProbeBound) {
+      window.__selfieCapabilityProbeBound = true;
+      document.addEventListener('click', event => {
+        const btn = event.target.closest('[data-model-capability]');
+        if (!btn || btn.disabled) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        void testAuxiliaryModel(btn.dataset.modelId, btn.dataset.modelCapability);
+      }, true);
+    }
     function auxiliaryModelId(channel, model) {
       const encode = value => encodeURIComponent(value).replace(/[!'()*]/g, char => '%' + char.charCodeAt(0).toString(16).toUpperCase());
       return `auxiliary:${encode(channel.id || channel.name)}/${encode(model)}`;
@@ -62,16 +80,23 @@
     function auxiliaryModelTestButtons(option) {
       if (!option.value || option.dataset.modelTestable !== 'true') return '';
       const pending = AUXILIARY_MODEL_TEST_PENDING.has(option.value);
-      return ['chat', 'vision'].map(mode => {
-        const label = mode === 'chat' ? '测试 Chat' : '测试识图（Logo）';
-        return `<button type="button" class="icon-button select-picker-model-test" data-model-test="${mode}" data-model-id="${escapeHtml(option.value)}" title="${label}" aria-label="${label}：${escapeHtml(option.text)}" aria-busy="${pending}" ${pending ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${AUXILIARY_TEST_ICONS[mode]}</svg></button>`;
+      return Object.entries(AUX_LABELS).map(([mode, label]) => {
+        const result = auxiliaryResultText(option.value, mode);
+        const attr = (mode === 'chat' || mode === 'vision')
+          ? `data-model-test="${mode}"` : `data-model-capability="${mode}"`;
+        const icon = AUXILIARY_TEST_ICONS[mode]
+          ? `<svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="${AUXILIARY_TEST_ICONS[mode]}"/></svg>` : '';
+        return `<button type="button" class="select-picker-model-test" ${attr} data-model-id="${escapeHtml(option.value)}" title="检测${label}：${escapeHtml(option.text)}（${escapeHtml(result)}）" aria-label="检测${label}：${escapeHtml(option.text)}" aria-busy="${pending}" ${pending ? 'disabled' : ''}>${icon}${label}<small>${escapeHtml(result)}</small></button>`;
       }).join('');
     }
     function syncAuxiliaryTestButtons(modelId) {
-      for (const button of document.querySelectorAll('[data-model-test]')) {
+      for (const button of document.querySelectorAll('[data-model-test],[data-model-capability]')) {
         if (button.dataset.modelId !== modelId) continue;
         button.disabled = AUXILIARY_MODEL_TEST_PENDING.has(modelId);
         button.setAttribute('aria-busy', String(button.disabled));
+        const mode = button.dataset.modelTest || button.dataset.modelCapability;
+        const small = button.querySelector('small');
+        if (small) small.textContent = auxiliaryResultText(modelId, mode);
       }
     }
     async function testAuxiliaryModel(modelId, mode) {
@@ -93,7 +118,10 @@
         ]);
         const data = res.data || {};
         const elapsed = Number.isFinite(Number(data.elapsed_seconds)) ? Math.max(0, Number(data.elapsed_seconds)) : (performance.now() - started) / 1000;
-        const toast = showToast(`${row.label}\n${elapsed.toFixed(2)} s · ${mode === 'chat' ? 'Chat' : '识图'}\n${String(data.text || '模型没有返回内容')}`, data.success ? 'ok' : 'bad', {duration:12000});
+        if (data.capabilities) AUX_RESULTS.set(modelId, data.capabilities);
+        const last = data.capabilities?.[mode]?.last_success;
+        const state = data.status || (data.success ? 'supported' : 'temporary');
+        const toast = showToast(`${row.label}\n${elapsed.toFixed(2)} s · ${AUX_LABELS[mode]} ${AUX_STATES[state]}\n上次成功：${last ? new Date(last * 1000).toLocaleString() : '暂无'}\n${String(data.text || '模型没有返回内容')}`, state === 'supported' ? 'ok' : 'bad', {duration:12000});
         toast?.element.classList.add('model-test-toast');
       } catch (error) {
         const elapsed = (performance.now() - started) / 1000;
