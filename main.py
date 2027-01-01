@@ -1013,6 +1013,9 @@ class SelfieImagePlugin(
             for field in ("enable_prompt_audit", "enable_output_audit", "simple_mode"):
                 if config.get(field) is not None:
                     configs[group_id][field] = config[field]
+            group_strategy = str(config.get("schedule_strategy") or "default").strip().lower()
+            if group_strategy in {"manual", "sequence", "composite", "speed", "stability", "random", "fixed"}:
+                configs[group_id]["schedule_strategy"] = group_strategy
         patch: Dict[str, Any] = {}
         if configs:
             patch["group_chat_configs"] = configs
@@ -1455,6 +1458,8 @@ class SelfieImagePlugin(
                         provider = await provider
                     requester = getattr(provider, "text_chat", None) or getattr(provider, "request", None)
                     if callable(requester):
+                        from .generation.retry_plan import note_retry_provider
+                        note_retry_provider(provider)
                         kwargs: Dict[str, Any] = {"prompt": prompt, "system_prompt": system_prompt}
                         if image_urls:
                             kwargs["image_urls"] = image_urls
@@ -1475,6 +1480,8 @@ class SelfieImagePlugin(
             try:
                 generator = getattr(self.context, "llm_generate", None)
                 if callable(generator):
+                    from .generation.retry_plan import note_retry_provider
+                    note_retry_provider(provider_id or "default")
                     kwargs = {"prompt": prompt, "system_prompt": system_prompt}
                     if provider_id:
                         kwargs["chat_provider_id"] = provider_id
@@ -1486,6 +1493,8 @@ class SelfieImagePlugin(
                 if not allow_provider_fallback:
                     raise
                 return ""
+            from .generation.retry_plan import note_retry_provider
+            note_retry_provider(None)
             return ""
 
         try:
@@ -2937,7 +2946,63 @@ class SelfieImagePlugin(
                 target for target in all_targets
                 if not is_nai_target(target)
             ]
+        strategy = str(
+            group_config.get("schedule_strategy") or getattr(self.config, "image_schedule_strategy", "manual") or "manual"
+        ).strip().lower()
+        if strategy and strategy not in {"manual", "sequence"}:
+            from .generation.scheduling import rank_targets
+            all_targets = rank_targets(
+                all_targets,
+                self._schedule_stats_snapshot(),
+                strategy=strategy,
+                now=time.time(),
+                fixed_model=str(group_config.get("fixed_model") or ""),
+                priority=getattr(self.config, "enabled_image_model_priority", ()) or (),
+            )
         return prioritize_model_target(all_targets, self._get_session_model_override(event))
+
+    def _schedule_stats_snapshot(self) -> Dict[str, Any]:
+        """Return 24h target health stats with a 10s in-memory cache for live routing."""
+        cached = getattr(self, "_schedule_stats_cache", None)
+        now = time.time()
+        if cached and now - cached[0] < 10.0:
+            return cached[1]
+        from .generation.scheduling import build_target_schedule_stats
+        stats: Dict[str, Any] = {}
+        try:
+            cutoff = now - 86400.0
+            events = self._load_channel_health_history(copy_rows=False, cutoff=cutoff)  # type: ignore[attr-defined]
+            getter = getattr(self, "get_channel_health", None)
+            runtime_health = getter() if callable(getter) else {}
+            targets = self.config.get_enabled_image_targets() if hasattr(self.config, "get_enabled_image_targets") else []
+            stats = build_target_schedule_stats(events, targets=targets, runtime_health=runtime_health, now=now)
+            inflight_map: Dict[tuple[str, str], int] = {}
+            limit_map: Dict[tuple[str, str], int] = {}
+            runtime = self.__dict__.get("_generation_runtime_service")
+            if runtime is not None:
+                try:
+                    with runtime._model_slots_lock:
+                        inflight_map = dict(runtime._model_slots_active)
+                        limit_map = dict(runtime._model_slots_channel_limits)
+                except Exception:
+                    pass
+            rows = stats.get("targets", stats) if isinstance(stats, dict) else stats
+            if isinstance(rows, list):
+                for row in rows:
+                    if not isinstance(row, dict):
+                        continue
+                    label = str(row.get("label") or "")
+                    for target in targets:
+                        if target.label != label:
+                            continue
+                        key = (str(getattr(target, "channel_id", "") or target.channel_name), target.model)
+                        row["inflight"] = inflight_map.get(key, 0)
+                        row["concurrency_limit"] = limit_map.get(key[0], int((target.extra or {}).get("channel_concurrency_limit") or 10))
+                        break
+        except Exception:
+            stats = {}
+        self._schedule_stats_cache = (now, stats)
+        return stats
 
     def _nai_models_allowed(self, event: Optional[AstrMessageEvent]) -> bool:
         """Whether this event may see/use NAI family models."""
@@ -3023,13 +3088,8 @@ class SelfieImagePlugin(
         model_request: str,
     ) -> str:
         """Validate explicit NAI requests; return a user-visible error or ''."""
-        if not is_nai_model_request(model_request):
-            return ""
-        if not self._nai_models_allowed(event):
-            return NAI_LLM_REQUEST_DISALLOWED
-        if not self._resolve_enabled_nai_targets(event, self._resolve_generation_targets(event)):
-            return NAI_MODEL_UNAVAILABLE
-        return ""
+        from .generation.model_route_service import ensure_model_access
+        return ensure_model_access(self, event, model_request)
 
     def _resolve_model_request_targets(
         self,
@@ -3037,31 +3097,17 @@ class SelfieImagePlugin(
         model_request: str = "",
     ) -> Tuple[List[ImageModelTarget], str, str]:
         """Resolve the target chain and record how an explicit model hint matched."""
-        routed, match_mode = route_model_request(model_request, targets or [])
-        resolved_model = (
-            str(routed[0].model or "")
-            if routed and str(model_request or "").strip()
-            else ""
-        )
-        return routed, resolved_model, match_mode
+        from .generation.model_route_service import resolve_targets
+        return resolve_targets(self, targets, model_request)
 
     def _command_model_error(self, event: Optional[AstrMessageEvent], model_request: str) -> str:
         """Validate an explicit ``-model`` option before a command starts generating."""
-        text = str(model_request or "").strip()
-        if not text:
-            return ""
-        access_error = self._ensure_llm_model_access(event, text)
-        if access_error:
-            return access_error
-        targets = self._explicit_model_targets(event)
-        routed, _, match_mode = self._resolve_model_request_targets(targets, text)
-        if routed and match_mode not in {"unmatched", "default"}:
-            return ""
-        from .features.model_selection import available_model_labels
+        from .generation.model_route_service import command_model_error
+        return command_model_error(self, event, model_request)
 
-        labels = available_model_labels(routed or targets)[:12]
-        hint = "、".join(labels) if labels else "没有已启用的生图模型"
-        return f"没有找到已启用的生图模型「{text}」，可用：{hint}。"
+    def _disabled_model_targets(self, event):
+        from .generation.model_route_service import disabled_targets_for_event
+        return disabled_targets_for_event(self, event)
 
     def _model_request_record_context(
         self,
@@ -3071,35 +3117,8 @@ class SelfieImagePlugin(
         event: Optional[AstrMessageEvent] = None,
         targets: Optional[List[ImageModelTarget]] = None,
     ) -> Dict[str, Any]:
-        _, resolved_model, match_mode = self._resolve_model_request_targets(
-            targets if targets is not None else self._resolve_generation_targets(event),
-            model_request,
-        )
-        context = {
-            "task_id": task_id,
-            "requested_count": requested_count,
-            "requested_model": str(model_request or "").strip(),
-            "resolved_model": resolved_model,
-            "model_match_mode": match_mode,
-        }
-        task_getter = getattr(self, "get_web_image_task", None)
-        if callable(task_getter) and task_id:
-            try:
-                task = task_getter(task_id)
-            except Exception:
-                task = {}
-            request_data = task.get("request_data") if isinstance(task, Mapping) else {}
-            if isinstance(request_data, Mapping):
-                for key in (
-                    "retry_mode", "source_generation_id", "source_record_id", "source_images",
-                    "feedback", "last_feedback", "strength", "reference_fidelity", "negative_prompt",
-                ):
-                    value = request_data.get(key)
-                    if isinstance(value, (str, int, float, bool)):
-                        context[key] = value
-                    elif key == "source_images" and isinstance(value, list):
-                        context[key] = [dict(item) for item in value if isinstance(item, Mapping)][:8]
-        return context
+        from .generation.model_route_service import model_record_context
+        return model_record_context(self, task_id, requested_count, model_request, event, targets)
 
     def _prioritize_targets_by_model_request(
         self,
@@ -4185,6 +4204,7 @@ class SelfieImagePlugin(
         filter_at_avatars: bool = True,
         raw_original_prompt: Optional[str] = None,
         message_refs_override: Optional[List[ImageReference]] = None,
+        parsed_command: Any = None,
     ) -> AsyncGenerator[Any, None]:
         async for item in self._get_selfie_workflow_service().handle_command(
             event=event,
@@ -4209,6 +4229,7 @@ class SelfieImagePlugin(
             suppress_cos_pose=suppress_cos_pose,
             raw_original_prompt=raw_original_prompt,
             message_refs_override=message_refs_override,
+            **({"parsed_command": parsed_command} if parsed_command is not None else {}),
         ):
             yield item
 
@@ -4603,6 +4624,8 @@ class SelfieImagePlugin(
 
         image = refs[0].data if refs else None
         organizing = image is None
+        reverse_started = time.monotonic()
+        meta_used = False
         try:
             if anima:
                 if image is None:
@@ -4622,12 +4645,14 @@ class SelfieImagePlugin(
                 logger.debug("[SelfieImage] NAI 提示词来源: %s, 附加要求: %s", metadata.get("metadata_source", "vision"), bool(requirements))
                 if metadata and requirements:
                     organizing = True
+                    meta_used = False
                     source = json.dumps({key: metadata[key] for key in ("prompt", "negative_prompt", "character_prompts")}, ensure_ascii=False)
                     result = await self._organize_text_prompt_with_llm(event, source, nai=True, requirements=requirements)
                     result = dict(result) if isinstance(result, Mapping) else {"prompt": result}
                     result.update(prompt_source="metadata_text", metadata_source=metadata["metadata_source"])
                 elif metadata:
                     result = metadata
+                    meta_used = True
                 else:
                     result = await self._reverse_nai_image_prompt_with_llm(event, image, requirements=requirements)
             else:
@@ -4647,6 +4672,40 @@ class SelfieImagePlugin(
             self._save_reverse_prompt, event, image, prompt,
             prompt_format=("anima" if anima else ("nai" if nai else "plain")), details=details,
         )
+        try:
+            from .generation.reverse_history import record_reverse_history
+            history_paths: list[str] = []
+            own_code = ""
+            if refs:
+                rec, _reason, _cand = await asyncio.to_thread(
+                    self._lookup_prompt_image, event, refs, self._quoted_reply_ids(event),
+                )
+                if isinstance(rec, Mapping):
+                    own_code = str(rec.get("image_code") or "")
+                    history_paths = [str(p) for p in (rec.get("generated_image_paths") or []) if p]
+            if not history_paths and image:
+                rel = await asyncio.to_thread(self._save_cache_image, bytes(image), "reverse")
+                history_paths = [rel] if rel else []
+            reverse_source_type = (
+                "自家生成图" if own_code else ("上传图片" if refs else "引用文字")
+            )
+            await asyncio.to_thread(
+                record_reverse_history, self, event,
+                parsed_result=details if isinstance(details, Mapping) else {"prompt": prompt},
+                model=str(getattr(self.config, "image_reverse_prompt_model", "") or ""),
+                elapsed_seconds=0.0 if meta_used else (time.monotonic() - reverse_started),
+                source_type=reverse_source_type,
+                image_paths=history_paths,
+                image_code=own_code or str(saved.get("image_code") or ""),
+                raw_request_text=requirements,
+                meta={
+                    "format": "anima" if anima else ("nai" if nai else "plain"),
+                    "prompt_source": str((details or {}).get("prompt_source") or ("metadata" if meta_used else "model")),
+                    "metadata_source": str((details or {}).get("metadata_source") or ""),
+                },
+            )
+        except Exception as history_exc:
+            logger.debug("[SelfieImage] reverse history save skipped: %s", redact_sensitive_text(str(history_exc)))
         label, prompts = reverse_prompt_reply_parts(saved)
         yield reply_result(self, event, label)
         yield reply_result(self, event, "", code_blocks=prompts)
@@ -4848,6 +4907,35 @@ class SelfieImagePlugin(
             yield reply_result(self, event, f"重发失败，仍有 {result['remaining']} 张图片待重发。")
         else:
             yield reply_result(self, event, "没有可重发的图片。")
+
+    @filter.command("重发图片")
+    async def cmd_resend_image(
+        self, event: AstrMessageEvent, p1: str = "", p2: str = "", p3: str = "", p4: str = "",
+    ) -> AsyncGenerator[Any, None]:
+        """按编号或记录 ID 重发授权缓存图片，不重新生成。末尾加「确认」可重发回执未知图片。"""
+        denied = self._permission_denied_message(event)
+        if denied:
+            yield reply_result(self, event, denied)
+            return
+        parts = [part.strip() for part in (p1, p2, p3, p4) if str(part or "").strip()]
+        confirm = bool(parts and parts[-1] == "确认")
+        if confirm:
+            parts.pop()
+        result = await self.resend_cached_image(event, " ".join(parts), confirm=confirm)
+        yield reply_result(self, event, str(result.get("message") or "没有可重发的图片。"))
+
+    @filter.command("重发上一张")
+    async def cmd_resend_latest_image(
+        self, event: AstrMessageEvent, p1: str = "", p2: str = "",
+    ) -> AsyncGenerator[Any, None]:
+        """重发本会话本人最近一张已生成且仍在缓存的图片，不重新生成。"""
+        denied = self._permission_denied_message(event)
+        if denied:
+            yield reply_result(self, event, denied)
+            return
+        confirm = any(part.strip() == "确认" for part in (p1, p2))
+        result = await self.resend_cached_image(event, latest=True, confirm=confirm)
+        yield reply_result(self, event, str(result.get("message") or "没有可重发的图片。"))
 
     @filter.command("记录复用", alias={"记录重生"})
     async def cmd_record_reuse(
@@ -5953,19 +6041,16 @@ class SelfieImagePlugin(
             model_request = "nai5" if re.search(r"nai5", raw, re.I) else "nai"
         elif negated_nai and is_nai_model_request(model_request):
             model_request = ""
-        if not model_request:
-            # The gate often paraphrases "使用神秘模型" into the prompt instead of
-            # filling its model field; recover it so an explicit request never
-            # silently falls back to the default channel chain.
-            from .features.model_selection import natural_model_hint
-
-            try:
-                hint_pool = self._explicit_model_targets(event)
-            except Exception:
-                hint_pool = []
-            hint = natural_model_hint(raw, hint_pool) if hint_pool else ""
-            if hint and not (negated_nai and is_nai_model_request(hint)):
-                model_request = hint
+        from .features.model_selection import natural_model_hint, model_hint_negated, strip_natural_model_hint
+        try:
+            hint_pool = self._explicit_model_targets(event) + self._disabled_model_targets(event)
+        except AttributeError:
+            hint_pool = []
+        hint = natural_model_hint(raw, hint_pool)
+        if hint and not (negated_nai and is_nai_model_request(hint)):
+            model_request = hint
+        if model_request and model_hint_negated(raw, model_request):
+            model_request = ''
         if model_request and is_nai_model_request(model_request) and not self._nai_models_allowed(event):
             # Non-whitelisted natural-language NAI requests are handed back to
             # AstrBot's normal LLM chat instead of sending a rejection notice.
@@ -6091,6 +6176,12 @@ class SelfieImagePlugin(
             use_sender_avatar = False
             mode = "text2img"
             prompt = quoted_subject
+        if model_request:
+            prompt = strip_natural_model_hint(prompt, model_request)
+            prompt_variants = [strip_natural_model_hint(p, model_request) for p in prompt_variants]
+        explicit_text = bool(re.search(r'(?<!不)(?<!不要)(?<!别)文生图|纯文字生图|不用(?:上一张|参考图)', raw))
+        if explicit_text:
+            mode, use_previous_image, use_sender_avatar, use_ai_persona = 'text2img', False, False, False
         if use_previous_image:
             if has_refs or not previous_sources:
                 use_previous_image = False
@@ -6112,7 +6203,7 @@ class SelfieImagePlugin(
             mode,
             use_sender_avatar=use_sender_avatar,
             source="gate",
-            use_context_identity=bool(decision.get("use_context_identity")),
+            use_context_identity=not explicit_text and bool(decision.get("use_context_identity")),
             use_ai_persona=use_ai_persona,
             use_previous_image=use_previous_image,
             previous_image_source=(
@@ -6275,7 +6366,7 @@ class SelfieImagePlugin(
         if error:
             return self._tool_soft_fail(error)
         original_prompt = str(original_prompt or prompt or "")
-        model_access_error = self._ensure_llm_model_access(event, model)
+        model_access_error = self._command_model_error(event, model)
         if model_access_error:
             return self._tool_soft_fail(model_access_error)
         router = AutoImageRouter(self)
@@ -6308,7 +6399,13 @@ class SelfieImagePlugin(
                     prompt = f"{prompt}\n{frame_hint}"
                 prompt = f"{prompt}\n--format {user_format}"
                 original_prompt = user_request
-        prompt, aspect, resol, preset_name, _ = self._resolve_image_preset(prompt, aspect_ratio, resolution or size)
+        retry_fast = bool((retry_context or {}).get("retry_fast"))
+        if retry_fast:
+            aspect = str(aspect_ratio or aspect or self.config.image_default_aspect_ratio or "9:16")
+            resol = str(resolution or size or self.config.image_default_resolution or "自动")
+            preset_name = ""
+        else:
+            prompt, aspect, resol, preset_name, _ = self._resolve_image_preset(prompt, aspect_ratio, resolution or size)
         if route is not None and REFERENCE_ASPECT in user_request:
             # A tool paraphrase can drop the user's canvas option or supply a different ratio.
             _, aspect, _ = self._parse_prompt_options(user_request, aspect, resol)
@@ -6324,7 +6421,7 @@ class SelfieImagePlugin(
                 "resolution": resolution, "size": size, "model": model,
             })
         refs = reference_images
-        if refs is None:
+        if refs is None and not retry_fast:
             if route is not None:
                 refs, ref_error = await router.references(event, user_request, route)
                 if ref_error:
@@ -6361,6 +6458,7 @@ class SelfieImagePlugin(
                     prompt += f"\nAI 形象设定：{name}：{active['prompt']}。"
         try:
             from .generation.identity_roles import bind_generation_roles, resolve_visual_materials
+            from .generation.retry_plan import retry_failure, retry_provider_scope
             ready = None
             if route and route.use_sender_avatar and refs:
                 ready = {
@@ -6385,10 +6483,12 @@ class SelfieImagePlugin(
                     ],
                 }
             retry_mode = str((retry_context or {}).get("retry_mode") or "")
-            if retry_context and retry_mode == "retry_text_only":
+            if retry_fast:
+                identity_context = dict(retry_context.get("identity_context") or {})
+            elif retry_context and retry_mode == "retry_text_only":
                 refs = []
                 identity_context = {"identity_targets": [], "reference_roles": []}
-            elif retry_context and retry_mode == "retry_img2img":
+            elif retry_context and retry_mode == "retry_img2img" and not retry_fast:
                 # The retry planner has decided to use images, but it does not
                 # replace the regular identity/mention binder. Re-bind against
                 # the actual current ordered references and retain its resolved
@@ -6421,7 +6521,9 @@ class SelfieImagePlugin(
                     ai_persona_image_index=ai_persona_image_index,
                 )
         except Exception as exc:
-            return self._tool_soft_fail(redact_sensitive_text(str(exc)), "人物和参考图关系没有确认，本次未提交生图。")
+            err = retry_failure(self, event, "identity_binding", cause=exc)
+            logger.warning("[SelfieImage] retry identity binding %s", err.diagnostic)
+            return self._tool_soft_fail(err.user_message)
         # Strip transport encoding after role planning. Explicit visual text is
         # retained by the planner; the cleaner only handles protocol markers.
         # The binder validates routing markers while preserving explicit image
@@ -6533,12 +6635,14 @@ class SelfieImagePlugin(
         self, event: AstrMessageEvent, feedback: str = "",
     ) -> Optional[str]:
         from .generation.request_identity import existing_event_task, llm_task_response
-        from .generation.retry_plan import plan_retry, RetryPlanError
+        from .generation.retry_plan import RetryPlanError, retry_failure, retry_provider_scope
+        from .generation.retry_service import prepare_retry_request
         existing = existing_event_task(self, event)
         if existing:
             return llm_task_response({**existing, "deduplicated": True})
         if not self.config.image_enable_llm_tool:
             return self._tool_unavailable("本轮生图工具不可用，未提交重绘。")
+        retry_started = time.monotonic()
         request_text = extract_event_text(event)
         feedback_text = str(feedback or "").strip() or request_text.strip()
         # First collect the explicit target, never add the recent result before
@@ -6552,16 +6656,22 @@ class SelfieImagePlugin(
                 include_persona=False,
             )
         except Exception as exc:
-            return self._tool_soft_fail(redact_sensitive_text(str(exc)), "引用图片读取失败，未提交重绘。")
+            err = retry_failure(self, event, "reference_invalid", cause=exc, started=retry_started)
+            logger.warning("[SelfieImage] retry preflight %s", err.diagnostic)
+            return self._tool_soft_fail(err.user_message)
         if failed_count or (source_count and not refs):
-            return self._tool_soft_fail(self._reference_failure_message(event))
+            err = retry_failure(self, event, "reference_invalid", started=retry_started)
+            logger.warning("[SelfieImage] retry reference %s", err.diagnostic)
+            return self._tool_soft_fail(err.user_message)
         current_ref_count = len(refs)
         reply_ids = self._quoted_reply_ids(event)
         source_record = {}
         if refs or reply_ids:
             record, reason, candidates = await asyncio.to_thread(self._lookup_prompt_image, event, refs, reply_ids)
             if candidates:
-                return self._tool_soft_fail(reason or "引用图匹配多个记录，请明确引用要修改的一张图。")
+                err = retry_failure(self, event, "reference_invalid", started=retry_started)
+                logger.warning("[SelfieImage] retry ambiguous %s", err.diagnostic)
+                return self._tool_soft_fail("引用图匹配多个记录，请明确引用要修改的一张图。")
             if record:
                 source_record = record
                 if event is not None and not self._retry_record_belongs_to_event(event, record):
@@ -6570,7 +6680,9 @@ class SelfieImagePlugin(
                     source_record = {}
             if reply_ids and not refs:
                 if not source_record or not (ref := self._load_retry_source_image(source_record)):
-                    return self._tool_soft_fail("引用图片已失效或无法读取，请重新上传；未改用另一张历史图。")
+                    err = retry_failure(self, event, "reference_invalid", started=retry_started)
+                    logger.warning("[SelfieImage] retry source %s", err.diagnostic)
+                    return self._tool_soft_fail(err.user_message)
                 refs = [ref]
         else:
             source_record = await asyncio.to_thread(self._llm_retry_source_record, event, {})
@@ -6596,23 +6708,38 @@ class SelfieImagePlugin(
             or source_record.get("prompt")
             or ""
         )
-        try:
-            plan = await plan_retry(self, event, base_prompt=original_prompt,
-                                    feedback=feedback_text, refs=refs, source_record=source_record)
-        except RetryPlanError as exc:
-            return self._tool_soft_fail(str(exc))
+        with retry_provider_scope():
+            try:
+                result = await prepare_retry_request(
+                    self, event, base_prompt=original_prompt, feedback=feedback_text,
+                    request_text=request_text, refs=refs, source_record=source_record,
+                    multiple_targets=len(reply_ids) > 1,
+                )
+            except RetryPlanError as exc:
+                logger.warning("[SelfieImage] retry plan %s", exc.diagnostic)
+                return self._tool_soft_fail(exc.user_message)
+            except Exception as exc:
+                err = retry_failure(self, event, "model_call_failed", cause=exc, started=retry_started)
+                logger.warning("[SelfieImage] retry plan %s", err.diagnostic)
+                return self._tool_soft_fail(err.user_message)
+        plan, refs = result.plan, result.refs
         text_only = plan["generation_mode"] == "text2img"
         # Keep the supplied order: role indices refer to that same list. The
         # prompt explicitly constrains unused images instead of renumbering it.
         if text_only:
             refs = []
-        retry_prompt = plan["prompt"]
-        for role in plan["reference_roles"]:
-            retry_prompt += f"\n参考图{role['image_index']}（{role['role']}）：{role['instruction']}"
+        retry_prompt = result.prompt if result.fast else plan["prompt"]
+        if not result.fast:
+            for role in plan["reference_roles"]:
+                retry_prompt += f"\n参考图{role['image_index']}（{role['role']}）：{role['instruction']}"
         requested_model = str(request_data.get("requested_model") or "")
+        retry_model = str(getattr(result, "model", "") or requested_model or "")
+        retry_resolution = str(getattr(result, "resolution", "") or request_data.get("resolution") or "")
+        retry_aspect = str(plan["aspect_ratio"] or getattr(result, "aspect_ratio", "") or request_data.get("aspect_ratio") or "")
         self._remember_llm_generation(event, "image", {"prompt": retry_prompt, "count": 1})
         retry_context = {
             "retry_mode": "retry_text_only" if text_only else "retry_img2img",
+            "retry_fast": bool(result.fast),
             "source_generation_id": str(source_record.get("image_code") or ""),
             "source_record_id": str(source_record.get("id") or ""),
             "source_images": [{"kind": "current_reference" if current_ref_count else "generated", "count": len(refs)}],
@@ -6621,14 +6748,18 @@ class SelfieImagePlugin(
             "retry_plan": plan,
             "reference_roles": plan["reference_roles"],
         }
+        if result.fast:
+            retry_context["identity_context"] = result.identity_context or {
+                "identity_targets": [], "reference_roles": list(plan.get("reference_roles") or []),
+            }
         return await self._run_llm_image_request(
             event,
             retry_prompt,
             1,
-            str(plan["aspect_ratio"] or request_data.get("aspect_ratio") or ""),
-            str(request_data.get("resolution") or ""),
+            retry_aspect,
+            retry_resolution,
             "",
-            requested_model,
+            retry_model,
             "",
             original_prompt=retry_prompt,
             reference_images=refs,

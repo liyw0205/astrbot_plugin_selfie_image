@@ -1379,6 +1379,12 @@ def compact_generation_record(record: Dict[str, Any]) -> Dict[str, Any]:
             "strength",
             "reference_fidelity",
             "negative_prompt",
+            "nai_prompt_pool",
+            "nai_prompt_id",
+            "nai_prompt_version",
+            "count_source",
+            "prompt_source",
+            "retry_fast",
             "group_scene_id",
             "group_outfit_theme",
             "group_outfit_source",
@@ -1959,6 +1965,9 @@ def extract_command_message(
 
         inline = _clean_generation_prompt_mentions(inline)
         quoted = _clean_generation_prompt_mentions(clean_quoted_prompt(quoted))
+        # Material-only quoted body must not be stripped of leading digits or
+        # have its ``-c`` rewritten into the inline controls position.  Controls
+        # for command execution come from ``cached_image_command`` (inline only).
         return merge_quoted_prompt(
             inline, quoted,
             allow_attached_count=any(str(name).lower() == "看看cos" for name in commands),
@@ -1978,6 +1987,37 @@ def clean_quoted_prompt(text: str) -> str:
     names = "|".join(re.escape(item) for item in sorted(QUOTE_PROMPT_PREFIXES, key=len, reverse=True))
     pattern = rf"^[/!！.]?(?:(?:{names})(?:\s+|$)|\S{{1,4}}\s+)"
     return re.sub(pattern, "", str(text or "").strip(), count=1, flags=re.IGNORECASE).strip()
+
+
+def clean_quoted_material_prompt(text: str) -> str:
+    """Clean quoted/forward material without swallowing leading prompt digits.
+
+    Unlike :func:`clean_quoted_prompt` (kept for legacy merged-text callers),
+    material used by ``ParsedImageCommand`` keeps ``4`` in ``4 adult anime
+    women`` and strips only explicit generation command names or non-numeric
+    short call prefixes (``绘 ...``, ``奈 ...``).
+    """
+    raw = str(text or "").strip()
+    names = "|".join(re.escape(item) for item in sorted(QUOTE_PROMPT_PREFIXES, key=len, reverse=True))
+    marked = re.match(rf"^[/!！.]+(?:{names})(?:\s+|$)", raw, flags=re.IGNORECASE)
+    if marked:
+        return raw[marked.end():].strip()
+    if re.match(r"^[0-9０-９]", raw):
+        return raw
+    explicit = re.sub(rf"^(?:{names})(?:\s+|$)", "", raw, count=1, flags=re.IGNORECASE).strip()
+    if explicit and explicit != raw:
+        return explicit
+    # Strip an explicit short invocation prefix ("绘 雨夜霓虹 -c 2", "帮我画图 ...")
+    # ONLY when real prompt prose remains after it. When stripping would leave only
+    # options ("雪山 -c 4 -model A"), keep the leading word as prompt content.
+    generic = re.match(r"^([^\s,，:：=\-]{1,5})\s+(.*)$", raw, flags=re.DOTALL)
+    if generic and not generic.group(1).isdigit():
+        remainder = generic.group(2)
+        prose_check = re.sub(r"(?<!\S)--?[a-zA-Z][\w-]*(?:\s*[=:]\s*|\s+)[^\s]+", " ", remainder)
+        prose_check = re.sub(r"(?<!\S)--?[a-zA-Z][\w-]*", " ", prose_check).strip()
+        if prose_check:
+            return remainder.strip()
+    return raw
 
 
 _COMMAND_MENTION_RE = re.compile(

@@ -8,7 +8,6 @@ import hashlib
 from io import BytesIO
 import re
 import time
-from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 try:
@@ -18,6 +17,7 @@ except ImportError:
 
 from ..core.models import DEFAULT_CONFIG, ImageModelTarget, auxiliary_model_id
 from ..core.auxiliary_provider import auxiliary_error_text, chat_via_auxiliary_target
+from ..core import auxiliary_capabilities as capabilities
 from ..core.error_classify import classify_generation_error
 from .access_policy import audit_enabled_for_event
 from ..prompts.prompt_translation import parse_prompt_en_response
@@ -53,6 +53,8 @@ class AuditMixin:
         started = time.monotonic()
         target = None
         try:
+            if media_type != 'probe':
+                capabilities.require_capability(self, provider_id, 'vision' if images else 'chat')
             if provider_id.startswith("auxiliary:"):
                 target = self._find_auxiliary_target(provider_id)
                 if target is None:
@@ -113,25 +115,49 @@ class AuditMixin:
         mode = payload.get("mode")
         if not isinstance(model_id, str) or not model_id.strip() or len(model_id) > 1024:
             raise ValueError("请选择要测试的模型")
-        if not isinstance(mode, str) or mode not in {"chat", "vision"}:
-            raise ValueError("测试类型必须是 chat 或 vision")
+        model_id = model_id.strip()
+        if mode == 'status':
+            return {'capabilities': capabilities.snapshot(self, model_id)}
+        if mode not in capabilities.MODES:
+            raise ValueError('请选择文本、视觉、JSON 或工具调用')
         started = time.monotonic()
+        target = self._find_auxiliary_target(model_id) if model_id.startswith('auxiliary:') else None
         try:
-            images = []
-            if mode == "vision":
-                try:
-                    images = [(Path(__file__).resolve().parents[1] / "logo.png").read_bytes()]
-                except OSError as exc:
-                    raise RuntimeError("测试 Logo 图片不可用") from exc
-            text = await self._call_auxiliary_model(
-                model_id.strip(), "hi" if mode == "chat" else "请简短描述这张图片中可见的主体、颜色和文字，不要猜测，100字以内。",
-                images=images, timeout=60, allow_provider_fallback=False,
-            )
-            return {"success": True, "text": str(text)[:2000], "elapsed_seconds": time.monotonic() - started}
+            if mode == 'tools':
+                text = await asyncio.wait_for(self._probe_tool_call(model_id, target), timeout=60)
+            else:
+                prompt, images = capabilities.sample(mode)
+                text = await self._call_auxiliary_model(
+                    model_id, prompt, images=images, timeout=60, allow_provider_fallback=False, media_type='probe',
+                )
+            status = 'supported' if capabilities.validate_sample(mode, text) else 'temporary'
+            success = bool(text)
+            text = auxiliary_error_text(text, target)[:2000]
         except Exception as exc:
-            target = self._find_auxiliary_target(model_id.strip()) if model_id.startswith("auxiliary:") else None
-            return {"success": False, "text": auxiliary_error_text(exc, target)[:600],
-                    "elapsed_seconds": time.monotonic() - started}
+            success = False
+            status = capabilities.failure_status(mode, str(exc))
+            text = auxiliary_error_text(exc, target)[:600] or '检测超时，请稍后重试'
+        elapsed = time.monotonic() - started
+        return {'success': success, 'text': text, 'elapsed_seconds': elapsed, 'status': status,
+                'capabilities': capabilities.snapshot(self, model_id, mode, status, elapsed)}
+
+    async def _probe_tool_call(self, model_id, target):
+        if model_id.startswith('auxiliary:'):
+            if target is None:
+                raise RuntimeError('所选辅助模型不可用')
+            return await chat_via_auxiliary_target(replace(target, timeout=60), capabilities.TOOL_PROMPT,
+                registry=getattr(self, '_image_session_registry', None), probe_tools=True)
+        from astrbot.core.agent.tool import FunctionTool, ToolSet
+        provider = self.context.get_provider_by_id(model_id)
+        if not provider or (getattr(provider, 'provider_config', None) or {}).get('enable') is False:
+            raise RuntimeError('所选框架模型不可用')
+        response = await self.context.llm_generate(chat_provider_id=model_id, prompt=capabilities.TOOL_PROMPT,
+            tools=ToolSet(tools=[FunctionTool(**capabilities.TOOL)]))
+        names = getattr(response, 'tools_call_name', None) or []
+        args = getattr(response, 'tools_call_args', None) or []
+        if len(names) != 1 or len(args) != 1:
+            raise ValueError('未收到预期的工具调用')
+        return capabilities.validate_tool(names[0], args[0])
 
     async def _record_auxiliary_health(self, attempt: Mapping[str, Any], *, media_type: str) -> None:
         recorder = getattr(self, "_record_channel_health", None)

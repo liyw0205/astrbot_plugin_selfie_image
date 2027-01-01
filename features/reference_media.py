@@ -9,7 +9,7 @@ import os
 import re
 import threading
 from contextlib import asynccontextmanager
-from typing import Any, Callable, Iterable, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import parse_qs, urlparse
 
 import aiohttp
@@ -27,6 +27,7 @@ except ImportError:  # Compatibility with older AstrBot layouts
 from ..core.providers import ImageReference
 from ..generation.forward_materials import cached_forward_materials, forward_image_sources
 from ..generation.preview_hidden import build_hidden_preview
+from ..generation.resend_service import ImageResendService
 from .access_policy import simple_mode_enabled_for_event
 from .reference_collector import ReferenceCollector
 from ..core.utils import (
@@ -447,6 +448,13 @@ class ReferenceMediaMixin:
         OneBot action directly is the only way to know which outgoing message
         carries a given generated picture (needed for 2-minute recall).
         Non-OneBot events or missing bot APIs return None to use ``event.send``.
+
+        Once ``call_action`` is dispatched, any timeout / missing-receipt or
+        non-zero retcode raises out of this method (never falls back to
+        ``event.send``), because falling back after an ambiguous OneBot result
+        causes duplicate image delivery when the first attempt actually landed.
+        Only preparation failures (before ``call_action``) return None to use
+        the normal sender safely.
         """
         bot = getattr(event, "bot", None)
         call_action = getattr(bot, "call_action", None)
@@ -483,8 +491,9 @@ class ReferenceMediaMixin:
             source = url_value or file_value or path_value
             if not source and hasattr(component, "convert_to_base64"):
                 source = "base64://" + str(await component.convert_to_base64())
-            if source:
-                segments.append({"type": "image", "data": {"file": source}})
+            if not source:
+                return None
+            segments.append({"type": "image", "data": {"file": source}})
             if (
                 getattr(getattr(self, "config", None), "image_show_generation_info", False)
                 and not simple_mode_enabled_for_event(getattr(self, "config", None), event)
@@ -492,8 +501,6 @@ class ReferenceMediaMixin:
                 info = await asyncio.to_thread(_generated_image_info_text, file_path, record)
                 if info:
                     segments.append({"type": "text", "data": {"text": "\n" + info}})
-            if not segments:
-                return None
             params: Dict[str, Any] = {target_key: target_id, "message": segments}
             self_id = str(getattr(getattr(event, "message_obj", None), "self_id", "") or getattr(event, "self_id", "") or "").strip()
             raw = getattr(getattr(event, "message_obj", None), "raw_message", None)
@@ -501,18 +508,22 @@ class ReferenceMediaMixin:
                 params["self_id"] = raw["self_id"]
             elif self_id:
                 params["self_id"] = self_id
-            payload = await asyncio.wait_for(call_action(action, **params), timeout=30)
         except Exception as exc:
-            # Fall back to AstrBot's normal sender on API mismatch, without retrying a partial send.
+            # Only preparation failures are safe to retry through event.send.
             logger.debug("[SelfieImage] OneBot send with receipt id fallback: %s", redact_sensitive_text(str(exc)))
             return None
+        payload = await asyncio.wait_for(call_action(action, **params), timeout=30)
         mid = ""
         if isinstance(payload, dict):
+            if payload.get("status") == "failed" or payload.get("retcode") not in (None, 0, "0"):
+                raise RuntimeError(f"OneBot send failed retcode={payload.get('retcode')}")
             data = payload.get("data") if isinstance(payload.get("data"), dict) else payload
             mid = data.get("message_id") or data.get("msg_id") or ""
         elif payload is not None and not isinstance(payload, bool):
             mid = getattr(payload, "message_id", "") or ""
-        return {"message_id": str(mid)} if str(mid or "").strip() else None
+        if not str(mid or "").strip():
+            raise TimeoutError("OneBot send returned no message receipt")
+        return {"message_id": str(mid)}
 
     def _persona_identity_reference(self, *, allow_logo: bool = True) -> Optional[ImageReference]:
         """Return the configured persona image, optionally with logo fallback."""
@@ -546,10 +557,41 @@ class ReferenceMediaMixin:
             source_url=logo,
         )
 
+    def _prior_delivery_state(self, record: Optional[dict], file_path: str) -> str:
+        if not isinstance(record, dict):
+            return ""
+        states = record.get("image_delivery")
+        if isinstance(states, dict):
+            try:
+                key = self._cache_reference_key(file_path)
+            except Exception:
+                key = str(file_path)
+            for raw, value in states.items():
+                try:
+                    same = self._cache_reference_key(raw) == key
+                except Exception:
+                    same = str(raw) == str(file_path)
+                if same and value in ("sent", "unknown", "failed"):
+                    return str(value)
+        if record.get("delivery_unknown") is True:
+            return "unknown"
+        if record.get("delivery_success") is True:
+            return "sent"
+        if record.get("delivery_failed") or record.get("delivery_success") is False:
+            return "failed"
+        return ""
+
+    def _image_resend_service(self) -> ImageResendService:
+        service = getattr(self, "_resend_service", None)
+        if service is None:
+            service = self.__dict__.setdefault("_resend_service", ImageResendService(self))
+        return service
+
     async def _send_generated_images(
         self, event: AstrMessageEvent, files: Iterable[str], *,
         remember_failures: bool = True,
         on_outcome: Optional[Callable[[str, str], None]] = None,
+        resend_record: Optional[dict] = None,
     ) -> ImageDeliveryOutcome:
         sent = 0
         failed = 0
@@ -569,19 +611,24 @@ class ReferenceMediaMixin:
             for index, file_path in enumerate(files):
                 if index:
                     await asyncio.sleep(0.4)
-                record = None
+                record = resend_record
                 try:
-                    wait_record = getattr(self, "_wait_for_image_record", None)
-                    if callable(wait_record):
-                        await wait_record(file_path)
-                    if remember_failures:
-                        record = await asyncio.to_thread(self._prompt_record_for_file, file_path)
-                    else:
-                        record = await asyncio.to_thread(self._redelivery_record_for_file, event, file_path)
+                    if record is None:
+                        wait_record = getattr(self, "_wait_for_image_record", None)
+                        if callable(wait_record):
+                            await wait_record(file_path)
+                        if remember_failures:
+                            record = await asyncio.to_thread(self._prompt_record_for_file, file_path)
+                        else:
+                            record = await asyncio.to_thread(self._redelivery_record_for_file, event, file_path)
                 except Exception as exc:
                     logger.warning("[SelfieImage] image code lookup failed: %s", redact_sensitive_text(str(exc)))
+                if record and remember_failures:
+                    self._image_resend_service().remember_event(event, record)
+                dispatching = False
                 try:
                     component = await self._generated_image_component(file_path, record, event=event)
+                    dispatching = True
                     receipt = await self._send_generated_image_onebot_with_id(
                         event, component, file_path, record,
                     )
@@ -595,6 +642,15 @@ class ReferenceMediaMixin:
                             if info:
                                 result.message("\n" + info)
                         receipt = await event.send(result)
+                        if receipt is False:
+                            raise RuntimeError("Image rejected by adapter")
+                except asyncio.CancelledError:
+                    if dispatching:
+                        if on_outcome is not None:
+                            on_outcome(file_path, "unknown")
+                        if record:
+                            pending.append((record, file_path, None, None, "发送中断，回执未知"))
+                    raise
                 except Exception as exc:
                     logger.warning(
                         "[SelfieImage] image send failed: %s",
@@ -608,12 +664,21 @@ class ReferenceMediaMixin:
                     if on_outcome is not None:
                         on_outcome(file_path, "unknown" if ambiguous else "failed")
                     if not ambiguous and remember_failures:
-                        owner = self._session_key(event)
+                        owner = self._image_resend_service().queue_owner(event, record)
                         with self._send_failures_lock:
                             self._send_failures.setdefault(owner, []).append(
                                 self._cache_relative_path(file_path)
                             )
-                    if record:
+                    # A manual re-delivery of an already-sent/unknown image that
+                    # fails is not a fresh primary delivery failure; do not
+                    # downgrade the original durable record to delivery_failed.
+                    prior_state = ""
+                    if record and resend_record is not None and not remember_failures:
+                        prior_state = self._prior_delivery_state(record, file_path)
+                    preserve_prior = resend_record is not None and prior_state in ("sent", "unknown") and (
+                        not ambiguous or prior_state == "sent"
+                    )
+                    if record and not preserve_prior:
                         pending.append((record, file_path, None, None if ambiguous else False, str(exc)))
                         if len(pending) >= IMAGE_DELIVERY_PERSIST_BATCH_SIZE:
                             await flush_pending()
@@ -703,52 +768,12 @@ class ReferenceMediaMixin:
         )
 
     async def retry_failed_images(self, event: AstrMessageEvent) -> dict:
-        owner = self._session_key(event)
-        with self._send_failures_lock:
-            active = getattr(self, "_active_image_retries", None)
-            if active is None:
-                active = {}
-                self._active_image_retries = active
-            if owner in active:
-                return {"success": False, "sent": 0, "remaining": len(active[owner]), "busy": True}
-            pending = list(dict.fromkeys(self._send_failures.pop(owner, []) or []))
-            active[owner] = pending
-        sent = 0
-        unknown = 0
-        missing = 0
-        try:
-            for rel_path in list(pending):
-                try:
-                    abs_path = self._cache_absolute_path(rel_path)
-                except (TypeError, ValueError, OSError):
-                    pending.remove(rel_path)
-                    missing += 1
-                    continue
-                if not os.path.isfile(abs_path):
-                    pending.remove(rel_path)
-                    missing += 1
-                    continue
+        return await self._image_resend_service().retry_failed(event)
 
-                def accepted(_path: str, state: str) -> None:
-                    nonlocal sent, unknown
-                    if state != "failed" and rel_path in pending:
-                        pending.remove(rel_path)
-                        sent += state == "sent"
-                        unknown += state == "unknown"
+    async def resend_cached_image(
+        self, event: AstrMessageEvent, identifier: str = "", *, latest: bool = False, confirm: bool = False,
+    ) -> dict:
+        return await self._image_resend_service().resend(event, identifier, latest=latest, confirm=confirm)
 
-                outcome = await self._send_generated_images(
-                    event, [abs_path], remember_failures=False, on_outcome=accepted,
-                )
-                if int(outcome) > 0:
-                    accepted(abs_path, "sent")
-                elif getattr(outcome, "unknown_count", 0):
-                    accepted(abs_path, "unknown")
-        finally:
-            with self._send_failures_lock:
-                remaining = list(dict.fromkeys([*pending, *self._send_failures.get(owner, [])]))
-                if remaining:
-                    self._send_failures[owner] = remaining
-                else:
-                    self._send_failures.pop(owner, None)
-                active.pop(owner, None)
-        return {"success": sent > 0, "sent": sent, "remaining": len(remaining), "unknown": unknown, "missing": missing}
+    async def resend_cached_image_for_web(self, record_id: str, *, confirm: bool = False) -> dict:
+        return await self._image_resend_service().resend_for_web(record_id, confirm=confirm)

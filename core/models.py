@@ -174,6 +174,8 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     },
     # sequence: priority list only, or enabled order when empty; random: one from priority; fixed: priority 1 or enabled 1.
     "image_model_call_mode": "sequence",
+    "allow_cross_model_fallback": False,
+    "image_schedule_strategy": "manual",
 }
 
 
@@ -389,6 +391,31 @@ class AICatConfig:
     # the historical value-based behavior.
     config_revision: int = field(default_factory=_next_config_revision, compare=False)
     _target_cache: Dict[str, List[ImageModelTarget]] = field(default_factory=dict, init=False, repr=False)
+
+    @property
+    def image_schedule_strategy(self) -> str:
+        from ..generation.scheduling import normalize_schedule_strategy
+        raw = self.raw.get('image_schedule_strategy') if isinstance(self.raw, dict) else None
+        if raw in (None, '', 'default'):
+            mode = str(self.image_model_call_mode or 'sequence')
+            return {'random': 'random', 'fixed': 'fixed'}.get(mode, 'manual')
+        return normalize_schedule_strategy(str(raw), default='manual')
+
+    @property
+    def allow_cross_model_fallback(self) -> bool:
+        return to_bool(self.raw.get('allow_cross_model_fallback'), False)
+
+    def disabled_image_targets(self) -> List[ImageModelTarget]:
+        """For selection diagnostics only. Never enable a configured channel in place."""
+        from dataclasses import replace
+        result = []
+        for channel in self.image_channels:
+            active = channel.enabled_models or ([channel.model] if channel.model else [])
+            names = list(dict.fromkeys([*channel.models_cache, *active]))
+            disabled = [m for m in names if m and (not channel.enabled or m not in active)]
+            if disabled:
+                result.extend(replace(channel, enabled=True, enabled_models=disabled).targets(1))
+        return result
 
     @property
     def image_qq_official_markdown(self) -> bool:
@@ -1467,15 +1494,21 @@ def normalize_group_chat_configs(value: Any) -> Dict[str, Dict[str, Any]]:
         model_priority_mode = str(raw_config.get("model_priority_mode") or "default").strip().lower()
         if model_priority_mode not in {"default", "sequence", "random", "fixed"}:
             model_priority_mode = "default"
+        schedule_strategy = str(raw_config.get("schedule_strategy") or "default").strip().lower()
+        if schedule_strategy not in {"default", "manual", "sequence", "composite", "speed", "stability", "random", "fixed"}:
+            schedule_strategy = "default"
         preview_hidden_mode = str(raw_config.get("preview_hidden_mode") or "default").strip().lower()
         if preview_hidden_mode not in {"default", "on", "off"}:
             preview_hidden_mode = "default"
-        result[group_id] = {
+        entry = {
             "chat_type": chat_type,
             "model_priority_mode": model_priority_mode,
             "fixed_model": str(raw_config.get("fixed_model") or "").strip()[:240],
             "preview_hidden_mode": preview_hidden_mode,
         }
+        if schedule_strategy != "default":
+            entry["schedule_strategy"] = schedule_strategy
+        result[group_id] = entry
         for field in ("enable_prompt_audit", "enable_output_audit", "simple_mode"):
             if raw_config.get(field) is not None:
                 result[group_id][field] = to_bool(raw_config[field])

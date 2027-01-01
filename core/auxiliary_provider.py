@@ -8,6 +8,7 @@ from typing import Any
 import aiohttp
 
 from .models import ImageModelTarget
+from .auxiliary_capabilities import TOOL, validate_tool
 from .provider_parser import build_openai_chat_completions_endpoint, http_error_preview, normalize_gemini_base_url
 from .proxy import ClientSessionRegistry, channel_client_session, http_proxy_url
 from .utils import bytes_to_data_url, detect_mime_by_bytes, redact_sensitive_text
@@ -23,7 +24,7 @@ def auxiliary_error_text(error: Any, target: ImageModelTarget | None = None) -> 
 
 async def chat_via_auxiliary_target(
     target: ImageModelTarget, text: str, images: list[bytes] | None = None,
-    *, registry: ClientSessionRegistry | None = None,
+    *, registry: ClientSessionRegistry | None = None, probe_tools: bool = False,
 ) -> str:
     images = [image for image in (images or []) if image]
     headers = {"Content-Type": "application/json", "Accept": "application/json"}
@@ -57,6 +58,12 @@ async def chat_via_auxiliary_target(
     else:
         raise RuntimeError("辅助渠道不支持此协议，请选择 OpenAI 兼容聊天或 Gemini 原生")
 
+    if probe_tools:
+        if target.provider_type == 'gemini':
+            payload['tools'] = [{'functionDeclarations': [TOOL]}]
+        else:
+            payload['tools'] = [{'type': 'function', 'function': TOOL}]
+
     async def request(session: aiohttp.ClientSession) -> str:
         async with session.post(
             url, json=payload, headers=headers,
@@ -74,11 +81,19 @@ async def chat_via_auxiliary_target(
             candidate = candidates[0] if isinstance(candidates, list) and candidates else {}
             content = candidate.get("content", {}) if isinstance(candidate, dict) else {}
             parts = content.get("parts", []) if isinstance(content, dict) else []
+            if probe_tools:
+                calls = [part['functionCall'] for part in parts if isinstance(part, dict) and 'functionCall' in part]
+                call = calls[0] if len(calls) == 1 else {}
+                return validate_tool(call.get('name'), call.get('args'))
             return "\n".join(part["text"] for part in parts if isinstance(part, dict)
                              and not part.get("thought") and isinstance(part.get("text"), str)).strip()
         choices = data.get("choices") or []
         choice = choices[0] if isinstance(choices, list) and choices else {}
         message = choice.get("message", {}) if isinstance(choice, dict) else {}
+        if probe_tools:
+            calls = message.get('tool_calls') or []
+            call = calls[0].get('function', {}) if len(calls) == 1 else {}
+            return validate_tool(call.get('name'), call.get('arguments'))
         content = message.get("content") if isinstance(message, dict) else None
         if isinstance(content, str):
             return content.strip()

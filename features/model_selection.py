@@ -39,17 +39,31 @@ def is_nai_target(target: ImageModelTarget) -> bool:
     return provider == "novelai" or model.startswith("nai-diffusion")
 
 
-def route_model_request(
+def _model_matches(
     raw: str,
-    targets: Iterable[ImageModelTarget],
+    items: List[ImageModelTarget],
 ) -> tuple[List[ImageModelTarget], str]:
-    """Resolve a model hint; explicit NAI requests never fall back to other providers."""
-    text = str(raw or "").strip().strip("\"'“”")
-    items = list(targets)
+    """Keep ambiguous hits for diagnostics only. The pool is already permission-filtered."""
+    text = str(raw or "").strip()
     if not text:
         return items, "default"
 
-    lowered = text.lower()
+    lowered = text.strip("\"'“”").strip().lower()
+    if not lowered:
+        return [], "unmatched"
+    labels = [
+        target for target in items
+        if lowered in {target.label.lower(), f"{target.channel_name}:{target.model}".lower()}
+    ]
+    if labels:
+        return labels, "channel_exact" if len(labels) == 1 else "ambiguous"
+
+    # Some providers use namespaced model ids. Only accept the full id or
+    # full label here; never discard a misspelled/disabled channel prefix.
+    exact = [target for target in items if lowered == target.model.lower()]
+    if "/" in lowered or ":" in lowered:
+        return exact, "exact" if exact else "unmatched"
+
     nai_model = _NAI_MODEL_ID.search(lowered)
     alias = "" if nai_model else _nai_request_alias(lowered)
     if alias:
@@ -66,41 +80,72 @@ def route_model_request(
     if nai_model:
         model_id = nai_model.group()
         matches = [target for target in items if target.model.lower() == model_id]
-        # Preserve a specific channel preference without retrying a different
-        # NAI version when the user named a concrete model.
-        preferred = next(
-            (target for target in matches if lowered in {target.label.lower(), f"{target.channel_name}:{target.model}".lower()}),
-            None,
-        )
-        if preferred is not None:
-            matches = [preferred] + [target for target in matches if target.label != preferred.label]
         return matches, "exact" if matches else "unmatched"
+    if exact:
+        return exact, "exact"
 
-    def prioritize(target: ImageModelTarget) -> List[ImageModelTarget]:
-        return [target] + [item for item in items if item.label != target.label]
-
-    # Exact label / channel/model / bare model id first.
-    for target in items:
-        if lowered in {
-            target.label.lower(),
-            f"{target.channel_name}/{target.model}".lower(),
-            f"{target.channel_name}:{target.model}".lower(),
-            target.model.lower(),
-        }:
-            return prioritize(target), "exact"
-    # Unique substring hits on the model id, then on the channel name.  A
-    # request like "gpt" must not pick arbitrarily between gpt-image-2 and
-    # gpt-image-1, so ambiguous hits fall back to default routing.
     for attribute, mode in (("model", "model_substring"), ("channel_name", "channel_substring")):
         hits = [
             target
             for target in items
             if lowered in str(getattr(target, attribute) or "").lower()
         ]
-        unique_models = {target.model for target in hits}
-        if len(hits) == 1 or (attribute == "model" and len(unique_models) == 1):
-            return prioritize(hits[0]), mode
-    return items, "unmatched"
+        if hits:
+            if len(hits) > 1 and (attribute == "channel_name" or len({t.model.lower() for t in hits}) > 1):
+                return hits, "ambiguous"
+            return hits, mode
+    return [], "unmatched"
+
+
+def route_model_request(
+    raw: str,
+    targets: Iterable[ImageModelTarget],
+    *,
+    allow_cross_model_fallback: bool = False,
+) -> tuple[List[ImageModelTarget], str]:
+    """Return only dispatchable targets, in supplied order within each model."""
+    items = list(targets)
+    matches, mode = _model_matches(raw, items)
+    if mode == "ambiguous":
+        return [], mode
+    if (
+        allow_cross_model_fallback is True
+        and mode in {"exact", "model_substring", "channel_substring"}
+        and matches and not any(is_nai_target(t) for t in matches)
+    ):
+        preferred = {target.label for target in matches}
+        matches.extend(target for target in items if target.label not in preferred)
+    return matches, mode
+
+
+def model_request_error(
+    raw: str,
+    targets: Iterable[ImageModelTarget],
+    *,
+    disabled_targets: Iterable[ImageModelTarget] = (),
+) -> str:
+    """Describe a failed selection using only targets visible to this user."""
+    items = list(targets)
+    matches, mode = _model_matches(raw, items)
+    text = str(raw or "").strip()
+    if mode == "default":
+        return ""
+    # A disabled exact name must not accidentally select an enabled variant
+    # just because the latter contains the same string (e.g. A vs A-plus).
+    if mode not in {"channel_exact", "exact"}:
+        disabled, disabled_mode = _model_matches(raw, list(disabled_targets))
+        if disabled and (not matches or disabled_mode in {"channel_exact", "exact"}):
+            return f"生图模型「{text}」或所在渠道已禁用，请管理员启用后再试。"
+    if mode == "ambiguous":
+        labels = available_model_labels(matches)[:12]
+        return f"生图模型「{text}」匹配到多个目标，请指定渠道/模型：{'、'.join(labels)}。"
+    if matches:
+        return ""
+    if is_nai_model_request(text):
+        items = [target for target in items if is_nai_target(target)]
+    labels = available_model_labels(items)[:12]
+    hint = "、".join(labels) if labels else "没有已启用的生图模型"
+    return f"没有找到已启用的生图模型「{text}」，可用：{hint}。"
 
 
 def match_model_request_with_mode(
@@ -195,9 +240,84 @@ def match_model_request(
 
 
 _NAMING_VERB_PATTERN = re.compile(
-    r"(?:用|使用|采用|改用|换成|切换成|指定|就要)\s*(?:一下\s*)?(?P<name>[^\s，。,;；！!？?、]+)"
+    r"(?:重新|再次|再)?(?:用|使用|采用|改用|选用|换用|换成|切换成|切换到|指定|就要)\s*(?:一下\s*)?"
 )
-_NAMING_NEGATIONS = ("不要", "不用", "不想", "不能", "不该", "别", "勿", "莫", "禁止", "避免", "取消")
+_NAMING_NEGATION = re.compile(
+    r"(?:不要|不用|不想|不能|不该|别|勿|莫|禁止|避免|取消|不|禁)"
+    r"(?:\s*(?:再|重新|继续|尝试|给我|帮我|去)){0,3}\s*$"
+)
+_DRAW_VERB = r"(?:画|生成|生图|出图|试试|重绘|重画|绘制)"
+_MODEL_SUFFIX = re.compile(
+    rf"[\"'”’]?[ \t]*(?:模型[ \t]*)?(?:[来去][ \t]*(?={_DRAW_VERB}))?"
+)
+_MODEL_BOUNDARY = re.compile(
+    rf"$|[\s\"'”’，。,;；！!？?、]|模型|(?:来|去)?{_DRAW_VERB}"
+)
+_MODEL_MARKER = re.compile(r"(?:模型|model)\s*[：:]?\s*[\"'“‘]?", re.I)
+_OPEN_QUOTE = re.compile(r"[\"'“‘]?")
+_EXPLICIT_ID = re.compile(r"[a-zA-Z0-9_][a-zA-Z0-9_.+:/-]*")
+
+
+def _model_spellings(model_request: str) -> tuple[str, ...]:
+    name = str(model_request or "").strip().strip("\"'“”").strip()
+    separator = re.search(r"[:/]", name)
+    if separator:
+        alternate = ":" if separator.group() == "/" else "/"
+        return name, name.replace(separator.group(), alternate, 1)
+    return (name,)
+
+
+def _model_mentions(
+    text: str, names: Iterable[str], *, recover_unknown: bool = False,
+) -> Iterable[tuple[int, int, str, bool]]:
+    """Match a complete name after a verb, including ids with spaces or slashes."""
+    choices = sorted(set(filter(None, names)), key=len, reverse=True)
+    consumed = 0
+    for verb in _NAMING_VERB_PATTERN.finditer(text):
+        if verb.start() < consumed:
+            continue
+        negated = bool(_NAMING_NEGATION.search(text, max(0, verb.start() - 32), verb.start()))
+        for prefix in (_OPEN_QUOTE, _MODEL_MARKER):
+            marker = prefix.match(text, verb.end())
+            if not marker:
+                continue
+            start = marker.end()
+            name = next((
+                choice for choice in choices
+                if text[start:start + len(choice)].lower() == choice.lower()
+                and _MODEL_BOUNDARY.match(text, start + len(choice))
+            ), "")
+            if not name and recover_unknown:
+                # Unmistakable model syntax must reach validation even if the
+                # gate omitted a typo. Do not interpret a style or 16:9 as an id.
+                token = _EXPLICIT_ID.match(text, start)
+                if token and _MODEL_BOUNDARY.match(text, token.end()) and (
+                    prefix is _MODEL_MARKER
+                    or re.match(r"[\"'”’]?\s*模型", text[token.end():])
+                    or re.match(r"[a-zA-Z_][\w.-]*[:/].+", token.group())
+                ):
+                    name = token.group()
+            if name:
+                suffix = _MODEL_SUFFIX.match(text, start + len(name))
+                consumed = suffix.end()
+                yield verb.start(), consumed, name, negated
+                break
+
+
+def model_hint_negated(text: str, model_request: str) -> bool:
+    """Detect a gate selecting a model the user explicitly rejected."""
+    mentions = list(_model_mentions(str(text or ""), _model_spellings(model_request)))
+    return bool(mentions and mentions[-1][3])
+
+
+def strip_natural_model_hint(text: str, model_request: str) -> str:
+    """Remove only positive routing instructions, never bare words in the scene."""
+    raw = str(text or "")
+    result = raw
+    for start, end, _, negated in reversed(list(_model_mentions(raw, _model_spellings(model_request)))):
+        if not negated:
+            result = result[:start] + result[end:]
+    return result.strip(" \t，,。；;") if result != raw else raw
 
 
 def natural_model_hint(text: str, targets: Iterable[ImageModelTarget]) -> str:
@@ -205,32 +325,19 @@ def natural_model_hint(text: str, targets: Iterable[ImageModelTarget]) -> str:
 
     The intent gate can leave its ``model`` field empty and fold the requested
     name into the prompt ("重新使用神秘模型生成…"), which silently degraded an
-    explicit request to the default channel chain.  Only a name that matches an
-    enabled model id or ``channel/model`` label counts, and a naming verb that
-    follows a negation ("不要用神秘模型") is ignored.
+    explicit request to the default channel chain. Recover known names and
+    explicitly marked ids for validation, respecting negation and corrections.
     """
-    items = list(targets)
-    if not items:
-        return ""
     known: Dict[str, str] = {}
-    for target in items:
-        for key in (target.model, target.label, f"{target.channel_name}/{target.model}"):
-            name = str(key or "").strip()
-            if name:
-                known.setdefault(name.lower(), name)
-    raw = str(text or "")
-    for match in _NAMING_VERB_PATTERN.finditer(raw):
-        prefix = raw[max(0, match.start() - 4):match.start()]
-        if any(word in prefix for word in _NAMING_NEGATIONS):
-            continue
-        name = str(match.group("name") or "").strip()
-        candidates = [
-            name,
-            re.sub(r"^(?:模型|model)\s*", "", name, flags=re.I),
-            re.split(r"(?:来|去)?(?:画|生成|出图|试试)", name)[0],
-        ]
-        for candidate in candidates:
-            hit = known.get(candidate.lower())
-            if hit:
-                return hit
-    return ""
+    for target in targets:
+        known[target.model.lower()] = target.model
+        known[target.label.lower()] = target.label
+        known[f"{target.channel_name}:{target.model}".lower()] = target.label
+    selected = ""
+    for _, _, spelling, negated in _model_mentions(str(text or ""), known, recover_unknown=True):
+        name = known.get(spelling, spelling)
+        if not negated:
+            selected = name
+        elif selected.lower() in {alias.lower() for alias in _model_spellings(name)}:
+            selected = ""
+    return selected
