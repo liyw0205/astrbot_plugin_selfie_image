@@ -32,22 +32,10 @@ def build_metrics_payload(store: Any, *, window_seconds: Optional[int] = None) -
     cache_metrics = get_cache_metrics() if callable(get_cache_metrics) else None
 
     records: list[Dict[str, Any]] = []
-    if database is not None and hasattr(database, "cached_generation_metrics"):
-        metrics = database.cached_generation_metrics(
-            window_seconds=window_seconds,
-            now=None if window_seconds is not None else now,
-            alert_settings=alert_settings,
-            cache_metrics=cache_metrics,
+    if database is not None and hasattr(database, "metric_snapshot"):
+        metrics, total, started, retained, total_retained = database.metric_snapshot(
+            window_seconds=window_seconds, now=now, alert_settings=alert_settings, cache_metrics=cache_metrics,
         )
-        with database._lock, database._connection() as connection:
-            scope = connection.execute(
-                "SELECT COUNT(*) AS total, MIN(NULLIF(timestamp, 0)) AS started "
-                "FROM generation_metric_records"
-            ).fetchone()
-        total = int(scope["total"])
-        started = float(scope["started"] or 0)
-        retained = database.count_records(since=now - window_seconds if window_seconds is not None else 0)
-        total_retained = database.count_records()
     else:
         if database is not None:
             history, total, started = database.load_metric_records(window_seconds=window_seconds, now=now)

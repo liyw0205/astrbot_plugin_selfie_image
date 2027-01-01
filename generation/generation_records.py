@@ -703,13 +703,17 @@ def build_generation_metrics(
     else:
         safe_window = None
         items = all_items
-    normalized_alert_settings = normalize_generation_alert_settings(dict(alert_settings or {}))
-    cleanup_metrics = cache_metrics.get("cleanup") if isinstance(cache_metrics, Mapping) else {}
-    cache_orphan_growth = (
-        cleanup_metrics.get("orphan_growth") if isinstance(cleanup_metrics, Mapping) else {}
+    ordered = sorted(items, key=_record_timestamp, reverse=True)
+    return finalize_metric_counts(
+        collect_metric_counts(ordered), window_seconds=safe_window,
+        total_retained=len(all_items), alert_settings=alert_settings, cache_metrics=cache_metrics,
     )
-    if not isinstance(cache_orphan_growth, Mapping):
-        cache_orphan_growth = {}
+
+
+def collect_metric_counts(items: Iterable[Mapping[str, Any]]) -> Dict[str, Any]:
+    """Reduce newest-first projections without rounding or losing percentile samples."""
+    consecutive_failures = 0
+    streak_open = True
     status_counts: Dict[str, int] = {}
     category_counts: Dict[str, int] = {}
     model_counts: Dict[str, Dict[str, int]] = {}
@@ -737,6 +741,11 @@ def build_generation_metrics(
             or response.get("status")
             or ("succeeded" if record.get("success") else "failed")
         )
+        if streak_open:
+            if status in {"succeeded", "delivery_failed"}:
+                streak_open = False
+            elif status in {"failed", "partial_success"}:
+                consecutive_failures += 1
         status_counts[status] = status_counts.get(status, 0) + 1
         successful_records += int(status == "succeeded")
         partial_records += int(status == "partial_success")
@@ -942,6 +951,90 @@ def build_generation_metrics(
                 channel_counts[current]["fallbacks"] += 1
                 fallback_total += 1
 
+    return {
+        "streak_open": streak_open, "consecutive_failures": consecutive_failures,
+        "status_counts": status_counts,
+        "category_counts": category_counts,
+        "model_counts": model_counts,
+        "model_attempt_counts": model_attempt_counts,
+        "channel_counts": channel_counts,
+        "elapsed_values": elapsed_values,
+        "queue_wait_values": queue_wait_values,
+        "stage_values": stage_values,
+        "requested": requested,
+        "succeeded": succeeded,
+        "failed": failed,
+        "retries_total": retries_total,
+        "records_with_retries": records_with_retries,
+        "retry_action_counts": retry_action_counts,
+        "successful_records": successful_records,
+        "partial_records": partial_records,
+        "cancelled_records": cancelled_records,
+        "fallback_total": fallback_total,
+        "attempted_records": attempted_records,
+        "first_attempt_successes": first_attempt_successes,
+        "final_attempt_successes": final_attempt_successes,
+    }
+
+
+def merge_metric_counts(parts: Iterable[Mapping[str, Any]]) -> Dict[str, Any]:
+    """Combine newest-first intervals. Counters add, samples concatenate, streaks stop at success."""
+    def merge(dest, source):
+        for name, value in source.items():
+            if isinstance(value, dict):
+                merge(dest.setdefault(name, {}), value)
+            elif isinstance(value, list):
+                dest.setdefault(name, []).extend(value)
+            else:
+                dest[name] = dest.get(name, 0) + value
+
+    result = collect_metric_counts(())
+    for part in parts:
+        counters = dict(part)
+        streak = counters.pop('consecutive_failures')
+        opened = counters.pop('streak_open')
+        if result['streak_open']:
+            result['consecutive_failures'] += streak
+            result['streak_open'] = opened
+        merge(result, counters)
+    return result
+
+
+def finalize_metric_counts(
+    counts: Dict[str, Any], *, window_seconds=None, total_retained=None,
+    alert_settings=None, cache_metrics=None,
+) -> Dict[str, Any]:
+    """Calculate rates, percentiles and recommendations from a private accumulator."""
+    safe_window = window_seconds
+    consecutive_failures = counts['consecutive_failures']
+    status_counts = counts["status_counts"]
+    category_counts = counts["category_counts"]
+    model_counts = counts["model_counts"]
+    model_attempt_counts = counts["model_attempt_counts"]
+    channel_counts = counts["channel_counts"]
+    elapsed_values = counts["elapsed_values"]
+    queue_wait_values = counts["queue_wait_values"]
+    stage_values = counts["stage_values"]
+    requested = counts["requested"]
+    succeeded = counts["succeeded"]
+    failed = counts["failed"]
+    retries_total = counts["retries_total"]
+    records_with_retries = counts["records_with_retries"]
+    retry_action_counts = counts["retry_action_counts"]
+    successful_records = counts["successful_records"]
+    partial_records = counts["partial_records"]
+    cancelled_records = counts["cancelled_records"]
+    fallback_total = counts["fallback_total"]
+    attempted_records = counts["attempted_records"]
+    first_attempt_successes = counts["first_attempt_successes"]
+    final_attempt_successes = counts["final_attempt_successes"]
+    normalized_alert_settings = normalize_generation_alert_settings(dict(alert_settings or {}))
+    cleanup_metrics = cache_metrics.get("cleanup") if isinstance(cache_metrics, Mapping) else {}
+    cache_orphan_growth = (
+        cleanup_metrics.get("orphan_growth") if isinstance(cleanup_metrics, Mapping) else {}
+    )
+    if not isinstance(cache_orphan_growth, Mapping):
+        cache_orphan_growth = {}
     elapsed_values.sort()
     queue_wait_values.sort()
 
@@ -986,7 +1079,7 @@ def build_generation_metrics(
             status: round(count / attempts_count, 4)
             for status, count in bucket["http_statuses"].items()
         }
-    total_records = len(items)
+    total_records = sum(status_counts.values())
     total_attempts = sum(int(bucket.get("attempts") or 0) for bucket in channel_counts.values())
     quality = {
         "records": total_records,
@@ -1007,23 +1100,6 @@ def build_generation_metrics(
         "fallback_rate": round(fallback_total / total_attempts, 4) if total_attempts else 0.0,
         "average_elapsed_seconds": round(sum(elapsed_values) / len(elapsed_values), 2) if elapsed_values else 0.0,
     }
-    ordered_records = sorted(
-        enumerate(items),
-        key=lambda pair: (-_record_timestamp(pair[1]), pair[0]),
-    )
-    consecutive_failures = 0
-    for _, record in ordered_records:
-        response = record.get("response_data") if isinstance(record.get("response_data"), Mapping) else {}
-        status = str(
-            record.get("status")
-            or response.get("status")
-            or ("succeeded" if record.get("success") else "failed")
-        )
-        if status in {"succeeded", "delivery_failed"}:
-            break
-        if status in {"failed", "partial_success"}:
-            consecutive_failures += 1
-
     def performance_row(values: Mapping[str, Any], denominator_key: str) -> Dict[str, Any]:
         """Expose average elapsed plus one composite ranking score per row."""
         from .scheduling import ERROR_GROUP_NAMES, classify_error_group
@@ -1080,7 +1156,7 @@ def build_generation_metrics(
 
     return {
         "retained_records": total_records,
-        "total_retained_records": len(all_items),
+        "total_retained_records": total_records if total_retained is None else total_retained,
         "window_seconds": safe_window or 0,
         "requested_images": requested,
         "succeeded_images": succeeded,
