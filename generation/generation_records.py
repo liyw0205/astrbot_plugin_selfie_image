@@ -130,6 +130,39 @@ def _status_event_identity(event: Mapping[str, Any]) -> tuple[str, str, str, str
     return channel, model, label, provider
 
 
+def composite_performance_score(
+    success_rate: Any,
+    average_elapsed_seconds: Any,
+    attempts: Any,
+    *,
+    reference_seconds: float = 20.0,
+    shrink_samples: int = 10,
+) -> float:
+    """Blend reliability and speed into one comparable ranking score.
+
+    Success dominates (70%) while average elapsed contributes 30% against a
+    reference latency.  Sparse samples shrink toward the neutral 0.5 so a
+    single lucky attempt cannot outrank a proven channel.
+    """
+    try:
+        rate = max(0.0, min(1.0, float(success_rate or 0.0)))
+    except (TypeError, ValueError):
+        rate = 0.0
+    try:
+        elapsed = max(0.0, float(average_elapsed_seconds or 0.0))
+    except (TypeError, ValueError):
+        elapsed = 0.0
+    reference = max(1.0, float(reference_seconds or 20.0))
+    speed = 1.0 if elapsed <= 0 else max(0.0, min(1.0, reference / elapsed))
+    base = rate * 0.7 + speed * 0.3
+    try:
+        samples = max(0, int(attempts or 0))
+    except (TypeError, ValueError):
+        samples = 0
+    weight = min(1.0, samples / float(max(1, int(shrink_samples or 10))))
+    return round(base * weight + 0.5 * (1.0 - weight), 4)
+
+
 def build_model_status(
     events: Iterable[Mapping[str, Any]],
     *,
@@ -343,13 +376,18 @@ def build_model_status(
                 "recommendation": recommendation,
                 "recommendation_rank": recommendation_rank,
                 "recommendation_reason": recommendation_reason,
+                "composite_score": composite_performance_score(
+                    success_rate, average_elapsed, attempts
+                ),
             }
         )
+    # 启用的模型永远排在未启用之前，其余按成功率+平均耗时的综合评分排序；
+    # 评分相同再按用户配置的模型优先级，最后才按名称稳定兜底。
     models.sort(
         key=lambda item: (
-            item["recommendation_rank"],
-            item["priority_index"],
             not item["configured"],
+            -float(item["composite_score"]),
+            item["priority_index"],
             item["channel"],
             item["model"],
         )
@@ -670,11 +708,11 @@ def build_generation_metrics(
             pass
 
         try:
-            elapsed = float(record.get("elapsed_seconds") or response.get("elapsed_seconds") or 0)
-            if elapsed > 0:
-                elapsed_values.append(elapsed)
+            record_elapsed = max(0.0, float(record.get("elapsed_seconds") or response.get("elapsed_seconds") or 0))
         except (TypeError, ValueError):
-            pass
+            record_elapsed = 0.0
+        if record_elapsed > 0:
+            elapsed_values.append(record_elapsed)
         try:
             queue_wait = float(record.get("queue_wait_seconds"))
             if math.isfinite(queue_wait) and queue_wait >= 0:
@@ -696,11 +734,17 @@ def build_generation_metrics(
                     values.append(min(86400.0, duration))
 
         model = str(record.get("used_model") or response.get("used_model") or "未知").strip() or "未知"
-        model_bucket = model_counts.setdefault(model, {"records": 0, "success": 0, "failed": 0, "partial": 0})
+        model_bucket = model_counts.setdefault(
+            model,
+            {"records": 0, "success": 0, "failed": 0, "partial": 0, "elapsed_seconds": 0.0, "elapsed_count": 0},
+        )
         model_bucket["records"] += 1
         model_bucket["success"] += int(status == "succeeded")
         model_bucket["failed"] += int(status in {"failed", "partial_success"})
         model_bucket["partial"] += int(status == "partial_success")
+        if record_elapsed > 0:
+            model_bucket["elapsed_seconds"] += record_elapsed
+            model_bucket["elapsed_count"] += 1
 
         raw_attempts = record.get("attempts") or response.get("attempts") or []
         attempts = list(raw_attempts) if isinstance(raw_attempts, list) else []
@@ -737,12 +781,21 @@ def build_generation_metrics(
                     "failed": 0,
                     "error_categories": {},
                     "http_statuses": {},
+                    "elapsed_seconds": 0.0,
+                    "elapsed_count": 0,
                 },
             )
             model_bucket["attempts"] += 1
             attempt_success = bool(attempt.get("success"))
             model_bucket["success"] += int(attempt_success)
             model_bucket["failed"] += int(not attempt_success)
+            try:
+                attempt_elapsed = max(0.0, float(attempt.get("elapsed_seconds") or 0))
+            except (TypeError, ValueError):
+                attempt_elapsed = 0.0
+            if attempt_elapsed > 0:
+                model_bucket["elapsed_seconds"] += attempt_elapsed
+                model_bucket["elapsed_count"] += 1
             if not attempt_success:
                 category = str(attempt.get("error_category") or "unknown").strip() or "unknown"
                 categories = model_bucket["error_categories"]
@@ -777,6 +830,7 @@ def build_generation_metrics(
                     "success": 0,
                     "failed": 0,
                     "elapsed_seconds": 0.0,
+                    "elapsed_count": 0,
                     "error_categories": {},
                     "fallbacks": 0,
                 },
@@ -786,11 +840,12 @@ def build_generation_metrics(
             channel_bucket["success"] += int(success_attempt)
             channel_bucket["failed"] += int(not success_attempt)
             try:
-                channel_bucket["elapsed_seconds"] += max(
-                    0.0, float(attempt.get("elapsed_seconds") or 0)
-                )
+                attempt_elapsed = max(0.0, float(attempt.get("elapsed_seconds") or 0))
             except (TypeError, ValueError):
-                pass
+                attempt_elapsed = 0.0
+            channel_bucket["elapsed_seconds"] += attempt_elapsed
+            if attempt_elapsed > 0:
+                channel_bucket["elapsed_count"] += 1
             if not success_attempt:
                 category = str(attempt.get("error_category") or "unknown")
                 category_counts[category] = category_counts.get(category, 0) + 1
@@ -886,6 +941,31 @@ def build_generation_metrics(
             break
         if status in {"failed", "partial_success"}:
             consecutive_failures += 1
+
+    def performance_row(values: Mapping[str, Any], denominator_key: str) -> Dict[str, Any]:
+        """Expose average elapsed plus one composite ranking score per row."""
+        elapsed_sum = max(0.0, float(values.get("elapsed_seconds") or 0.0))
+        elapsed_count = max(0, int(values.get("elapsed_count") or 0))
+        average_elapsed = elapsed_sum / elapsed_count if elapsed_count else 0.0
+        attempts = max(0, int(values.get(denominator_key) or 0))
+        success = max(0, int(values.get("success") or 0))
+        success_rate = (success / attempts) if attempts else 0.0
+        row = {
+            key: value
+            for key, value in values.items()
+            if key not in {"elapsed_seconds", "elapsed_count", "success_rate", "composite_score"}
+        }
+        row.update(
+            {
+                "elapsed_seconds": round(elapsed_sum, 2),
+                "elapsed_count": elapsed_count,
+                "average_elapsed_seconds": round(average_elapsed, 2),
+                "success_rate": round(success_rate, 4),
+                "composite_score": composite_performance_score(success_rate, average_elapsed, attempts),
+            }
+        )
+        return row
+
     return {
         "retained_records": total_records,
         "total_retained_records": len(all_items),
@@ -895,16 +975,12 @@ def build_generation_metrics(
         "failed_images": failed,
         "status_counts": status_counts,
         "error_categories": category_counts,
-        "models": model_counts,
-        "model_attempts": model_attempt_counts,
+        "models": {name: performance_row(values, "records") for name, values in model_counts.items()},
+        "model_attempts": {
+            name: performance_row(values, "attempts") for name, values in model_attempt_counts.items()
+        },
         "channels": {
-            channel: {
-                **values,
-                "elapsed_seconds": round(float(values["elapsed_seconds"]), 2),
-                "success_rate": round(values["success"] / values["attempts"], 4)
-                if values["attempts"]
-                else 0.0,
-            }
+            channel: performance_row(values, "attempts")
             for channel, values in channel_counts.items()
         },
         "elapsed_seconds": elapsed_summary,

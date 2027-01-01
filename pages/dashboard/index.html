@@ -6322,9 +6322,15 @@ Source prompt:
         const q = d.queue_wait_seconds || {};
         const stageLabels = {reference_fetch:'参考图读取', image_to_text:'图转文', prompt_audit:'提示词审核', output_audit:'图片审核', delivery_receipt:'发送回执'};
         const stageRows = Object.entries(stageLabels).map(([key, label]) => [label, d.stage_timings?.[key] || {}]);
-        const channelRows = Object.entries(d.channels || {});
-        const modelRows = Object.entries(d.models || {});
-        const modelAttemptRows = Object.entries(d.model_attempts || {});
+        // 渠道与模型统一按「成功率 + 平均耗时」的综合评分排序，评分相同按名称稳定兜底。
+        const byComposite = (rows) => rows.slice().sort((left, right) => (
+            Number(right[1]?.composite_score ?? 0) - Number(left[1]?.composite_score ?? 0)
+            || String(left[0]).localeCompare(String(right[0]))));
+        const avgElapsed = (value) => Number(value?.average_elapsed_seconds) > 0
+            ? `${Number(value.average_elapsed_seconds).toFixed(2)}s` : '—';
+        const channelRows = byComposite(Object.entries(d.channels || {}));
+        const modelRows = byComposite(Object.entries(d.models || {}));
+        const modelAttemptRows = byComposite(Object.entries(d.model_attempts || {}));
         const retries = d.retries || {};
         const quality = d.quality || {};
         const recommendations = Array.isArray(d.recommendations) ? d.recommendations : [];
@@ -6372,9 +6378,9 @@ Source prompt:
           {
             key: 'providers', title: '渠道与模型', summary: `${channelRows.length} 渠道 · ${modelAttemptRows.length || modelRows.length} 模型`,
             html: `<div class="metrics-split"><div class="metrics-section"><h3 class="metrics-section-title">渠道表现</h3>
-              ${renderBreakdown(channelRows, value => `${escapeHtml(String(value.success ?? 0))} / ${escapeHtml(String(value.attempts ?? 0))} 次成功 · 回退 ${escapeHtml(String(value.fallbacks ?? 0))} · 成功率 ${escapeHtml(percent(value.success_rate))}`)}
+              ${renderBreakdown(channelRows, value => `${escapeHtml(String(value.success ?? 0))} / ${escapeHtml(String(value.attempts ?? 0))} 次成功 · 回退 ${escapeHtml(String(value.fallbacks ?? 0))} · 成功率 ${escapeHtml(percent(value.success_rate))} · 平均耗时 ${escapeHtml(avgElapsed(value))}`)}
               </div><div class="metrics-section"><h3 class="metrics-section-title">模型表现</h3>
-              ${renderBreakdown(modelRows, value => `成功率 ${escapeHtml(percent(value.success_rate))}`)}
+              ${renderBreakdown(modelRows, value => `成功率 ${escapeHtml(percent(value.success_rate))} · 平均耗时 ${escapeHtml(avgElapsed(value))}`)}
               </div></div><div class="metrics-section"><h3 class="metrics-section-title">模型上游错误占比</h3>
               ${renderBreakdown(modelAttemptRows, value => {
                 const errors = Object.entries(value.error_categories || {}).map(([category, count]) =>
@@ -6384,7 +6390,7 @@ Source prompt:
                   `HTTP ${escapeHtml(status)} ${escapeHtml(String(count))}（${escapeHtml(percent(value.http_status_rates?.[status]))}）`
                 );
                 const details = [...errors, ...statuses].join(' · ') || '无失败尝试';
-                return `${escapeHtml(String(value.success ?? 0))} / ${escapeHtml(String(value.attempts ?? 0))} 次成功 · ${details}`;
+                return `${escapeHtml(String(value.success ?? 0))} / ${escapeHtml(String(value.attempts ?? 0))} 次成功 · 平均耗时 ${escapeHtml(avgElapsed(value))} · ${details}`;
               })}
             </div>`,
           },
