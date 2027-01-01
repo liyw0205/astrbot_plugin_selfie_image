@@ -4493,7 +4493,11 @@ class SelfieImagePlugin(
             allow_context_fallback=False, include_persona=False,
             include_image_alternates=True, extra_sources=quoted_sources or None,
         )
-        if failed_count or (not refs and source_count):
+        # ``include_image_alternates`` deliberately reads every representation of
+        # the same picture (local copy, remote URL, raw file id).  One expired
+        # representation must not reject a prompt lookup that already has the
+        # image; only fail when nothing usable could be read.
+        if not refs and (source_count or failed_count):
             yield reply_result(self, event, self._reference_failure_message(event))
             return
         if len(refs) > 1:
