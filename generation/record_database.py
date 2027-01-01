@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import hashlib
 import os
@@ -57,6 +58,12 @@ class RecordDatabase:
         self.path = os.path.abspath(str(path))
         self._lock = threading.RLock()
         self._detail_cache = RecordDetailCache()
+        # Incremental hourly buckets of decoded metric projections plus short-lived
+        # query results. Raw generation_metric_records rows are never modified.
+        self._metric_bucket_cache: Dict[int, tuple] = {}
+        self._metric_scope_cache: Optional[tuple[int, float]] = None
+        self._metric_result_cache: Dict[str, tuple[float, Any]] = {}
+        self._metric_epoch = 0
         self._fts5_enabled = False
         started = time.monotonic()
         started_at = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
@@ -288,6 +295,12 @@ class RecordDatabase:
             (record_id, _record_timestamp(projected), json.dumps(projected, ensure_ascii=False, separators=(",", ":"))),
         )
 
+    def _invalidate_metric_caches(self) -> None:
+        self._metric_epoch = int(getattr(self, "_metric_epoch", 0)) + 1
+        self._metric_bucket_cache.clear()
+        self._metric_scope_cache = None
+        self._metric_result_cache.clear()
+
     def seed_metric_records(self, records: Iterable[Mapping[str, Any]]) -> None:
         """Import legacy statistical history without retaining its full payloads."""
         with self._lock, self._connection() as connection:
@@ -295,23 +308,99 @@ class RecordDatabase:
                 record_id = str(record.get("id") or "").strip()
                 if record_id:
                     self._upsert_metric_record(connection, record_id, record)
+            self._invalidate_metric_caches()
+
+    def _invalidate_metric_buckets(self, timestamps: Iterable[float]) -> None:
+        self._metric_epoch = int(getattr(self, "_metric_epoch", 0)) + 1
+        self._metric_result_cache.clear()
+        for ts in timestamps:
+            bucket = int(float(ts) // 3600)
+            self._metric_bucket_cache.pop(bucket, None)
+
+    def _sync_metric_buckets_locked(self, connection: sqlite3.Connection) -> tuple[int, float]:
+        bounds = connection.execute(
+            "SELECT COUNT(*) AS total, MIN(NULLIF(timestamp, 0)) AS started FROM generation_metric_records"
+        ).fetchone()
+        total, started = int(bounds["total"]), float(bounds["started"] or 0)
+        if total == 0:
+            self._metric_bucket_cache.clear()
+            return 0, 0.0
+        max_ts = float(connection.execute("SELECT MAX(timestamp) FROM generation_metric_records").fetchone()[0] or started)
+        first_bucket = int(started // 3600)
+        last_bucket = max(first_bucket, int(max_ts // 3600))
+        missing = [b for b in range(first_bucket, last_bucket + 1) if b not in self._metric_bucket_cache]
+        for bucket in list(self._metric_bucket_cache):
+            if bucket < first_bucket or bucket > last_bucket:
+                self._metric_bucket_cache.pop(bucket, None)
+        runs: List[tuple[int, int]] = []
+        for bucket in missing:
+            if runs and runs[-1][1] + 1 == bucket:
+                runs[-1] = (runs[-1][0], bucket)
+            else:
+                runs.append((bucket, bucket))
+        for low, high in runs:
+            rows = connection.execute(
+                "SELECT timestamp AS ts, payload FROM generation_metric_records "
+                "WHERE timestamp >= ? AND timestamp < ? ORDER BY timestamp DESC, rowid DESC",
+                (low * 3600.0, (high + 1) * 3600.0),
+            ).fetchall()
+            grouped: Dict[int, List[Dict[str, Any]]] = {}
+            for row in rows:
+                grouped.setdefault(int(float(row["ts"]) // 3600), []).append(json.loads(row["payload"]))
+            for b in range(low, high + 1):
+                self._metric_bucket_cache[b] = (total, grouped.get(b, []))
+        return total, started
 
     def load_metric_records(
         self, *, window_seconds: Optional[int] = None, now: Optional[float] = None,
     ) -> tuple[List[Dict[str, Any]], int, float]:
+        cutoff = (float(now if now is not None else time.time()) - max(1, int(window_seconds))) if window_seconds is not None else None
         with self._lock, self._connection() as connection:
-            connection.execute("BEGIN")
-            scope = connection.execute(
-                "SELECT COUNT(*) AS total, MIN(NULLIF(timestamp, 0)) AS started "
-                "FROM generation_metric_records"
-            ).fetchone()
-            sql = "SELECT payload FROM generation_metric_records"
-            params = ()
-            if window_seconds is not None:
-                sql += " WHERE timestamp >= ?"
-                params = (float(now if now is not None else time.time()) - max(1, int(window_seconds)),)
-            rows = connection.execute(sql + " ORDER BY timestamp DESC, rowid DESC", params).fetchall()
-        return [json.loads(row["payload"]) for row in rows], int(scope["total"]), float(scope["started"] or 0)
+            cache_key = (self._metric_epoch, cutoff, int(cutoff // 1) if cutoff is not None else None)
+            # A short-lived load cache covers repeated panel requests within the same second.
+            cached = self._metric_result_cache.get("load")
+            if cached is not None and cached[0][0] == self._metric_epoch and cached[0][1] == cutoff and time.monotonic() - cached[0][2] < 2.0:
+                return list(cached[1][0]), cached[1][1], cached[1][2]
+            total, started = self._sync_metric_buckets_locked(connection)
+            items: List[Dict[str, Any]] = []
+            for bucket in sorted(self._metric_bucket_cache, reverse=True):
+                bucket_start = bucket * 3600.0
+                if cutoff is not None and bucket_start + 3600.0 <= cutoff:
+                    continue
+                bucket_items = self._metric_bucket_cache[bucket][1]
+                if cutoff is not None and bucket_start < cutoff:
+                    items.extend(r for r in bucket_items if _record_timestamp(r) >= cutoff)
+                else:
+                    items.extend(bucket_items)
+            if cutoff is not None:
+                items = [r for r in items if _record_timestamp(r) >= cutoff]
+            self._metric_result_cache["load"] = ((self._metric_epoch, cutoff, time.monotonic()), (items, total, started))
+            return list(items), total, started
+
+    def cached_generation_metrics(
+        self, *, window_seconds: Optional[int] = None, now: Optional[float] = None,
+        alert_settings: Optional[Mapping[str, Any]] = None, cache_metrics: Optional[Mapping[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """Serve build_generation_metrics with incremental buckets and a 5-second result cache."""
+        from .generation_records import build_generation_metrics
+        current = float(now if now is not None else time.time())
+        quant_now = current if now is not None else float(int(current // 2) * 2)
+        key = json.dumps(
+            [self._metric_epoch, window_seconds, quant_now, alert_settings or {}, cache_metrics or {}],
+            sort_keys=True, default=str,
+        )
+        hit = self._metric_result_cache.get("agg:" + key)
+        if hit and time.monotonic() - hit[1] < 5.0:
+            return copy.deepcopy(hit[0])
+        history, _, _ = self.load_metric_records(window_seconds=window_seconds, now=current)
+        metrics = build_generation_metrics(
+            history, window_seconds=window_seconds, now=current,
+            alert_settings=alert_settings, cache_metrics=cache_metrics,
+        )
+        if len(self._metric_result_cache) > 32:
+            self._metric_result_cache = {k: v for k, v in self._metric_result_cache.items() if k == "load"}
+        self._metric_result_cache["agg:" + key] = (copy.deepcopy(metrics), time.monotonic())
+        return metrics
 
     @staticmethod
     def _keyword_search_expression() -> str:
@@ -1058,6 +1147,7 @@ class RecordDatabase:
             else:
                 self._invalidate_fts(connection)
             connection.commit()
+            self._invalidate_metric_caches()
             self._detail_cache.clear()
 
     def upsert_record(self, record: Mapping[str, Any], *, sequence: Optional[int] = None) -> None:
@@ -1122,7 +1212,10 @@ class RecordDatabase:
             )
             self._sync_prompt_prefix_record(connection, record_id)
             self._sync_fts_record(connection, record_id)
+            previous_ts_row = connection.execute("SELECT timestamp FROM generation_metric_records WHERE id = ?", (record_id,)).fetchone()
             self._upsert_metric_record(connection, record_id, record)
+            old_ts = float(previous_ts_row["timestamp"]) if previous_ts_row and previous_ts_row["timestamp"] is not None else time.time()
+            self._invalidate_metric_buckets([old_ts, _record_timestamp(record)])
             self._detail_cache.discard(record_id)
 
     def prune_to_limit(self, limit: int, *, return_records: bool = False) -> List:
@@ -1235,6 +1328,7 @@ class RecordDatabase:
     def clear(self) -> None:
         with self._lock, self._connection() as connection:
             self._detail_cache.clear()
+            self._invalidate_metric_caches()
             connection.execute("DELETE FROM generation_records")
             connection.execute(f"DELETE FROM {self._PROMPT_PREFIX_TABLE}")
             if self._fts5_enabled:

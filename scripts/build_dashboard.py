@@ -15,6 +15,9 @@ INCLUDE_PATTERN = re.compile(
     r"^<!-- dashboard-source: ([a-z0-9_-]+\.(?:js|css)) -->\n",
     re.MULTILINE,
 )
+LAZY_BLOCK_PATTERN = re.compile(
+    r'<script\b[^>]*\bdata-lazy-chunk="([a-z]+)"[^>]*>[\s\S]*?</script>'
+)
 
 
 def render_dashboard_page(template: Path = TEMPLATE) -> str:
@@ -38,6 +41,8 @@ def render_dashboard_page(template: Path = TEMPLATE) -> str:
     rendered = INCLUDE_PATTERN.sub(include, template.read_text(encoding="utf-8"))
     if "<!-- dashboard-source:" in rendered:
         raise ValueError("Invalid or unresolved Dashboard source directive")
+    if LAZY_BLOCK_PATTERN.search(rendered) is None:
+        raise ValueError("Dashboard lazy chunk blocks are missing from template")
     return rendered
 
 

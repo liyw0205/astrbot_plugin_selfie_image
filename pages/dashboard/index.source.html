@@ -19,6 +19,12 @@
   <style id="bento-studio-theme">
 <!-- dashboard-source: bento-theme.css -->
   </style>
+  <style>
+<!-- dashboard-source: reverse_history.css -->
+<!-- dashboard-source: ux_improvements.css -->
+<!-- dashboard-source: channel_manager_ext.css -->
+<!-- dashboard-source: ops_panels.css -->
+  </style>
 </head>
 <body>
   <div id="loginPage" class="login-page">
@@ -55,6 +61,7 @@
     <nav id="pageNav" class="page-nav" aria-label="功能分区">
       <button data-tab="base" class="active" type="button" aria-current="page">工作台</button>
       <button data-tab="test" type="button">快速试画</button>
+      <button type="button" class="secondary reverse-history-nav-btn" onclick="openReverseHistoryDrawer()">反推历史</button>
       <button data-tab="monitor" type="button">生成记录</button>
       <button data-tab="assets" type="button">资产库</button>
       <button data-tab="studio" type="button">无限画布</button>
@@ -148,6 +155,7 @@
         <p class="muted">候选范围：有优先级时只用优先级模型，未设置时使用全部启用模型。顺序会依次重试，随机只选一个，固定只用候选模型 1。</p>
         <div class="grid">
           <div><label>模型调用模式</label><select id="imageModelCallMode" onchange="onImageModelCallModeChange()"><option value="sequence">顺序</option><option value="random">随机</option><option value="fixed">固定</option></select></div>
+          <label><input type="checkbox" id="allowCrossModelFallback" onchange="scheduleFormAutoSave()"> 仅指定普通模型名时允许跨模型回退</label>
           <div class="priority-model-picker"><div><label>渠道选择</label><select id="priorityChannel"></select></div><div><label>模型选择</label><select id="priorityPicker"></select></div></div>
           <div><label>操作</label><div class="actions" style="margin-top:0"><button id="addPriorityBtn" class="secondary" type="button" onclick="addPriority('image')">加入</button><button id="clearPriorityBtn" class="secondary" type="button" onclick="clearPriority('image')">清空</button></div></div>
         </div>
@@ -540,17 +548,19 @@
             </div>
           </div>
           <div class="nai-pool-bar">
-            <div><label for="presetNaiPromptPool">提示词池</label>
-              <select id="presetNaiPromptPool" aria-label="切换随机 NAI 提示词池">
+            <div><label for="presetNaiPromptPool">浏览池</label>
+              <select id="presetNaiPromptPool" aria-label="浏览 NAI 提示词池">
                 <option value="sfw">常规 SFW</option>
                 <option value="nsfw">NSFW</option>
               </select>
             </div>
             <div class="nai-pool-actions">
+              <button class="secondary mini" id="presetNaiPoolApply" type="button" disabled onclick="persistNaiPoolChoice(naiPool())">设为命令用池</button>
               <button class="secondary mini" id="presetNaiNsfwDownload" type="button">下载 NSFW 包</button>
               <button class="secondary mini" id="presetNaiNsfwCancel" type="button" hidden>取消下载</button>
               <button class="secondary mini" id="presetNaiNsfwDelete" type="button" hidden>删除 NSFW 包</button>
             </div>
+            <div id="presetNaiPoolActive" class="nai-pool-status" role="status"></div>
             <div id="presetNaiPoolStatus" class="nai-pool-status" role="status"></div>
           </div>
           <div id="promptPackAnimaCharactersBar" class="nai-pool-bar prompt-pack-bar">
@@ -1228,6 +1238,39 @@
     </div>
   </div>
 
+  <div id="reverseHistoryModal" class="modal-mask rh-modal-mask" role="dialog" aria-modal="true" aria-labelledby="reverseHistoryTitle" hidden onclick="if(event.target===this)closeReverseHistoryDrawer()">
+    <div class="modal rh-modal">
+      <div class="between rh-modal-head">
+        <h2 id="reverseHistoryTitle">反推历史</h2>
+        <button type="button" class="secondary" onclick="closeReverseHistoryDrawer()" aria-label="关闭反推历史">关闭</button>
+      </div>
+      <div class="modal-body rh-modal-body">
+        <div class="rh-filters">
+          <input id="rhKeyword" type="search" placeholder="搜索作品、角色或提示词" aria-label="搜索反推历史" onkeydown="if(event.key==='Enter')loadReverseHistory(1)">
+          <select id="rhSourceType" aria-label="来源类型" onchange="loadReverseHistory(1)">
+            <option value="">全部来源</option><option value="自家生成图">自家生成图</option>
+            <option value="上传图片">上传图片</option><option value="引用文字">引用文字</option>
+          </select>
+          <select id="rhFormat" aria-label="提示词格式" onchange="loadReverseHistory(1)">
+            <option value="">全部格式</option><option value="nai">NAI</option>
+            <option value="anima">Anima</option><option value="plain">中文描述</option>
+          </select>
+          <button type="button" class="secondary" onclick="loadReverseHistory(1)">筛选</button>
+          <button type="button" class="secondary" id="rhCompareBtn" onclick="openReverseCompare()" disabled>对比所选 (0)</button>
+        </div>
+        <div id="reverseHistoryStatus" class="status rh-status" aria-live="polite"></div>
+        <div id="reverseHistoryList" class="rh-list"></div>
+        <div id="reverseHistoryPager" class="actions rh-pager"></div>
+      </div>
+    </div>
+  </div>
+  <div id="reverseCompareModal" class="modal-mask rh-modal-mask" role="dialog" aria-modal="true" aria-labelledby="reverseCompareTitle" hidden onclick="if(event.target===this)closeReverseCompare()">
+    <div class="modal rh-modal rh-compare-modal">
+      <div class="between rh-modal-head"><h2 id="reverseCompareTitle">对比结果</h2><button type="button" class="secondary" onclick="closeReverseCompare()">关闭</button></div>
+      <div class="modal-body" id="reverseCompareBody"></div>
+    </div>
+  </div>
+
   <div id="toastWrap" class="toast-wrap"></div>
 
   <!-- AstrBot rewrites this URL with its short-lived page token when embedded. -->
@@ -1241,18 +1284,103 @@
 <!-- dashboard-source: records_assets.js -->
 <!-- dashboard-source: protected_media.js -->
 <!-- dashboard-source: record_details.js -->
+<!-- dashboard-source: ops_panels.js -->
 <!-- dashboard-source: reference_images.js -->
 <!-- dashboard-source: image_test.js -->
 <!-- dashboard-source: selfie_auth.js -->
+    </script>
+    <script>
+    const SELFIE_LAZY_MODULES = {
+      backup: [],
+      presets: [],
+      studio: [],
+    };
+    const SELFIE_LAZY_LOADED = new Set();
+    function ensureLazyModule(chunk) {
+      if (SELFIE_LAZY_LOADED.has(chunk)) return;
+      const blocks = document.querySelectorAll(`script[data-lazy-chunk="${chunk}"]`);
+      if (!blocks.length) return;
+      const tag = document.createElement('script');
+      tag.textContent = [...blocks].map(block => block.textContent).join('\n');
+      tag.dataset.lazyExecuted = chunk;
+      document.body.appendChild(tag);
+      SELFIE_LAZY_LOADED.add(chunk);
+      for (const block of blocks) block.remove();
+    }
+    function wrapLazyAsync(chunk, name) {
+      return async function (...args) {
+        ensureLazyModule(chunk);
+        return globalThis[name](...args);
+      };
+    }
+    function wrapLazySync(chunk, name) {
+      return function (...args) {
+        ensureLazyModule(chunk);
+        return globalThis[name](...args);
+      };
+    }
+    function registerLazyProxies(chunk, entries) {
+      for (const [name, isAsync] of entries) {
+        if (typeof globalThis[name] !== 'function') {
+          globalThis[name] = isAsync ? wrapLazyAsync(chunk, name) : wrapLazySync(chunk, name);
+        }
+      }
+    }
+    registerLazyProxies('backup', [
+      ['closeBackupRestore', false], ['loadBackupManager', true], ['exportWardrobe', true],
+      ['importWardrobeFile', true], ['openBackupRestore', true],
+    ]);
+    registerLazyProxies('presets', [
+      ['closeCatalogPicker', true], ['closeCosPoolModal', false], ['closeNaiPromptDetail', false],
+      ['closePresetEditor', false], ['closeRandomPromptDetail', false], ['copyNaiPromptDetail', true],
+      ['copyRandomPromptDetail', true], ['deleteNaiNsfwPack', true], ['downloadNaiNsfwPack', true],
+      ['exportCosPool', false], ['loadAssetTagsCached', true], ['loadManagedCosPool', true],
+      ['loadManagedNaiPrompts', true], ['loadManagedPromptPresets', true], ['loadManagedRandomPrompts', true],
+      ['openCosPoolImport', false], ['openCosPoolModal', false], ['openPresetEditor', false],
+      ['openPresetExport', true], ['openPresetImport', false], ['renderNaiPoolStatus', false],
+      ['retryNaiPromptDetail', false], ['retryRandomPromptDetail', false], ['saveManagedPromptPreset', true],
+      ['saveRandomPromptAsPreset', false], ['schedulePresetManagerSearch', false], ['switchNaiPool', true],
+      ['switchPresetKind', true], ['toggleTestCos', false], ['toggleTestPresets', false],
+      ['persistNaiPoolChoice', true], ['saveCustomCos', true], ['presetManagerStatus', false],
+      ['presetCosManagerStatus', false], ['naiPool', false], ['clearPickerCache', false],
+      ['clearRandomPromptCache', false], ['clearNaiPromptCache', false], ['cancelRandomPromptRequests', false],
+      ['cancelNaiPromptRequests', false], ['cancelNaiNsfwDownload', true], ['openRandomPromptDetail', true],
+      ['openNaiPromptDetail', true], ['bindPromptPackControls', false], ['loadPromptPackStatus', true],
+      ['openCatalogPicker', false], ['renderPresetPanel', false], ['renderCosPanel', false],
+      ['mergePromptPresets', false], ['promptPresetGroup', false], ['promptPresetGroupLabel', false], ['promptPresetCompare', false],
+    ]);
+    registerLazyProxies('studio', [
+      ['cancelStudioTask', true], ['closeStudioConnectModal', false], ['closeStudioCreateModal', false],
+      ['loadStudioList', true], ['openStudioCreateModal', false], ['openStudioGallery', true],
+      ['renderStudio', false], ['studioCreate', true], ['studioDelete', true], ['studioPersistCanvas', false],
+      ['studioRenderCanvas', false], ['studioRun', true], ['studioSave', true], ['studioStopPoll', false],
+      ['studioUploadFile', true], ['studioZoomAt', false],
+    ]);
+    const _origEnsureLazyModule = ensureLazyModule;
+    ensureLazyModule = function (chunk) {
+      if (chunk === 'studio') _origEnsureLazyModule('presets');
+      return _origEnsureLazyModule(chunk);
+    };
+    </script>
+    <script type="application/x-selfie-lazy" data-lazy-chunk="backup">
 <!-- dashboard-source: backup_manager.js -->
+    </script>
+    <script type="application/x-selfie-lazy" data-lazy-chunk="presets">
 <!-- dashboard-source: prompt_packs.js -->
 <!-- dashboard-source: prompt_catalogs.js -->
 <!-- dashboard-source: random_prompts.js -->
 <!-- dashboard-source: nai_prompt_catalog.js -->
+    </script>
+    <script type="application/x-selfie-lazy" data-lazy-chunk="studio">
 <!-- dashboard-source: studio_sessions.js -->
 <!-- dashboard-source: studio_graph.js -->
+    </script>
+    <script>
+<!-- dashboard-source: channel_manager_ext.js -->
 <!-- dashboard-source: select_picker.js -->
 <!-- dashboard-source: bootstrap.js -->
+<!-- dashboard-source: reverse_history.js -->
+<!-- dashboard-source: ux_improvements.js -->
   </script>
   <script>
 <!-- dashboard-source: mobile_navigation.js -->

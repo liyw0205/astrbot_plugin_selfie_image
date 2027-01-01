@@ -191,8 +191,6 @@
       };
     }
     $('presetAddBtn').onclick = () => openPresetEditor();
-    bindPromptPackControls();
-    loadPromptPackStatus().catch(() => {});
     $('presetKindImage').onclick = () => switchPresetKind('image');
     $('presetKindCos').onclick = () => switchPresetKind('cos');
     $('presetKindRandom').onclick = () => switchPresetKind('random');

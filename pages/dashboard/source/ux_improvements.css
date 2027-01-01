@@ -1,0 +1,148 @@
+    /* UX floor: readable metrics, 40-44px touch targets, focus rings, dark palette. */
+    :root { color-scheme: light; }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #141920;
+      --panel: #1d242e;
+      --panel-soft: rgba(96, 165, 250, 0.12);
+      --line: rgba(226, 232, 240, 0.16);
+      --line-strong: rgba(226, 232, 240, 0.28);
+      --muted: #a9b4c2;
+      --text: #edf2f7;
+      --text-secondary: #c4cdd8;
+      --primary: #5eb5ea;
+      --primary-strong: #86ccf5;
+      --primary-weak: rgba(94, 181, 234, 0.2);
+      --danger: #ff7a70;
+      --ok: #4ade80;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+      background: #141920;
+      color: var(--text);
+    }
+    :root[data-theme="dark"] body,
+    :root[data-theme="dark"] header.app-shell,
+    :root[data-theme="dark"] .header-sub { background: var(--bg); color: var(--text); }
+    :root[data-theme="dark"] :is(.card, .panel, .modal, .box, .bento-card, .daily-event, .status, .notice, .login-box, .config-nav-card) {
+      background-color: #1d242e;
+      background-image: none;
+      color: var(--text);
+      border-color: rgba(226, 232, 240, 0.18);
+    }
+    :root[data-theme="dark"] .modal-head { background: transparent; color: var(--text); border-bottom-color: var(--line); }
+    :root[data-theme="dark"] .configuration-header {
+      background: #1d242e !important;
+      color: var(--text) !important;
+      border-color: rgba(226, 232, 240, 0.2) !important;
+      box-shadow: none !important;
+      backdrop-filter: none;
+    }
+    :root[data-theme="dark"] .configuration-header * { color: var(--text) !important; }
+    :root[data-theme="dark"] .configuration-header button:not(.active) {
+      background: #252e3a !important;
+      color: var(--text) !important;
+      border-color: rgba(226, 232, 240, 0.24) !important;
+    }
+    :root[data-theme="dark"] :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+      background-color: #141920 !important;
+      color: var(--text) !important;
+      border-color: rgba(226, 232, 240, 0.28) !important;
+    }
+    :root[data-theme="dark"] :is(input, select, textarea)::placeholder { color: #95a1b2 !important; }
+    :root[data-theme="dark"] button.secondary:not([aria-pressed="true"]),
+    :root[data-theme="dark"] button.secondary:not(.danger):not(.ok):not(.primary):not(.modal-close):not([data-channel-state]):not(.active):not([aria-pressed="true"]) {
+      background: #252e3a !important;
+      background-image: none !important;
+      color: var(--text) !important;
+      border-color: rgba(226, 232, 240, 0.24) !important;
+    }
+    button:not(.secondary):not(.danger):not(.ok):not(.bento-tile):not(.icon-button),
+    button:not(.secondary):not(.danger):not(.ok):not(.bento-tile):not(.icon-button):hover {
+      background-color: var(--primary-strong) !important;
+      border-color: var(--primary-strong) !important;
+      color: #ffffff !important;
+    }
+    :root[data-theme="light"] .bento-tile, :root[data-theme="light"] .bento-tile:hover,
+    :root:not([data-theme="dark"]) .bento-tile, :root:not([data-theme="dark"]) .bento-tile:hover {
+      background-color: #f4f5ff !important;
+      border-color: #dcdff5 !important;
+      color: #1a1b27 !important;
+    }
+    .bento-tile span { color: #56596b !important; }
+    :root[data-theme="dark"] .bento-tile, :root[data-theme="dark"] .bento-tile:hover {
+      background-color: #252e3a !important;
+      border-color: rgba(226, 232, 240, 0.2) !important;
+      color: #edf2f7 !important;
+    }
+    :root[data-theme="dark"] .bento-tile span { color: #bac4d0 !important; }
+    :root[data-theme="dark"] .modal-footer { background: linear-gradient(180deg, rgba(29,36,46,0), #1d242e 24px); }
+    :root[data-theme="dark"] button.danger, :root[data-theme="dark"] button.danger:hover {
+      background: #4a1d1b !important;
+      color: #ffb4ab !important;
+      border-color: rgba(255, 122, 112, 0.4) !important;
+    }
+    :root[data-theme="dark"] .toast { background: #252e3a; color: var(--text); border-color: var(--line-strong); }
+    :root[data-theme="dark"] :is(.muted, small, .status, th, label, .meta, .metric-label) { color: #bac4d0; }
+    :root[data-theme="dark"] :is(table, th, td, .row, .item, details) { border-color: rgba(226, 232, 240, 0.16); color: var(--text); }
+    :root[data-theme="dark"] details[open] { background-color: rgba(255,255,255,0.03); }
+    :root[data-theme="dark"] .select-picker-modal #selectPickerOptions button.secondary { background: #252e3a !important; color: var(--text) !important; border-color: var(--line) !important; }
+    :root[data-theme="dark"] .select-picker-modal #selectPickerOptions button.secondary[aria-pressed="true"] { border-color: #86ccf5 !important; color: #86ccf5 !important; }
+    :root[data-theme="dark"] .sidebar, :root[data-theme="dark"] nav.page-nav { background: #1d242e !important; }
+    :root[data-theme="dark"] nav.page-nav button { color: var(--text) !important; }
+    :root[data-theme="dark"] nav.page-nav button.active { background: rgba(94, 181, 234, 0.2) !important; color: #86ccf5 !important; }
+    :root[data-theme="dark"] .bento-hero { background: #232b3a; }
+    :root[data-theme="dark"] .bento-hero p { color: #d2d8e5; }
+    :root[data-theme="dark"] .bento-hero .eyebrow { color: #b9bdff; }
+    :root[data-theme="dark"] .bento-tile { background: #252e3a; color: var(--text); }
+    :root[data-theme="dark"] .bento-tile span { color: #bac4d0; }
+
+    .dashboard-theme-toggle { min-height: 36px; padding: 6px 12px; white-space: nowrap; }
+    nav.page-nav .reverse-history-nav-btn { width: 100%; text-align: left; justify-content: flex-start; }
+    .table-scroll { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+    :focus-visible { outline: 2px solid var(--primary-strong); outline-offset: 2px; }
+    .modal-mask:focus { outline: none; }
+    .modal-body { overscroll-behavior: contain; scroll-padding-block: 72px; }
+    button, .button, [role="button"], a, select, input[type="checkbox"], input[type="radio"] {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(60, 150, 202, 0.14);
+    }
+    td, .metrics-chip strong, .metrics-kpi-value { font-variant-numeric: tabular-nums; }
+
+    /* Metrics & button legibility: 11px -> 13px on compact status chips. */
+    .metrics-chip, .metrics-breakdown-row, .metrics-kpi-note, .metrics-kpi-label,
+    .metric-chip, .channel-metric, .model-metric, .metric-value-sub, .status-metrics, .metric-meta { font-size: 13px; line-height: 1.45; }
+
+    @media (max-width: 900px), (pointer: coarse) {
+      button, .button, [role="button"], input[type="button"], input[type="submit"] {
+        min-height: 40px;
+      }
+      button.mini, .mini { min-height: 40px !important; padding-block: 8px; }
+      .icon-button, button.icon { min-width: 40px; min-height: 40px; }
+      select { min-height: 40px; }
+      .modal-mask { padding: 8px; align-items: flex-end; }
+      .modal-mask .modal {
+        max-width: 100%;
+        max-height: calc(100dvh - 16px);
+        border-radius: 14px 14px 8px 8px;
+        display: flex;
+        flex-direction: column;
+      }
+      .modal-mask .modal .modal-body { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+      .modal-mask .modal .modal-foot,
+      .modal-mask .modal .modal-footer,
+      .modal-mask .modal > .actions:last-child {
+        position: sticky;
+        bottom: 0;
+        background: var(--panel);
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .modal-mask .modal .modal-foot button,
+      .modal-mask .modal .modal-footer button { min-height: 44px; flex: 1 1 auto; }
+      .metrics-chip, .metrics-breakdown-row, .metrics-kpi-note, .metrics-kpi-label,
+      .metric-chip, .channel-metric, .model-metric, .metric-value-sub, .status-metrics, .metric-meta { font-size: 13.5px; }
+    }

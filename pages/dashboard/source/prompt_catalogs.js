@@ -539,6 +539,10 @@
       }
     }
     async function loadManagedPromptPresets(kind = PRESET_KIND, {quiet = false} = {}) {
+      if (typeof bindPromptPackControls === 'function') {
+        bindPromptPackControls();
+        void loadPromptPackStatus().catch(() => {});
+      }
       if (kind === 'cos') return loadManagedCosPool();
       if (kind === 'random') return loadManagedRandomPrompts();
       if (kind === 'naiPrompts') return loadManagedNaiPrompts();

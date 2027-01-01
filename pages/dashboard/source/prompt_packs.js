@@ -124,6 +124,8 @@ let PROMPT_PACK_STATUS = {};
       }
     }
     function bindPromptPackControls() {
+      if (window.__selfiePromptPackBound) return;
+      window.__selfiePromptPackBound = true;
       for (const [key, ui] of Object.entries(PROMPT_PACK_UI)) {
         $(`promptPack${ui.id}Download`)?.addEventListener('click', () => void downloadPromptPack(key));
         $(`promptPack${ui.id}Cancel`)?.addEventListener('click', () => void cancelPromptPack(key));

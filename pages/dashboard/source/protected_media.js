@@ -5,7 +5,7 @@
       return `/api/cache-image-preview?path=${encodeURIComponent(path)}`;
     }
     function cacheImageThumbnailUrl(path) {
-      return `/api/cache-image-thumbnail?path=${encodeURIComponent(path)}`;
+      return `/api/cache-image-thumbnail?path=${encodeURIComponent(path)}&size=small`;
     }
     function protectedMediaScope() {
       return isDashboardPage() ? 'dashboard' : `token:${AUTH_TOKEN || 'anonymous'}`;
@@ -377,7 +377,7 @@
           };
         } else {
           const res = variant === 'thumbnail'
-            ? await fetch(cacheImageThumbnailUrl(mediaPath), {headers: headers()})
+            ? await fetch(cacheImageThumbnailUrlSized(mediaPath, 'small'), {headers: headers()})
             : await fetch(cacheImagePreviewUrl(key), {headers: headers()});
           let data;
           try { data = await res.json(); } catch (_) { data = null; }

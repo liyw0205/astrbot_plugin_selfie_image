@@ -5,14 +5,14 @@
       --panel-soft: #f7f7fc;
       --line: #e6e7ef;
       --line-strong: #d9dbe7;
-      --muted: #858897;
+      --muted: #56596b;
       --text: #1a1b27;
-      --text-secondary: #6f7282;
-      --primary: #5964f2;
+      --text-secondary: #56596b;
+      --primary: #4651db;
       --primary-strong: #4651db;
       --primary-weak: #eeeeff;
-      --danger: #dc6a62;
-      --ok: #249b7d;
+      --danger: #b83028;
+      --ok: #117059;
       --shadow: 0 12px 35px rgba(42, 43, 66, .055);
       --shadow-soft: 0 4px 16px rgba(42, 43, 66, .045);
       --radius-lg: 20px;
@@ -75,7 +75,7 @@
     input, select, textarea { border-color: var(--line-strong); background: #fff; color: var(--text); border-radius: var(--radius-sm); }
     input:focus, select:focus, textarea:focus { border-color: #9ba2ff; box-shadow: 0 0 0 3px var(--primary-weak); }
     button { border-radius: var(--radius-sm); }
-    button:not(.secondary):not(.danger):not(.ok) { background: var(--primary); border-color: var(--primary); }
+    button:not(.secondary):not(.danger):not(.ok):not(.icon-button) { background: var(--primary); border-color: var(--primary); color: #ffffff; }
     button:not(.secondary):not(.danger):not(.ok):hover { background: var(--primary-strong); border-color: var(--primary-strong); }
     button.secondary { background: #fff; border-color: var(--line-strong); color: var(--text); }
     button.secondary:hover { background: var(--panel-soft); border-color: #bdc1d7; color: var(--primary); }
