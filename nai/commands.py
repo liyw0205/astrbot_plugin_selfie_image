@@ -178,29 +178,31 @@ class NaiCommandMixin:
             return
         self._claim_media_command_event(event)
         command = "nai5" if v5_only else "nai"
-        message = extract_command_message(event, (command, command.upper()), fallback, include_quote_text=True)
-        if not message:
-            raw_text = extract_event_text(event)
-            match = re.match(
-                rf"^[/!！.]?{re.escape(command)}(?=\s|$)\s*([\s\S]*)$",
-                raw_text,
-                re.IGNORECASE,
-            )
-            message = (match.group(1) if match else raw_text).strip()
-        # A merged-forward reply (including QQ's json multimsg card) carries
-        # its prompt text inside forward nodes, not Reply.message_str.
-        from ..generation.forward_materials import fill_command_prompt_from_forward
+        from ..core.utils import extract_quote_text, clean_quoted_material_prompt
+        from ..generation.forward_materials import forward_command_material_text
+        from ..prompts.command_parser import clean_material_controls, inline_typed_prose, apply_inline_options_to_material
 
-        message, forward_error = await fill_command_prompt_from_forward(event, message)
-        if forward_error and not message:
-            yield reply_result(self, event, f"暂时无法读取合并转发内容：{forward_error}")
-            return
+        inline = extract_command_message(event, (command, command.upper()), fallback, include_quote_text=False)
+        if not inline:
+            raw = extract_event_text(event).strip()
+            if not re.search(rf'(?:^|\s)[/!！.]?{command}(?:\s|$)', raw, re.I):
+                inline = raw
         try:
-            message, seed = extract_nai_seed(message)
+            inline, seed = extract_nai_seed(inline)
         except ValueError as exc:
             yield reply_result(self, event, str(exc))
             return
-        message, requested_count = self._extract_command_count(message, allow_trailing=True)
+        message, requested_count = self._extract_command_count(inline, allow_trailing=True)
+        forwarded, is_forward, forward_error = await forward_command_material_text(event, inline)
+        if forward_error and not message:
+            yield reply_result(self, event, f"暂时无法读取合并转发内容：{forward_error}")
+            return
+        material = forwarded if is_forward else clean_quoted_material_prompt(extract_quote_text(event))
+        material = clean_material_controls(_NAI_SEED_VALUE_RE.sub(' ', material))
+        if material and not inline_typed_prose(message):
+            message = apply_inline_options_to_material(message, material)
+        elif material and is_forward:
+            message = f'{message}\n\n{material}'
         error = self._quota_error_message(event, requested_count) or self._rate_limit_error_message(event)
         if error:
             yield reply_result(self, event, error)

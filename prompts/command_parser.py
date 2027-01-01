@@ -720,6 +720,13 @@ def inline_typed_prose(text: str) -> str:
     return re.sub(r"(?:张|次|幅|组)\s*$", "", body.strip()).strip()
 
 
+def clean_material_controls(material: str) -> str:
+    """Remove quoted routing/count instructions without consuming prose or line breaks."""
+    material = re.sub(r'(?<!\S)--?c(?:[ \t]*[=:][ \t]*|[ \t]+)[0-9０-９]{1,3}(?:张|次|幅)?(?=\s|$)', ' ', material, flags=re.I)
+    material = re.sub(r"(?<!\S)--?model(?:[ \t]*[=:][ \t]*|[ \t]+)(?:\"[^\"\n]*\"|'[^'\n]*'|\S+)", ' ', material, flags=re.I)
+    return re.sub(r'[ \t]+$', '', material, flags=re.M).strip()
+
+
 def build_parsed_image_command(
     inline_text: str,
     material_prompt: str,
@@ -745,27 +752,21 @@ def build_parsed_image_command(
     )
     prose = inline_typed_prose(body)
     material_kind = "forward" if has_forward_material else "quote"
+    cleaned_material_body = clean_material_controls(material)
 
     if prose and material:
         # User supplied their own prose this turn: current text leads, material
         # is separate (only forward supplements join by default; quoted text is
         # available separately via ``material_prompt`` like before).
         if has_forward_material:
-            prompt = f"{body}\n{material}".strip()
+            prompt = f"{body}\n{cleaned_material_body}".strip()
         else:
             prompt = body
-        prompt_source = "inline"
+        prompt_source = "inline+forward" if has_forward_material and cleaned_material_body else "inline"
     elif prose:
         prompt = body
         prompt_source = "inline"
     elif material:
-        # Apply non-count, non-model option overrides (aspect/resolution/format)
-        # on the material's option controls without scanning it for counts.
-        cleaned_material_body = re.sub(r"(?<!\S)-c(?:\s*[=:]\s*|\s+)[0-9０-９]{1,3}(?:张|次|幅)?(?=\s|$)", " ", material)
-        # Command option tokens inside material are prompt noise, never controls
-        # and never drawing text. Strip ``-model X`` / ``--model X`` as well.
-        cleaned_material_body = re.sub(r"(?<!\S)--?model(?:\s*[=:]\s*|\s+)(?:\"[^\"]*\"|'[^']*'|\S+)", " ", cleaned_material_body)
-        cleaned_material_body = re.sub(r"\s+", " ", cleaned_material_body).strip()
         prompt = apply_inline_options_to_material(body, cleaned_material_body)
         prompt_source = material_kind
     else:

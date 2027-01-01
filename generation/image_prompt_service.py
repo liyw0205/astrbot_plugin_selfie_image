@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 from typing import Any, Dict, List, Optional, Tuple
 
 from ..core.utils import (
@@ -11,6 +12,7 @@ from ..core.utils import (
     clean_quoted_material_prompt,
     extract_quote_text,
 )
+from ..cos.cos_looks import cos_script_requests_multi_person
 from ..prompts.command_parser import (
     ParsedImageCommand,
     build_parsed_image_command,
@@ -34,6 +36,40 @@ from ..prompts.group_prompt_pool import requested_group_aspect_ratio
 
 CACHED_IMAGE_COMMAND_ATTR = "_selfie_cached_image_command"
 _DEFAULT_COMMAND_NAMES = (*REFERENCE_IMAGE_COMMANDS, "看看cos")
+
+
+class CosPresetConflict(ValueError):
+    """A requested preset cannot be used for a single-subject COS shot."""
+
+
+class _CosPresetResolver:
+    """Keep compatible random pools local to one COS batch."""
+
+    def __init__(self, presets: Any) -> None:
+        from ..studio.studio import dynamic_prompt_preset_groups
+
+        self.load = presets.load
+        self.list = presets.list
+        self._resolve = presets.resolve
+        self._groups = dict(dynamic_prompt_preset_groups())
+        self._compatible: Dict[str, List[Dict[str, Any]]] = {}
+
+    def resolve(self, name: str) -> Dict[str, str]:
+        if name not in self._groups:
+            resolved = self._resolve(name)
+            if cos_script_requests_multi_person(resolved.get("prompt", "")):
+                raise CosPresetConflict(name)
+            return resolved
+        if name not in self._compatible:
+            self._compatible[name] = [
+                item for item in self._groups[name]
+                if str(item.get("prompt") or "").strip()
+                and not cos_script_requests_multi_person(item["prompt"])
+            ]
+        choices = self._compatible[name]
+        if not choices:
+            raise CosPresetConflict(name)
+        return {"preset_name": name, "prompt": random.choice(choices)["prompt"]}
 
 
 def _infer_command_names(event: Any) -> Tuple[str, ...]:
@@ -290,7 +326,7 @@ class ImagePromptService:
         default_aspect, default_resolution = self.image_parser_defaults()
         return expand_cos_user_text_with_preset(
             raw_text,
-            presets=self.plugin.presets,
+            presets=_CosPresetResolver(self.plugin.presets),
             default_aspect_ratio=default_aspect,
             default_resolution=default_resolution,
         )
@@ -301,12 +337,14 @@ class ImagePromptService:
         count: int,
     ) -> Tuple[List[str], str, str, str]:
         """Expand all fixed and dynamic COS references for every batch shot."""
-        return self.expand_dynamic_preset_variants(raw_text, count)
+        return self.expand_dynamic_preset_variants(raw_text, count, cos=True)
 
     def expand_dynamic_preset_variants(
         self,
         raw_text: str,
         count: int,
+        *,
+        cos: bool = False,
     ) -> Tuple[List[str], str, str, str]:
         """Expand the full original combination independently for every shot."""
         text = str(raw_text or "").strip()
@@ -319,12 +357,19 @@ class ImagePromptService:
         if not preset_reference_pattern(aliases).search(text):
             return [], "", "", ""
 
+        presets = _CosPresetResolver(self.plugin.presets) if cos else self.plugin.presets
+        default_aspect, default_resolution = self.image_parser_defaults()
         variants: List[str] = []
         first_aspect = ""
         first_resolution = ""
         first_name = ""
         for index in range(max(1, int(count))):
-            expanded, aspect, resolution, name = self.expand_user_text_with_preset(text)
+            expanded, aspect, resolution, name = expand_user_text_with_preset(
+                text,
+                presets=presets,
+                default_aspect_ratio=default_aspect,
+                default_resolution=default_resolution,
+            )
             variants.append(expanded)
             if index == 0:
                 first_aspect, first_resolution, first_name = aspect, resolution, name

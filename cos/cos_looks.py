@@ -2093,7 +2093,8 @@ _COS_MULTI_PERSON_RE = re.compile(
     rf"(?:{_COS_MULTI_PERSON_CLASS}\s*(?:个|名|位)\s*"
     rf"(?:人|角色|少女|少年|女生|男生|女性|男主|女主|主角|女神)"
     rf"|{_COS_MULTI_PERSON_CLASS}\s*(?:个|名|位)(?=\s*(?:角色|少女|少年|女生|男生|女性|男主|女主|主角|女神))"
-    rf"|{_COS_MULTI_PERSON_CLASS}人|多人|双人|群像|全员|众人|各自|姐妹们?|她们|他们|我们"
+    rf"|{_COS_MULTI_PERSON_CLASS}人(?!称)|多人|双人|群像|全员|众人|姐妹们?|她们|他们|我们"
+    r"|(?<![手脚腿臂])各自(?!膝盖|髋部)"
     r"|合影|合照|同框)"
 )
 _COS_DUPLICATE_FORMS_RE = re.compile(
@@ -2124,11 +2125,13 @@ def cos_script_requests_multi_person(text: str) -> bool:
     compact = re.sub(r"\s+", "", str(text or ""))
     if not compact:
         return False
-    if _COS_MULTI_PERSON_RE.search(compact) and not re.search(
-        r"(?:单|一)\s*(?:人|对|个|名|位)\s*(?:主角|角色|人)?", compact
-    ):
+    # A group of characters can share a first-person camera or help one person.
+    if re.search(r"(?:角色|少女|少年|女生|男生|女孩|男孩)们", compact):
         return True
-    return False
+    # 第一人称 describes the camera, not a single-subject constraint.
+    return bool(_COS_MULTI_PERSON_RE.search(compact)) and not re.search(
+        r"(?:单|一)(?:人(?!称)|对|个|名|位)", compact
+    )
 
 
 def cos_script_uses_duplicate_forms(text: str) -> bool:

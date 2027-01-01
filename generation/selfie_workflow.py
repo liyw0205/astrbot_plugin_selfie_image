@@ -32,7 +32,7 @@ from ..studio.studio import prompt_preset_group
 from ..prompts.group_prompt_pool import (
     group_composition_aspect_ratio, has_group_composition_contract,
 )
-from .image_prompt_service import ImagePromptService
+from .image_prompt_service import CosPresetConflict, ImagePromptService
 from ..prompts.command_parser import ParsedImageCommand
 
 
@@ -303,7 +303,8 @@ class SelfieWorkflowService:
             message, requested_count = plugin._extract_command_count(message)
         model_request = str(parsed_command.model_request or "").strip() if parsed_command is not None else ""
 
-        error = plugin._quota_error_message(event, requested_count) or plugin._rate_limit_error_message(event)
+        model_error = plugin._command_model_error(event, model_request) if model_request else ""
+        error = model_error or plugin._quota_error_message(event, requested_count) or plugin._rate_limit_error_message(event)
         if error:
             yield reply_result(plugin, event, error)
             return
@@ -544,16 +545,23 @@ class SelfieWorkflowService:
         if cos_query_has_series_constraint(raw_extra) and not match_cos_look_sets(raw_extra):
             yield reply_result(plugin, event, "未找到匹配的 COS 作品系列或套装，请检查作品名称后重试。")
             return
-        special_preset_variants, preset_aspect, preset_resolution, preset_name = (
-            plugin._expand_cos_special_preset_variants(raw_extra, requested_count)
-        )
-        if special_preset_variants:
-            expanded_extra = special_preset_variants[0]
-        else:
-            expanded_extra, preset_aspect, preset_resolution, preset_name = (
-                plugin._expand_cos_user_text_with_preset(raw_extra)
+        if cos_script_requests_multi_person(raw_extra):
+            yield reply_result(plugin, event, COS_MULTI_PERSON_GUIDANCE)
+            return
+        try:
+            special_preset_variants, preset_aspect, preset_resolution, preset_name = (
+                plugin._expand_cos_special_preset_variants(raw_extra, requested_count)
             )
-        if cos_script_requests_multi_person(expanded_extra) or cos_script_requests_multi_person(raw_extra):
+            if special_preset_variants:
+                expanded_extra = special_preset_variants[0]
+            else:
+                expanded_extra, preset_aspect, preset_resolution, preset_name = (
+                    plugin._expand_cos_user_text_with_preset(raw_extra)
+                )
+        except CosPresetConflict:
+            yield reply_result(plugin, event, COS_MULTI_PERSON_GUIDANCE)
+            return
+        if any(cos_script_requests_multi_person(text) for text in special_preset_variants or [expanded_extra]):
             yield reply_result(plugin, event, COS_MULTI_PERSON_GUIDANCE)
             return
         has_refs = bool(self.extract_image_sources(event, include_at_avatar=True))
