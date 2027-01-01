@@ -5923,6 +5923,19 @@ class SelfieImagePlugin(
             model_request = "nai5" if re.search(r"nai5", raw, re.I) else "nai"
         elif negated_nai and is_nai_model_request(model_request):
             model_request = ""
+        if not model_request:
+            # The gate often paraphrases "使用神秘模型" into the prompt instead of
+            # filling its model field; recover it so an explicit request never
+            # silently falls back to the default channel chain.
+            from .features.model_selection import natural_model_hint
+
+            try:
+                hint_pool = list(self._resolve_generation_targets(event) or [])
+            except Exception:
+                hint_pool = []
+            hint = natural_model_hint(raw, hint_pool) if hint_pool else ""
+            if hint and not (negated_nai and is_nai_model_request(hint)):
+                model_request = hint
         if model_request and is_nai_model_request(model_request) and not self._nai_models_allowed(event):
             # Non-whitelisted natural-language NAI requests are handed back to
             # AstrBot's normal LLM chat instead of sending a rejection notice.

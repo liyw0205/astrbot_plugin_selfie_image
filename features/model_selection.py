@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import Iterable, List, Optional
+from typing import Dict, Iterable, List, Optional
 
 from ..core.models import ImageModelTarget
 
@@ -192,3 +192,45 @@ def match_model_request(
 ) -> Optional[ImageModelTarget]:
     """Fuzzy-match an LLM model hint to an enabled target."""
     return match_model_request_with_mode(raw, targets)[0]
+
+
+_NAMING_VERB_PATTERN = re.compile(
+    r"(?:用|使用|采用|改用|换成|切换成|指定|就要)\s*(?:一下\s*)?(?P<name>[^\s，。,;；！!？?、]+)"
+)
+_NAMING_NEGATIONS = ("不要", "不用", "不想", "不能", "不该", "别", "勿", "莫", "禁止", "避免", "取消")
+
+
+def natural_model_hint(text: str, targets: Iterable[ImageModelTarget]) -> str:
+    """Recover a model name that the chat model paraphrased into the prompt.
+
+    The intent gate can leave its ``model`` field empty and fold the requested
+    name into the prompt ("重新使用神秘模型生成…"), which silently degraded an
+    explicit request to the default channel chain.  Only a name that matches an
+    enabled model id or ``channel/model`` label counts, and a naming verb that
+    follows a negation ("不要用神秘模型") is ignored.
+    """
+    items = list(targets)
+    if not items:
+        return ""
+    known: Dict[str, str] = {}
+    for target in items:
+        for key in (target.model, target.label, f"{target.channel_name}/{target.model}"):
+            name = str(key or "").strip()
+            if name:
+                known.setdefault(name.lower(), name)
+    raw = str(text or "")
+    for match in _NAMING_VERB_PATTERN.finditer(raw):
+        prefix = raw[max(0, match.start() - 4):match.start()]
+        if any(word in prefix for word in _NAMING_NEGATIONS):
+            continue
+        name = str(match.group("name") or "").strip()
+        candidates = [
+            name,
+            re.sub(r"^(?:模型|model)\s*", "", name, flags=re.I),
+            re.split(r"(?:来|去)?(?:画|生成|出图|试试)", name)[0],
+        ]
+        for candidate in candidates:
+            hit = known.get(candidate.lower())
+            if hit:
+                return hit
+    return ""
