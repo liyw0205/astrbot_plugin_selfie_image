@@ -528,6 +528,7 @@
         openTaskDetail(taskId);
       });
       loadProtectedImages($('recordDetailBody'));
+      if (typeof opsEnhanceRecordDetailBody === 'function') opsEnhanceRecordDetailBody(r);
     }
     function closeRecordDetail() {
       RECORD_DETAIL_SEQ += 1;

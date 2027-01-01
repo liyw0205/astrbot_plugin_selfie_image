@@ -188,6 +188,30 @@ HEALTH_ROUTE_CONTRACTS = (
 # conversation endpoints themselves were removed with the local context store.
 CONTEXT_ROUTE_CONTRACTS: tuple[Any, ...] = ()
 
+@dataclass(frozen=True)
+class ReverseHistoryRouteContract:
+    endpoint: str
+    flask_path: str
+    dashboard_path: str
+    methods: tuple[str, ...]
+    flask_handler: str
+    dashboard_handler: str
+    description: str
+
+
+REVERSE_HISTORY_ROUTE_CONTRACTS = (
+    ReverseHistoryRouteContract(
+        "reverse_history_list", "/api/reverse-history", "reverse-history",
+        ("GET",), "reverse_history_list", "page_reverse_history_list",
+        "Selfie Image reverse prompt history",
+    ),
+    ReverseHistoryRouteContract(
+        "reverse_history_rederive", "/api/reverse-history/<history_id>/rederive", "reverse-history/<history_id>/rederive",
+        ("POST",), "reverse_history_rederive", "page_reverse_history_rederive",
+        "Selfie Image reverse history rederive",
+    ),
+)
+
 
 @dataclass(frozen=True)
 class QQGroupRouteContract:
@@ -838,6 +862,10 @@ RECORD_ROUTE_CONTRACTS = (
     RecordRouteContract(
         "record_retry", "/api/records/<record_id>/retry", "records/<record_id>/retry",
         ("POST",), "record_retry", "page_record_retry", "Selfie Image retry record generation",
+    ),
+    RecordRouteContract(
+        "record_resend", "/api/records/<record_id>/resend", "records/<record_id>/resend",
+        ("POST",), "record_resend", "page_record_resend", "Selfie Image resend cached image without generation",
     ),
     RecordRouteContract(
         "records_consistency", "/api/records/consistency", "records/consistency",

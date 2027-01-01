@@ -264,7 +264,9 @@ class GenerationStoreMixin(PromptLookupMixin):
             payload["format"] = "json"
         return payload
 
-    def get_model_status(self, *, window_seconds: int = 7 * 24 * 60 * 60) -> Dict[str, Any]:
+    def get_model_status(
+        self, *, window_seconds: int = 7 * 24 * 60 * 60, strategy: Optional[str] = None,
+    ) -> Dict[str, Any]:
         """Return model-level health from persisted attempt events."""
         events = self._load_channel_health_history(copy_rows=False)
         targets = []
@@ -283,6 +285,7 @@ class GenerationStoreMixin(PromptLookupMixin):
             model_priority=getattr(config, "enabled_image_model_priority", ()) if config is not None else (),
             runtime_health=runtime_health,
             window_seconds=window_seconds,
+            strategy=strategy,
         )
 
     def inspect_storage_consistency(self) -> Dict[str, Any]:
@@ -1549,41 +1552,8 @@ class GenerationStoreMixin(PromptLookupMixin):
 
     def get_generation_metrics(self, *, window_seconds: Optional[int] = None) -> Dict[str, Any]:
         """Use durable statistical history independently of record retention."""
-        now = time.time()
-        database_getter = getattr(self, "_record_database", None)
-        database = database_getter() if callable(database_getter) else None
-        records = []
-        if database is None:
-            with self._records_lock:
-                records = [dict(item) for item in self._records if isinstance(item, dict)]
-        history = records
-        total = len(records)
-        started = min((_record_timestamp(record) for record in records), default=0)
-        if database is not None:
-            history, total, started = database.load_metric_records(window_seconds=window_seconds, now=now)
-        raw_config = getattr(self, "raw_config", {})
-        monitoring = raw_config.get("monitoring") if isinstance(raw_config, Mapping) else {}
-        alerts = monitoring.get("generation_alerts") if isinstance(monitoring, Mapping) else None
-        get_cache_metrics = getattr(self, "get_cache_metrics", None)
-        metrics = build_generation_metrics(
-            history,
-            window_seconds=window_seconds,
-            now=now,
-            alert_settings=alerts if isinstance(alerts, Mapping) else None,
-            cache_metrics=get_cache_metrics() if callable(get_cache_metrics) else None,
-        )
-        metrics.update({
-            "records": metrics["quality"]["records"],
-            "total_records": total,
-            "statistics_scope": "cumulative" if database is not None else "retained",
-            "statistics_started_at": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(started)) if started > 0 else "",
-            "retained_records": database.count_records(since=now - max(1, int(window_seconds)) if window_seconds is not None else 0) if database is not None else sum(
-                1 for record in records
-                if window_seconds is None or _record_timestamp(record) >= now - max(1, int(window_seconds))
-            ),
-            "total_retained_records": database.count_records() if database is not None else len(records),
-        })
-        return metrics
+        from .statistics_service import build_metrics_payload
+        return build_metrics_payload(self, window_seconds=window_seconds)
 
     def _composition_metadata(self, prompt: str, source: str, aspect_ratio: str, resolution: str, reference_count: int) -> Dict[str, Any]:
         return composition_metadata(
@@ -1625,6 +1595,9 @@ class GenerationStoreMixin(PromptLookupMixin):
                                 "reference_image_count", "raw_reference_image_count", "channel", "model",
                                 "composition", "use_selfie_reference", "persona_reference_count", "reference_selection",
                                 "prompt_en", "image_to_text",
+                                "requested_model", "resolved_model", "model_match_mode",
+                                "nai_prompt_pool", "nai_prompt_id", "nai_prompt_version",
+                                "count_source", "prompt_source", "retry_fast", "retry_mode",
                             ) if key in request_data
                         }
                         for key in ("prompt_en", "image_to_text"):

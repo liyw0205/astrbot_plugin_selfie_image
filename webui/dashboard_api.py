@@ -135,6 +135,13 @@ class SelfieImageDashboardAPI:
             for route in RECORD_ROUTE_CONTRACTS
         ]
 
+    def _reverse_history_route_entries(self) -> list[tuple[str, Any, list[str], str]]:
+        from .contracts import REVERSE_HISTORY_ROUTE_CONTRACTS
+        return [
+            (route.dashboard_path, getattr(self, route.dashboard_handler), list(route.methods), route.description)
+            for route in REVERSE_HISTORY_ROUTE_CONTRACTS
+        ]
+
     def _proxy_route_entries(self) -> list[tuple[str, Any, list[str], str]]:
         return [
             (
@@ -269,6 +276,7 @@ class SelfieImageDashboardAPI:
             *self._image_channel_route_entries(),
             *self._task_route_entries(),
             *self._record_route_entries(),
+            *self._reverse_history_route_entries(),
             *self._asset_route_entries(),
             *self._asset_collection_route_entries(),
             *self._cache_route_entries(),
@@ -880,6 +888,26 @@ class SelfieImageDashboardAPI:
             lambda: self._record_controller.metrics(window)
         )
 
+    async def page_reverse_history_list(self) -> Any:
+        from .reverse_history_controller import ReverseHistoryController
+        controller = ReverseHistoryController(self.plugin)
+        query = {name: self._query_value(name, "") for name in ("page", "page_size", "keyword", "source_type", "format")}
+        try:
+            data = await asyncio.to_thread(controller.list_items, query)
+        except Exception as exc:
+            return self._fail(str(exc), 400)
+        return self._ok(data)
+
+    async def page_reverse_history_rederive(self, history_id: str) -> Any:
+        from .reverse_history_controller import ReverseHistoryController
+        from .services import WebContractError
+        controller = ReverseHistoryController(self.plugin)
+        try:
+            data = await controller.rederive(str(history_id))
+        except WebContractError as exc:
+            return self._fail(str(exc), exc.status_code)
+        return self._ok(data, message=data.get("message", ""))
+
     async def page_tasks(self) -> Any:
         params = dict(request.query)
         return await self._threaded_task_result(
@@ -943,6 +971,16 @@ class SelfieImageDashboardAPI:
         return await self._threaded_result(
             lambda: self._record_controller.retry(record_id, payload)
         )
+
+    async def page_record_resend(self, record_id: str) -> Any:
+        payload, error = await self._json_object_payload()
+        if error:
+            return error
+        try:
+            result = await self._record_controller.resend(record_id, payload)
+        except WebContractError as exc:
+            return self._fail(str(exc), exc.status_code)
+        return self._ok(result.data, message=result.extra.get("message", ""))
 
     async def page_records_compare(self) -> Any:
         payload, error = await self._json_object_payload()

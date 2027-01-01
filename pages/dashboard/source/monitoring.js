@@ -261,7 +261,9 @@
       return `${completed}/${requested}（${percent}%）`;
     }
     function taskQueueStage(task) {
-      return String(task?.generation_stage_label || '').trim();
+      const label = String(task?.generation_stage_label || '').trim();
+      if (typeof opsTaskStageInlineText === 'function') return opsTaskStageInlineText(task, label);
+      return label;
     }
     function taskQueueDeliveryLabel(task) {
       if (task?.delivery_unknown === true) return '发送状态未知';
@@ -544,6 +546,7 @@
         body.querySelectorAll('.task-record-open').forEach(button => button.addEventListener('click', () => { closeTaskDetail(); openRecordDetail(button.dataset.recordId || ''); }));
         body.querySelector('.task-record-retry')?.addEventListener('click', () => retryTaskFromRecord(recordId, String($('taskRetryStrategy')?.value || 'full')));
         body.querySelector('.task-copy-request')?.addEventListener('click', () => copyTaskRequest(task));
+        if (typeof opsEnhanceTaskDetailBody === 'function') opsEnhanceTaskDetailBody(task);
         loadProtectedImages(body);
       } catch (e) {
         if (requestSeq !== TASK_DETAIL_REQUEST_SEQ || !modal.classList.contains('show')) return;
@@ -579,10 +582,12 @@
             !Object.prototype.hasOwnProperty.call(task, 'can_cancel') &&
             (task.status === 'queued' || task.status === 'running') && !task.cancel_requested
           );
-          const info = task.error || task.used_model || task.timeout_warning || '-';
+          const extraInfo = [task.fallback_summary ? String(task.fallback_summary) : '', task.generation_mode_label || '', task.reference_image_count !== null && task.reference_image_count !== undefined ? `参考${task.reference_image_count}张` : ''].filter(Boolean).join(' · ');
+          const info = task.error || extraInfo || task.used_model || task.timeout_warning || '-';
           const stage = taskQueueStage(task);
           const progress = taskQueueProgress(task);
-          const statusMeta = [stage, progress, taskQueueTiming(task), task.timeout_warning].filter(Boolean).join(' · ');
+          const timingExtra = typeof opsTaskTimingLine === 'function' ? opsTaskTimingLine(task) : '';
+          const statusMeta = [stage, progress, taskQueueTiming(task), timingExtra, task.queue_reason && !stage.includes('排队') ? `原因:${task.queue_reason}` : '', task.timeout_warning].filter(Boolean).join(' · ');
           const prompt = String(task.prompt || task.prompt_summary || '').trim();
           const promptPreview = String(task.prompt_summary || prompt || '-').trim();
           const promptCell = prompt

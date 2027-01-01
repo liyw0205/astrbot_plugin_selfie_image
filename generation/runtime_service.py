@@ -12,11 +12,15 @@ from typing import Any, Dict, List, Optional
 from ..core.async_compat import to_thread_complete
 from ..core.models import ImageModelTarget, normalize_channel_concurrency_limit
 from ..core.providers import ImageReference
+from .task_diagnostics import build_record_context_seed, stage_group_for, stage_group_label
 
 
 IMAGE_BATCH_REQUEST_COOLDOWN_SECONDS = 2.0
 _IMAGE_JOB_ALREADY_SCHEDULED: contextvars.ContextVar[bool] = contextvars.ContextVar(
     "image_job_already_scheduled", default=False
+)
+_ACTIVE_TASK_ID: contextvars.ContextVar[str] = contextvars.ContextVar(
+    "active_image_task_id", default=""
 )
 
 
@@ -121,12 +125,51 @@ class GenerationRuntimeService:
             waiter.set_result(None)
 
     async def wait_for_model_slot(self, targets: List[ImageModelTarget], timeout: float) -> None:
-        scheduler = getattr(self.plugin, "_image_scheduler", None)
-        park = getattr(scheduler, "wait_without_slot", None)
-        if callable(park):
-            await park(lambda: self._wait_for_model_slot(targets, timeout), timeout=timeout)
-        else:
-            await self._wait_for_model_slot(targets, timeout)
+        plugin = self.plugin
+        task_id = _ACTIVE_TASK_ID.get()
+        setter = getattr(plugin, "_set_web_image_task", None)
+        previous_stage: Dict[str, Any] = {}
+        if task_id and callable(setter):
+            getter = getattr(plugin, "get_web_image_task", None)
+            if callable(getter):
+                try:
+                    snap = getter(task_id)
+                    if isinstance(snap, Mapping):
+                        previous_stage = {
+                            "generation_stage": snap.get("generation_stage") or "generating",
+                            "generation_stage_label": snap.get("generation_stage_label") or "生成图片结果",
+                        }
+                except Exception:
+                    previous_stage = {}
+            try:
+                setter(
+                    task_id,
+                    generation_stage="queue",
+                    generation_stage_label="等待渠道并发槽位",
+                    queue_waiting=True,
+                    queue_reason="当前渠道/模型并发已满，等待槽位",
+                    queue_wait_started_ts=time.time(),
+                )
+            except Exception:
+                pass
+        try:
+            scheduler = getattr(plugin, "_image_scheduler", None)
+            park = getattr(scheduler, "wait_without_slot", None)
+            if callable(park):
+                await park(lambda: self._wait_for_model_slot(targets, timeout), timeout=timeout)
+            else:
+                await self._wait_for_model_slot(targets, timeout)
+        finally:
+            if task_id and callable(setter):
+                try:
+                    setter(
+                        task_id,
+                        **(previous_stage or {"generation_stage": "generating", "generation_stage_label": "生成图片结果"}),
+                        queue_waiting=False,
+                        queue_reason="",
+                    )
+                except Exception:
+                    pass
 
     async def _wait_for_model_slot(self, targets: List[ImageModelTarget], timeout: float) -> None:
         loop = asyncio.get_running_loop()
@@ -171,11 +214,41 @@ class GenerationRuntimeService:
         if not task_id or not callable(setter):
             return
         try:
-            setter(
-                task_id,
-                generation_stage=str(stage or "").strip(),
-                generation_stage_label=str(label or "").strip(),
-            )
+            group = stage_group_for(str(stage or "").strip())
+            try:
+                with plugin._web_task_lock:
+                    previous = dict((getattr(plugin, "_web_tasks", None) or {}).get(task_id) or {})
+            except Exception:
+                previous = {}
+            prev_stage = str(previous.get("generation_stage") or "").strip()
+            fields: Dict[str, Any] = {
+                "generation_stage": str(stage or "").strip(),
+                "generation_stage_label": str(label or "").strip(),
+            }
+            if prev_stage != str(stage or "").strip() or previous.get("stage_group_key") != group:
+                fields["stage_started_ts"] = time.time()
+            if group != "reference" or str(stage or "") != "queue":
+                fields["queue_reason"] = ""
+            elif str(stage or "") == "queue":
+                fields["queue_reason"] = str(label or "").strip()
+            prev_timings = previous.get("stage_group_timings")
+            stage_group_timings = dict(prev_timings) if isinstance(prev_timings, Mapping) else {}
+            prev_started = previous.get("stage_started_ts")
+            prev_group = str(previous.get("stage_group_key") or "")
+            if prev_group and prev_started and prev_group != group:
+                try:
+                    duration = round(max(0.0, min(86400.0, time.time() - float(prev_started))), 3)
+                    if duration > 0:
+                        stage_group_timings[prev_group] = round(float(stage_group_timings.get(prev_group) or 0.0) + duration, 3)
+                except (TypeError, ValueError):
+                    pass
+            if stage_group_timings:
+                fields["stage_group_timings"] = stage_group_timings
+            fields["stage_group_key"] = group
+            group_label = stage_group_label(group)
+            if group_label and group != "audit":
+                fields["stage_group_label"] = group_label
+            setter(task_id, **fields)
         except Exception:
             return
 
@@ -205,21 +278,48 @@ class GenerationRuntimeService:
             checker()
         context = dict(record_context) if isinstance(record_context, Mapping) else {}
         task_id = str(context.get("task_id") or "").strip()
-        if task_id and not str(context.get("trace_id") or "").strip():
+        task_snapshot: Any = None
+        if task_id:
             task_getter = getattr(plugin, "get_web_image_task", None)
             if callable(task_getter):
                 try:
                     task_snapshot = await asyncio.to_thread(task_getter, task_id)
                 except Exception:
                     task_snapshot = None
-                if isinstance(task_snapshot, Mapping):
-                    trace_id = str(task_snapshot.get("trace_id") or "").strip()
-                    if trace_id:
-                        context["trace_id"] = trace_id
-        record_context = context or record_context
+        if isinstance(task_snapshot, Mapping):
+            trace_id = str(task_snapshot.get("trace_id") or "").strip()
+            if trace_id and not str(context.get("trace_id") or "").strip():
+                context["trace_id"] = trace_id
+            # Seed provenance fields from the persisted task request when callers
+            # (NAI commands, batch shots, direct runs) built a minimal context.
+            merged = build_record_context_seed(task_snapshot)
+            for key, value in merged.items():
+                context.setdefault(key, value)
+            context.setdefault("reference_image_count", len(refs))
+            record_context = context or record_context
+        else:
+            record_context = context or record_context
+
+        async def mark_stage(stage: str, label: str, **extra: Any) -> None:
+            setter = getattr(plugin, "_set_web_image_task", None)
+            if task_id and callable(setter):
+                try:
+                    await to_thread_complete(setter, task_id, generation_stage=stage, generation_stage_label=label, **extra)
+                    return
+                except Exception:
+                    pass
+            await to_thread_complete(plugin._set_generation_stage, record_context, stage, label)
+
+        async def run_unscheduled_tracked(*args: Any, **kwargs: Any) -> Any:
+            token = _ACTIVE_TASK_ID.set(task_id)
+            try:
+                return await plugin._run_image_generation_unscheduled(*args, **kwargs)
+            finally:
+                _ACTIVE_TASK_ID.reset(token)
+
         scheduler = getattr(plugin, "_image_scheduler", None)
         if scheduler is None or _IMAGE_JOB_ALREADY_SCHEDULED.get():
-            return await plugin._run_image_generation_unscheduled(
+            return await run_unscheduled_tracked(
                 prompt, aspect_ratio, resolution, refs, targets, source, audit_user_id,
                 event, original_prompt, max_attempts, allow_compat_retry, prompt_en_meta,
                 record_context, reference_selection, reference_fidelity,
@@ -229,22 +329,41 @@ class GenerationRuntimeService:
         if not task_id:
             task_id = f"direct-{id(asyncio.current_task())}"
 
-        await to_thread_complete(plugin._set_generation_stage,
-            record_context,
-            "queue",
-            "等待画布并发槽位" if source == "studio-run" else "等待图片并发槽位",
+        snapshot = self.image_scheduler_snapshot()
+        active_slots = int(snapshot.get("active") or 0)
+        limit = int(snapshot.get("limit") or 0)
+        queue_reason = (
+            f"等待全局并发生图槽位（当前 {active_slots}/{limit} 占用）"
+            if limit > 0 and active_slots >= limit
+            else "排队等待调度器分配图片槽位"
         )
+        if task_id:
+            await mark_stage(
+                "queue",
+                "等待画布并发槽位" if source == "studio-run" else "等待图片并发槽位",
+                queue_waiting=True,
+                queue_reason=queue_reason,
+                queue_wait_started_ts=time.time(),
+            )
+        else:
+            await to_thread_complete(plugin._set_generation_stage,
+                record_context,
+                "queue",
+                "等待画布并发槽位" if source == "studio-run" else "等待图片并发槽位",
+            )
         submitted_at = time.monotonic()
 
         async def run() -> Dict[str, Any]:
             slot_token = _IMAGE_JOB_ALREADY_SCHEDULED.set(True)
             try:
-                await to_thread_complete(plugin._set_generation_stage,
-                    record_context,
+                await mark_stage(
                     "generating",
                     "生成画布结果" if source == "studio-run" else "生成图片结果",
+                    queue_waiting=False,
+                    queue_reason="",
+                    generation_started_ts=time.time(),
                 )
-                return await plugin._run_image_generation_unscheduled(
+                return await run_unscheduled_tracked(
                     prompt, aspect_ratio, resolution, refs, targets, source, audit_user_id,
                     event, original_prompt, max_attempts, allow_compat_retry, prompt_en_meta,
                     record_context, reference_selection, reference_fidelity,

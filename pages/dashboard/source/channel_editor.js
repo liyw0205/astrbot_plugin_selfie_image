@@ -306,11 +306,15 @@
       }
       return ch;
     }
-    function addChannel(kind = 'image') {
+    function addChannel(kind = 'image', options = {}) {
       ensureConfig();
       normalizeChannels();
       switchChannelView(kind);
-      openChannelModal(-1, kind, { isNew: true });
+      if (!options.prefill && !options.keepDisabled) {
+        openChannelModal(-1, kind, { isNew: true });
+        return;
+      }
+      openChannelModal(-1, kind, { isNew: true, prefill: options.prefill || null, keepDisabled: options.keepDisabled === true });
     }
     function removeChannel(index, kind = 'image') {
       // AstrBot iframe may block native confirmation dialogs; use two-click page button instead.
@@ -338,17 +342,31 @@
       scheduleChannelListAutoSave(kind);
       showToast('渠道已删除', 'ok');
     }
-    function duplicateChannel(index, kind = 'image') {
+    function duplicateChannel(index, kind = 'image', options = {}) {
+      if (kind === 'image' && typeof globalThis.openChannelManagerCopyDialog === 'function' && options.openDialog !== false) {
+        globalThis.openChannelManagerCopyDialog(index, kind);
+        return Promise.resolve(false);
+      }
+      return duplicateChannelImmediate(index, kind, options);
+    }
+    function duplicateChannelImmediate(index, kind = 'image', options = {}) {
       const list = channelListFor(kind);
       const factory = channelFactory(kind);
       const copy = JSON.parse(JSON.stringify(list[index] || factory()));
       copy.name = (copy.name || 'channel') + '-copy';
+      if (options.newId !== false) copy.id = newChannelId();
+      if (options.enabled === false) copy.enabled = false;
       list.splice(index + 1, 0, normalizeChannel(copy));
       renderAllChannelLists();
       refreshModelSelectors();
       // The server restores masked keys using the source identity, then
       // assigns the copy a new ID before returning the saved configuration.
       return scheduleChannelListAutoSave(kind);
+    }
+    function renderPriorityManagerBlock() {
+      if (typeof globalThis.renderChannelManagerPriorityExtra === 'function') {
+        globalThis.renderChannelManagerPriorityExtra();
+      }
     }
     function renderAllChannelLists() {
       renderChannels();
@@ -366,6 +384,7 @@
       $('imagePriorityBlock').hidden = auxiliary;
     }
     function renderChannelCards(boxId, list, kind, emptyText) {
+      if (typeof globalThis.renderChannelManagerCards === 'function' && globalThis.renderChannelManagerCards(boxId, list, kind, emptyText)) return;
       const box = $(boxId);
       if (!box) return;
       box.innerHTML = '';
@@ -452,6 +471,7 @@
     }
     let CHANNEL_MODAL_SEQ = 0;
     let CHANNEL_MODAL_SAVING = false;
+    let CHANNEL_MODAL_KEEP_DISABLED = false;
     let MODEL_SETTINGS_INDEX = -1;
     function collectModalChannel() {
       const factory = channelFactory(EDITING_CHANNEL_KIND);
@@ -517,11 +537,14 @@
       EDITING_CHANNEL_IS_NEW = isNew;
       EDITING_CHANNEL_KIND = kind === 'audit' ? 'audit' : 'image';
       EDITING_CHANNEL_INDEX = isNew ? -1 : index;
+      CHANNEL_MODAL_KEEP_DISABLED = isNew && options.keepDisabled === true;
       CHANNEL_MODAL_DIRTY = false;
       const factory = channelFactory(EDITING_CHANNEL_KIND);
       let ch;
       if (isNew) {
-        ch = normalizeChannel(factory());
+        ch = options.prefill && typeof options.prefill === 'object'
+          ? normalizeChannel(Object.assign({}, factory(), options.prefill))
+          : normalizeChannel(factory());
         applyProviderDefaults(ch, false, EDITING_CHANNEL_KIND);
         CHANNEL_DRAFT = ch;
       } else {
@@ -576,6 +599,7 @@
       renderModalModels(ch);
       setChannelModalSaving(CHANNEL_MODAL_SAVING);
       $('channelModal').classList.add('show');
+      if (typeof globalThis.decorateChannelModalHeader === 'function') globalThis.decorateChannelModalHeader(ch);
     }
     function modalProviderChanged() {
       const ch = currentModalChannel();
@@ -617,10 +641,12 @@
       closeModelSettings();
       CHANNEL_MODAL_SEQ += 1;
       $('channelModal').classList.remove('show');
+      if (typeof globalThis.onChannelModalClosedByManager === 'function') globalThis.onChannelModalClosedByManager();
       EDITING_CHANNEL_INDEX = -1;
       EDITING_CHANNEL_KIND = 'image';
       EDITING_CHANNEL_IS_NEW = false;
       CHANNEL_DRAFT = null;
+      CHANNEL_MODAL_KEEP_DISABLED = false;
       CHANNEL_MODAL_DIRTY = false;
     }
     function renderModalModels(ch) {
@@ -632,6 +658,7 @@
       ch = normalizeChannel(ch);
       $('manualFillNai').style.display = EDITING_CHANNEL_KIND === 'image' && ch.provider_type === 'novelai' ? '' : 'none';
       $('modalNaiSettings').style.display = EDITING_CHANNEL_KIND === 'image' && ch.provider_type === 'novelai' ? '' : 'none';
+      if (typeof globalThis.decorateChannelModalModels === 'function') globalThis.decorateChannelModalModels(ch);
       const enabled = ch.enabled_models || [];
       $('cacheCount').textContent = String((ch.models_cache || []).length);
       $('enabledCount').textContent = String(enabled.length);
@@ -899,8 +926,8 @@
         return;
       }
       if (!ch.model && ch.enabled_models.length) ch.model = ch.enabled_models[0];
-      // New channel with enabled models: turn channel on.
-      if (EDITING_CHANNEL_IS_NEW && (ch.enabled_models || []).length && ch.enabled === false) {
+      // New channel with enabled models: turn channel on unless caller requested a disabled draft copy.
+      if (EDITING_CHANNEL_IS_NEW && (ch.enabled_models || []).length && ch.enabled === false && !CHANNEL_MODAL_KEEP_DISABLED) {
         ch.enabled = true;
         if ($('modalEnabled')) $('modalEnabled').checked = true;
       }
@@ -938,6 +965,7 @@
           : (isNew ? '已添加' : '已保存'))
         : '保存失败，请检查上方提示';
       if (ok) {
+        CHANNEL_MODAL_KEEP_DISABLED = false;
         // Subsequent saves update the same persisted channel, including a newly created one.
         EDITING_CHANNEL_INDEX = ch.id ? channelListFor(kind).findIndex(item => item.id === ch.id) : savedIndex;
         EDITING_CHANNEL_IS_NEW = false;
@@ -1157,6 +1185,7 @@
     function renderAllPriorityRows() {
       prunePriorityList('image');
       renderPriorityRows('image');
+      renderPriorityManagerBlock();
     }
 
     let QQ_GROUP_ROWS = [];

@@ -1,0 +1,116 @@
+    /* P3-A task and record diagnostics (ops_panels.js) */
+    .ops-panel {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--panel-soft);
+      min-width: 0;
+    }
+    .ops-panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ops-panel-title h3 { margin: 0; font-size: 14px; }
+    .ops-stage-flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .ops-stage-step {
+      min-width: 0;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--panel);
+      text-align: left;
+    }
+    .ops-stage-step strong { display: block; font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+    .ops-stage-step .ops-stage-state { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+    .ops-stage-step .ops-stage-time { display: block; margin-top: 2px; font-size: 12px; color: var(--text-secondary); overflow-wrap: anywhere; }
+    .ops-stage-step.ops-step-done { border-color: rgba(0, 200, 83, 0.35); }
+    .ops-stage-step.ops-step-done .ops-stage-state { color: #15803d; }
+    .ops-stage-step.ops-step-current { border-color: var(--primary); box-shadow: 0 0 0 1px rgba(60, 150, 202, 0.2); }
+    .ops-stage-step.ops-step-current .ops-stage-state { color: var(--primary-strong); font-weight: 650; }
+    .ops-stage-step.ops-step-failed { border-color: rgba(244, 67, 54, 0.45); }
+    .ops-stage-step.ops-step-failed .ops-stage-state { color: #dc2626; font-weight: 650; }
+    .ops-live-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .ops-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 12px;
+      margin-top: 8px;
+    }
+    .ops-detail-grid > div { min-width: 0; }
+    .ops-detail-grid .status { margin-top: 4px; overflow-wrap: anywhere; word-break: break-word; }
+    .ops-fallback-list { display: grid; gap: 6px; margin-top: 8px; }
+    .ops-fallback-row {
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--panel);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    .ops-timing-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .ops-timing-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .ops-resend-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      margin-top: 10px;
+    }
+    .ops-resend-btn,
+    #recordModal button.ops-resend-btn,
+    #taskModal button.ops-resend-btn,
+    .ops-panel button.ops-resend-btn {
+      min-height: 42px;
+      min-width: 96px;
+      padding: 8px 14px;
+      font-size: 13px;
+      touch-action: manipulation;
+    }
+    .ops-resend-status {
+      font-size: 13px;
+      color: var(--text-secondary);
+      overflow-wrap: anywhere;
+      flex: 1 1 180px;
+      min-width: 0;
+    }
+    .ops-resend-status.ops-tone-ok { color: #15803d; }
+    .ops-resend-status.ops-tone-bad { color: #dc2626; }
+    .ops-resend-status.ops-tone-info { color: var(--primary-strong); }
+    .ops-resend-inline { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+    @media (max-width: 640px) {
+      .ops-panel { padding: 10px; }
+      .ops-stage-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .ops-stage-step:last-child:nth-child(odd) { grid-column: 1 / -1; }
+      .ops-detail-grid { grid-template-columns: 1fr; gap: 8px; }
+      .ops-detail-grid .status { font-size: 13px; line-height: 1.45; }
+      .ops-panel-title h3 { font-size: 14px; }
+      .ops-resend-btn, #recordModal button.ops-resend-btn, #taskModal button.ops-resend-btn { width: 100%; min-height: 44px; }
+      .ops-resend-status { flex: 1 1 100%; font-size: 13px; }
+    }

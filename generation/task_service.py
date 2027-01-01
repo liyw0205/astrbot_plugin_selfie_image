@@ -16,6 +16,7 @@ from ..core.utils import event_user_id, new_trace_id, redact_sensitive_data, red
 from ..features.access_policy import quota_error_message
 from .generation_results import build_task_terminal_state
 from .request_identity import generation_request_key, generation_scope
+from .task_diagnostics import sync_completed_task_record_diagnostics
 
 
 async def start_command_task_async(plugin: Any, event: Any, **kwargs: Any) -> Any:
@@ -340,7 +341,24 @@ class GenerationTaskService:
             reservations = getattr(plugin, "_quota_reservations", {})
             with reservation_lock:
                 reserved_count = int((reservations.get(task_id) or {}).get("count") or 0)
+            stage_group_key = "reference"
+            initial_mode = ""
+            if source in {"command-raw-text-to-image"}:
+                initial_mode = "text2img"
+            elif source in {"command-raw-image-to-image"}:
+                initial_mode = "img2img"
+            ref_images_arg = reference_images if reference_images is not None else request_summary.get("reference_images")
+            try:
+                ref_count_initial = len(ref_images_arg) if ref_images_arg is not None and not isinstance(ref_images_arg, (str, bytes)) else int(request_summary.get("reference_image_count") or 0)
+            except (TypeError, ValueError):
+                ref_count_initial = 0
+            if not initial_mode and ref_count_initial >= 0 and ("reference_image_count" in request_summary or ref_images_arg is not None):
+                initial_mode = "img2img" if ref_count_initial > 0 else "text2img"
             plugin._web_tasks[task_id] = {
+                "queue_reason": "任务已提交，等待开始执行",
+                "stage_started_ts": now,
+                "stage_group_key": stage_group_key,
+                "generation_mode": initial_mode,
                 "task_id": task_id,
                 "trace_id": trace_id,
                 "status": "failed" if quota_error else "queued",
@@ -470,6 +488,10 @@ class GenerationTaskService:
             wait_commits = getattr(plugin, "_wait_for_record_commits", None)
             if callable(wait_commits):
                 await wait_commits(task_id)
+            try:
+                await asyncio.to_thread(sync_completed_task_record_diagnostics, plugin, task_id)
+            except Exception:
+                pass
             # Keep the complete effective revision with the successful record,
             # not only the transient tool/task summary. A later edit must start
             # from that revision, never from the first pre-edit user prompt.
@@ -515,8 +537,23 @@ class GenerationTaskService:
                 if terminal_stage == "complete"
                 else "已失败"
             )
+            group_timings_patch: Dict[str, Any] = {}
+            try:
+                with plugin._web_task_lock:
+                    current_task = dict((plugin._web_tasks or {}).get(task_id) or {})
+                prev_group = str(current_task.get("stage_group_key") or "")
+                prev_started = float(current_task.get("stage_started_ts") or 0)
+                prev_timings = current_task.get("stage_group_timings")
+                merged_timings = dict(prev_timings) if isinstance(prev_timings, dict) else {}
+                if prev_group and prev_started > 0:
+                    merged_timings[prev_group] = round(max(0.0, float(merged_timings.get(prev_group) or 0.0) + (time.time() - prev_started)), 3)
+                if merged_timings:
+                    group_timings_patch["stage_group_timings"] = merged_timings
+            except Exception:
+                pass
             await to_thread_complete(plugin._set_web_image_task,
                 task_id,
+                **group_timings_patch,
                 status=terminal["terminal_status"],
                 success=success,
                 generation_stage=terminal_stage,

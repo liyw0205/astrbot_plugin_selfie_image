@@ -128,12 +128,24 @@ class ConfigController:
         extra = {"revision": int(revision)} if revision is not None else {}
         return ConfigControllerResult(data, extra)
 
-    def framework_models(self) -> ConfigControllerResult:
+    def framework_models(self, task: str = "") -> ConfigControllerResult:
         try:
             getter = getattr(self.plugin, "list_framework_models_for_web", None)
             data = getter() if callable(getter) else []
         except Exception as exc:
             raise WebContractError("框架模型列表读取失败", 500) from exc
+        if isinstance(data, list) and task in {"chat", "vision", "json", "tools"}:
+            from ..core.auxiliary_capabilities import rank_for_capability, snapshot
+            if isinstance(data, list):
+                for row in data:
+                    if isinstance(row, dict):
+                        row["capabilities"] = snapshot(getattr(self, "plugin", None), row.get("id", ""))
+            # Sort by each model's recorded evidence without mutating any selection.
+            ordered_ids = [row.get("id") for row in rank_for_capability(
+                getattr(self, "plugin", None), [r.get("id") for r in data if isinstance(r, dict)], task,
+            )]
+            by_id = {row.get("id"): row for row in data if isinstance(row, dict)}
+            data = [by_id[mid] for mid in ordered_ids if mid in by_id]
         return ConfigControllerResult(data)
 
     @staticmethod
@@ -706,6 +718,21 @@ class RecordController:
             redact_sensitive_data(task), {"message": "已提交重试任务"}
         )
 
+    async def resend(self, record_id: Any, payload: Any) -> RecordControllerResult:
+        target = self._record_id(record_id)
+        body = payload if isinstance(payload, dict) else {}
+        confirm = body.get("confirm") is True
+        try:
+            hook = getattr(self.plugin, "resend_cached_image_for_web", None)
+            if not callable(hook):
+                raise WebContractError("当前版本不支持缓存重发", 501)
+            data = await hook(target, confirm=confirm)
+        except WebContractError:
+            raise
+        except Exception as exc:
+            raise WebContractError("重发请求未完成，请稍后重试", 500) from exc
+        return RecordControllerResult(redact_sensitive_data(data), {"message": str(data.get("message") or "")})
+
     def consistency(self) -> RecordControllerResult:
         try:
             checker = getattr(self.plugin, "inspect_storage_consistency", None)
@@ -783,6 +810,9 @@ class TaskController:
         task_kwargs = parse_task_query(params)
         try:
             data = self.plugin.list_web_tasks(**task_kwargs)
+            if isinstance(data, dict):
+                from ..generation.task_diagnostics import enrich_task_list_response
+                data = enrich_task_list_response(self.plugin, data)
         except WebContractError:
             raise
         except Exception as exc:
@@ -794,6 +824,9 @@ class TaskController:
         try:
             getter = getattr(self.plugin, "get_web_task_detail", None)
             data = getter(task_id_text) if callable(getter) else self.plugin.get_web_image_task(task_id_text)
+            if isinstance(data, dict):
+                from ..generation.task_diagnostics import enrich_task_detail
+                data = enrich_task_detail(self.plugin, data)
         except Exception as exc:
             raise WebContractError(str(exc), 404) from exc
         return TaskControllerResult(redact_sensitive_data(data))
@@ -980,10 +1013,16 @@ class CacheController:
             "data_url": f"data:{mime};base64,{base64.b64encode(raw).decode('ascii')}",
         })
 
-    def thumbnail(self, path: Any) -> CacheControllerResult:
+    def thumbnail(self, path: Any, size: Any = "") -> CacheControllerResult:
         cached = self.image_info(path)
+        tier = {"small": 128, "thumb": 128, "medium": 384, "preview": 384, "large": 768}.get(
+            str(size or "").strip().lower(), None,
+        )
         try:
-            raw = render_image_thumbnail(str(cached.info.get("absolute_path") or ""))
+            raw = render_image_thumbnail(
+                str(cached.info.get("absolute_path") or ""),
+                **({"max_dimension": tier} if tier else {}),
+            )
         except Exception as exc:
             raise WebContractError(str(exc), 400) from exc
         return CacheControllerResult({

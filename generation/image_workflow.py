@@ -257,6 +257,13 @@ async def run_image_generation_workflow(
         aspect_ratio, resolution = nai_aspect, nai_size
     request_prompt = str(prompt or "")
     original_prompt = str(original_prompt or request_prompt)
+    try:
+        from .image_prompt_service import cached_image_command
+        parsed_command = cached_image_command(event)
+        if parsed_command is not None and parsed_command.inline_prompt:
+            original_prompt = parsed_command.inline_prompt
+    except Exception:
+        pass
     output_format = ""
     output_format_error = ""
     gif_frame_count = 0
@@ -363,6 +370,11 @@ async def run_image_generation_workflow(
         """Attach observed timings and correlation IDs to durable records."""
         if stage_timings:
             record["stage_timings"] = dict(stage_timings)
+        try:
+            from .task_diagnostics import attach_record_diagnostics
+            attach_record_diagnostics(record, stage_timings=stage_timings)
+        except Exception:
+            pass
         if queue_wait_seconds is not None:
             try:
                 queue_wait = float(queue_wait_seconds)
@@ -803,6 +815,8 @@ async def run_image_generation_workflow(
             "negative_prompt",
             "random_nai_prompt_id",
             "random_nai_model",
+            "nai_prompt_pool", "nai_prompt_id", "nai_prompt_version",
+            "count_source", "prompt_source", "retry_fast",
             "group_scene_id",
             "group_outfit_theme",
             "group_outfit_source",

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 from concurrent.futures import TimeoutError as FutureTimeoutError
+import gzip
+import hashlib
 import hmac
 import json
 from pathlib import Path
@@ -461,7 +463,22 @@ class FlaskWebServer:
         @app.route("/", methods=["GET"])
         @app.route("/index.html", methods=["GET"])
         def index() -> Any:
-            return render_index_html()
+            html_text = render_index_html()
+            raw = html_text.encode("utf-8")
+            etag = hashlib.sha256(raw).hexdigest()[:24]
+            inm = str(request.headers.get("If-None-Match") or "")
+            accepts_gzip = "gzip" in str(request.headers.get("Accept-Encoding") or "").lower()
+            if inm.strip('"') == etag:
+                response = app.response_class(status=304)
+            else:
+                body: Any = gzip.compress(raw, compresslevel=6) if accepts_gzip else raw
+                response = app.response_class(response=body, status=200, mimetype="text/html")
+                if accepts_gzip:
+                    response.headers["Content-Encoding"] = "gzip"
+            response.headers["ETag"] = f'"{etag}"'
+            response.headers["Cache-Control"] = "private, max-age=60, must-revalidate"
+            response.headers["Vary"] = "Accept-Encoding"
+            return response
 
         @app.route("/logo.png", methods=["GET"])
         def logo() -> Any:
@@ -485,6 +502,41 @@ class FlaskWebServer:
             if not check_auth():
                 return fail("Unauthorized: Token 不正确", 401)
             return ok(build_health_payload(self.plugin, dashboard_page_source_status()))
+
+        from .reverse_history_controller import ReverseHistoryController
+        from .contracts import REVERSE_HISTORY_ROUTE_CONTRACTS
+        reverse_history_controller = ReverseHistoryController(self.plugin)
+        def reverse_history_list() -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            try:
+                data = reverse_history_controller.list_items(request.args)
+            except Exception as exc:
+                return fail(str(exc), 400)
+            return ok(data)
+        def reverse_history_rederive(history_id: str) -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            try:
+                timeout = max(95, int(getattr(self.plugin.config, "image_global_timeout", 60) or 60) + 10)
+                data = self._run_async(reverse_history_controller.rederive(str(history_id)), timeout=timeout)
+            except WebContractError as exc:
+                return fail(str(exc), exc.status_code)
+            except Exception as exc:
+                return fail(str(exc), 500)
+            return ok(data, message=data.get("message", ""))
+
+        reverse_history_handlers = {
+            "reverse_history_list": reverse_history_list,
+            "reverse_history_rederive": reverse_history_rederive,
+        }
+        for route in REVERSE_HISTORY_ROUTE_CONTRACTS:
+            app.add_url_rule(
+                route.flask_path,
+                endpoint=route.endpoint,
+                view_func=reverse_history_handlers[route.flask_handler],
+                methods=list(route.methods),
+            )
 
         def health_history() -> Any:
             if not check_auth():
@@ -534,7 +586,7 @@ class FlaskWebServer:
         def framework_models() -> Any:
             if not check_auth():
                 return fail("Unauthorized: Token 不正确", 401)
-            return config_result(lambda: config_controller.framework_models())
+            return config_result(lambda: config_controller.framework_models(request.args.get("task", "")))
 
         def config_get() -> Any:
             if not check_auth():
@@ -1054,6 +1106,16 @@ class FlaskWebServer:
                 return fail("Unauthorized: Token 不正确", 401)
             return record_result(lambda: record_controller.consistency())
 
+        def record_resend(record_id: str) -> Any:
+            if not check_auth():
+                return fail("Unauthorized: Token 不正确", 401)
+            payload, error_response = json_object_payload()
+            if error_response:
+                return error_response
+            return record_result(lambda: self._run_async(
+                record_controller.resend(record_id, payload), timeout=90,
+            ))
+
         def records_consistency_repair() -> Any:
             if not check_auth():
                 return fail("Unauthorized: Token 不正确", 401)
@@ -1152,6 +1214,7 @@ class FlaskWebServer:
             "record_metadata": record_metadata,
             "record_reuse": record_reuse,
             "record_retry": record_retry,
+            "record_resend": record_resend,
             "records_consistency": records_consistency,
             "records_consistency_repair": records_consistency_repair,
             "records_compare": records_compare,
@@ -1306,7 +1369,7 @@ class FlaskWebServer:
             if not check_auth():
                 return fail("Unauthorized: Token 不正确", 401)
             return cache_result(
-                lambda: cache_controller.thumbnail(request.args.get("path"))
+                lambda: cache_controller.thumbnail(request.args.get("path"), request.args.get("size", ""))
             )
 
         def cache_image_preview() -> Any:
