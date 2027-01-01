@@ -4,75 +4,6 @@ This module is self-contained and is called by the plugin entry point and Web
 controllers.  It never stores image bytes or base64 in the JSON file: only
 cache-relative references inside the plugin image cache (``image_cache``).
 
-Suggested dashboard HTML wiring (insert by lead into ``index.source.html``):
-
-Button (e.g. in the prompt / test toolbar or records header):
-
-    <button type="button" class="secondary" id="openReverseHistoryBtn" onclick="openReverseHistoryDrawer()">反推历史</button>
-
-Optional inline panel container (only needed when embedding the panel on a page
-without opening the modal drawer):
-
-    <div id="reverseHistoryPanel" class="reverse-history-panel" data-inline="1">
-      <div class="between"><h2>反推历史</h2><button type="button" class="secondary" onclick="loadReverseHistory(1)">刷新</button></div>
-      <div class="rh-filters">
-        <input id="rhKeyword" type="search" placeholder="搜索作品、角色或提示词" onkeydown="if(event.key==='Enter')loadReverseHistory(1)">
-        <select id="rhSourceType" onchange="loadReverseHistory(1)">
-          <option value="">全部来源</option><option value="自家生成图">自家生成图</option>
-          <option value="上传图片">上传图片</option><option value="引用文字">引用文字</option>
-        </select>
-        <select id="rhFormat" onchange="loadReverseHistory(1)">
-          <option value="">全部格式</option><option value="nai">NAI</option>
-          <option value="anima">Anima</option><option value="plain">中文描述</option>
-        </select>
-        <button type="button" class="secondary" onclick="loadReverseHistory(1)">筛选</button>
-        <button type="button" class="secondary" id="rhCompareBtn" onclick="openReverseCompare()" disabled>对比所选 (0)</button>
-      </div>
-      <div id="reverseHistoryStatus" class="status rh-status" aria-live="polite"></div>
-      <div id="reverseHistoryList" class="rh-list"></div>
-      <div id="reverseHistoryPager" class="actions rh-pager"></div>
-    </div>
-
-Modal drawer HTML (recommended — works out of the box with openReverseHistoryDrawer):
-
-    <div id="reverseHistoryModal" class="modal-mask rh-modal-mask" role="dialog" aria-modal="true" aria-labelledby="reverseHistoryTitle" hidden onclick="if(event.target===this)closeReverseHistoryDrawer()">
-      <div class="modal rh-modal">
-        <div class="between rh-modal-head">
-          <h2 id="reverseHistoryTitle">反推历史</h2>
-          <button type="button" class="secondary" onclick="closeReverseHistoryDrawer()" aria-label="关闭反推历史">关闭</button>
-        </div>
-        <div class="modal-body rh-modal-body">
-          <div class="rh-filters">
-            <input id="rhKeyword" type="search" placeholder="搜索作品、角色或提示词" aria-label="搜索反推历史" onkeydown="if(event.key==='Enter')loadReverseHistory(1)">
-            <select id="rhSourceType" aria-label="来源类型" onchange="loadReverseHistory(1)">
-              <option value="">全部来源</option><option value="自家生成图">自家生成图</option>
-              <option value="上传图片">上传图片</option><option value="引用文字">引用文字</option>
-            </select>
-            <select id="rhFormat" aria-label="提示词格式" onchange="loadReverseHistory(1)">
-              <option value="">全部格式</option><option value="nai">NAI</option>
-              <option value="anima">Anima</option><option value="plain">中文描述</option>
-            </select>
-            <button type="button" class="secondary" onclick="loadReverseHistory(1)">筛选</button>
-            <button type="button" class="secondary" id="rhCompareBtn" onclick="openReverseCompare()" disabled>对比所选 (0)</button>
-          </div>
-          <div id="reverseHistoryStatus" class="status rh-status" aria-live="polite"></div>
-          <div id="reverseHistoryList" class="rh-list"></div>
-          <div id="reverseHistoryPager" class="actions rh-pager"></div>
-        </div>
-      </div>
-    </div>
-    <div id="reverseCompareModal" class="modal-mask rh-modal-mask" role="dialog" aria-modal="true" aria-labelledby="reverseCompareTitle" hidden onclick="if(event.target===this)this.classList.remove('show'),this.hidden=true">
-      <div class="modal rh-modal rh-compare-modal">
-        <div class="between rh-modal-head"><h2 id="reverseCompareTitle">对比结果</h2><button type="button" class="secondary" onclick="closeReverseCompare()">关闭</button></div>
-        <div class="modal-body" id="reverseCompareBody"></div>
-      </div>
-    </div>
-
-Source include directives (note: ``.css`` directives belong inside a ``<style>`` tag):
-
-    <style><!-- dashboard-source: reverse_history.css --></style>
-    <!-- inside the main inline <script> block, before bootstrap.js: -->
-    <!-- dashboard-source: reverse_history.js -->
 """
 
 from __future__ import annotations
@@ -183,10 +114,11 @@ def _read_rows_unlocked(plugin: Any) -> list[dict[str, Any]]:
             with open(path, "r", encoding="utf-8") as handle:
                 payload = json.load(handle)
             raw = payload.get("records") if isinstance(payload, Mapping) else payload
-            if isinstance(raw, list):
-                rows = [dict(item) for item in raw if isinstance(item, Mapping)]
-        except (OSError, ValueError):
-            rows = []
+            if not isinstance(raw, list):
+                raise ValueError('invalid history format')
+            rows = [dict(item) for item in raw if isinstance(item, Mapping)]
+        except (OSError, ValueError) as exc:
+            raise ValueError('反推历史读取失败，已保留原文件。') from exc
     limit = _max_items(plugin)
     rows = rows[:limit]
     try:
@@ -544,7 +476,7 @@ def record_reverse_history(
     character_prompts = _normalize_character_prompts(parsed.get("character_prompts"))
 
     fmt = _determine_format(parsed, meta)
-    has_image = bool(image_paths) or bool(image_code) or bool(meta.get("has_image"))
+    has_image = bool(image_paths or meta.get("has_image")) and source_type != "引用文字"
     rec_source_type = _determine_source_type(parsed, meta, source_type, has_image)
 
     # 1) Prefer structured fields already present in parsed_result.
@@ -603,7 +535,7 @@ def record_reverse_history(
         text_only=not has_image,
         explicit=model,
     )
-    if prompt_source == "metadata" and not str(model).strip():
+    if prompt_source == "metadata":
         model_label = "PNG 元数据（未调用模型）"
     try:
         elapsed = max(0.0, round(float(elapsed_seconds or 0.0), 3))
@@ -653,6 +585,7 @@ def record_reverse_history(
         "prompt_source": prompt_source or ("metadata" if prompt_source == "metadata" else "llm"),
         "metadata_source": _clean_text(meta.get("metadata_source") or parsed.get("metadata_source"), 40),
         "raw_request_text": _clean_text(raw_request_text, 4000),
+        "source_text": _clean_text(meta.get("source_text"), MAX_TEXT_LENGTH),
         "source_session_key": source_session_key,
         "user_id": user_id,
         "group_id": group_id,
@@ -796,48 +729,24 @@ def plan_reverse_rederive(plugin: Any, history_id: str, *, event: Any = None, is
     paths = [str(p) for p in (item.get("image_paths") or []) if str(p).strip()]
     image: Optional[bytes] = None
     loaded_path = ""
-    for rel in paths:
-        data = _load_image_bytes(plugin, rel)
-        if data:
-            image = data
-            loaded_path = rel
-            break
-    # Also allow re-deriving from an owned generation code's cached image ONLY
-    # when it belongs to the same allowed record/user scope — we resolve it via
-    # prompt_lookup's permission-checked code lookup and never guess.
-    code = str(item.get("image_code") or "").strip()
-    if image is None and code and event is not None:
-        by_code = getattr(plugin, "_prompt_record_by_code", None)
-        if callable(by_code):
-            try:
-                gen_rec = by_code(event, code)
-            except Exception:
-                gen_rec = None
-            if isinstance(gen_rec, Mapping):
-                for rel in gen_rec.get("generated_image_paths") or []:
-                    safe_rel = normalize_allowed_image_path(plugin, rel)
-                    data = _load_image_bytes(plugin, safe_rel) if safe_rel else None
-                    if data:
-                        image = data
-                        loaded_path = safe_rel
-                        if safe_rel and safe_rel not in paths:
-                            paths.append(safe_rel)
-                        break
+    if len(paths) > 1:
+        raise ValueError("记录包含多张图片，请重新指定原图。")
+    if paths:
+        loaded_path = normalize_allowed_image_path(plugin, paths[0])
+        image = _load_image_bytes(plugin, loaded_path) if loaded_path else None
 
     raw_req = str(item.get("raw_request_text") or "").strip()
-    is_text_record = item.get("input_type") == "text" or not paths
+    is_text_record = item.get("source_type") == "引用文字" or item.get("input_type") == "text"
     source_text = ""
     if image is None:
         # Text-organize record (no original cached image). Only re-run from text
         # when we actually saved source material text — otherwise ask for image.
-        if is_text_record and raw_req:
-            source_text = raw_req
-        elif item.get("source_type") == "引用文字" and raw_req:
-            source_text = raw_req
+        if is_text_record and (item.get("source_text") or raw_req):
+            source_text = item.get("source_text") or raw_req
         else:
             raise ValueError("原缓存图片已失效或被清理，请重新发送图片后再反推（不会使用其他图片代替）。")
 
-    requirements = raw_req if image is not None else ""
+    requirements = raw_req if image is not None or source_text != raw_req else ""
     return {
         "history_id": item["id"],
         "image": image,
@@ -916,3 +825,36 @@ __all__ = [
     "resolve_model_label",
     "redact_sensitive_text",
 ]
+
+
+def save_command_history(plugin, event, refs, image, saved, details, *, source_text,
+                         requirements, prompt_format, elapsed, metadata):
+    """Link only an unambiguous authorized original. Otherwise cache this exact input."""
+    original = None
+    paths = []
+    created = None
+    if refs:
+        record, _, candidates = plugin._lookup_prompt_image(event, refs, plugin._quoted_reply_ids(event))
+        if isinstance(record, Mapping) and not candidates and plugin._prompt_record_allowed(event, record):
+            matches = [path for path in record.get('generated_image_paths') or [] if path]
+            if len(matches) == 1:
+                loaded = plugin._load_cache_image_bytes(matches[0])
+                if loaded and any(loaded[0] == ref.data for ref in refs):
+                    original, paths = record, matches
+    try:
+        if image and not paths:
+            created = plugin._save_cache_image(bytes(image), 'reverse')
+            if created:
+                paths = [created]
+        return record_reverse_history(
+            plugin, event, parsed_result=details, image_paths=paths,
+            image_code=str((original or {}).get('image_code') or saved.get('image_code') or ''),
+            source_type='自家生成图' if original else '上传图片' if refs else '引用文字',
+            model='' if metadata or not refs else str(getattr(plugin.config, 'image_reverse_prompt_model', '') or ''),
+            elapsed_seconds=elapsed, raw_request_text=requirements,
+            meta={'format': prompt_format, 'source_text': source_text, 'has_image': bool(refs),
+                  'prompt_source': 'metadata' if metadata else 'model'},
+        )
+    finally:
+        if created:
+            plugin._release_inflight_media([created])

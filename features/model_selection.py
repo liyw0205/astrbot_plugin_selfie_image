@@ -110,7 +110,7 @@ def route_model_request(
         return [], mode
     if (
         allow_cross_model_fallback is True
-        and mode in {"exact", "model_substring", "channel_substring"}
+        and mode in {"exact", "model_substring"}
         and matches and not any(is_nai_target(t) for t in matches)
     ):
         preferred = {target.label for target in matches}
@@ -309,6 +309,25 @@ def model_hint_negated(text: str, model_request: str) -> bool:
     mentions = list(_model_mentions(str(text or ""), _model_spellings(model_request)))
     return bool(mentions and mentions[-1][3])
 
+
+
+def permitted_by_message(text: str, targets: Iterable[ImageModelTarget]) -> List[ImageModelTarget]:
+    """Apply the last explicit choice for each target to this message only."""
+    items = list(targets)
+    if not re.search('不|禁|别|勿|莫|避免|取消', text):
+        return items
+    names = {'nai', 'novelai', 'nai5', 'nai4', 'nai4.5'}
+    for target in items:
+        names.update((target.model.lower(), target.label.lower(), f'{target.channel_name}:{target.model}'.lower()))
+    excluded = set()
+    for _, _, name, negative in _model_mentions(text, names):
+        matches, _ = _model_matches(name, items)
+        for target in matches:
+            if negative:
+                excluded.add(target.label)
+            else:
+                excluded.discard(target.label)
+    return [target for target in items if target.label not in excluded]
 
 def strip_natural_model_hint(text: str, model_request: str) -> str:
     """Remove only positive routing instructions, never bare words in the scene."""

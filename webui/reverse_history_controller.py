@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import time
 from collections.abc import Mapping
 from typing import Any
@@ -135,6 +134,7 @@ class ReverseHistoryController:
             image_code=str(previous.get("image_code") or ""),
             raw_request_text=str(plan.get("raw_request_text") or ""),
             meta={
+                "source_text": raw_source,
                 "format": plan.get("format") or previous.get("format") or "plain",
                 "prompt_source": "metadata" if meta_used else str(details_map.get("prompt_source") or ""),
                 "metadata_source": details_map.get("metadata_source") or "",

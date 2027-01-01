@@ -645,7 +645,11 @@ class ReferenceMediaMixin:
                         if receipt is False:
                             raise RuntimeError("Image rejected by adapter")
                 except asyncio.CancelledError:
-                    if dispatching:
+                    keep_prior_sent = bool(
+                        record and resend_record is not None
+                        and self._prior_delivery_state(record, file_path) == "sent"
+                    )
+                    if dispatching and not keep_prior_sent:
                         if on_outcome is not None:
                             on_outcome(file_path, "unknown")
                         if record:

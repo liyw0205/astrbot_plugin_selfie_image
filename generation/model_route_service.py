@@ -80,7 +80,7 @@ def model_record_context(
         "resolved_model": resolved_model,
         "model_match_mode": match_mode,
     }
-    # P1-B parsed-command provenance (available once image_prompt_service exposes it).
+    # Read the command's original provenance, including automatic selfie routing.
     if event is not None:
         try:
             from .image_prompt_service import cached_image_command

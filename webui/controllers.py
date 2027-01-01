@@ -136,16 +136,9 @@ class ConfigController:
             raise WebContractError("框架模型列表读取失败", 500) from exc
         if isinstance(data, list) and task in {"chat", "vision", "json", "tools"}:
             from ..core.auxiliary_capabilities import rank_for_capability, snapshot
-            if isinstance(data, list):
-                for row in data:
-                    if isinstance(row, dict):
-                        row["capabilities"] = snapshot(getattr(self, "plugin", None), row.get("id", ""))
-            # Sort by each model's recorded evidence without mutating any selection.
-            ordered_ids = [row.get("id") for row in rank_for_capability(
-                getattr(self, "plugin", None), [r.get("id") for r in data if isinstance(r, dict)], task,
-            )]
-            by_id = {row.get("id"): row for row in data if isinstance(row, dict)}
-            data = [by_id[mid] for mid in ordered_ids if mid in by_id]
+            by_id = {row['id']: row for row in data if isinstance(row, dict) and row.get('id')}
+            data = [dict(by_id[mid], capabilities=snapshot(self.plugin, mid))
+                    for mid in rank_for_capability(self.plugin, by_id, task)]
         return ConfigControllerResult(data)
 
     @staticmethod

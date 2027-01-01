@@ -493,7 +493,8 @@ class SelfieImageDashboardAPI:
         return await self._proxy_result(lambda: self._proxy_controller.quality(payload))
 
     async def page_framework_models(self) -> Any:
-        return await self._threaded_result(lambda: self._config_controller.framework_models())
+        task = self._query_value('task', '')
+        return await self._threaded_result(lambda: self._config_controller.framework_models(task))
 
     async def page_config_get(self) -> Any:
         return await self._threaded_result(lambda: self._config_controller.get())
@@ -1145,7 +1146,7 @@ class SelfieImageDashboardAPI:
     async def page_cache_image_thumbnail(self) -> Any:
         try:
             result: CacheControllerResult = await asyncio.to_thread(
-                self._cache_controller.thumbnail, self._query_value("path")
+                self._cache_controller.thumbnail, self._query_value("path"), self._query_value('size', '')
             )
         except WebContractError as exc:
             return self._fail(str(exc), exc.status_code)

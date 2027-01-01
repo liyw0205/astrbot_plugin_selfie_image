@@ -88,16 +88,11 @@ class RetryPlanError(ValueError):
 # A mutable, request-local slot lets the framework report the actual provider
 # from inside asyncio.wait_for, without changing the text caller's signature.
 _PROVIDER: ContextVar[dict[str, str] | None] = ContextVar("retry_provider", default=None)
-_LAST_PROVIDER: ContextVar[str] = ContextVar("retry_last_provider", default="unknown")
 
 
 @contextmanager
 def retry_provider_scope():
     """Track the provider used by nested text calls within one retry operation."""
-    existing = _PROVIDER.get()
-    if existing is not None:
-        yield existing
-        return
     slot: dict[str, str] = {}
     token = _PROVIDER.set(slot)
     try:
@@ -108,39 +103,21 @@ def retry_provider_scope():
 
 def note_retry_provider(provider: Any) -> None:
     slot = _PROVIDER.get()
-    label = None
     if slot is None:
-        pass
-    else:
-        if provider is None:
-            slot["provider"] = "unavailable"
-            label = "unavailable"
-        else:
-            try:
-                if not isinstance(provider, str):
-                    config = getattr(provider, "provider_config", None)
-                    provider = _field(config, "id") or _field(provider, "id") or "unknown"
-                if (not re.fullmatch(r"[\w.-]{1,48}(?:/[\w.-]{1,48})?", provider)
-                        or re.search(r"(?i)sk-|token|secret|api[_-]?key|[\w-]{32}", provider)):
-                    provider = "redacted"
-                slot["provider"] = provider
-                label = provider
-            except Exception:
-                slot["provider"] = "unknown"
-                label = "unknown"
-    if label is None:
-        if provider is None:
-            label = "unavailable"
-        else:
-            try:
-                if not isinstance(provider, str):
-                    config = getattr(provider, "provider_config", None)
-                    provider = _field(config, "id") or _field(provider, "id") or "unknown"
-                label = provider if re.fullmatch(r"[\w.-]{1,48}(?:/[\w.-]{1,48})?", str(provider)) and not re.search(
-                    r"(?i)sk-|token|secret|api[_-]?key|[\w-]{32}", str(provider)) else "redacted"
-            except Exception:
-                label = "unknown"
-    _LAST_PROVIDER.set(label)
+        return
+    if provider is None:
+        slot["provider"] = "unavailable"
+        return
+    try:
+        if not isinstance(provider, str):
+            config = _field(provider, "provider_config")
+            provider = _field(config, "id") or _field(provider, "id") or "unknown"
+        if (not re.fullmatch(r"[\w.-]{1,48}(?:/[\w.-]{1,48})?", provider)
+                or re.search(r"(?i)sk-|token|secret|api[_-]?key|[\w-]{32}", provider)):
+            provider = "redacted"
+        slot["provider"] = provider
+    except Exception:
+        slot["provider"] = "unknown"
 
 
 def retry_failure(
@@ -156,8 +133,6 @@ def retry_failure(
     facts = error.diagnostic
     facts["request_id"] = key or uuid.uuid4().hex
     facts["provider"] = (_PROVIDER.get() or {}).get("provider", "unknown")
-    if facts["provider"] == "unknown":
-        facts["provider"] = _LAST_PROVIDER.get()
     facts["elapsed_ms"] = round((time.monotonic() - started) * 1000) if started is not None else None
     root = cause.__cause__ if cause and cause.__cause__ else cause
     if root is not None:
@@ -350,14 +325,12 @@ async def plan_retry(
     or pretends that the old prompt is a successful semantic revision.
     """
     started = time.monotonic()
-    token = _PROVIDER.set({})
-    try:
-        return await _plan_semantic_retry(plugin, event, base_prompt, feedback, refs, source_record)
-    except RetryPlanError as exc:
-        retry_failure(plugin, event, exc.code, cause=exc, started=started)
-        raise
-    finally:
-        _PROVIDER.reset(token)
+    with retry_provider_scope():
+        try:
+            return await _plan_semantic_retry(plugin, event, base_prompt, feedback, refs, source_record)
+        except RetryPlanError as exc:
+            retry_failure(plugin, event, exc.code, cause=exc, started=started)
+            raise
 
 
 async def _plan_semantic_retry(

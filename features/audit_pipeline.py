@@ -81,22 +81,24 @@ class AuditMixin:
                 "error_category": "",
                 "error": "",
             }
-            await self._record_auxiliary_health(attempt, media_type=media_type)
+            if media_type != 'probe':
+                await self._record_auxiliary_health(attempt, media_type=media_type)
             return str(result or "")
         except Exception as exc:
             elapsed = time.monotonic() - started
-            info = classify_generation_error(str(exc))
-            await self._record_auxiliary_health(
-                {
-                    "channel": target.channel_name if target else provider_id or "astrbot",
-                    "model": target.model if target else provider_id,
-                    "success": False,
-                    "elapsed_seconds": elapsed,
-                    "error_category": str(info.get("category") or "unknown"),
-                    "error": auxiliary_error_text(exc, target),
-                },
-                media_type=media_type,
-            )
+            if media_type != 'probe':
+                info = classify_generation_error(str(exc))
+                await self._record_auxiliary_health(
+                    {
+                        "channel": target.channel_name if target else provider_id or "astrbot",
+                        "model": target.model if target else provider_id,
+                        "success": False,
+                        "elapsed_seconds": elapsed,
+                        "error_category": str(info.get("category") or "unknown"),
+                        "error": auxiliary_error_text(exc, target),
+                    },
+                    media_type=media_type,
+                )
             raise
 
     def _find_auxiliary_target(self, model_id: str) -> Optional[ImageModelTarget]:
@@ -121,8 +123,10 @@ class AuditMixin:
         if mode not in capabilities.MODES:
             raise ValueError('请选择文本、视觉、JSON 或工具调用')
         started = time.monotonic()
-        target = self._find_auxiliary_target(model_id) if model_id.startswith('auxiliary:') else None
+        target = None
         try:
+            if model_id.startswith('auxiliary:'):
+                target = self._find_auxiliary_target(model_id)
             if mode == 'tools':
                 text = await asyncio.wait_for(self._probe_tool_call(model_id, target), timeout=60)
             else:
@@ -131,14 +135,16 @@ class AuditMixin:
                     model_id, prompt, images=images, timeout=60, allow_provider_fallback=False, media_type='probe',
                 )
             status = 'supported' if capabilities.validate_sample(mode, text) else 'temporary'
+            # Existing clients read success as transport success. The picker
+            # uses the verified capability result, including incorrect answers.
             success = bool(text)
             text = auxiliary_error_text(text, target)[:2000]
         except Exception as exc:
             success = False
             status = capabilities.failure_status(mode, str(exc))
-            text = auxiliary_error_text(exc, target)[:600] or '检测超时，请稍后重试'
+            text = auxiliary_error_text(exc, target)[:600] or ('检测超时或失败，请稍后重试' if isinstance(exc, (TimeoutError, asyncio.TimeoutError)) else str(exc)[:120])
         elapsed = time.monotonic() - started
-        return {'success': success, 'text': text, 'elapsed_seconds': elapsed, 'status': status,
+        return {'success': success, 'verified': status == 'supported', 'text': text, 'elapsed_seconds': elapsed, 'status': status,
                 'capabilities': capabilities.snapshot(self, model_id, mode, status, elapsed)}
 
     async def _probe_tool_call(self, model_id, target):

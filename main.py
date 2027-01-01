@@ -2027,7 +2027,7 @@ class SelfieImagePlugin(
         error = self._quota_error_message(event, requested_count) or self._rate_limit_error_message(event)
         if error:
             return self._tool_soft_fail(error)
-        model_access_error = self._ensure_llm_model_access(event, model_request)
+        model_access_error = self._command_model_error(event, model_request)
         if model_access_error:
             return self._tool_soft_fail(model_access_error)
 
@@ -2986,9 +2986,10 @@ class SelfieImagePlugin(
                         limit_map = dict(runtime._model_slots_channel_limits)
                 except Exception:
                     pass
-            rows = stats.get("targets", stats) if isinstance(stats, dict) else stats
-            if isinstance(rows, list):
-                for row in rows:
+            rows_obj = stats.get("targets", stats) if isinstance(stats, dict) else stats
+            rows_iter = list(rows_obj.values()) if isinstance(rows_obj, dict) else (rows_obj if isinstance(rows_obj, list) else [])
+            if rows_iter:
+                for row in rows_iter:
                     if not isinstance(row, dict):
                         continue
                     label = str(row.get("label") or "")
@@ -3042,6 +3043,9 @@ class SelfieImagePlugin(
         # override). An explicit NAI request is permitted only for
         # whitelisted/admin users and must never fall back to another model.
         pool = list(targets) if targets is not None else self._resolve_generation_targets(event)
+        if event is not None:
+            from .features.model_selection import permitted_by_message
+            pool = permitted_by_message(extract_event_text(event) or '', pool)
         # Explicit NAI requests are allowed only for whitelisted/admin users
         # and retain the same enabled NAI ordering as /nai. Ordinary users
         # never receive an implicit or explicit NAI target from the LLM path.
@@ -4532,10 +4536,10 @@ class SelfieImagePlugin(
         except Exception as exc:
             logger.debug("[SelfieImage] 回查生成记录原图失败: %s", str(exc)[:120])
             return refs
-        if not isinstance(record, Mapping):
+        if _candidates or not isinstance(record, Mapping):
             return refs
         paths = [str(item or "").strip() for item in (record.get("generated_image_paths") or [])]
-        if not any(paths):
+        if len(paths) != 1 or not paths[0]:
             return refs
         existing = {bytes(ref.data) for ref in refs}
         originals: List[ImageReference] = []
@@ -4672,40 +4676,16 @@ class SelfieImagePlugin(
             self._save_reverse_prompt, event, image, prompt,
             prompt_format=("anima" if anima else ("nai" if nai else "plain")), details=details,
         )
+        from .generation.reverse_history import save_command_history
         try:
-            from .generation.reverse_history import record_reverse_history
-            history_paths: list[str] = []
-            own_code = ""
-            if refs:
-                rec, _reason, _cand = await asyncio.to_thread(
-                    self._lookup_prompt_image, event, refs, self._quoted_reply_ids(event),
-                )
-                if isinstance(rec, Mapping):
-                    own_code = str(rec.get("image_code") or "")
-                    history_paths = [str(p) for p in (rec.get("generated_image_paths") or []) if p]
-            if not history_paths and image:
-                rel = await asyncio.to_thread(self._save_cache_image, bytes(image), "reverse")
-                history_paths = [rel] if rel else []
-            reverse_source_type = (
-                "自家生成图" if own_code else ("上传图片" if refs else "引用文字")
-            )
             await asyncio.to_thread(
-                record_reverse_history, self, event,
-                parsed_result=details if isinstance(details, Mapping) else {"prompt": prompt},
-                model=str(getattr(self.config, "image_reverse_prompt_model", "") or ""),
-                elapsed_seconds=0.0 if meta_used else (time.monotonic() - reverse_started),
-                source_type=reverse_source_type,
-                image_paths=history_paths,
-                image_code=own_code or str(saved.get("image_code") or ""),
-                raw_request_text=requirements,
-                meta={
-                    "format": "anima" if anima else ("nai" if nai else "plain"),
-                    "prompt_source": str((details or {}).get("prompt_source") or ("metadata" if meta_used else "model")),
-                    "metadata_source": str((details or {}).get("metadata_source") or ""),
-                },
+                save_command_history, self, event, refs, image, saved, details or {"prompt": prompt},
+                source_text=source_text if not refs else "", requirements=requirements,
+                prompt_format="anima" if anima else "nai" if nai else "plain",
+                elapsed=time.monotonic() - reverse_started, metadata=meta_used,
             )
-        except Exception as history_exc:
-            logger.debug("[SelfieImage] reverse history save skipped: %s", redact_sensitive_text(str(history_exc)))
+        except Exception as exc:
+            logger.warning("[SelfieImage] 反推历史保存失败，原指令结果不受影响：%s", type(exc).__name__)
         label, prompts = reverse_prompt_reply_parts(saved)
         yield reply_result(self, event, label)
         yield reply_result(self, event, "", code_blocks=prompts)
@@ -6401,8 +6381,8 @@ class SelfieImagePlugin(
                 original_prompt = user_request
         retry_fast = bool((retry_context or {}).get("retry_fast"))
         if retry_fast:
-            aspect = str(aspect_ratio or aspect or self.config.image_default_aspect_ratio or "9:16")
-            resol = str(resolution or size or self.config.image_default_resolution or "自动")
+            aspect = str(aspect_ratio or getattr(self.config, 'image_default_aspect_ratio', '') or '9:16')
+            resol = str(resolution or size or getattr(self.config, 'image_default_resolution', '') or '自动')
             preset_name = ""
         else:
             prompt, aspect, resol, preset_name, _ = self._resolve_image_preset(prompt, aspect_ratio, resolution or size)
@@ -6456,74 +6436,76 @@ class SelfieImagePlugin(
                 if isinstance(active, Mapping) and str(active.get("prompt") or "").strip():
                     name = str(active.get("name") or "AI")
                     prompt += f"\nAI 形象设定：{name}：{active['prompt']}。"
-        try:
-            from .generation.identity_roles import bind_generation_roles, resolve_visual_materials
-            from .generation.retry_plan import retry_failure, retry_provider_scope
-            ready = None
-            if route and route.use_sender_avatar and refs:
-                ready = {
-                    "prompt": prompt,
-                    "identity_targets": [{"user_id": event_user_id(event), "role": "主体身份", "instruction": "图1仅锚定当前发话人的可见身份，不推测未展示的身体特征。"}],
-                    "reference_roles": [
-                        {
-                            "image_index": index,
-                            "role": (
-                                "AI 形象参考" if index == ai_persona_image_index
-                                else "主体身份" if index == 1
-                                else "模板" if ref.is_action_template
-                                else "参考"
-                            ),
-                            "instruction": (
-                                "只用于 AI 主体的脸型和可见身份特征，不是模板。"
-                                if index == ai_persona_image_index
-                                else "按提示词中已绑定的身份与模板关系使用，不混用人物。"
-                            ),
-                        }
-                        for index, ref in enumerate(refs, 1)
-                    ],
-                }
-            retry_mode = str((retry_context or {}).get("retry_mode") or "")
-            if retry_fast:
-                identity_context = dict(retry_context.get("identity_context") or {})
-            elif retry_context and retry_mode == "retry_text_only":
-                refs = []
-                identity_context = {"identity_targets": [], "reference_roles": []}
-            elif retry_context and retry_mode == "retry_img2img" and not retry_fast:
-                # The retry planner has decided to use images, but it does not
-                # replace the regular identity/mention binder. Re-bind against
-                # the actual current ordered references and retain its resolved
-                # additions in the durable task context.
-                prompt, refs, identity_context = await bind_generation_roles(self, event, prompt, refs)
-                bound_roles = list(identity_context.get("reference_roles") or [])
-                if bound_roles:
-                    retry_context = {
-                        **dict(retry_context),
-                        "reference_roles": bound_roles,
+        from .generation.retry_plan import retry_failure, retry_provider_scope
+        binding_started = time.monotonic()
+        with retry_provider_scope():
+            try:
+                from .generation.identity_roles import bind_generation_roles, resolve_visual_materials
+                ready = None
+                if route and route.use_sender_avatar and refs:
+                    ready = {
+                        "prompt": prompt,
+                        "identity_targets": [{"user_id": event_user_id(event), "role": "主体身份", "instruction": "图1仅锚定当前发话人的可见身份，不推测未展示的身体特征。"}],
+                        "reference_roles": [
+                            {
+                                "image_index": index,
+                                "role": (
+                                    "AI 形象参考" if index == ai_persona_image_index
+                                    else "主体身份" if index == 1
+                                    else "模板" if ref.is_action_template
+                                    else "参考"
+                                ),
+                                "instruction": (
+                                    "只用于 AI 主体的脸型和可见身份特征，不是模板。"
+                                    if index == ai_persona_image_index
+                                    else "按提示词中已绑定的身份与模板关系使用，不混用人物。"
+                                ),
+                            }
+                            for index, ref in enumerate(refs, 1)
+                        ],
                     }
-            elif retry_context:
-                identity_context = dict(retry_context.get("identity_context") or {})
-            else:
-                prompt, refs, identity_context = await bind_generation_roles(
-                    self, event, prompt, refs, ready_binding=ready,
-                    include_context_identity=bool(route and route.use_context_identity),
-                    force_sender=bool(route and route.use_sender_avatar),
-                    visual_materials=await resolve_visual_materials(
-                        self, event, refs,
-                        previous_sources=(
-                            route.previous_image_sources
-                            if route and route.use_previous_image else ()
+                retry_mode = str((retry_context or {}).get("retry_mode") or "")
+                if retry_fast:
+                    identity_context = dict(retry_context.get("identity_context") or {})
+                elif retry_context and retry_mode == "retry_text_only":
+                    refs = []
+                    identity_context = {"identity_targets": [], "reference_roles": []}
+                elif retry_context and retry_mode == "retry_img2img" and not retry_fast:
+                    # The retry planner has decided to use images, but it does not
+                    # replace the regular identity/mention binder. Re-bind against
+                    # the actual current ordered references and retain its resolved
+                    # additions in the durable task context.
+                    prompt, refs, identity_context = await bind_generation_roles(self, event, prompt, refs)
+                    bound_roles = list(identity_context.get("reference_roles") or [])
+                    if bound_roles:
+                        retry_context = {
+                            **dict(retry_context),
+                            "reference_roles": bound_roles,
+                        }
+                elif retry_context:
+                    identity_context = dict(retry_context.get("identity_context") or {})
+                else:
+                    prompt, refs, identity_context = await bind_generation_roles(
+                        self, event, prompt, refs, ready_binding=ready,
+                        include_context_identity=bool(route and route.use_context_identity),
+                        force_sender=bool(route and route.use_sender_avatar),
+                        visual_materials=await resolve_visual_materials(
+                            self, event, refs,
+                            previous_sources=(
+                                route.previous_image_sources
+                                if route and route.use_previous_image else ()
+                            ),
+                            previous_source=(
+                                route.previous_image_source
+                                if route and route.use_previous_image else ""
+                            ),
                         ),
-                        previous_source=(
-                            route.previous_image_source
-                            if route and route.use_previous_image else ""
-                        ),
-                    ),
-                    ai_persona_image_index=ai_persona_image_index,
-                )
-        except Exception as exc:
-            err = retry_failure(self, event, "identity_binding", cause=exc)
-            logger.warning("[SelfieImage] retry identity binding %s", err.diagnostic)
-            return self._tool_soft_fail(err.user_message)
+                        ai_persona_image_index=ai_persona_image_index,
+                    )
+            except Exception as exc:
+                err = retry_failure(self, event, "identity_binding", cause=exc, started=binding_started)
+                logger.warning("[SelfieImage] retry identity binding %s", err.diagnostic)
+                return self._tool_soft_fail(err.user_message)
         # Strip transport encoding after role planning. Explicit visual text is
         # retained by the planner; the cleaner only handles protocol markers.
         # The binder validates routing markers while preserving explicit image
@@ -6703,8 +6685,9 @@ class SelfieImagePlugin(
         original_prompt = str(
             previous_effective_prompt
             or (previous_plan.get("prompt") if isinstance(previous_plan, Mapping) else "")
-            or source_record.get("original_prompt")
+            or source_record.get("final_prompt")
             or source_record.get("request_prompt")
+            or source_record.get("original_prompt")
             or source_record.get("prompt")
             or ""
         )
@@ -6714,6 +6697,7 @@ class SelfieImagePlugin(
                     self, event, base_prompt=original_prompt, feedback=feedback_text,
                     request_text=request_text, refs=refs, source_record=source_record,
                     multiple_targets=len(reply_ids) > 1,
+                    explicit_ref_count=len(refs) if reply_ids else current_ref_count,
                 )
             except RetryPlanError as exc:
                 logger.warning("[SelfieImage] retry plan %s", exc.diagnostic)

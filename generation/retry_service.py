@@ -14,8 +14,8 @@ failures raise ``RetryPlanError`` and are never replaced by an old-prompt draw.
 
 from __future__ import annotations
 
+import asyncio
 import copy
-import os
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -66,6 +66,8 @@ _MODEL_NL_RE = re.compile(
 _MODEL_NAME_STOPWORDS = {
     "大", "小", "新", "旧", "原", "老", "好", "快", "便宜", "贵", "其他", "别的",
     "另一个", "这个", "那个", "哪个", "什么", "默认", "原来", "之前", "上次", "当前", "现在",
+    "高清", "超清", "高画质", "画质", "细腻", "厚涂", "动漫", "二次元", "写实", "手绘", "油画",
+    "水彩", "像素", "胶片", "电影", "真实", "清晰", "普通", "基础", "高级",
 }
 _MODEL_OPTION_STRIP_RE = re.compile(
     r"(?<!\S)-{1,2}(?:model|模型)(?:\s*=\s*|\s+)(?:\"[^\"]*\"|'[^']*'|[^\s]+)",
@@ -317,13 +319,13 @@ def _owns_record(plugin: Any, event: Any, record: Mapping[str, Any]) -> bool:
 
     record_group = str(record.get("group_id") or "").strip()
     if record_group and user and record_user == user and not record_scope:
-        event_group = str(getattr(event, "group_id") or "").strip()
+        event_group = str(getattr(event, "group_id", "") or "").strip()
         if not event_group and callable(getattr(event, "get_session_id", None)):
             try:
                 event_group = str(event.get_session_id() or "").strip()
             except Exception:
                 event_group = ""
-        if event_group and record_group not in event_group:
+        if record_group != event_group:
             return False
     return True
 
@@ -345,7 +347,7 @@ def _complete_prompt_candidates(source_record: Mapping[str, Any]) -> list[str]:
             if text and text not in candidates:
                 candidates.append(text)
 
-    for key in ("original_prompt", "request_prompt", "prompt"):
+    for key in ("final_prompt", "request_prompt", "original_prompt", "prompt"):
         value = source_record.get(key) or request.get(key)
         text = str(value or "").strip()
         if text and text not in candidates:
@@ -355,15 +357,13 @@ def _complete_prompt_candidates(source_record: Mapping[str, Any]) -> list[str]:
 
 def _valid_complete_prompt(source_record: Mapping[str, Any], base_prompt: str) -> str:
     """Return a complete usable prompt for fast path, or ``""``."""
+    preferred = str(base_prompt or "").strip()
+    if preferred:
+        return preferred
     candidates = _complete_prompt_candidates(source_record)
     if not candidates:
         return ""
-    chosen = candidates[0]
-    # Also ensure base_prompt is not an inconsistent non-empty replacement:
-    # main.py computes base_prompt using a similar preference order.  Prefer
-    # our explicit record-derived complete prompt so stale original_prompt is
-    # not used after a prior retry.
-    return chosen
+    return candidates[0]
 
 
 def _previous_aspect(source_record: Mapping[str, Any]) -> str:
@@ -449,25 +449,7 @@ def _load_cached_ref(plugin: Any, path: str) -> ImageReference | None:
         if loaded and loaded[0]:
             return ImageReference(data=loaded[0], mime_type=loaded[1], source_url=path)
         return None
-    # Fallback when fake/minimal plugins expose filesystem cache paths.
-    absolute = path
-    resolver = getattr(plugin, "_cache_absolute_path", None)
-    if callable(resolver):
-        try:
-            absolute = str(resolver(path) or path)
-        except Exception:
-            absolute = path
-    try:
-        if not os.path.isfile(absolute):
-            return None
-        with open(absolute, "rb") as handle:
-            data = handle.read()
-        if not data:
-            return None
-        mime = "image/png" if data[:8].startswith(b"\x89PNG") else "image/jpeg"
-        return ImageReference(data=data, mime_type=mime, source_url=path)
-    except OSError:
-        return None
+    return None
 
 
 def _reuse_cached_refs(plugin: Any, source_record: Mapping[str, Any]) -> list[ImageReference]:
@@ -478,12 +460,11 @@ def _reuse_cached_refs(plugin: Any, source_record: Mapping[str, Any]) -> list[Im
     if isinstance(paths, str):
         paths = [paths]
     refs: list[ImageReference] = []
-    seen: set[str] = set()
     for path in paths or []:
         ref = _load_cached_ref(plugin, path)
-        if ref and ref.data not in seen:
-            seen.add(ref.data)
-            refs.append(ref)
+        if not ref:
+            return []  # a missing slot would renumber all subsequent bindings
+        refs.append(ref)
     return refs
 
 
@@ -493,18 +474,6 @@ def _valid_role_index(role: Mapping[str, Any], count: int) -> bool:
     except (TypeError, ValueError):
         return False
     return 1 <= index <= count
-
-
-def _cached_generated_refs(plugin: Any, source_record: Mapping[str, Any]) -> list[ImageReference]:
-    """Load cached original generated image(s) when caller supplied no refs."""
-    paths = source_record.get("generated_image_paths") or []
-    if isinstance(paths, str):
-        paths = [paths]
-    for path in paths:
-        ref = _load_cached_ref(plugin, path)
-        if ref is not None:
-            return [ref]
-    return []
 
 
 async def prepare_retry_request(
@@ -517,6 +486,7 @@ async def prepare_retry_request(
     refs: Any,
     source_record: Any,
     multiple_targets: bool = False,
+    explicit_ref_count: int | None = None,
 ) -> RetryRequestResult:
     """Prepare a validated retry plan, taking a zero-LLM path when safe.
 
@@ -551,17 +521,19 @@ async def prepare_retry_request(
     ) or (bool(_RETRY_ONLY_RE.fullmatch(str(feedback_text).strip())) and bool(source))
 
     fast_eligible = (
-        bool(complete_prompt)
+        bool(source and complete_prompt)
         and not multiple_targets
         and pure_structural
         and not re.search(r"(?:不要|不用|换掉|换张|换一张|去掉)\s*(?:参考图|原图)", str(feedback_text))
     )
 
     current_refs = list(refs) if refs is not None else []
+    explicit = len(current_refs) if explicit_ref_count is None else explicit_ref_count
+    if explicit > len(current_refs):
+        raise retry_failure(plugin, event, 'reference_invalid')
     for ref in current_refs:
         if not isinstance(getattr(ref, "data", None), (bytes, bytearray)) or not ref.data:
-            current_refs = []
-            break
+            raise retry_failure(plugin, event, 'reference_invalid')
 
     if fast_eligible:
         previous_aspect = _previous_aspect(source)
@@ -573,6 +545,7 @@ async def prepare_retry_request(
 
         previous_mode = str(
             (previous_plan.get("generation_mode") if isinstance(previous_plan, Mapping) else "")
+            or request_data.get('generation_mode') or source.get('generation_mode')
             or ""
         ).strip()
         retry_mode_prev = str(request_data.get("retry_mode") or source.get("retry_mode") or "").strip()
@@ -582,28 +555,32 @@ async def prepare_retry_request(
             elif retry_mode_prev == "retry_img2img":
                 previous_mode = "img2img"
 
-        # Reuse original request-image cache paths (identity/material inputs)
-        # first so reference_roles indices keep their meaning; otherwise use
-        # the refs supplied by the caller (e.g. the previous generated image).
-        if previous_mode == "text2img":
-            candidate_refs: list[Any] = []
+        # Respect references explicitly supplied/quoted in this turn first:
+        # replacing them with historical persona inputs would redraw the wrong subject.
+        if explicit:
+            candidate_refs = current_refs[:explicit]
+            # The selected result is a new reference, not the original set of
+            # persona and outfit slots. Do not transfer old identities to it.
+            complete_prompt = re.sub(r'(?m)^参考图\d+[（(][^\n]*[）)][:：].*$', '', complete_prompt).strip()
+            reference_roles = [{'image_index': i + 1, 'role': '重绘原图', 'instruction': '沿用原图主体和场景。'}
+                               for i in range(explicit)]
+            identity_context = {'identity_targets': []}
+        elif previous_mode == 'text2img':
+            candidate_refs = []
         else:
-            candidate_refs = _reuse_cached_refs(plugin, source) or current_refs
-            if not candidate_refs and previous_mode == "img2img":
-                candidate_refs = _cached_generated_refs(plugin, source)
+            candidate_refs = await asyncio.to_thread(_reuse_cached_refs, plugin, source)
+            if not candidate_refs and (previous_mode == 'img2img' or reference_roles
+                                       or source.get('request_image_paths') or request_data.get('request_image_paths')):
+                raise retry_failure(plugin, event, 'reference_invalid')
 
         if candidate_refs:
             mode = "img2img"
             out_refs = candidate_refs
-            reference_roles = [
-                r for r in reference_roles
-                if _valid_role_index(r, len(out_refs))
-            ]
+            if any(not _valid_role_index(r, len(out_refs)) for r in reference_roles):
+                raise retry_failure(plugin, event, 'identity_binding')
             prompt = _compose_fast_prompt(complete_prompt, reference_roles, out_refs)
             plan_reference_roles = reference_roles
-            identity_context = identity_context or {
-                "identity_targets": [], "reference_roles": plan_reference_roles,
-            }
+            identity_context['reference_roles'] = plan_reference_roles
         else:
             mode = "text2img"
             out_refs = []
@@ -625,6 +602,8 @@ async def prepare_retry_request(
             "aspect_ratio": out_aspect,
             "resolution": out_resolution,
         }
+        if isinstance(previous_plan, Mapping) and isinstance(previous_plan.get('change'), list):
+            plan['change'] = [*previous_plan['change'], *plan['change']][-32:]
         return RetryRequestResult(
             plan=plan,
             refs=out_refs,
