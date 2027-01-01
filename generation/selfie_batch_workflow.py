@@ -466,11 +466,18 @@ class SelfieBatchWorkflow:
         is_llm_source = str(self.source or "").startswith("llm-")
         llm_target_resolver = getattr(plugin, "_resolve_llm_generation_targets", None)
         filtered_llm_targets = is_llm_source and callable(llm_target_resolver) and hasattr(plugin, "config")
-        target_pool = (
-            plugin._resolve_generation_targets(self.event)
-            if str(self.model_request or "").strip() or filtered_llm_targets
-            else []
-        )
+        requested_model = str(self.model_request or "").strip()
+        explicit_resolver = getattr(plugin, "_explicit_model_targets", None)
+        if requested_model and callable(explicit_resolver):
+            # A named model is a deliberate override, so any enabled channel counts
+            # even when it is missing from the rotation list.
+            target_pool = explicit_resolver(self.event)
+        else:
+            target_pool = (
+                plugin._resolve_generation_targets(self.event)
+                if requested_model or filtered_llm_targets
+                else []
+            )
         if filtered_llm_targets:
             target_pool = llm_target_resolver(self.event, target_pool, self.model_request)
         routed_targets, _, _ = plugin._resolve_model_request_targets(

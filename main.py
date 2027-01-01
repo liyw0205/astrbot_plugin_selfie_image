@@ -2946,6 +2946,21 @@ class SelfieImagePlugin(
         except Exception:
             return False
 
+    def _explicit_model_targets(
+        self,
+        event: Optional[AstrMessageEvent] = None,
+    ) -> List[ImageModelTarget]:
+        """Pool for an explicitly named model: every enabled target, not only the priority list.
+
+        ``enabled_image_model_priority`` decides which channels a normal request
+        rotates through, but ``-model``/a named model is a deliberate override, so
+        any enabled channel is legal even when it is left out of that ordering.
+        """
+        targets = list(self.config.get_enabled_image_targets() or [])
+        if not self._nai_models_allowed(event):
+            targets = [target for target in targets if not is_nai_target(target)]
+        return targets
+
     def _resolve_llm_generation_targets(
         self,
         event: Optional[AstrMessageEvent] = None,
@@ -3033,15 +3048,15 @@ class SelfieImagePlugin(
         access_error = self._ensure_llm_model_access(event, text)
         if access_error:
             return access_error
-        targets = list(self._resolve_generation_targets(event) or [])
+        targets = self._explicit_model_targets(event)
         routed, _, match_mode = self._resolve_model_request_targets(targets, text)
         if routed and match_mode not in {"unmatched", "default"}:
             return ""
         from .features.model_selection import available_model_labels
 
-        labels = available_model_labels(routed or targets)[:8]
+        labels = available_model_labels(routed or targets)[:12]
         hint = "、".join(labels) if labels else "没有已启用的生图模型"
-        return f"没有找到可用的生图模型「{text}」，请用 -model 指定其中之一：{hint}。"
+        return f"没有找到已启用的生图模型「{text}」，可用：{hint}。"
 
     def _model_request_record_context(
         self,
@@ -4060,10 +4075,15 @@ class SelfieImagePlugin(
             language="en" if self.config.image_enable_image_prompt_en else "zh",
         )
         is_llm_source = str(source or "").startswith("llm-")
-        target_pool = (
-            self._resolve_generation_targets(event)
-            if str(model_request or "").strip() or is_llm_source else []
-        )
+        requested_model = str(model_request or "").strip()
+        if requested_model:
+            # An explicitly named model may be any enabled channel, including one
+            # left out of the rotation list.
+            target_pool = self._explicit_model_targets(event)
+        elif is_llm_source:
+            target_pool = self._resolve_generation_targets(event)
+        else:
+            target_pool = []
         if is_llm_source:
             target_pool = self._resolve_llm_generation_targets(event, target_pool, model_request)
         routed_targets, _, _ = self._resolve_model_request_targets(target_pool, model_request)
@@ -4107,10 +4127,15 @@ class SelfieImagePlugin(
             if prompt_en_meta.get("applied") and translated:
                 user_prompt = translated
         is_llm_source = str(source or "").startswith("llm-")
-        target_pool = (
-            self._resolve_generation_targets(event)
-            if str(model_request or "").strip() or is_llm_source else []
-        )
+        requested_model = str(model_request or "").strip()
+        if requested_model:
+            # An explicitly named model may be any enabled channel, including one
+            # left out of the rotation list.
+            target_pool = self._explicit_model_targets(event)
+        elif is_llm_source:
+            target_pool = self._resolve_generation_targets(event)
+        else:
+            target_pool = []
         if is_llm_source:
             target_pool = self._resolve_llm_generation_targets(event, target_pool, model_request)
         routed_targets, _, _ = self._resolve_model_request_targets(target_pool, model_request)
@@ -5930,7 +5955,7 @@ class SelfieImagePlugin(
             from .features.model_selection import natural_model_hint
 
             try:
-                hint_pool = list(self._resolve_generation_targets(event) or [])
+                hint_pool = self._explicit_model_targets(event)
             except Exception:
                 hint_pool = []
             hint = natural_model_hint(raw, hint_pool) if hint_pool else ""
