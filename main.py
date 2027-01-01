@@ -1315,12 +1315,17 @@ class SelfieImagePlugin(
         *,
         allow_attached: bool = False,
         allow_trailing: bool = False,
+        allow_legacy: bool = True,
     ) -> Tuple[str, int]:
         return self._get_image_prompt_service().extract_command_count(
             text,
             allow_attached=allow_attached,
             allow_trailing=allow_trailing,
+            allow_legacy=allow_legacy,
         )
+
+    def _typed_prompt_body(self, text: str) -> str:
+        return self._get_image_prompt_service().typed_prompt_body(text)
 
     def _extract_model_option(self, text: str) -> Tuple[str, str]:
         return self._get_image_prompt_service().extract_model_option(text)

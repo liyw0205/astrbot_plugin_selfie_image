@@ -119,7 +119,13 @@ class ImageCommandService:
             yield reply_result(plugin, event, f"暂时无法读取合并转发内容：{forward_error}")
             return
         full_request = message
-        message, requested_count = plugin._extract_command_count(message, allow_trailing=True)
+        typed_inline = extract_command_message(event, ("画", "生图"), fallback, include_quote_text=False)
+        # Quoted, merged or forwarded text is prompt data, not command syntax:
+        # a leading ``4 adult anime women`` must never become the image count.
+        message, requested_count = plugin._extract_command_count(
+            message, allow_trailing=True,
+            allow_legacy=bool(plugin._typed_prompt_body(typed_inline)),
+        )
         message, model_request = plugin._extract_model_option(message)
         model_error = plugin._command_model_error(event, model_request)
         if model_error:
@@ -238,7 +244,11 @@ class ImageCommandService:
         if forward_error and not message:
             yield reply_result(plugin, event, f"暂时无法读取合并转发内容：{forward_error}")
             return
-        message, requested_count = plugin._extract_command_count(message, allow_trailing=True)
+        typed_inline = extract_command_message(event, "文生图", fallback, include_quote_text=False)
+        message, requested_count = plugin._extract_command_count(
+            message, allow_trailing=True,
+            allow_legacy=bool(plugin._typed_prompt_body(typed_inline)),
+        )
         message, model_request = plugin._extract_model_option(message)
         model_error = plugin._command_model_error(event, model_request)
         if model_error:
@@ -323,7 +333,11 @@ class ImageCommandService:
         if forward_error and not message:
             yield reply_result(plugin, event, f"暂时无法读取合并转发内容：{forward_error}")
             return
-        message, requested_count = plugin._extract_command_count(message, allow_trailing=True)
+        typed_inline = extract_command_message(event, "图生图", fallback, include_quote_text=False)
+        message, requested_count = plugin._extract_command_count(
+            message, allow_trailing=True,
+            allow_legacy=bool(plugin._typed_prompt_body(typed_inline)),
+        )
         message, model_request = plugin._extract_model_option(message)
         model_error = plugin._command_model_error(event, model_request)
         if model_error:

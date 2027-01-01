@@ -375,8 +375,14 @@ def extract_command_count(
     *,
     allow_attached: bool = False,
     allow_trailing: bool = False,
+    allow_legacy: bool = True,
 ) -> Tuple[str, int]:
-    """Extract explicit counts anywhere, or legacy counts in the prefix."""
+    """Extract explicit counts anywhere, or legacy counts in the prefix.
+
+    ``allow_legacy=False`` keeps only unambiguous ``-c`` controls.  Prompt text
+    that arrives from a quoted or merged message is data, not command syntax, so
+    a leading ``4 adult anime women`` must stay in the prompt.
+    """
     tokens = command_tokens_for_count(text)
     if not tokens:
         return "", 1
@@ -386,6 +392,8 @@ def extract_command_count(
     remaining, count = extract_explicit_count_option(tokens)
     if count:
         return " ".join(remaining).strip(), normalize_count(count, max_count)
+    if not allow_legacy:
+        return " ".join(tokens).strip(), 1
 
     prefix_length = 3 if allow_trailing or allow_attached else 2
     for index in range(min(prefix_length, len(tokens))):
@@ -525,6 +533,31 @@ def _prompt_resolution_value(text: str) -> str:
     return max(candidates)[2] if candidates else ""
 
 
+def typed_prompt_body(text: str) -> str:
+    """Return whatever prompt content the user actually typed themselves.
+
+    Counts, ``-model``, aspect/resolution/format options, template variables and
+    preset names are controls rather than content, so an empty result means the
+    prompt comes from a quoted, merged or forwarded message and its numbers must
+    not be read as command parameters.
+    """
+    raw = str(text or "").strip()
+    if not raw:
+        return ""
+    body = re.sub(r"^[/!！.][^\s]*\s*", " ", raw, count=1)
+    body, _count = extract_command_count(body, 100, allow_attached=True, allow_trailing=True)
+    body, _values, _random = extract_template_options(body)
+    body, _model = extract_model_option(body)
+    try:
+        body, _format = extract_output_format(body)
+    except ValueError:
+        pass
+    body, _aspect, _resolution = parse_prompt_options(body)
+    body, _preset = split_preset_command(body)
+    body = re.sub(r"(?:张|次|幅|组)\s*$", "", body.strip())
+    return re.sub(r"\s+", " ", body).strip()
+
+
 def merge_quoted_prompt(inline: str, quoted: str, *, allow_attached_count: bool = False) -> str:
     """Fill a controls-only request from its quote; current controls win."""
     inline = str(inline or "").strip()
@@ -536,6 +569,9 @@ def merge_quoted_prompt(inline: str, quoted: str, *, allow_attached_count: bool 
     without_count, inline_count = extract_command_count(inline, 100, allow_attached=allow_attached_count, allow_trailing=True)
     has_count = without_count != " ".join(command_tokens_for_count(inline))
     without_options, _, _ = parse_prompt_options(without_count)
+    # ``-model`` is a control, not prompt content; leaving it in ``body`` would
+    # make a controls-only command look self-sufficient and drop its quoted prompt.
+    without_options = extract_model_option(without_options)[0]
     try:
         without_options, _ = extract_output_format(without_options)
     except ValueError:

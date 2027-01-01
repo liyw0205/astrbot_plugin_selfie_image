@@ -19,6 +19,7 @@ from ..prompts.command_parser import (
     resolve_image_preset,
     split_attached_count_token,
     split_preset_command,
+    typed_prompt_body,
 )
 from ..prompts.group_prompt_pool import requested_group_aspect_ratio
 
@@ -53,17 +54,23 @@ class ImagePromptService:
         *,
         allow_attached: bool = False,
         allow_trailing: bool = False,
+        allow_legacy: bool = True,
     ) -> Tuple[str, int]:
         return extract_command_count(
             text,
             self.plugin.config.image_max_batch_count,
             allow_attached=allow_attached,
             allow_trailing=allow_trailing,
+            allow_legacy=allow_legacy,
         )
 
     def extract_model_option(self, text: str) -> Tuple[str, str]:
         """Strip a ``-model`` option from a generation command."""
         return extract_model_option(text)
+
+    def typed_prompt_body(self, text: str) -> str:
+        """Return only the prompt content the user typed themselves."""
+        return typed_prompt_body(text)
 
     def render_command_template(self, text: str) -> Tuple[str, Dict[str, str], bool, List[str]]:
         """Render known variables without consuming provider-specific options."""
