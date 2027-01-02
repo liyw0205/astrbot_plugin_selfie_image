@@ -85,6 +85,70 @@
 
     .dashboard-theme-toggle { min-height: 36px; padding: 6px 12px; white-space: nowrap; }
     nav.page-nav .reverse-history-nav-btn { width: 100%; text-align: left; justify-content: flex-start; }
+    body.authed nav.page-nav .reverse-history-nav-btn .page-nav-icon { color: #5964f2; }
+    :root[data-theme="dark"] body.authed nav.page-nav .reverse-history-nav-btn .page-nav-icon { color: #86ccf5; }
+    @media (max-width: 760px) {
+      body { font-size: 14px; }
+      h2 { font-size: 16px; }
+      h3 { font-size: 14px; }
+      :where(button:not(.mini):not(.icon-button), .button, [role="button"]:not(.mini)) {
+        font-size: 13px;
+        min-height: 36px;
+        padding-block: 6px;
+        padding-inline: 10px;
+      }
+      button.mini, .mini { min-height: 34px !important; padding: 5px 8px; font-size: 12px; }
+      input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 13px; min-height: 36px; padding-block: 6px; }
+      input[type="checkbox"]:not(.channel-state-toggle input), input[type="radio"] { width: 16px; height: 16px; min-height: 0; padding: 0; }
+      .card { padding: 10px; margin-bottom: 10px; border-radius: 10px; }
+      nav.page-nav button, body.authed #pageNav button { min-height: 38px; font-size: 13px; padding: 7px 10px; }
+      /* Compact reverse-history modal and cards on phones. */
+      .rh-modal { padding: 10px; }
+      .rh-modal-head { margin-bottom: 6px; }
+      .rh-modal-head h2 { font-size: 16px; }
+      .rh-filters { gap: 6px; margin-bottom: 8px; }
+      .rh-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rh-filters input { grid-column: 1 / -1; }
+      .rh-filters input, .rh-filters select { min-height: 34px; font-size: 12px; padding: 5px 8px; margin: 0; }
+      .rh-filters button { min-height: 34px; font-size: 12px; }
+      .rh-filters button:last-child { grid-column: 1 / -1; }
+      .rh-status { font-size: 11px; padding: 6px 8px; }
+      .rh-list { gap: 8px; }
+      .rh-card { padding: 9px; border-radius: 10px; gap: 6px; }
+      .rh-card-top { flex-wrap: nowrap; align-items: flex-start; gap: 8px; }
+      .rh-thumb-wrap { flex: 0 0 52px; width: 52px; height: 52px; }
+      .rh-thumb-wrap .rh-thumb-placeholder { font-size: 10px; padding: 2px; }
+      .rh-code-line { font-size: 12px; gap: 4px; }
+      .rh-badge { font-size: 10px; min-height: 18px; padding: 0 6px; }
+      .rh-sub { font-size: 11px; line-height: 1.35; margin-top: 3px; }
+      .rh-check { font-size: 11px; min-height: 28px; margin-left: auto; flex: 0 0 auto; }
+      .rh-check input { width: 15px; height: 15px; }
+      .rh-tags { font-size: 10px; gap: 4px; }
+      .rh-tag { padding: 1px 5px; }
+      .rh-sections { gap: 4px; }
+      .rh-details > summary { min-height: 32px; padding: 6px 8px; font-size: 12px; }
+      .rh-details-body { font-size: 12px; line-height: 1.5; padding: 0 8px 8px; }
+      .rh-details-copy-row { margin-bottom: 6px; }
+      .rh-details-copy-row button { min-height: 32px; padding: 4px 8px; font-size: 11px; }
+      .rh-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+      .rh-actions button { min-height: 34px; padding: 4px 4px; font-size: 11px; }
+      .rh-pager button, .rh-pager select { min-height: 34px; font-size: 12px; }
+      /* Compact channel cards aligned with auxiliary channel style. */
+      .cm-card { padding: 10px; border-radius: 10px; }
+      .cm-card .channel-row { gap: 8px; }
+      .cm-channel-heading b { font-size: 14px; line-height: 1.35; }
+      .cm-card .channel-row .actions { gap: 6px; margin-top: 6px; }
+      .cm-card .pill { font-size: 11px; padding: 2px 8px; min-height: 24px; }
+      .cm-card .channel-state-toggle input { width: 28px; height: 18px; flex-basis: 28px; }
+      .cm-card .channel-state-toggle input::before { width: 12px; height: 12px; }
+      .cm-card .channel-state-toggle input:checked::before { transform: translateX(10px); }
+      .cm-card button[data-act] { min-height: 34px; padding: 5px 10px; font-size: 12px; }
+      .cm-model-disclosure { margin-top: 6px; padding-top: 2px; }
+      .cm-model-disclosure > summary { min-height: 32px; padding: 4px 0; font-size: 11px; }
+      .cm-model-line { padding: 7px 8px; gap: 6px; }
+      .cm-model-name { font-size: 12px; }
+      .cm-model-actions button { min-height: 32px; padding: 4px 8px; font-size: 11px; }
+    }
     .table-scroll { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
     :focus-visible { outline: 2px solid var(--primary-strong); outline-offset: 2px; }
     .modal-mask:focus { outline: none; }
