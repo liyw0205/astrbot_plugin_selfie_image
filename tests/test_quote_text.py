@@ -109,9 +109,11 @@ class QuoteTextExtractionTest(unittest.TestCase):
         event = _event("/画", quote=_Reply([_Plain("图片里的女孩穿白色连衣裙")]))
         self.assertEqual(extract_quote_text(event), "图片里的女孩穿白色连衣裙")
 
-    def test_collapses_multiline_body_into_one_line(self) -> None:
+    def test_preserves_multiline_body_and_blank_lines(self) -> None:
         event = _event("/画", quote=_Reply([_Plain("第一行\n第二行")]))
-        self.assertEqual(extract_quote_text(event), "第一行 第二行")
+        self.assertEqual(extract_quote_text(event), "第一行\n第二行")
+        event = _event("/画", quote=_Reply([_Plain("海边\n\n负向：模糊")]))
+        self.assertEqual(extract_quote_text(event), "海边\n\n负向：模糊")
 
     def test_truncates_overlong_body(self) -> None:
         event = _event("/画", quote=_Reply([_Plain("云" * 9000)]))
@@ -178,8 +180,8 @@ class QuoteTextAsCommandArgumentTest(unittest.TestCase):
                 event = _event("/画", quote=_Reply([], message_str=text))
                 self.assertEqual(extract_command_message(event, "画", include_quote_text=True), text)
 
-    def test_short_prefixes_are_automatically_removed_without_configuration(self) -> None:
-        for prefix in ("绘", "绘图", "来张图", "帮我画图", "a", "sd", "abc", "abcd", "12", "ABC"):
+    def test_only_known_short_invocation_prefixes_are_removed(self) -> None:
+        for prefix in ("绘", "奈", "abc", "abcd"):
             for marker in ("", "/", "!", "！", "."):
                 for space in (" ", "  ", "\t", "\n", "\u3000"):
                     with self.subTest(prefix=prefix, marker=marker, space=space):
@@ -188,8 +190,14 @@ class QuoteTextAsCommandArgumentTest(unittest.TestCase):
                             extract_command_message(event, "文生图", include_quote_text=True), "海边黄昏 -c 3",
                         )
 
+    def test_arbitrary_short_quote_heads_are_prompt_content(self) -> None:
+        for text in ("雪山 日出 远景", "a girl by the window", "12 一只猫"):
+            with self.subTest(text=text):
+                event = _event("/文生图", quote=_Reply([], message_str=text))
+                self.assertEqual(extract_command_message(event, "文生图", include_quote_text=True), text)
+
     def test_prefix_cleanup_runs_once_and_leaves_the_remaining_words(self) -> None:
-        for text, expected in (("海边 自拍 合影", "自拍 合影"), ("a girl by the window", "girl by the window"), ("看看COS 海边 黄昏", "海边 黄昏")):
+        for text, expected in (("海边 自拍 合影", "海边 自拍 合影"), ("a girl by the window", "a girl by the window"), ("看看COS 海边 黄昏", "海边 黄昏")):
             with self.subTest(text=text):
                 event = _event("/画", quote=_Reply([], message_str=text))
                 self.assertEqual(extract_command_message(event, "画", include_quote_text=True), expected)

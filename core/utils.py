@@ -1983,9 +1983,10 @@ QUOTE_PROMPT_PREFIXES = (*REFERENCE_IMAGE_COMMANDS, "奈")
 
 
 def clean_quoted_prompt(text: str) -> str:
-    """Remove one known command or a 1-4 character head followed by whitespace."""
+    """Remove one known command or an explicitly recognized call prefix."""
     names = "|".join(re.escape(item) for item in sorted(QUOTE_PROMPT_PREFIXES, key=len, reverse=True))
-    pattern = rf"^[/!！.]?(?:(?:{names})(?:\s+|$)|\S{{1,4}}\s+)"
+    call_prefixes = r"绘图|来张图|帮我画图|绘|奈|abcd|abc"
+    pattern = rf"^[/!！.]?(?:(?:{names})(?:\s+|$)|(?:{call_prefixes})\s+)"
     return re.sub(pattern, "", str(text or "").strip(), count=1, flags=re.IGNORECASE).strip()
 
 
@@ -2007,16 +2008,15 @@ def clean_quoted_material_prompt(text: str) -> str:
     explicit = re.sub(rf"^(?:{names})(?:\s+|$)", "", raw, count=1, flags=re.IGNORECASE).strip()
     if explicit and explicit != raw:
         return explicit
-    # Strip an explicit short invocation prefix ("绘 雨夜霓虹 -c 2", "帮我画图 ...")
-    # ONLY when real prompt prose remains after it. When stripping would leave only
-    # options ("雪山 -c 4 -model A"), keep the leading word as prompt content.
-    generic = re.match(r"^([^\s,，:：=\-]{1,5})\s+(.*)$", raw, flags=re.DOTALL)
-    if generic and not generic.group(1).isdigit():
-        remainder = generic.group(2)
-        prose_check = re.sub(r"(?<!\S)--?[a-zA-Z][\w-]*(?:\s*[=:]\s*|\s+)[^\s]+", " ", remainder)
-        prose_check = re.sub(r"(?<!\S)--?[a-zA-Z][\w-]*", " ", prose_check).strip()
-        if prose_check:
-            return remainder.strip()
+    # Only remove known invocation words. Treating every short first word as a
+    # command prefix drops valid one-word prompt subjects (e.g. "雪山 日出").
+    generic = re.match(
+        r"^[/!！.]?(绘图|来张图|帮我画图|绘|奈|abcd|abc)\s+(.*)$",
+        raw,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+    if generic and generic.group(3).strip():
+        return generic.group(3).strip()
     return raw
 
 
@@ -2166,15 +2166,18 @@ _MEDIA_PLACEHOLDERS = frozenset(
 
 
 def _clean_quote_text(raw: str, limit: int = QUOTE_TEXT_MAX_CHARS) -> str:
-    """Flatten one quoted fragment into a single usable prompt line."""
+    """Remove transport noise while preserving meaningful quoted line breaks."""
     text = _CQ_CODE_RE.sub(" ", str(raw or ""))
     kept: List[str] = []
     for line in text.replace("\r", "\n").split("\n"):
         line = " ".join(line.split())
-        if not line or line.strip("[]【】 ") in _MEDIA_PLACEHOLDERS:
+        if line.strip("[]【】 ") in _MEDIA_PLACEHOLDERS:
+            continue
+        if not line:
+            kept.append("")
             continue
         kept.append(line)
-    merged = " ".join(kept).strip()
+    merged = "\n".join(kept).strip()
     if limit and len(merged) > limit:
         merged = merged[:limit].rstrip()
     return merged
