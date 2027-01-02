@@ -2015,8 +2015,8 @@ def clean_quoted_material_prompt(text: str) -> str:
         raw,
         flags=re.DOTALL | re.IGNORECASE,
     )
-    if generic and generic.group(3).strip():
-        return generic.group(3).strip()
+    if generic and generic.group(2).strip():
+        return generic.group(2).strip()
     return raw
 
 
