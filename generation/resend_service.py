@@ -415,10 +415,12 @@ class ImageResendService:
         # immediately before doing record I/O.
         initial_key = ("web-init", identifier) if web else ("caller", self.queue_owner(event))
         claim_key = None
+        initial_claimed = False
         with self._lock():
             if initial_key in active:
                 return _result("busy", "正在重发图片，请稍后再试。")
             active[initial_key] = [identifier]
+            initial_claimed = True
         try:
             if web:
                 with self._lock():
@@ -430,11 +432,14 @@ class ImageResendService:
                 return _result("not_found", "未找到该编号对应的本人本会话图片，或没有权限。")
 
             rid = str(record["id"])
-            claim_key = (_RECORD_CLAIM_PREFIX, rid)
+            record_key = (_RECORD_CLAIM_PREFIX, rid)
             with self._lock():
-                if claim_key in active:
+                if record_key in active:
                     return _result("busy", "该图片正在重发中，请稍后再试。")
-                active[claim_key] = [rid]
+                active[record_key] = [rid]
+                # Only the request that inserted the claim may release it.
+                # A losing concurrent request must not pop the winner's claim.
+                claim_key = record_key
 
             if web:
                 event = self._web_original_event(record)
@@ -510,7 +515,8 @@ class ImageResendService:
             return _result("failed", "图片重发失败，缓存仍保留，可稍后重试。", state="unsent")
         finally:
             with self._lock():
-                active.pop(initial_key, None)
+                if initial_claimed:
+                    active.pop(initial_key, None)
                 if claim_key is not None:
                     active.pop(claim_key, None)
 
