@@ -154,13 +154,13 @@
         <div class="rh-sections">
           <details class="rh-details" data-rh-section="positive">
             <summary>正向提示词（${item.positive.length} 字）</summary>
-            <div class="rh-details-body">${rhEscape(item.positive || '（空）')}</div>
+            <div class="rh-details-body"><div class="rh-details-copy-row"><button type="button" class="secondary mini" data-rh-copy-section="positive" data-rh-id="${rhEscape(id)}">复制正向提示词</button></div>${rhEscape(item.positive || '（空）')}</div>
           </details>
           <details class="rh-details" data-rh-section="negative">
             <summary>负向提示词（${item.negative.length} 字）</summary>
-            <div class="rh-details-body">${rhEscape(item.negative || '（无负向提示词）')}</div>
+            <div class="rh-details-body"><div class="rh-details-copy-row"><button type="button" class="secondary mini" data-rh-copy-section="negative" data-rh-id="${rhEscape(id)}" ${item.negative ? '' : 'disabled'}>复制负向提示词</button></div>${rhEscape(item.negative || '（无负向提示词）')}</div>
           </details>
-          ${charSection ? `<details class="rh-details" data-rh-section="characters"><summary>角色分区（${item.character_prompts.length} 组）</summary><div class="rh-details-body">${charSection}</div></details>` : ''}
+          ${charSection ? `<details class="rh-details" data-rh-section="characters"><summary>角色分区（${item.character_prompts.length} 组）</summary><div class="rh-details-body"><div class="rh-details-copy-row"><button type="button" class="secondary mini" data-rh-copy-section="characters" data-rh-id="${rhEscape(id)}">复制角色分区</button></div>${charSection}</div></details>` : ''}
           ${extra ? `<details class="rh-details" data-rh-section="notes"><summary>服饰与补充说明</summary><div class="rh-details-body">${rhEscape(extra)}</div></details>` : ''}
         </div>
         <div class="rh-actions">
@@ -293,6 +293,14 @@
         REVERSE_HISTORY_STATE.bound = true;
         if (list) {
           list.addEventListener('click', event => {
+            const copyPart = event.target.closest('button[data-rh-copy-section]');
+            if (copyPart) {
+              void reverseHistoryCopy(
+                copyPart.getAttribute('data-rh-id') || '',
+                copyPart.getAttribute('data-rh-copy-section') || '',
+              );
+              return;
+            }
             const btn = event.target.closest('button[data-rh-action]');
             if (!btn) return;
             const id = btn.getAttribute('data-rh-id') || '';
@@ -594,6 +602,19 @@
       return lines.join('\n\n') || String(item.positive || '');
     }
 
+    function reverseHistorySectionText(item, section) {
+      if (section === 'positive') return String(item.positive || '');
+      if (section === 'negative') return String(item.negative || '');
+      if (section === 'characters') {
+        return (item.character_prompts || [])
+          .filter(row => row?.prompt || row?.negative_prompt)
+          .map((row, index) => `角色 ${index + 1} 正向：${row.prompt || ''}`
+            + (row.negative_prompt ? `\n角色 ${index + 1} 负向：${row.negative_prompt}` : ''))
+          .join('\n\n');
+      }
+      return '';
+    }
+
     async function copyTextFallback(text) {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(text);
@@ -611,12 +632,15 @@
       return ok;
     }
 
-    async function reverseHistoryCopy(id) {
+    async function reverseHistoryCopy(id, section = '') {
       const item = rhFindItem(id);
       if (!item) { rhToast('未找到该反推记录', 'bad'); return false; }
+      const text = section ? reverseHistorySectionText(item, section) : reverseHistoryFullText(item);
+      if (!text) { rhToast('该部分没有可复制的提示词', 'bad'); return false; }
       try {
-        const ok = await copyTextFallback(reverseHistoryFullText(item));
-        rhToast(ok ? '提示词已复制到剪贴板' : '复制失败，请展开正向后手动复制', ok ? 'ok' : 'bad');
+        const ok = await copyTextFallback(text);
+        const partLabel = section === 'negative' ? '负向提示词' : section === 'characters' ? '角色分区' : '正向提示词';
+        rhToast(ok ? (section ? `${partLabel}已复制到剪贴板` : '提示词已复制到剪贴板') : '复制失败，请展开后手动复制', ok ? 'ok' : 'bad');
         return ok;
       } catch (error) {
         rhToast('复制失败：' + (error.message || '浏览器拒绝剪贴板访问'), 'bad');

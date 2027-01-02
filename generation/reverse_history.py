@@ -129,6 +129,22 @@ def _read_rows_unlocked(plugin: Any) -> list[dict[str, Any]]:
     return rows
 
 
+def reverse_history_cache_paths(plugin: Any) -> list[str]:
+    """Return cache files still owned by retained reverse-history rows.
+
+    A broken history file raises instead of returning an incomplete protection
+    set; cache cleanup must fail safe rather than delete images we cannot list.
+    """
+    with _plugin_lock(plugin):
+        rows = _read_rows_unlocked(plugin)
+    paths: list[str] = []
+    for row in rows:
+        raw = row.get("image_paths")
+        if isinstance(raw, (list, tuple)):
+            paths.extend(str(path).strip() for path in raw if str(path).strip())
+    return paths
+
+
 def _write_rows_unlocked(plugin: Any, rows: list[dict[str, Any]]) -> None:
     path = history_file_path(plugin)
     if not path:
@@ -814,6 +830,7 @@ __all__ = [
     "DEFAULT_MAX_ITEMS",
     "HISTORY_FILENAME",
     "record_reverse_history",
+    "reverse_history_cache_paths",
     "get_reverse_history_for_web",
     "get_reverse_history_record",
     "list_reverse_history_for_event",

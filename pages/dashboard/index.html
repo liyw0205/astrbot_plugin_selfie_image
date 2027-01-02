@@ -118,6 +118,16 @@
       box-shadow: none;
       transition: background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease;
     }
+    nav.page-nav .page-nav-icon {
+      display: inline-flex;
+      flex: 0 0 17px;
+      width: 17px;
+      height: 17px;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+    }
+    nav.page-nav .page-nav-icon svg { display: block; width: 17px; height: 17px; }
     nav.page-nav button:hover {
       background: var(--panel-soft);
       color: var(--text);
@@ -1463,6 +1473,8 @@
     .rh-details > summary::after { content: "展开"; font-size: 11px; color: var(--primary); flex: 0 0 auto; }
     .rh-details[open] > summary::after { content: "收起"; }
     .rh-details-body { padding: 0 10px 10px; font-size: 13px; line-height: 1.55; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+    .rh-details-copy-row { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+    .rh-details-copy-row button { min-height: 40px; padding: 7px 11px; font-size: 12px; white-space: nowrap; }
     .rh-char-block { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 8px; }
     .rh-char-title { font-size: 12px; font-weight: 700; color: var(--primary-strong); margin-bottom: 4px; }
 
@@ -1687,6 +1699,13 @@
 .cm-card .channel-row { min-width: 0; grid-template-columns: minmax(0, 1fr) auto; }
 .cm-card .channel-row > div { min-width: 0; }
 .cm-card .channel-row .actions { flex-wrap: wrap; }
+.cm-channel-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-width: 0;
+}
 .cm-select-check {
   display: inline-flex;
   align-items: center;
@@ -1696,6 +1715,8 @@
   margin-right: 6px;
   min-height: 32px;
 }
+.cm-channel-heading .cm-select-check { margin-right: 0; }
+.cm-channel-heading b { flex: 1 1 auto; min-width: 0; }
 .cm-select-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
 .cm-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; min-width: 0; }
 .cm-pill-blue { background: #eaf2ff; color: #1b4fa0; border-color: #cddcff; }
@@ -1715,6 +1736,44 @@
   gap: 8px;
   min-width: 0;
 }
+.cm-model-disclosure {
+  margin-top: 10px;
+  border-top: 1px dashed var(--line, #d8dee6);
+  padding-top: 6px;
+  min-width: 0;
+}
+.cm-model-disclosure > summary {
+  min-height: 40px;
+  padding: 6px 2px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  color: var(--text-secondary, #57606a);
+  font-size: 12px;
+  list-style: none;
+}
+.cm-model-disclosure > summary::-webkit-details-marker { display: none; }
+.cm-model-disclosure > summary::after {
+  content: "展开";
+  margin-left: auto;
+  color: var(--primary);
+  font-size: 11px;
+  flex: 0 0 auto;
+}
+.cm-model-disclosure[open] > summary::after { content: "收起"; }
+.cm-model-disclosure-title { font-weight: 650; color: var(--text, #2c3e50); }
+.cm-model-disclosure-count {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--panel-soft, #eef3f8);
+  color: var(--primary-strong, #2f86bd);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.cm-model-disclosure-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-model-disclosure[open] .cm-model-disclosure-hint { display: none; }
 .cm-model-line {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1997,7 +2056,7 @@
     <nav id="pageNav" class="page-nav" aria-label="功能分区">
       <button data-tab="base" class="active" type="button" aria-current="page">工作台</button>
       <button data-tab="test" type="button">快速试画</button>
-      <button type="button" class="secondary reverse-history-nav-btn" onclick="openReverseHistoryDrawer()">反推历史</button>
+      <button type="button" class="secondary reverse-history-nav-btn" onclick="openReverseHistoryDrawer()"><span class="page-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg></span>反推历史</button>
       <button data-tab="monitor" type="button">生成记录</button>
       <button data-tab="assets" type="button">资产库</button>
       <button data-tab="studio" type="button">无限画布</button>
@@ -16290,20 +16349,21 @@ let PROMPT_PACK_STATUS = {};
           const chHealth = kind === 'image' ? cmChannelHealthLine(ch) : '';
           const visibleModels = filter && filter.models ? filter.models : cmChannelModels(ch);
           const modelsHtml = kind === 'image' ? cmRenderModelLines(ch, i, visibleModels, cmState.view === 'focus') : '';
+          const modelFilterActive = cmState.filterState === 'not_priority' || cmState.filterState === 'in_priority';
+          const queryMatchesSubset = !!cmState.search.trim() && visibleModels.length < cmChannelModels(ch).length;
+          const modelDisclosureOpen = modelFilterActive || queryMatchesSubset;
           card.innerHTML = `
             <div class="channel-row">
               <div>
-                <div style="display:flex;align-items:flex-start;flex-wrap:wrap;gap:6px;min-width:0">
-                  <label class="cm-select-check" title="勾选此渠道用于批量操作"><input type="checkbox" data-cm-select-channel="${cmEsc(chKey)}" ${cmState.selectedChannels.has(chKey) ? 'checked' : ''} aria-label="勾选渠道 ${cmEsc(ch.name || '')}">勾选</label>
+                <div class="cm-channel-heading">
+                  <label class="cm-select-check" title="勾选此渠道用于批量操作"><input type="checkbox" data-cm-select-channel="${cmEsc(chKey)}" ${cmState.selectedChannels.has(chKey) ? 'checked' : ''} aria-label="勾选渠道 ${cmEsc(ch.name || '')}"></label>
                   <b>${cmEsc(ch.name || '未命名')}</b>
                 </div>
                 <div class="actions" style="margin-top:6px">
                   <span class="pill gray">缓存 ${cacheCount}</span>
                   <span class="pill green">启用模型 ${enabledCount}</span>
-                  ${kind === 'image' ? `<span class="pill ${inPriCount ? 'green' : 'gray'}" data-cm-inpri-count>在优先级 ${inPriCount}</span>` : ''}
                   <label class="channel-state-toggle"><span class="pill ${ch.enabled === false ? 'gray' : ''}" data-channel-state>${ch.enabled === false ? '已停用' : '使用中'}</span><input type="checkbox" role="switch" aria-label="渠道开关：${cmEsc(ch.name || '未命名')}" ${ch.enabled !== false ? 'checked' : ''}></label>
                 </div>
-                <div class="cm-provider-line">${cmEsc(pLabel)} · ${kind === 'image' ? `调用模式 ${cmEsc(CM_MODE_LABELS[cmCallMode()])} · 密钥 ${cmHasStoredSecret(ch) ? '<span class="cm-masked-key">******</span>（已配置）' : '未配置'}` : '辅助渠道'} ${chHealth ? `· <span data-cm-ch-health="${i}">${cmEsc(chHealth)}</span>` : `<span data-cm-ch-health="${i}" hidden></span>`}</div>
               </div>
               <div class="actions" style="margin-top:0">
                 <button class="secondary" type="button" data-act="edit">编辑</button>
@@ -16311,7 +16371,13 @@ let PROMPT_PACK_STATUS = {};
                 <button class="danger" type="button" data-act="del">${PENDING_DELETE.key === `${kind}:${i}` ? '确认删除' : '删除'}</button>
               </div>
             </div>
-            ${kind === 'image' ? `<div class="cm-card-models">${modelsHtml || '<div class="muted cm-provider-line">没有符合筛选条件的已启用模型。</div>'}</div>` : ''}
+            ${kind === 'image' ? `<details class="cm-model-disclosure" ${modelDisclosureOpen ? 'open' : ''}>
+              <summary><span class="cm-model-disclosure-title">管理模型</span><span class="cm-model-disclosure-count">${enabledCount}</span></summary>
+              <div class="cm-card-models">
+                <div class="cm-provider-line">${cmEsc(pLabel)} · 调用模式 ${cmEsc(CM_MODE_LABELS[cmCallMode()])} · 密钥 ${cmHasStoredSecret(ch) ? '<span class="cm-masked-key">******</span>（已配置）' : '未配置'} · <span data-cm-inpri-count>在优先级 ${inPriCount}</span> ${chHealth ? `· <span data-cm-ch-health="${i}">${cmEsc(chHealth)}</span>` : `<span data-cm-ch-health="${i}" hidden></span>`}</div>
+                ${modelsHtml || '<div class="muted cm-provider-line">没有符合筛选条件的已启用模型。</div>'}
+              </div>
+            </details>` : ''}
           `;
 
           const enableInput = card.querySelector('input[role="switch"]');
@@ -18251,13 +18317,13 @@ let PROMPT_PACK_STATUS = {};
         <div class="rh-sections">
           <details class="rh-details" data-rh-section="positive">
             <summary>正向提示词（${item.positive.length} 字）</summary>
-            <div class="rh-details-body">${rhEscape(item.positive || '（空）')}</div>
+            <div class="rh-details-body"><div class="rh-details-copy-row"><button type="button" class="secondary mini" data-rh-copy-section="positive" data-rh-id="${rhEscape(id)}">复制正向提示词</button></div>${rhEscape(item.positive || '（空）')}</div>
           </details>
           <details class="rh-details" data-rh-section="negative">
             <summary>负向提示词（${item.negative.length} 字）</summary>
-            <div class="rh-details-body">${rhEscape(item.negative || '（无负向提示词）')}</div>
+            <div class="rh-details-body"><div class="rh-details-copy-row"><button type="button" class="secondary mini" data-rh-copy-section="negative" data-rh-id="${rhEscape(id)}" ${item.negative ? '' : 'disabled'}>复制负向提示词</button></div>${rhEscape(item.negative || '（无负向提示词）')}</div>
           </details>
-          ${charSection ? `<details class="rh-details" data-rh-section="characters"><summary>角色分区（${item.character_prompts.length} 组）</summary><div class="rh-details-body">${charSection}</div></details>` : ''}
+          ${charSection ? `<details class="rh-details" data-rh-section="characters"><summary>角色分区（${item.character_prompts.length} 组）</summary><div class="rh-details-body"><div class="rh-details-copy-row"><button type="button" class="secondary mini" data-rh-copy-section="characters" data-rh-id="${rhEscape(id)}">复制角色分区</button></div>${charSection}</div></details>` : ''}
           ${extra ? `<details class="rh-details" data-rh-section="notes"><summary>服饰与补充说明</summary><div class="rh-details-body">${rhEscape(extra)}</div></details>` : ''}
         </div>
         <div class="rh-actions">
@@ -18390,6 +18456,14 @@ let PROMPT_PACK_STATUS = {};
         REVERSE_HISTORY_STATE.bound = true;
         if (list) {
           list.addEventListener('click', event => {
+            const copyPart = event.target.closest('button[data-rh-copy-section]');
+            if (copyPart) {
+              void reverseHistoryCopy(
+                copyPart.getAttribute('data-rh-id') || '',
+                copyPart.getAttribute('data-rh-copy-section') || '',
+              );
+              return;
+            }
             const btn = event.target.closest('button[data-rh-action]');
             if (!btn) return;
             const id = btn.getAttribute('data-rh-id') || '';
@@ -18691,6 +18765,19 @@ let PROMPT_PACK_STATUS = {};
       return lines.join('\n\n') || String(item.positive || '');
     }
 
+    function reverseHistorySectionText(item, section) {
+      if (section === 'positive') return String(item.positive || '');
+      if (section === 'negative') return String(item.negative || '');
+      if (section === 'characters') {
+        return (item.character_prompts || [])
+          .filter(row => row?.prompt || row?.negative_prompt)
+          .map((row, index) => `角色 ${index + 1} 正向：${row.prompt || ''}`
+            + (row.negative_prompt ? `\n角色 ${index + 1} 负向：${row.negative_prompt}` : ''))
+          .join('\n\n');
+      }
+      return '';
+    }
+
     async function copyTextFallback(text) {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(text);
@@ -18708,12 +18795,15 @@ let PROMPT_PACK_STATUS = {};
       return ok;
     }
 
-    async function reverseHistoryCopy(id) {
+    async function reverseHistoryCopy(id, section = '') {
       const item = rhFindItem(id);
       if (!item) { rhToast('未找到该反推记录', 'bad'); return false; }
+      const text = section ? reverseHistorySectionText(item, section) : reverseHistoryFullText(item);
+      if (!text) { rhToast('该部分没有可复制的提示词', 'bad'); return false; }
       try {
-        const ok = await copyTextFallback(reverseHistoryFullText(item));
-        rhToast(ok ? '提示词已复制到剪贴板' : '复制失败，请展开正向后手动复制', ok ? 'ok' : 'bad');
+        const ok = await copyTextFallback(text);
+        const partLabel = section === 'negative' ? '负向提示词' : section === 'characters' ? '角色分区' : '正向提示词';
+        rhToast(ok ? (section ? `${partLabel}已复制到剪贴板` : '提示词已复制到剪贴板') : '复制失败，请展开后手动复制', ok ? 'ok' : 'bad');
         return ok;
       } catch (error) {
         rhToast('复制失败：' + (error.message || '浏览器拒绝剪贴板访问'), 'bad');

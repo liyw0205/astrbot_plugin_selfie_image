@@ -60,6 +60,8 @@
     .rh-details > summary::after { content: "展开"; font-size: 11px; color: var(--primary); flex: 0 0 auto; }
     .rh-details[open] > summary::after { content: "收起"; }
     .rh-details-body { padding: 0 10px 10px; font-size: 13px; line-height: 1.55; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+    .rh-details-copy-row { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+    .rh-details-copy-row button { min-height: 40px; padding: 7px 11px; font-size: 12px; white-space: nowrap; }
     .rh-char-block { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 8px; }
     .rh-char-title { font-size: 12px; font-weight: 700; color: var(--primary-strong); margin-bottom: 4px; }
 

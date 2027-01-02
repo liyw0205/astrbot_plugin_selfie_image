@@ -102,6 +102,16 @@
       box-shadow: none;
       transition: background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease;
     }
+    nav.page-nav .page-nav-icon {
+      display: inline-flex;
+      flex: 0 0 17px;
+      width: 17px;
+      height: 17px;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+    }
+    nav.page-nav .page-nav-icon svg { display: block; width: 17px; height: 17px; }
     nav.page-nav button:hover {
       background: var(--panel-soft);
       color: var(--text);

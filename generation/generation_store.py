@@ -2520,6 +2520,11 @@ class GenerationStoreMixin(PromptLookupMixin):
                 if strict:
                     raise
                 continue
+        # Reverse-history rows independently retain source-image cache files;
+        # include them in the shared GC protection set until the rows expire.
+        from .reverse_history import reverse_history_cache_paths
+
+        protected.extend(reverse_history_cache_paths(self))
         return list(dict.fromkeys(str(path).strip() for path in protected if str(path).strip()))
 
     def _unreferenced_removed_media(self, removed, retained):
