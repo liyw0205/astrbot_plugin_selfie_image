@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from ..core.utils import (
@@ -36,6 +37,16 @@ from ..prompts.group_prompt_pool import requested_group_aspect_ratio
 
 CACHED_IMAGE_COMMAND_ATTR = "_selfie_cached_image_command"
 _DEFAULT_COMMAND_NAMES = (*REFERENCE_IMAGE_COMMANDS, "看看cos")
+
+
+def _strip_quoted_generation_options(text: str) -> str:
+    """Keep quoted option-looking text from controlling the current image task."""
+    option = re.compile(
+        r"(?<!\S)--?(?:ar|aspect(?:_ratio)?|format|output_format|res|resolution|quality|size)"
+        r"(?:[ \t]*[=:][ \t]*|[ \t]+)(?:\"[^\"\n]*\"|'[^'\n]*'|[^\s]+)",
+        re.IGNORECASE,
+    )
+    return option.sub("", str(text or ""))
 
 
 class CosPresetConflict(ValueError):
@@ -173,7 +184,9 @@ def cached_image_command(
         if material is None:
             material = quote_clean
             is_forward = False
-    material_clean = _clean_generation_prompt_mentions(str(material or "").strip())
+    material_clean = _clean_generation_prompt_mentions(
+        _strip_quoted_generation_options(str(material or "").strip())
+    )
 
     parsed = build_parsed_image_command(
         inline or fallback.strip(),
