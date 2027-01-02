@@ -54,6 +54,13 @@
 .cm-card .channel-row { min-width: 0; grid-template-columns: minmax(0, 1fr) auto; }
 .cm-card .channel-row > div { min-width: 0; }
 .cm-card .channel-row .actions { flex-wrap: wrap; }
+.cm-channel-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-width: 0;
+}
 .cm-select-check {
   display: inline-flex;
   align-items: center;
@@ -63,6 +70,8 @@
   margin-right: 6px;
   min-height: 32px;
 }
+.cm-channel-heading .cm-select-check { margin-right: 0; }
+.cm-channel-heading b { flex: 1 1 auto; min-width: 0; }
 .cm-select-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
 .cm-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; min-width: 0; }
 .cm-pill-blue { background: #eaf2ff; color: #1b4fa0; border-color: #cddcff; }
@@ -82,6 +91,44 @@
   gap: 8px;
   min-width: 0;
 }
+.cm-model-disclosure {
+  margin-top: 10px;
+  border-top: 1px dashed var(--line, #d8dee6);
+  padding-top: 6px;
+  min-width: 0;
+}
+.cm-model-disclosure > summary {
+  min-height: 40px;
+  padding: 6px 2px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  color: var(--text-secondary, #57606a);
+  font-size: 12px;
+  list-style: none;
+}
+.cm-model-disclosure > summary::-webkit-details-marker { display: none; }
+.cm-model-disclosure > summary::after {
+  content: "展开";
+  margin-left: auto;
+  color: var(--primary);
+  font-size: 11px;
+  flex: 0 0 auto;
+}
+.cm-model-disclosure[open] > summary::after { content: "收起"; }
+.cm-model-disclosure-title { font-weight: 650; color: var(--text, #2c3e50); }
+.cm-model-disclosure-count {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--panel-soft, #eef3f8);
+  color: var(--primary-strong, #2f86bd);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.cm-model-disclosure-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-model-disclosure[open] .cm-model-disclosure-hint { display: none; }
 .cm-model-line {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

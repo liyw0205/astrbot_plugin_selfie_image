@@ -415,20 +415,21 @@
           const chHealth = kind === 'image' ? cmChannelHealthLine(ch) : '';
           const visibleModels = filter && filter.models ? filter.models : cmChannelModels(ch);
           const modelsHtml = kind === 'image' ? cmRenderModelLines(ch, i, visibleModels, cmState.view === 'focus') : '';
+          const modelFilterActive = cmState.filterState === 'not_priority' || cmState.filterState === 'in_priority';
+          const queryMatchesSubset = !!cmState.search.trim() && visibleModels.length < cmChannelModels(ch).length;
+          const modelDisclosureOpen = modelFilterActive || queryMatchesSubset;
           card.innerHTML = `
             <div class="channel-row">
               <div>
-                <div style="display:flex;align-items:flex-start;flex-wrap:wrap;gap:6px;min-width:0">
-                  <label class="cm-select-check" title="勾选此渠道用于批量操作"><input type="checkbox" data-cm-select-channel="${cmEsc(chKey)}" ${cmState.selectedChannels.has(chKey) ? 'checked' : ''} aria-label="勾选渠道 ${cmEsc(ch.name || '')}">勾选</label>
+                <div class="cm-channel-heading">
+                  <label class="cm-select-check" title="勾选此渠道用于批量操作"><input type="checkbox" data-cm-select-channel="${cmEsc(chKey)}" ${cmState.selectedChannels.has(chKey) ? 'checked' : ''} aria-label="勾选渠道 ${cmEsc(ch.name || '')}"></label>
                   <b>${cmEsc(ch.name || '未命名')}</b>
                 </div>
                 <div class="actions" style="margin-top:6px">
                   <span class="pill gray">缓存 ${cacheCount}</span>
                   <span class="pill green">启用模型 ${enabledCount}</span>
-                  ${kind === 'image' ? `<span class="pill ${inPriCount ? 'green' : 'gray'}" data-cm-inpri-count>在优先级 ${inPriCount}</span>` : ''}
                   <label class="channel-state-toggle"><span class="pill ${ch.enabled === false ? 'gray' : ''}" data-channel-state>${ch.enabled === false ? '已停用' : '使用中'}</span><input type="checkbox" role="switch" aria-label="渠道开关：${cmEsc(ch.name || '未命名')}" ${ch.enabled !== false ? 'checked' : ''}></label>
                 </div>
-                <div class="cm-provider-line">${cmEsc(pLabel)} · ${kind === 'image' ? `调用模式 ${cmEsc(CM_MODE_LABELS[cmCallMode()])} · 密钥 ${cmHasStoredSecret(ch) ? '<span class="cm-masked-key">******</span>（已配置）' : '未配置'}` : '辅助渠道'} ${chHealth ? `· <span data-cm-ch-health="${i}">${cmEsc(chHealth)}</span>` : `<span data-cm-ch-health="${i}" hidden></span>`}</div>
               </div>
               <div class="actions" style="margin-top:0">
                 <button class="secondary" type="button" data-act="edit">编辑</button>
@@ -436,7 +437,13 @@
                 <button class="danger" type="button" data-act="del">${PENDING_DELETE.key === `${kind}:${i}` ? '确认删除' : '删除'}</button>
               </div>
             </div>
-            ${kind === 'image' ? `<div class="cm-card-models">${modelsHtml || '<div class="muted cm-provider-line">没有符合筛选条件的已启用模型。</div>'}</div>` : ''}
+            ${kind === 'image' ? `<details class="cm-model-disclosure" ${modelDisclosureOpen ? 'open' : ''}>
+              <summary><span class="cm-model-disclosure-title">管理模型</span><span class="cm-model-disclosure-count">${enabledCount}</span></summary>
+              <div class="cm-card-models">
+                <div class="cm-provider-line">${cmEsc(pLabel)} · 调用模式 ${cmEsc(CM_MODE_LABELS[cmCallMode()])} · 密钥 ${cmHasStoredSecret(ch) ? '<span class="cm-masked-key">******</span>（已配置）' : '未配置'} · <span data-cm-inpri-count>在优先级 ${inPriCount}</span> ${chHealth ? `· <span data-cm-ch-health="${i}">${cmEsc(chHealth)}</span>` : `<span data-cm-ch-health="${i}" hidden></span>`}</div>
+                ${modelsHtml || '<div class="muted cm-provider-line">没有符合筛选条件的已启用模型。</div>'}
+              </div>
+            </details>` : ''}
           `;
 
           const enableInput = card.querySelector('input[role="switch"]');
