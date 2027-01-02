@@ -698,13 +698,16 @@ def parse_inline_image_controls(
     from quotes or forwards must never be passed to this function.
     """
     raw = str(inline_text or "").strip()
+    # Remove the whole model option before scanning legacy count tokens. A
+    # quoted model name may contain standalone digits (for example, ``Flux 2
+    # Pro``), which are part of the model name rather than a batch count.
+    raw, model_request = extract_model_option(raw)
     body, count, count_source = _extract_inline_count_with_source(
         raw,
         max_count,
         allow_attached=allow_attached,
         allow_trailing=allow_trailing,
     )
-    body, model_request = extract_model_option(body)
     return body, count, model_request, count_source
 
 
