@@ -1655,6 +1655,38 @@
   min-width: 0;
 }
 #cmExtToolbar[hidden] { display: none; }
+.cm-tools > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--text, #2c3e50);
+  font-size: 13px;
+  font-weight: 650;
+  list-style: none;
+}
+.cm-tools > summary::-webkit-details-marker { display: none; }
+.cm-tools > summary::after {
+  content: "展开";
+  order: 3;
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 500;
+}
+.cm-tools[open] > summary::after { content: "收起"; }
+.cm-tools-summary {
+  order: 2;
+  margin-left: auto;
+  color: var(--muted, #57606a);
+  font-size: 12px;
+  font-weight: 400;
+  min-width: 0;
+  text-align: right;
+}
+.cm-tools-body { display: grid; gap: 10px; padding-top: 4px; }
 .cm-toolbar-head {
   display: flex;
   flex-wrap: wrap;
@@ -1665,7 +1697,7 @@
 .cm-toolbar-title { font-weight: 700; font-size: 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .cm-filter-row {
   display: grid;
-  grid-template-columns: minmax(180px, 2fr) repeat(2, minmax(135px, 1fr)) auto;
+  grid-template-columns: minmax(180px, 2fr) repeat(2, minmax(135px, 1fr));
   gap: 8px;
   align-items: center;
 }
@@ -16621,48 +16653,47 @@ let PROMPT_PACK_STATUS = {};
           bar = document.createElement('div');
           bar.id = 'cmExtToolbar';
           bar.innerHTML = `
-            <div class="cm-toolbar-head">
-              <div class="cm-toolbar-title">
-                <span>渠道与模型管理</span>
-                <span class="cm-tag good">①渠道启用</span>
-                <span class="cm-tag good">②模型启用</span>
-                <span class="cm-tag warn">③自动调度/优先级</span>
+            <details class="cm-tools">
+              <summary><span>渠道与模型管理</span><span class="cm-tools-summary" data-cm-summary></span></summary>
+              <div class="cm-tools-body">
+                <div class="cm-toolbar-head">
+                  <span class="cm-toolbar-title">筛选与批量操作</span>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <button class="secondary" type="button" data-cm-top-act="refresh-metrics">刷新统计</button>
+                    <button class="secondary" type="button" data-cm-top-act="reset">重置</button>
+                  </div>
+                </div>
+                <div class="cm-filter-row">
+                  <input id="cmSearchInput" type="search" placeholder="搜索渠道名、模型名或协议…" aria-label="搜索渠道或模型" autocomplete="off">
+                  <select id="cmFilterState" aria-label="筛选状态">
+                    <option value="all">全部渠道/模型</option>
+                    <option value="enabled">仅渠道启用</option>
+                    <option value="disabled">仅渠道停用</option>
+                    <option value="not_priority">未入优先级的模型</option>
+                    <option value="in_priority">已入优先级的模型</option>
+                  </select>
+                  <select id="cmViewMode" aria-label="渠道显示方式">
+                    <option value="cards">标准卡片</option>
+                    <option value="focus">精简模型状态</option>
+                  </select>
+                </div>
+                <div class="muted" style="font-size:12px" data-cm-priority-hint></div>
+                <div class="cm-batch-bar">
+                  <span class="cm-batch-label" data-cm-ch-count>已选 0 个渠道</span>
+                  <button class="secondary mini" type="button" data-cm-batch="select-all-visible-ch">全选筛选渠道</button>
+                  <button class="secondary mini" type="button" data-cm-batch="enable-ch">批量启用渠道</button>
+                  <button class="secondary mini" type="button" data-cm-batch="disable-ch">批量停用渠道</button>
+                  <button class="secondary mini" type="button" data-cm-batch="add-visible-to-priority">筛选模型加入优先级</button>
+                </div>
+                <div class="cm-batch-models">
+                  <span class="cm-batch-label" data-cm-m-count>已选 0 个模型</span>
+                  <button class="secondary mini" type="button" data-cm-batch="select-visible-models">勾选筛选模型</button>
+                  <button class="secondary mini" type="button" data-cm-batch="add-priority">加入优先级</button>
+                  <button class="secondary mini" type="button" data-cm-batch="remove-priority">移出优先级</button>
+                  <button class="secondary mini" type="button" data-cm-batch="clear-selection">清除勾选</button>
+                </div>
               </div>
-              <span class="muted" style="font-size:12px" data-cm-summary></span>
-            </div>
-            <div class="cm-filter-row">
-              <input id="cmSearchInput" type="search" placeholder="搜索渠道名、模型名或协议…" aria-label="搜索渠道或模型" autocomplete="off">
-              <select id="cmFilterState" aria-label="筛选状态">
-                <option value="all">全部渠道/模型</option>
-                <option value="enabled">仅渠道启用</option>
-                <option value="disabled">仅渠道停用</option>
-                <option value="not_priority">未入优先级的模型</option>
-                <option value="in_priority">已入优先级的模型</option>
-              </select>
-              <select id="cmViewMode" aria-label="渠道显示方式">
-                <option value="cards">现有卡片视图</option>
-                <option value="focus">精简模型状态列表</option>
-              </select>
-              <div style="display:flex;gap:6px;flex-wrap:wrap">
-                <button class="secondary" type="button" data-cm-top-act="refresh-metrics">刷新统计</button>
-                <button class="secondary" type="button" data-cm-top-act="reset">重置</button>
-              </div>
-            </div>
-            <div class="muted" style="font-size:12px" data-cm-priority-hint></div>
-            <div class="cm-batch-bar">
-              <span class="cm-batch-label" data-cm-ch-count>已选 0 个渠道</span>
-              <button class="secondary mini" type="button" data-cm-batch="select-all-visible-ch">全选筛选渠道</button>
-              <button class="secondary mini" type="button" data-cm-batch="enable-ch">批量启用渠道</button>
-              <button class="secondary mini" type="button" data-cm-batch="disable-ch">批量停用渠道</button>
-              <button class="secondary mini" type="button" data-cm-batch="add-visible-to-priority">一键把筛选模型加入优先级</button>
-            </div>
-            <div class="cm-batch-models">
-              <span class="cm-batch-label" data-cm-m-count>已选 0 个模型</span>
-              <button class="secondary mini" type="button" data-cm-batch="select-visible-models">勾选筛选模型</button>
-              <button class="secondary mini" type="button" data-cm-batch="add-priority">批量加入优先级</button>
-              <button class="secondary mini" type="button" data-cm-batch="remove-priority">批量移出优先级</button>
-              <button class="secondary mini" type="button" data-cm-batch="clear-selection">清除勾选</button>
-            </div>
+            </details>
           `;
           pane.insertBefore(bar, pane.firstChild);
           bar.querySelector('#cmSearchInput').addEventListener('input', event => {

@@ -10,6 +10,38 @@
   min-width: 0;
 }
 #cmExtToolbar[hidden] { display: none; }
+.cm-tools > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--text, #2c3e50);
+  font-size: 13px;
+  font-weight: 650;
+  list-style: none;
+}
+.cm-tools > summary::-webkit-details-marker { display: none; }
+.cm-tools > summary::after {
+  content: "展开";
+  order: 3;
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 500;
+}
+.cm-tools[open] > summary::after { content: "收起"; }
+.cm-tools-summary {
+  order: 2;
+  margin-left: auto;
+  color: var(--muted, #57606a);
+  font-size: 12px;
+  font-weight: 400;
+  min-width: 0;
+  text-align: right;
+}
+.cm-tools-body { display: grid; gap: 10px; padding-top: 4px; }
 .cm-toolbar-head {
   display: flex;
   flex-wrap: wrap;
@@ -20,7 +52,7 @@
 .cm-toolbar-title { font-weight: 700; font-size: 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .cm-filter-row {
   display: grid;
-  grid-template-columns: minmax(180px, 2fr) repeat(2, minmax(135px, 1fr)) auto;
+  grid-template-columns: minmax(180px, 2fr) repeat(2, minmax(135px, 1fr));
   gap: 8px;
   align-items: center;
 }
