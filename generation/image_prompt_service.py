@@ -42,7 +42,7 @@ _DEFAULT_COMMAND_NAMES = (*REFERENCE_IMAGE_COMMANDS, "看看cos")
 def _strip_quoted_generation_options(text: str) -> str:
     """Keep quoted option-looking text from controlling the current image task."""
     option = re.compile(
-        r"(?<!\S)--?(?:ar|aspect(?:_ratio)?|format|output_format|res|resolution|quality|size)"
+        r"(?<!\S)--?(?:ar|aspect(?:_ratio)?|ratio|format|output[-_]format|res|resolution|quality|size)"
         r"(?:[ \t]*[=:][ \t]*|[ \t]+)(?:\"[^\"\n]*\"|'[^'\n]*'|[^\s]+)",
         re.IGNORECASE,
     )
